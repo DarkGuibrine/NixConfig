@@ -755,6 +755,10 @@
         "dms": "dms",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager_2",
+        "jovian": [
+          "chaotic",
+          "jovian"
+        ],
         "my-pkgs": "my-pkgs",
         "niri": "niri",
         "nixpkgs": "nixpkgs_5",

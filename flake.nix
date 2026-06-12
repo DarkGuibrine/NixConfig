@@ -8,6 +8,7 @@
       url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    jovian.follows = "chaotic/jovian";
     flake-parts.url = "github:hercules-ci/flake-parts";
     preload-ng.url = "github:miguel-b-p/preload-ng";
     aagl.url = "github:ezKEa/aagl-gtk-on-nix";

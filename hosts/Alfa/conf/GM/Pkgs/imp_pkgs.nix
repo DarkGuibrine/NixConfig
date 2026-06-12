@@ -10,5 +10,6 @@
   imports = [
     ./pkgsconfig.nix
     ./pkgs.nix
+    ./jovian.nix
   ];
 }
