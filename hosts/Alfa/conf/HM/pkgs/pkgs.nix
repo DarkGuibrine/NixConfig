@@ -16,7 +16,7 @@
     jellyfin-desktop
 
     ## Jogos
-    faugus-launcher
+    inputs.thou-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.faugus-launcher
     heroic
     prismlauncher
     adwsteamgtk
@@ -75,4 +75,17 @@
     #./firefox.nix
     inputs.nur.modules.homeManager.default
   ];
+
+  home.file =
+    let
+      protonPackages = with inputs.thou-pkgs.packages.${pkgs.stdenv.hostPlatform.system}; {
+        "DW-Proton" = dwproton.steamcompattool;
+        "Proton-CachyOS-v3" = proton-cachyos-v3.steamcompattool;
+      };
+    in
+    lib.mkMerge (
+      lib.mapAttrsToList (name: value: {
+        ".local/share/Steam/compatibilitytools.d/${name}".source = value;
+      }) protonPackages
+    );
 }

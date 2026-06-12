@@ -90,6 +90,7 @@
     inputs.aagl.nixosModules.default
     inputs.nur.modules.nixos.default
   ];
+
   nix.settings = inputs.aagl.nixConfig;
   programs.sleepy-launcher.enable = true;
   programs.anime-game-launcher.enable = true;
