@@ -26,24 +26,24 @@
   programs.xwayland.enable = true;
   programs.kdeconnect.enable = true;
 
-  services = {
-    greetd =
-      let
-        session = {
-          #command = "${pkgs.hyprland}/bin/Hyprland";
-          command = "${pkgs.niri}/bin/niri-session";
-          user = "gui";
-        };
-      in
-      {
-        enable = true;
-        settings = {
-          terminal.vt = 1;
-          default_session = session;
-          initial_session = session;
-        };
-      };
-  };
+  #services = {
+  #greetd =
+  #let
+  #session = {
+  ##command = "${pkgs.hyprland}/bin/Hyprland";
+  #command = "${pkgs.niri}/bin/niri-session";
+  #user = "gui";
+  #  };
+  #in
+  #{
+  #enable = true;
+  #settings = {
+  #  terminal.vt = 1;
+  #  default_session = session;
+  #  initial_session = session;
+  #        };
+  #    };
+  #};
 
   environment.systemPackages = with pkgs; [
     dgop

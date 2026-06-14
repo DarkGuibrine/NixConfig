@@ -15,26 +15,7 @@
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
     };
-    gamescope.enable = true;
     gamemode.enable = true;
-  };
-
-  ## Configuraçoes do obs
-
-  programs.obs-studio = {
-    enable = true;
-    #optional Nvidia hardware acceleration
-    package = (
-      pkgs.obs-studio.override {
-        cudaSupport = true;
-      }
-    );
-    plugins = with pkgs.obs-studio-plugins; [
-      wlrobs
-      obs-pipewire-audio-capture
-      obs-gstreamer
-      obs-vkcapture
-    ];
   };
 
   ## Configuraçoes do LACT

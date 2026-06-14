@@ -11,7 +11,7 @@
     #./cosmic.nix
     #./gnome.nix
     #./kde.nix
-    ./niri/niri.nix
+    ./WMs/niri.nix
   ];
 
 }
