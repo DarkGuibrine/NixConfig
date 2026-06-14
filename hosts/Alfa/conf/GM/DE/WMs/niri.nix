@@ -15,8 +15,7 @@
   imports = [
     ./thunar.nix
     #./dms.nix
-    #./noctalia.nix
-    ./mango.nix
+    ./noctalia.nix
     inputs.niri.nixosModules.niri
   ];
 
@@ -26,24 +25,24 @@
   programs.xwayland.enable = true;
   programs.kdeconnect.enable = true;
 
-  #services = {
-  #greetd =
-  #let
-  #session = {
-  ##command = "${pkgs.hyprland}/bin/Hyprland";
-  #command = "${pkgs.niri}/bin/niri-session";
-  #user = "gui";
-  #  };
-  #in
-  #{
-  #enable = true;
-  #settings = {
-  #  terminal.vt = 1;
-  #  default_session = session;
-  #  initial_session = session;
-  #        };
-  #    };
-  #};
+  services = {
+    greetd =
+      let
+        session = {
+          #command = "${pkgs.hyprland}/bin/Hyprland";
+          command = "${pkgs.niri}/bin/niri-session";
+          user = "gui";
+        };
+      in
+      {
+        enable = true;
+        settings = {
+          terminal.vt = 1;
+          default_session = session;
+          initial_session = session;
+        };
+      };
+  };
 
   environment.systemPackages = with pkgs; [
     dgop
@@ -62,19 +61,19 @@
   #};
   #};
 
-  xdg.portal = {
-    enable = true;
-    config = {
-      niri."org.freedesktop.impl.portal.FileChooser" = "gtk";
-      niri.default = "gnome";
-      common.default = "gnome";
-      obs.default = "gnome";
-    };
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-gnome
-      xdg-desktop-portal-gtk
-    ];
-  };
+  #xdg.portal = {
+  #  enable = true;
+  #  config = {
+  #    niri."org.freedesktop.impl.portal.FileChooser" = "gtk";
+  #    niri.default = "gnome";
+  #    common.default = "gnome";
+  #    obs.default = "gnome";
+  #  };
+  #  extraPortals = with pkgs; [
+  #    xdg-desktop-portal-gnome
+  #    xdg-desktop-portal-gtk
+  #  ];
+  #};
 
   #xdg.portal = {
   #  enable = true;
