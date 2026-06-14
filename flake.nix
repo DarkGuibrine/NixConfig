@@ -20,13 +20,8 @@
     thou-pkgs.url = "github:thou-vow/nix-packages";
     noctalia.url = "github:noctalia-dev/noctalia-shell";
     niri.url = "github:sodiboo/niri-flake";
-    quickshell.url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
     mangowm = {
       url = "github:mangowm/mango";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    dms = {
-      url = "github:AvengeMedia/DankMaterialShell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nur.url = "github:nix-community/NUR";
