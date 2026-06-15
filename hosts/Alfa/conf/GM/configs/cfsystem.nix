@@ -16,19 +16,33 @@
     ];
   };
   ## Ativar Bluetooth
-  hardware.bluetooth.enable = true;
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
 
   ## Configuração de áudio
-  services = {
-    pulseaudio.enable = false;
-    pipewire = {
-      enable = true;
-      alsa.enable = true;
-      alsa.support32Bit = true;
-      pulse.enable = true;
-      #jack.enable = true; # Descomente se usar aplicações JACK
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+
+    wireplumber.extraConfig."51-echo-pop-fix" = {
+      "monitor.bluez.rules" = [
+        {
+          matches = [ { "device.name" = "bluez_card.28_73_F6_BF_EA_34"; } ];
+          actions = {
+            update-props = {
+              "bluez5.profile" = "a2dp_sink";
+              "bluez5.auto-connect" = [ "a2dp_sink" ];
+            };
+          };
+        }
+      ];
     };
   };
+
   security.rtkit.enable = true;
 
   ## Configuraçao de idioma

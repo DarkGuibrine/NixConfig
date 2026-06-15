@@ -64,6 +64,7 @@
     usbutils
     xwayland-satellite
     android-tools
+    pciutils
 
     ## KDE / utilitários
     kdePackages.partitionmanager
