@@ -9,7 +9,7 @@
   imports = [ inputs.jovian.nixosModules.default ];
 
   jovian.steam = {
-    enable = true;
+    enable = false;
     autoStart = false;
     user = "gui";
     desktopSession = "niri";

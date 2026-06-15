@@ -41,6 +41,6 @@
   };
 
   imports = [
-    ./thunar.nix
+    ./WMs/thunar.nix
   ];
 }
