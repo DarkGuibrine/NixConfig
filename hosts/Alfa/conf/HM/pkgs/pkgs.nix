@@ -13,6 +13,7 @@
     pear-desktop
     teams-for-linux
     (discord.override { withEquicord = true; })
+    equibop
     jellyfin-desktop
 
     ## Jogos
