@@ -2,7 +2,6 @@
 {
   imports = [
     ./kitty/kitty.nix
-    ./thunar/thunar.nix
   ];
 
   options.mods = {
