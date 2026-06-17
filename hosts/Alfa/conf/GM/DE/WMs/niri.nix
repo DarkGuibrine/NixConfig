@@ -13,7 +13,6 @@
   };
 
   imports = [
-    ./thunar.nix
     #./dms.nix
     ./noctalia.nix
     inputs.niri.nixosModules.niri
@@ -73,5 +72,10 @@
   #};
   #
   #
+
+  mods = {
+    thunar.enable = true;
+    flakePath = "/etc/nixos";
+  };
 
 }

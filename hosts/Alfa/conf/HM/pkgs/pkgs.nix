@@ -12,7 +12,7 @@
     telegram-desktop
     pear-desktop
     teams-for-linux
-    (discord.override { withEquicord = true; })
+    #(discord.override { withEquicord = true; })
     equibop
     jellyfin-desktop
 
@@ -54,7 +54,6 @@
     vlc
     qbittorrent
     easyeffects
-    flameshot
     motrix
 
     ## Sistema

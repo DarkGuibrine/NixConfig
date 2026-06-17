@@ -25,6 +25,13 @@
     };
   };
 
+  environment.systemPackages = with pkgs; [
+    grim
+    slurp
+    wl-clipboard
+    wayfreeze
+  ];
+
   xdg.portal = {
     enable = true;
     extraPortals = [
@@ -38,7 +45,11 @@
   imports = [
     inputs.mangowm.nixosModules.mango
     ./noctalia.nix
-    ./thunar.nix
   ];
+
+  mods = {
+    thunar.enable = true;
+    flakePath = "/etc/nixos";
+  };
 
 }
