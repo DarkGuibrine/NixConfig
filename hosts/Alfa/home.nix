@@ -28,25 +28,25 @@
     flakePath = "/etc/nixos";
   };
 
-  gtk = {
-    enable = false;
-    theme = {
-      name = "Adwaita-dark";
-      package = pkgs.gnome-themes-extra;
-    };
-    cursorTheme = {
-      name = "Adwaita";
-      # package = pkgs.Adwaita-awcursors;
-    };
-    gtk3.extraConfig = {
-      gtk-application-prefer-dark-theme = 1;
-      "gtk-cursor-theme-name" = "Adwaita";
-    };
-    gtk4.extraConfig = {
-      gtk-application-prefer-dark-theme = 1;
-      Settings = "gtk-cursor-theme-name=Adwaita";
-    };
-  };
+  #gtk = {
+  #  enable = false;
+  #  theme = {
+  #    name = "Adwaita-dark";
+  #    package = pkgs.gnome-themes-extra;
+  #  };
+  #  cursorTheme = {
+  #    name = "Adwaita";
+  #    # package = pkgs.Adwaita-awcursors;
+  #  };
+  #  gtk3.extraConfig = {
+  #    gtk-application-prefer-dark-theme = 1;
+  #    "gtk-cursor-theme-name" = "Adwaita";
+  #  };
+  #  gtk4.extraConfig = {
+  #    gtk-application-prefer-dark-theme = 1;
+  #    Settings = "gtk-cursor-theme-name=Adwaita";
+  #  };
+  #};
 
   #qt = {
   #  enable = true;
