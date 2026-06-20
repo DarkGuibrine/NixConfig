@@ -6,25 +6,30 @@
   ...
 }:
 {
-  imports = [ inputs.jovian.nixosModules.default ];
+  imports = [
+    #inputs.jovian.nixosModules.default
+  ];
 
-  jovian.steam = {
-    enable = true;
-    autoStart = false;
-    user = "gui";
-    desktopSession = "mango";
-  };
-  programs.gamescope.enable = lib.mkForce false;
+  #jovian.steam = {
+  #  enable = false;
+  #  autoStart = false;
+  #  user = "gui";
+  #  desktopSession = "mango";
+  #};
+  #programs.gamescope.enable = lib.mkForce false;
 
   ## configuraçao da steam
   programs = {
     steam = {
       enable = true;
+      package = pkgs.millennium-steam;
       remotePlay.openFirewall = true;
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
     };
     gamemode.enable = true;
   };
+
+  nixpkgs.overlays = [ inputs.millennium.overlays.default ];
 
 }
