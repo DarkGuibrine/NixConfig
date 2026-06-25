@@ -4,6 +4,22 @@
     inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
+  programs.noctalia-greeter = {
+    enable = true;
+    package = inputs.noctalia-greeter.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+    greeter-args = "";
+    settings = {
+      cursor = {
+        theme = "Adwaita";
+        size = 24;
+      };
+      keyboard = {
+        layout = "us";
+      };
+    };
+  };
+
   nix.settings = {
     extra-substituters = [ "https://noctalia.cachix.org" ];
     extra-trusted-public-keys = [
@@ -15,4 +31,9 @@
     power-profiles-daemon.enable = true;
     upower.enable = true;
   };
+
+  imports = [
+    inputs.noctalia-greeter.nixosModules.default
+  ];
+
 }

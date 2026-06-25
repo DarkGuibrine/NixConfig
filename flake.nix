@@ -19,6 +19,7 @@
     my-pkgs.url = "git+https://git.darkgui.com.br/DarkGui/nix-pkgs";
     thou-pkgs.url = "github:thou-vow/nix-packages";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
     niri.url = "github:sodiboo/niri-flake";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
     mangowm = {
