@@ -47,9 +47,4 @@
     ./noctalia.nix
   ];
 
-  mods = {
-    thunar.enable = true;
-    flakePath = "/etc/nixos";
-  };
-
 }

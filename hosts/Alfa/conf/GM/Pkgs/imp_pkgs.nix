@@ -11,5 +11,6 @@
     ./pkgsconfig.nix
     ./pkgs.nix
     ./steam.nix
+    ./thunar.nix
   ];
 }

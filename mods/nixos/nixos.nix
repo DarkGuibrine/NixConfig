@@ -2,7 +2,6 @@
 {
   imports = [
     ./tailscale/tailscale.nix
-    ./thunar/thunar.nix
   ];
 
   options.mods = {
