@@ -40,6 +40,7 @@
     godot
     dig
     uv
+    bun
 
     ## Terminal / CLI
     kitty
@@ -61,6 +62,8 @@
     mission-center
     droidcam
     anydesk
+    ddcutil
+    ddcutil-service
 
     ## Temas / aparência
     lxappearance

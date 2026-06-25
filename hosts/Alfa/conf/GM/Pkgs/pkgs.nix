@@ -16,8 +16,9 @@
     inputs.my-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.hellium
 
     ## Streaming / mídia
-    inputs.my-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.shiru
+    shiru
     inputs.my-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.hayase
+    inputs.linux-wallpaper-engine.packages.${pkgs.stdenv.hostPlatform.system}.default
     linux-wallpaperengine
 
     ## Segurança / rede
@@ -98,6 +99,7 @@
 
   nixpkgs.config.permittedInsecurePackages = [
     "electron-38.8.4"
+    "electron-39.8.10"
   ];
 
 }

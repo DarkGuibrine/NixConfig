@@ -7,16 +7,16 @@
 }:
 {
   imports = [
-    #inputs.jovian.nixosModules.default
+    inputs.jovian.nixosModules.default
   ];
 
-  #jovian.steam = {
-  #  enable = false;
-  #  autoStart = false;
-  #  user = "gui";
-  #  desktopSession = "mango";
-  #};
-  #programs.gamescope.enable = lib.mkForce false;
+  jovian.steam = {
+    enable = false;
+    autoStart = false;
+    user = "gui";
+    desktopSession = "mango";
+  };
+  programs.gamescope.enable = lib.mkForce false;
 
   ## configuraçao da steam
   programs = {
