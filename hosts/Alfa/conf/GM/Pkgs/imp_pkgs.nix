@@ -11,6 +11,5 @@
     ./pkgsconfig.nix
     ./pkgs.nix
     ./steam.nix
-    ./dolphin.nix
   ];
 }

@@ -13,6 +13,7 @@
     __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
     VK_LAYER_PATH = "${pkgs.vulkan-validation-layers}/share/vulkan/explicit_layer.d";
     PROTON_ENABLE_WAYLAND = 1;
+    QT_QPA_PLATFORMTHEME = "qt5ct";
   };
 
   ## Configuraçoes de boot para otimzar o kernel e alguns patchs para nvidia

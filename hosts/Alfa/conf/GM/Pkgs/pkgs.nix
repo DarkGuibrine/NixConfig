@@ -76,6 +76,8 @@
     ## Temas Qt
     adwaita-qt
     adwaita-qt6
+    kdePackages.qt6ct
+    libsForQt5.qt5ct
 
     ## RGB
     openrgb
