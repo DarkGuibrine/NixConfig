@@ -18,10 +18,9 @@
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     my-pkgs.url = "git+https://git.darkgui.com.br/DarkGui/nix-pkgs";
     thou-pkgs.url = "github:thou-vow/nix-packages";
-    noctalia.url = "github:noctalia-dev/noctalia-shell";
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
     niri.url = "github:sodiboo/niri-flake";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-    linux-wallpaper-engine.url = "github:jagrat7/linux-wallpaper-engine";
     mangowm = {
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";

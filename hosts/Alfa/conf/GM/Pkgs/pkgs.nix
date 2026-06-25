@@ -18,7 +18,6 @@
     ## Streaming / mídia
     shiru
     inputs.my-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.hayase
-    inputs.linux-wallpaper-engine.packages.${pkgs.stdenv.hostPlatform.system}.default
     linux-wallpaperengine
 
     ## Segurança / rede

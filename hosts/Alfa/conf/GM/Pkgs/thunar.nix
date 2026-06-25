@@ -28,6 +28,6 @@
     freetype
     ffmpegthumbnailer
     icoextract
-    poppler-glib
+    poppler
   ];
 }
