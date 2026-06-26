@@ -61,7 +61,6 @@
     cpu-x
     mission-center
     droidcam
-    anydesk
     ddcutil
     ddcutil-service
 
