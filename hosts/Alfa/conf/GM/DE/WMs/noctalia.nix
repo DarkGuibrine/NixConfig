@@ -4,18 +4,16 @@
     inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  programs.noctalia-greeter = {
+  services.greetd = {
     enable = true;
-    package = inputs.noctalia-greeter.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
-    greeter-args = "";
     settings = {
-      cursor = {
-        theme = "Adwaita";
-        size = 24;
+      initial_session = {
+        command = "mango";
+        user = "gui"; # auto-login on first start, no password required
       };
-      keyboard = {
-        layout = "us";
+      default_session = {
+        command = "${pkgs.tuigreet}/bin/tuigreet --cmd mango";
+        user = "greeter";
       };
     };
   };
@@ -33,7 +31,6 @@
   };
 
   imports = [
-    inputs.noctalia-greeter.nixosModules.default
   ];
 
 }
