@@ -21,6 +21,7 @@
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     niri.url = "github:sodiboo/niri-flake";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
+    proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
     mangowm = {
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
