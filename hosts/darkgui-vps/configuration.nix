@@ -21,6 +21,7 @@ in
     #kernelPackages = pkgs.linuxPackages_cachyos-lts;
     loader = {
       systemd-boot.enable = true;
+      systemd-boot.configurationLimit = 10;
       efi = {
         canTouchEfiVariables = true;
         efiSysMountPoint = "/boot";
