@@ -72,6 +72,7 @@
     libsForQt5.qt5ct
     gnome-themes-extra
     papirus-icon-theme
+    jq
   ];
 
   imports = [
