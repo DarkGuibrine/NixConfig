@@ -12,10 +12,10 @@
   };
 
   environment.systemPackages = with pkgs; [
-    grim
-    slurp
-    wl-clipboard
-    wayfreeze
+    # grim
+    # slurp
+    # wl-clipboard
+    # wayfreeze
   ];
 
   xdg.portal = {
