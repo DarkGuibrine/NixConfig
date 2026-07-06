@@ -23,10 +23,14 @@ in
 
     xdg = {
       configFile = {
-        "mango/config.conf".source = ./config.conf;
-        "mango/binds.conf".source = ./binds.conf;
-        "mango/auto_start.conf".source = ./auto_start.conf;
-        "mango/noctalia.conf".source = ./noctalia.conf;
+        "mango/config.conf".source =
+          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/config.conf";
+        "mango/binds.conf".source =
+          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/binds.conf";
+        "mango/auto_start.conf".source =
+          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/auto_start.conf";
+        "mango/noctalia.conf".source =
+          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/noctalia.conf";
       };
 
       portal = {
