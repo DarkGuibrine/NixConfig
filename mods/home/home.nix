@@ -2,6 +2,7 @@
 {
   imports = [
     ./kitty/kitty.nix
+    ./mango/mango.nix
   ];
 
   options.mods = {
