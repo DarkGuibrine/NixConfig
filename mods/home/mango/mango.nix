@@ -7,6 +7,7 @@
 }:
 let
   cfg = config.mods.mango;
+  mkOutOfStoreSymlink = path: pkgs.runCommandLocal "symlink" { } "ln -s ${path} $out";
 in
 {
   options.mods.mango = {
@@ -24,13 +25,13 @@ in
     xdg = {
       configFile = {
         "mango/config.conf".source =
-          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/config.conf";
+          mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/config.conf";
         "mango/binds.conf".source =
-          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/binds.conf";
+          mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/binds.conf";
         "mango/auto_start.conf".source =
-          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/auto_start.conf";
+          mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/auto_start.conf";
         "mango/noctalia.conf".source =
-          lib.mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/noctalia.conf";
+          mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/noctalia.conf";
       };
 
       portal = {
