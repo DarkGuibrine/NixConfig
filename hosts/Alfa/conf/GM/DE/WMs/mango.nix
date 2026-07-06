@@ -16,6 +16,7 @@
     # slurp
     # wl-clipboard
     # wayfreeze
+    #
   ];
 
   xdg.portal = {
