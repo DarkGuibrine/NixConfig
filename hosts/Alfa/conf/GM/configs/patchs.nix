@@ -14,6 +14,7 @@
     VK_LAYER_PATH = "${pkgs.vulkan-validation-layers}/share/vulkan/explicit_layer.d";
     PROTON_ENABLE_WAYLAND = 1;
     QT_QPA_PLATFORMTHEME = "qt5ct";
+    NH_SHOW_ACTIVATION_LOGS = "1";
   };
 
   ## Configuraçoes de boot para otimzar o kernel e alguns patchs para nvidia
