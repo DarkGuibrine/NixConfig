@@ -26,7 +26,6 @@
   mods = {
     kitty.enable = true;
     mango.enable = true;
-    noctalia.enable = true;
     flakePath = "/etc/nixos";
   };
 

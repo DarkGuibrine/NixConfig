@@ -3,7 +3,6 @@
   imports = [
     ./kitty/kitty.nix
     ./mango/mango.nix
-    ./noctalia/noctalia.nix
   ];
 
   options.mods = {
