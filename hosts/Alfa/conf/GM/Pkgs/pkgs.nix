@@ -20,6 +20,8 @@
     inputs.my-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.hayase
     linux-wallpaperengine
 
+zed
+
     ## Segurança / rede
     #bitwarden-desktop
     server-box

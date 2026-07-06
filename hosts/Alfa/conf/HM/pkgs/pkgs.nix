@@ -32,6 +32,7 @@
 
     ## Desenvolvimento
     zed-editor
+    lmstudio
     vscodium
     nil
     nixd
