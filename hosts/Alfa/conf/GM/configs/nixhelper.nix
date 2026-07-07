@@ -49,12 +49,14 @@
       substituters = [
         "https://cache.garnix.io"
         "https://niri.cachix.org/" # niri
+        "https://thou-vow.cachix.org" # Thou
         "https://noctalia.cachix.org" # noctalia
         "https://cache.saumon.network/proxmox-nixos" # proxmox-nixos
       ];
       trusted-public-keys = [
         "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
         "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=" # niri
+        "thou-vow.cachix.org-1:n6zUvWYOI7kh0jgd+ghWhxeMd9tVdYF2KdOvufJ/Qy4=" # Thou
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" # noctalia
         "proxmox-nixos:D9RYSWpQQC/msZUWphOY2I5RLH5Dd6yQcaHIuug7dWM=" # proxmox-nixos
       ];
