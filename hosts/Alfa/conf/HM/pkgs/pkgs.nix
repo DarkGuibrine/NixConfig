@@ -12,6 +12,8 @@
     telegram-desktop
     pear-desktop
     teams-for-linux
+    thunderbird
+    protonmail-bridge-gui
     #(discord.override { withEquicord = true; })
     equibop
     jellyfin-desktop
@@ -51,6 +53,7 @@
     wget
     git
     unrar
+    wlr-randr
 
     ## Multimídia
     vlc

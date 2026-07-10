@@ -32,8 +32,9 @@ in
           mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/auto_start.conf";
         "mango/noctalia.conf".source =
           mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/noctalia.conf";
+        "mango/windowrule.conf".source =
+          mkOutOfStoreSymlink "${config.mods.flakePath}/mods/home/mango/windowrule.conf";
       };
-
       portal = {
         enable = true;
         config.mango = {

@@ -13,7 +13,7 @@
     __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
     VK_LAYER_PATH = "${pkgs.vulkan-validation-layers}/share/vulkan/explicit_layer.d";
     PROTON_ENABLE_WAYLAND = 1;
-    QT_QPA_PLATFORMTHEME = "kde";
+    QT_QPA_PLATFORMTHEME = "qt6ct";
     NH_SHOW_ACTIVATION_LOGS = "1";
   };
 
@@ -35,6 +35,8 @@
   };
 
   services = {
+
+    gnome.gnome-keyring.enable = true;
 
     earlyoom = {
       enable = true;
