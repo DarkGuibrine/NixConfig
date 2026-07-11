@@ -21,8 +21,9 @@
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     niri.url = "github:sodiboo/niri-flake";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-    proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";\
+    proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    sops-nix.url = "github:Mic92/sops-nix";
     mangowm.url = "github:mangowm/mango";
     nur.url = "github:nix-community/NUR";
   };

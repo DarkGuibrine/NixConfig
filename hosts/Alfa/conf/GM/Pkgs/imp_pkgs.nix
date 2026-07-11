@@ -11,6 +11,7 @@
     ./pkgsconfig.nix
     ./pkgs.nix
     ./steam.nix
+    ./hermes.nix
     #./thunar.nix
     #./proxmox.nix
   ];
