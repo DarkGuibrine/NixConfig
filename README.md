@@ -35,16 +35,8 @@ Desde 22/07/2025
 | Niri (WM) | ⏸️ Comentado |
 | Mango (WM) | ⏸️ Comentado |
 
-### 🎮 Gaming
-Steam + Millennium, Heroic, Prism Launcher, Ryubing, MangoHud, Wine, Proton (CachyOS + DW), LSFG-VK, AAGL (Genshin, HSR), GameMode, GPU Screen Recorder, Sunshine
-
-### 🤖 AI / Agentes
-**Hermes Agent** (Nous Research) — modelo `opencode/deepseek-v4-flash-free`, secrets gerenciados via **sops-nix** + **git-crypt**, personalidade `kawaii` ✨
-
-Ollama / LM Studio (disponíveis)
-
-### 🌐 Rede & Mesh
-Tailscale (exit node LAN), NetBird, ZeroTier, Cloudflared, Hamachi
+### 🌐 Rede
+NetBird, ZeroTier, Cloudflared, Hamachi
 
 ### 🛠️ Otimizações
 - Kernel CachyOS LTO (v3) com patches NVIDIA
@@ -62,19 +54,6 @@ Tailscale (exit node LAN), NetBird, ZeroTier, Cloudflared, Hamachi
 - Tailscale (exit node)
 - Self-hosted via Docker (portas 80→8000, 53→5300 via NAT)
 - Firewall com regras customizadas
-
----
-
-## 🔐 Secrets
-
-Dupla camada de proteção:
-
-| Camada | Ferramenta | O que protege |
-|--------|-----------|---------------|
-| 1ª | **sops-nix** (age) | Conteúdo do arquivo criptografado |
-| 2ª | **git-crypt** | Arquivo inteiro no git |
-
-Chave pública age: `age1kcp7...`
 
 ---
 
