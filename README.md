@@ -35,9 +35,6 @@ Desde 22/07/2025
 | Niri (WM) | ⏸️ Comentado |
 | Mango (WM) | ⏸️ Comentado |
 
-### 🌐 Rede
-NetBird, ZeroTier, Cloudflared, Hamachi
-
 ### 🛠️ Otimizações
 - Kernel CachyOS LTO (v3) com patches NVIDIA
 - BBR TCP, Zram (zstd, 40%), earlyOOM, Preload-ng
