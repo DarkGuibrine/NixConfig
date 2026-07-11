@@ -1,0 +1,2 @@
+secrets/** filter=git-crypt diff=git-crypt
+.git-crypt-key filter=git-crypt diff=git-crypt
