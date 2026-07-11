@@ -48,7 +48,7 @@ Desde 22/07/2025
 
 ### Serviços
 - Docker com IPv6
-- Tailscale (exit node)
+- Netbird (exit node e proxy reverso)
 - Self-hosted via Docker (portas 80→8000, 53→5300 via NAT)
 - Firewall com regras customizadas
 
