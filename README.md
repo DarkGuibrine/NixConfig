@@ -59,10 +59,6 @@ Desde 22/07/2025
 ```
 /etc/nixos/
 ├── flake.nix                     # Entrada principal — 2 hosts + home-manager
-├── .sops.yaml                    # Config de encriptação sops
-├── .gitattributes                # Git-crypt: secrets/* criptografado
-├── secrets/
-│   └── hermes.yaml               # 🔒 Chaves de API (sops + git-crypt)
 ├── hosts/
 │   ├── Alfa/                     # 🖥️ Desktop
 │   │   ├── configuration.nix
@@ -72,7 +68,7 @@ Desde 22/07/2025
 │   │       ├── GM/               # NixOS modules
 │   │       │   ├── configs/      # Sistema, NVIDIA, patches, self-host
 │   │       │   ├── DE/           # KDE, GNOME, Cosmic + WMs
-│   │       │   └── Pkgs/         # Steam, Hermes, pacotes
+│   │       │   └── Pkgs/         # Steam, pacotes
 │   │       └── HM/               # Home Manager
 │   └── darkgui-vps/              # ☁️ Servidor
 │       ├── configuration.nix
@@ -108,9 +104,6 @@ nh clean --keep-since 4d --keep 3
 
 # Git-crypt (desbloquear repo)
 git-crypt unlock ~/caminho/da/chave
-
-# Editar secrets
-nh shell nixpkgs#sops sops secrets/hermes.yaml
 ```
 
 ---
@@ -123,8 +116,6 @@ nh shell nixpkgs#sops sops secrets/hermes.yaml
 | `chaotic` | Overlay de pacotes |
 | `home-manager` | Gestão de usuário |
 | `disko` | Particionamento declarativo |
-| `sops-nix` | Secrets management |
-| `hermes-agent` | AI agent (Nous Research) |
 | `aagl` | Launcher de jogos anime |
 | `niri` / `mangowm` | Wayland compositors |
 | `jovian` | Steam Deck / otimizações |

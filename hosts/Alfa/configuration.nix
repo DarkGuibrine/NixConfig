@@ -11,7 +11,6 @@
     ./hardware-configuration.nix
     ./conf/GM/imp.nix
     inputs.chaotic.nixosModules.default
-    inputs.sops-nix.nixosModules.sops
   ];
 
   ## Configuraçãao do bootloader

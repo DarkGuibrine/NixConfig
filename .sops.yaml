@@ -1,7 +1,0 @@
-keys:
-  - &admin age1kcp7wruckuyne5w55tlar9kg3egzes3wrazdrs6vxatwn6w8nc3su6fvpv
-creation_rules:
-  - path_regex: secrets/.*
-    key_groups:
-      - age:
-          - *admin
