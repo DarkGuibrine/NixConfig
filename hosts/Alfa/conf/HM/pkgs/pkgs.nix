@@ -69,14 +69,14 @@
     ddcutil-service
 
     ## Temas / aparência
-    lxappearance
-    nwg-look
-    adw-gtk3
+    #lxappearance
+    #nwg-look
+    #adw-gtk3
     kdePackages.qt6ct
     libsForQt5.qt5ct
-    gnome-themes-extra
+    #gnome-themes-extra
     papirus-icon-theme
-    jq
+    #jq
   ];
 
   imports = [

@@ -10,9 +10,9 @@
   imports = [
     #./cosmic.nix
     #./gnome.nix
-    #./kde.nix
+    ./kde.nix
     #./WMs/niri.nix
-    ./WMs/mango.nix
+    #./WMs/mango.nix
   ];
 
 }

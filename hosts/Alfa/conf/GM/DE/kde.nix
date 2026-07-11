@@ -10,9 +10,7 @@
   ## Ativar ambiente gráfico KDE Plasma 6 e gerenciador de login
   services = {
     desktopManager.plasma6.enable = true;
-  };
-  services.displayManager.plasma-login-manager = {
-    enable = true;
+    displayManager.plasma-login-manager.enable = true;
   };
 
   programs.kdeconnect.enable = true;
@@ -26,6 +24,8 @@
     kdePackages.wallpaper-engine-plugin
     kdePackages.krdp
     kdePackages.accounts-qt
+    kdePackages.kweather
+    kdePackages.kweathercore
   ];
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
