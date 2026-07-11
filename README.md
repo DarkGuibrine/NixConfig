@@ -77,7 +77,7 @@ Desde 22/07/2025
 │   └── darkgui-vps/              # ☁️ Servidor
 │       ├── configuration.nix
 │       ├── disk-config.nix       # Disko
-│       ├── vars.nix              # Variáveis sensíveis
+│       ├── vars.nix              
 │       └── config/
 └── mods/
     ├── nixos/                    # Módulos NixOS compartilhados
