@@ -118,20 +118,23 @@ Chave pública age: `age1kcp7...`
 ## 🚀 Comandos Rápidos
 
 ```bash
-# Rebuild
-sudo nixos-rebuild switch
+# Rebuild (Alfa) — nh gerencia sudo automaticamente
+nh os switch
+
+# Rebuild (darkgui-vps)
+nh os switch . -H darkgui-vps
 
 # Atualizar inputs
-nix flake update
+nh flake update
 
-# Limpar cache
-sudo nix-collect-garbage -d
+# Limpar cache (manter últimos 3 gens + 4 dias)
+nh clean --keep-since 4d --keep 3
 
 # Git-crypt (desbloquear repo)
 git-crypt unlock ~/caminho/da/chave
 
 # Editar secrets
-nix shell nixpkgs#sops --command sops secrets/hermes.yaml
+nh shell nixpkgs#sops sops secrets/hermes.yaml
 ```
 
 ---
