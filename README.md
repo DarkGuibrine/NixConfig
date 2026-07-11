@@ -144,7 +144,7 @@ nh os switch
 nh os switch . -H darkgui-vps
 
 # Atualizar inputs
-nh flake update
+nix flake update
 
 # Limpar cache (manter últimos 3 gens + 4 dias)
 nh clean --keep-since 4d --keep 3
