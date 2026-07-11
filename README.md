@@ -58,31 +58,78 @@ Desde 22/07/2025
 
 ```
 /etc/nixos/
-├── flake.nix                     # Entrada principal — 2 hosts + home-manager
+├── flake.lock
+├── flake.nix                       # Entrada principal do flake
 ├── hosts/
-│   ├── Alfa/                     # 🖥️ Desktop
-│   │   ├── configuration.nix
-│   │   ├── home.nix
-│   │   ├── hardware-configuration.nix
-│   │   └── conf/
-│   │       ├── GM/               # NixOS modules
-│   │       │   ├── configs/      # Sistema, NVIDIA, patches, self-host
-│   │       │   ├── DE/           # KDE, GNOME, Cosmic + WMs
-│   │       │   └── Pkgs/         # Steam, pacotes
-│   │       └── HM/               # Home Manager
-│   └── darkgui-vps/              # ☁️ Servidor
-│       ├── configuration.nix
-│       ├── disk-config.nix       # Disko
-│       ├── vars.nix              
-│       └── config/
+│   ├── Alfa/                       # 🖥️ Desktop
+│   │   ├── conf/
+│   │   │   ├── GM/
+│   │   │   │   ├── configs/
+│   │   │   │   │   ├── cfsystem.nix    # Configuraçoes gerais do sistema
+│   │   │   │   │   ├── imp.nix         # Import das coisas no configs
+│   │   │   │   │   ├── nixhelper.nix   # Ajustes e patchs pra o nix
+│   │   │   │   │   ├── nvidia.nix      # Driver NVIDIA
+│   │   │   │   │   ├── ollama.nix
+│   │   │   │   │   ├── patchs.nix      # Alguns patchs para jogos e coisas gerais
+│   │   │   │   │   └── self-host.nix   # Configuraçoes para coisas self-host
+│   │   │   │   ├── DE/
+│   │   │   │   │   ├── cosmic.nix
+│   │   │   │   │   ├── gnome.nix
+│   │   │   │   │   ├── impde.nix       # Import da DE/WM ativa no momento
+│   │   │   │   │   ├── kde.nix         
+│   │   │   │   │   └── WMs/
+│   │   │   │   │       ├── dms.nix
+│   │   │   │   │       ├── mango.nix
+│   │   │   │   │       ├── niri.nix
+│   │   │   │   │       └── noctalia.nix
+│   │   │   │   ├── imp.nix             # Import geral dos outros Import no GM
+│   │   │   │   └── Pkgs/
+│   │   │   │       ├── imp_pkgs.nix    # Import dos pkgs
+│   │   │   │       ├── pkgsconfig.nix  # Config de alguns pacotes
+│   │   │   │       ├── pkgs.nix        # Pacotes instalados no sistema
+│   │   │   │       ├── proxmox.nix
+│   │   │   │       ├── steam.nix
+│   │   │   │       └── thunar.nix
+│   │   │   └── HM/
+│   │   │       ├── configs/
+│   │   │       │   └── cfhome.nix      # Config do Home-Manager
+│   │   │       ├── imp.nix             # Import geral do HM
+│   │   │       └── pkgs/
+│   │   │           ├── firefox.nix
+│   │   │           └── pkgs.nix       # Pacotes do Home-Manager
+│   │   ├── configuration.nix          # Config principal do PC
+│   │   ├── hardware-configuration.nix # Gerado automaticamente
+│   │   └── home.nix                   # Config principal do Home-Manager
+│   └── darkgui-vps/                   # ☁️ VPS
+│       ├── config/
+│       │   ├── imp.nix                # Import geral
+│       │   ├── nix-helper.nix         # Ajustes e patchs pra o nix
+│       │   ├── pkgs.nix
+│       │   └── self-host/
+│       │       ├── firewall.nix        # Config do firewall
+│       │       └── self-host.nix       # Configuraçoes para coisas self-host
+│       ├── configuration.nix          # Config principal da VPS
+│       ├── disk-config.nix            # Disko
+│       ├── hardware-configuration.nix # Gerado automaticamente
+│       └── vars.nix                   # Hostname, SSH keys
 └── mods/
-    ├── nixos/                    # Módulos NixOS compartilhados
-    │   ├── nixos.nix
-    │   └── tailscale/
-    └── home/                     # Módulos Home Manager
-        ├── home.nix
-        ├── kitty/
-        └── mango/
+    ├── home/
+    │   ├── home.nix
+    │   ├── kitty/
+    │   │   ├── kitty.conf
+    │   │   ├── kitty.nix
+    │   │   └── theme.conf
+    │   └── mango/
+    │       ├── auto_start.conf
+    │       ├── binds.conf
+    │       ├── config.conf
+    │       ├── mango.nix
+    │       ├── noctalia.conf
+    │       └── windowrule.conf
+    └── nixos/
+        ├── nixos.nix
+        └── tailscale/
+            └── tailscale.nix
 ```
 
 ---
