@@ -7,21 +7,18 @@
 }:
 {
 
-  ## Configuração da internet
   networking = {
     networkmanager.enable = true;
     interfaces.enp9s0.wakeOnLan.enable = true;
     firewall.allowedTCPPorts = [ 22 ];
-    firewall.allowedUDPPorts = [
-    ];
+    firewall.allowedUDPPorts = [ ];
   };
-  ## Ativar Bluetooth
+
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
   };
 
-  ## Configuração de áudio
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -45,12 +42,59 @@
 
   security.rtkit.enable = true;
 
-  ## Configuraçao de idioma
+  systemd.user.services.echo-a2dp-fix = {
+    description = "Força Echo Pop a usar perfil A2DP Sink";
+    after = [ "pipewire-session-manager.service" ];
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
 
-  ## Definir fuso horário
+    serviceConfig = {
+      Type = "simple";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+
+    script = let
+      inherit (pkgs) pipewire dbus jq gnugrep;
+    in ''
+      MAC_UNDER="28_73_F6_BF_EA_34"
+
+      fix_echo() {
+        ${dbus}/bin/dbus-send --print-reply --system \
+          --dest=org.bluez \
+          /org/bluez/hci0/dev_$MAC_UNDER \
+          org.bluez.Device1.ConnectProfile \
+          string:0000110b-0000-1000-8000-00805f9b34fb >/dev/null 2>&1
+
+        sleep 2
+
+        DEV_ID=$(${pipewire}/bin/pw-dump 2>/dev/null | ${jq}/bin/jq -r "
+          .[] | select(.info.props.\"device.name\" == \"bluez_card.$MAC_UNDER\") | .id" 2>/dev/null)
+
+        if [ -n "$DEV_ID" ] && [ "$DEV_ID" != "null" ]; then
+          SINK_IDX=$(${pipewire}/bin/pw-dump 2>/dev/null | ${jq}/bin/jq -r "
+            .[] | select(.info.props.\"device.name\" == \"bluez_card.$MAC_UNDER\") |
+            .info.params.EnumProfile[] | select(.name == \"a2dp-sink\") | .index" 2>/dev/null)
+
+          if [ -n "$SINK_IDX" ] && [ "$SINK_IDX" != "null" ]; then
+            ${pipewire}/bin/pw-cli set-param "$DEV_ID" Profile "{ \"index\": $SINK_IDX, \"name\": \"a2dp-sink\" }" >/dev/null 2>&1
+          fi
+        fi
+      }
+
+      fix_echo
+
+      ${pipewire}/bin/pw-mon 2>/dev/null | while IFS= read -r line; do
+        if echo "$line" | ${gnugrep}/bin/grep -q "bluez_card.$MAC_UNDER"; then
+          sleep 3
+          fix_echo
+        fi
+      done
+    '';
+  };
+
   time.timeZone = "America/Bahia";
 
-  ## Configurações de idioma e localidade
   i18n = {
     defaultLocale = "pt_BR.UTF-8";
     extraLocaleSettings = {
@@ -66,21 +110,17 @@
     };
   };
 
-  ## Configurar layout do teclado no X11 e console
   services.xserver.xkb = {
     layout = "us";
     variant = "intl";
   };
   console.keyMap = "us";
 
-  ## Alias do fish
   programs.fish.shellAliases = {
-    # upd = "sudo nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake path:/etc/nixos#Alfa";
     upd = "nh home switch -a -u && nh os switch -a";
     gitupdate = "git add . && git commit && git push origin main";
   };
 
-  ## Config do fish
   programs.fish.enable = true;
   programs.bash = {
     interactiveShellInit = ''
