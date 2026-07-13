@@ -31,7 +31,7 @@
     wireplumber.extraConfig."51-echo-pop-fix" = {
       "monitor.bluez.rules" = [
         {
-          matches = [ { "device.name" = "bluez_card.28_73_F6_BF_EA_34"; } ];
+          matches = [ { "device.name" = "bluez_card.28:73:F6:BF:EA:34"; } ];
           actions = {
             update-props = {
               "bluez5.profile" = "a2dp_sink";

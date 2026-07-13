@@ -9,7 +9,7 @@
     ];
 
   boot.initrd.availableKernelModules = ["zfs" "xhci_pci" "ahci" "nvme" "usb_storage" "usbhid" "sd_mod" ];
-  boot.initrd.kernelModules = ["zfs"];
+  boot.initrd.kernelModules = [ "zfs" ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
 
