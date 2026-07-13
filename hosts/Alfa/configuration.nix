@@ -15,20 +15,18 @@
 
   ## Configuraçãao do bootloader
   boot = {
-    #kernelPackages = pkgs.linuxPackages_cachyos;
-    kernelPackages =
-      inputs.thou-pkgs.inputs.chaotic-nyx.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_cachyos-lto.extend
-        (
-          _: _: {
-            kernel = inputs.thou-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.linux_cachyos-lto-v3;
-          }
-        );
+    kernelPackages = pkgs.linuxPackages_cachyos;
     #kernelPackages = pkgs.linuxPackages_latest;
+    zfs = {
+      extraPools = [ "zpool" ];
+      package = pkgs.zfs_cachyos;
+    };
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
     loader.systemd-boot.configurationLimit = 10;
   };
 
+  networking.hostId = "8425e349";
   networking.hostName = "Alfa"; # Defina o nome da sua máquina
 
   services = {

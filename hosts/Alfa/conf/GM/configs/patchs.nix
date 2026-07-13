@@ -17,25 +17,23 @@
   };
 
   ## Configuraçoes de boot para otimzar o kernel e alguns patchs para nvidia
-  boot = {
-    modprobeConfig.enable = true;
-    kernelModules = [ "tcp_bbr" ];
-    extraModprobeConfig = ''
-      options nvidia NVreg_UsePageAttributeTable=1
-      NVreg_InitializeSystemMemoryAllocations=0
-      NVreg_DynamicPowerManagement=0x02 '';
-    kernel.sysctl = {
-      "kernel.split_lock_mitigate" = 0;
-      "kernel.nmi_watchdog" = 0;
-      "net.core.netdev_max_backlog" = 4096;
-      "fs.file-max" = 2097152;
-      "net.ipv4.tcp_congestion_control" = "bbr";
-    };
-  };
+ # boot = {
+ #   modprobeConfig.enable = true;
+ #   kernelModules = [ "tcp_bbr" ];
+ #   extraModprobeConfig = ''
+ #     options nvidia NVreg_UsePageAttributeTable=1
+ #     NVreg_InitializeSystemMemoryAllocations=0
+ #     NVreg_DynamicPowerManagement=0x02 '';
+ #   kernel.sysctl = {
+ #     "kernel.split_lock_mitigate" = 0;
+ #     "kernel.nmi_watchdog" = 0;
+ #     "net.core.netdev_max_backlog" = 4096;
+ #     "fs.file-max" = 2097152;
+ #     "net.ipv4.tcp_congestion_control" = "bbr";
+ #   };
+ # };
 
   services = {
-
-    gnome.gnome-keyring.enable = true;
 
     earlyoom = {
       enable = true;
@@ -112,11 +110,11 @@
   };
 
   ## sistema de compressao compressao brtfs
-  fileSystems = {
-    "/" = {
-      options = [ "compress=zstd:3" ];
-    };
-  };
+  #fileSystems = {
+  #  "/" = {
+  #    options = [ "compress=zstd:3" ];
+  #  };
+  #};
 
   ## confiuraçao da zram
   zramSwap = {
