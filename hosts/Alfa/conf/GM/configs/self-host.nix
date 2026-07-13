@@ -50,11 +50,17 @@
   users.users.gui.extraGroups = [ "docker" ];
   users.groups.docker.gid = 131;
   virtualisation.docker = {
-    enable = true;
-  };
-
-#  virtualisation.virtualbox.host.enable = true;
-#  users.extraGroups.vboxusers.members = [ "user-with-access-to-virtualbox" ];
+      enable = true;
+      storageDriver = "zfs";
+      daemon.settings = {
+        storage-opts = [ "zfs.fsname=zpool/docker" ];
+      };
+    };
+    # Garante que o Docker só inicie DEPOIS que o ZFS montar os datasets
+    systemd.services.docker = {
+      after = [ "zfs-mount.service" ];
+      bindsTo = [ "zfs-mount.service" ];
+    };
 
   services.openssh = {
     enable = true;

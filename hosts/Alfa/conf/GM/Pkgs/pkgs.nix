@@ -81,13 +81,9 @@
     ## RGB
     openrgb
 
-    ## Hamachi
-    haguichi
-    logmein-hamachi
+    qemu
   ];
   programs.gpu-screen-recorder.enable = true;
-  services.logmein-hamachi.enable = true;
-  programs.haguichi.enable = true;
 
   imports = [
     inputs.aagl.nixosModules.default
