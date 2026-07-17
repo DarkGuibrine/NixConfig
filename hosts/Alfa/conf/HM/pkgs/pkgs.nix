@@ -25,12 +25,13 @@
     adwsteamgtk
     ryubing
     xclicker
-    #goverlay
+    mangojuice
+    goverlay
     mangohud
     protonplus
     hydralauncher
-    lsfg-vk
-    lsfg-vk-ui
+    #lsfg-vk
+    #lsfg-vk-ui
 
     ## Desenvolvimento
     zed-editor

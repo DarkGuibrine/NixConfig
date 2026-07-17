@@ -8,7 +8,7 @@
 {
 
   mods = {
-    tailscale.enable = true;
+    tailscale.enable = false;
     flakePath = "/etc/nixos";
   };
 

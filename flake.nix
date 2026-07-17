@@ -1,6 +1,7 @@
 {
   description = "A very basic flake";
   inputs = {
+    # Repositorios importantes/em uso
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable/";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-master.url = "github:nixos/nixpkgs";
@@ -8,22 +9,24 @@
       url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    jovian.url = "github:Jovian-Experiments/Jovian-NixOS";
+    disko.url = "github:nix-community/disko";
     flake-parts.url = "github:hercules-ci/flake-parts";
     preload-ng.url = "github:miguel-b-p/preload-ng";
     aagl.url = "github:ezKEa/aagl-gtk-on-nix";
-    disko.url = "github:nix-community/disko";
     home-manager.url = "github:nix-community/home-manager/";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     my-pkgs.url = "git+https://git.darkgui.com.br/DarkGui/nix-pkgs";
     thou-pkgs.url = "github:thou-vow/nix-packages";
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
-    niri.url = "github:sodiboo/niri-flake";
+    jovian.url = "github:Jovian-Experiments/Jovian-NixOS";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
     proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
-    mangowm.url = "github:mangowm/mango";
     nur.url = "github:nix-community/NUR";
+
+    # Repositorios de intefaces / desativo quando nao estao sendo utilizadas
+    #noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    #niri.url = "github:sodiboo/niri-flake";
+    #mangowm.url = "github:mangowm/mango";
   };
   outputs =
     inputs@{

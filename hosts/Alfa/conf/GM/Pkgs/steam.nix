@@ -10,12 +10,12 @@
     inputs.jovian.nixosModules.default
   ];
 
-  jovian.steam = {
-    enable = false;
-    autoStart = false;
-    user = "gui";
-    desktopSession = "mango";
-  };
+  #jovian.steam = {
+  #  enable = false;
+  #  autoStart = false;
+  #  user = "gui";
+  #  desktopSession = "mango";
+  #};
   programs.gamescope.enable = lib.mkForce false;
 
   ## configuraçao da steam
@@ -26,6 +26,10 @@
       remotePlay.openFirewall = true;
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
+      extraPackages = with pkgs; [
+          mangohud
+          kdePackages.breeze
+        ];
     };
     gamemode.enable = true;
   };

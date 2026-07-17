@@ -20,11 +20,8 @@
     kdePackages.filelight
     kdePackages.qtmultimedia
     kdePackages.kcalc
-    kdePackages.sddm-kcm
-    kdePackages.wallpaper-engine-plugin
     kdePackages.krdp
     kdePackages.accounts-qt
-    kdePackages.kweather
     kdePackages.kweathercore
   ];
 
