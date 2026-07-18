@@ -22,7 +22,6 @@
     inputs.thou-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.faugus-launcher
     heroic
     prismlauncher
-    adwsteamgtk
     ryubing
     xclicker
     mangojuice
