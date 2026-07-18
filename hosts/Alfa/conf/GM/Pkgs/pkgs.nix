@@ -17,7 +17,6 @@
 
     ## Streaming / mídia
     shiru
-    inputs.my-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.hayase
     linux-wallpaperengine
 
     ## Segurança / rede
@@ -80,7 +79,6 @@
 
     ## RGB
     openrgb
-
     qemu
   ];
   programs.gpu-screen-recorder.enable = true;
