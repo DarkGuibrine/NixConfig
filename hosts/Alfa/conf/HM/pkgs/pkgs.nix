@@ -12,8 +12,6 @@
     telegram-desktop
     pear-desktop
     teams-for-linux
-    thunderbird
-    protonmail-bridge-gui
     #(discord.override { withEquicord = true; })
     equibop
     jellyfin-desktop
@@ -83,6 +81,7 @@
     #./firefox.nix
     inputs.nur.modules.homeManager.default
   ];
+  programs.mpv.enable = true;
 
   home.file =
     let

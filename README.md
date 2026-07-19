@@ -18,7 +18,7 @@ Desde 22/07/2025
 
 | Host | Arquitetura | Função | Kernel |
 |------|------------|--------|--------|
-| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming | CachyOS LTO (custom v3) |
+| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming | CachyOS LTO |
 | **darkgui-vps** | `aarch64-linux` | VPS Headless (serviços + exit node) | padrão |
 
 ---
@@ -36,7 +36,7 @@ Desde 22/07/2025
 | Mango (WM) | ⏸️ Comentado |
 
 ### 🛠️ Otimizações
-- Kernel CachyOS LTO (v3) com patches NVIDIA
+- Kernel CachyOS LTO com patches NVIDIA
 - BBR TCP, Zram (zstd, 40%), earlyOOM, Preload-ng
 - PipeWire + WirePlumber
 - NVIDIA legacy 580 (runtime PM, PTB)

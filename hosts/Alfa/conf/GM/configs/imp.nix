@@ -14,5 +14,6 @@
     #./ollama.nix
     ./patchs.nix
     ./self-host.nix
+    ./stylix.nix
   ];
 }

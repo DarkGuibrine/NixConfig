@@ -23,10 +23,10 @@
     kdePackages.krdp
     kdePackages.accounts-qt
     kdePackages.kweathercore
+    kdePackages.plasma-browser-integration
   ];
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
-    plasma-browser-integration
     # konsole
     elisa
   ];
