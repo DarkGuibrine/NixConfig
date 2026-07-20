@@ -23,7 +23,7 @@
     #bitwarden-desktop
     server-box
     tailscale
-    inputs.nix-packages.packages.${pkgs.system}.netbird
+    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird
     zerotierone
     cloudflared
     sunshine
