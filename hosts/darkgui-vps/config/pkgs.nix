@@ -21,7 +21,7 @@
     just
     cargo
     gcc
-    netbird
+    inputs.nix-packages.packages.${pkgs.system}.netbird
     openssl
     jq
 

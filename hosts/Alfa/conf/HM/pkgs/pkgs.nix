@@ -26,7 +26,7 @@
     goverlay
     mangohud
     protonplus
-    hydralauncher
+    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.hydralauncher
     #lsfg-vk
     #lsfg-vk-ui
 
