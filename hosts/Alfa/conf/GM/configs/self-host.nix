@@ -12,10 +12,12 @@
     flakePath = "/etc/nixos";
   };
 
-  services = {
-    netbird.enable = true;
-    netbird.ui.enable = true;
+  services.netbird = {
+    enable = true;
+    package = inputs.nix-packages.packages.${pkgs.system}.netbird;
+    ui.enable = true;
   };
+
 
   networking.nftables.enable = true;
   networking.firewall = {

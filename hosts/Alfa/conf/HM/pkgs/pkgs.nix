@@ -26,8 +26,8 @@
     goverlay
     mangohud
     protonplus
-    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird
     #lsfg-vk
+    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird
     #lsfg-vk-ui
 
     ## Desenvolvimento
