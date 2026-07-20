@@ -20,7 +20,7 @@
     home-manager.url = "github:nix-community/home-manager/";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
-    my-pkgs.url = "git+https://git.darkgui.com.br/DarkGui/nix-pkgs";
+    nix-packages.url = "github:darkguibrine/nix-packages";
     thou-pkgs.url = "github:thou-vow/nix-packages";
     jovian.url = "github:Jovian-Experiments/Jovian-NixOS";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";

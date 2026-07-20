@@ -1,4 +1,4 @@
-scheme: "monochrome"
+scheme: "stylix"
 author: "kdheepak/monochrome.nvim"
 base00: "101010"
 base01: "1f1f1f"

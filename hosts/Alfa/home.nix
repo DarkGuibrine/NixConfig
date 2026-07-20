@@ -14,7 +14,9 @@
     username = "gui";
     homeDirectory = "/home/gui";
     stateVersion = "25.11";
+    fileOverlapResolution = "override";
   };
+
 
   programs = {
     home-manager.enable = true;
@@ -49,11 +51,11 @@
   #  };
   #};
 
-  home.sessionVariables = {
-    QT_QPA_PLATFORMTHEME = "kde";
-  };
+  #home.sessionVariables = {
+  #  QT_QPA_PLATFORMTHEME = "kde";
+  #};
 
-  #xdg.configFile."gtk-3.0/settings.ini".force = true;
-  #xdg.configFile."gtk-4.0/settings.ini".force = true;
+  xdg.configFile."gtk-3.0/settings.ini".force = true;
+  xdg.configFile."gtk-4.0/settings.ini".force = true;
 
 }

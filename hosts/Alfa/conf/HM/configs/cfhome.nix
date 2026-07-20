@@ -21,6 +21,9 @@
     user.name = "DarkGui";
     credential.helper = "store";
   };
+  programs.kitty = {
+    enable = true;
+  };
 
   ## Pacotes extras
   fonts.fontconfig.enable = true;

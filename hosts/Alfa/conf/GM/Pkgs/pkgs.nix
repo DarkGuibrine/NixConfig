@@ -13,7 +13,7 @@
   environment.systemPackages = with pkgs; [
     ## Navegadores
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-    inputs.my-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.hellium
+    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.helium-browser
 
     ## Streaming / mídia
     shiru
@@ -23,7 +23,7 @@
     #bitwarden-desktop
     server-box
     tailscale
-    netbird
+    inputs.nix-packages.packages.${pkgs.system}.netbird
     zerotierone
     cloudflared
     sunshine
