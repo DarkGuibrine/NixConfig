@@ -14,7 +14,7 @@ in
     enable = lib.mkEnableOption "Mango";
     package = lib.mkOption {
       type = lib.types.package;
-      default = inputs.mangowm.packages.${pkgs.system}.mango;
+      default = inputs.mangowm.packages.${pkgs.stdenv.hostPlatform.system}.mango;
       description = "The Mango package to use.";
     };
   };

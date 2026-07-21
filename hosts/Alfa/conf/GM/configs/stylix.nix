@@ -17,6 +17,8 @@
     polarity = "dark";
     base16Scheme = ../../monochrome.yaml;
 
+    targets.gtk.enable = false;
+
     icons = {
       enable = true;
       package = pkgs.papirus-icon-theme;

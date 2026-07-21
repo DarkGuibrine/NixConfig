@@ -18,13 +18,14 @@
     #kernelPackages = pkgs.linuxPackages_cachyos;
     #kernelPackages = pkgs.linuxPackages_latest;
     kernelPackages =
-      inputs.nix-packages.inputs.chaotic-nyx.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_cachyos-lto.extend
+      inputs.kernel-thou.inputs.chaotic-nyx.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_cachyos-lto.extend
         (_: _: {
-          kernel = inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.linux_cachyos-lto-v3;
+          kernel = inputs.kernel-thou.packages.${pkgs.stdenv.hostPlatform.system}.linux_cachyos-lto-v3;
         });
     zfs = {
       extraPools = [ "zpool" ];
       package = pkgs.zfs_cachyos;
+      forceImportRoot = false;
     };
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;

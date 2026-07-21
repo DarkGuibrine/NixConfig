@@ -17,7 +17,8 @@
     jellyfin-desktop
 
     ## Jogos
-    inputs.thou-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.faugus-launcher
+    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.faugus-launcher
+    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.hydralauncher
     heroic
     prismlauncher
     ryubing
@@ -85,7 +86,7 @@
 
   home.file =
     let
-      protonPackages = with inputs.thou-pkgs.packages.${pkgs.stdenv.hostPlatform.system}; {
+      protonPackages = with inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}; {
         "DW-Proton" = dwproton.steamcompattool;
         "Proton-CachyOS-v3" = proton-cachyos-v3.steamcompattool;
       };
