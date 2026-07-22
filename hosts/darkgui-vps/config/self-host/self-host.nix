@@ -13,7 +13,11 @@
     flakePath = "/etc/nixos";
   };
 
-  services.netbird.enable = true;
+  services.netbird = {
+    enable = true;
+    package = inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird;
+    ui.enable = true;
+  };
 
   services.openssh = {
     enable = true;
