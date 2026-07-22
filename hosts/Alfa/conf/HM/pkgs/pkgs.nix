@@ -75,22 +75,22 @@
     #jq
   ];
 
-  imports = [
-    #./firefox.nix
-    inputs.nur.modules.homeManager.default
-  ];
+  #imports = [
+  #  #./firefox.nix
+  #  inputs.nur.modules.homeManager.default
+  #];
   programs.mpv.enable = true;
 
-  home.file =
-    let
-      protonPackages = with inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}; {
-        "DW-Proton" = dwproton.steamcompattool;
-        "Proton-CachyOS-v3" = proton-cachyos-v3.steamcompattool;
-      };
-    in
-    lib.mkMerge (
-      lib.mapAttrsToList (name: value: {
-        ".local/share/Steam/compatibilitytools.d/${name}".source = value;
-      }) protonPackages
-    );
+  #home.file =
+  #  let
+  #    protonPackages = with inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}; {
+  #      "DW-Proton" = dwproton.steamcompattool;
+  #      "Proton-CachyOS-v3" = proton-cachyos-v3.steamcompattool;
+  #    };
+  #  in
+  #  lib.mkMerge (
+  #    lib.mapAttrsToList (name: value: {
+  #      ".local/share/Steam/compatibilitytools.d/${name}".source = value;
+  #    }) protonPackages
+  #  );
 }

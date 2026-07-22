@@ -17,6 +17,10 @@
     polarity = "dark";
     base16Scheme = ../../monochrome.yaml;
 
+    targets = {
+      qt.platform = "qtct";
+    };
+
     icons = {
       enable = true;
       package = pkgs.kdePackages.breeze-icons;
