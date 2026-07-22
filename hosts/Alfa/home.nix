@@ -15,6 +15,7 @@
     homeDirectory = "/home/gui";
     stateVersion = "25.11";
     fileOverlapResolution = "override";
+    pointerCursor.enable = true;
   };
 
   programs = {
