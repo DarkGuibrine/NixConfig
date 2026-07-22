@@ -15,14 +15,13 @@
   };
 
   ## Configuraçao Git
-  programs.git.settings = {
+  programs.git = {
     enable = true;
-    user.email = "darkgui@protonmail.com";
-    user.name = "DarkGui";
-    credential.helper = "store";
-  };
-  programs.kitty = {
-    enable = true;
+    settings = {
+      user.email = "darkgui@protonmail.com";
+      user.name = "DarkGui";
+      credential.helper = "store";
+    };
   };
   ## Pacotes extras
   home.packages = with pkgs; [

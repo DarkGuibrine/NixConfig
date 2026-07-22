@@ -28,7 +28,6 @@
     mangohud
     protonplus
     #lsfg-vk
-    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird
     #lsfg-vk-ui
 
     ## Desenvolvimento
@@ -50,7 +49,6 @@
     btop-cuda
     tree
     wget
-    git
     unrar
     wlr-randr
 
@@ -74,7 +72,6 @@
     kdePackages.qt6ct
     libsForQt5.qt5ct
     #gnome-themes-extra
-    papirus-icon-theme
     #jq
   ];
 

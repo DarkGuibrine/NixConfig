@@ -19,8 +19,6 @@
     fish.enable = true;
   };
 
-  nixpkgs.config.allowUnfree = true;
-
   mods = {
     kitty.enable = true;
     mango.enable = false;

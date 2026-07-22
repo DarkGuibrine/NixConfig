@@ -70,19 +70,10 @@
 
   system.stateVersion = "25.11"; # versao do nix
 
-  networking = {
-    networkmanager.enable = true;
-    interfaces.enp9s0.wakeOnLan.enable = true;
-    firewall.allowedTCPPorts = [ ];
-    firewall.allowedUDPPorts = [
-    ];
-  };
   services = {
     displayManager.autoLogin.enable = true;
     displayManager.autoLogin.user = "gui";
   };
-
-  nixpkgs.config.allowUnfree = true;
 
   nix.settings.experimental-features = [
     "nix-command"
@@ -92,6 +83,7 @@
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
+    extraSpecialArgs = { inherit inputs; };
     users.gui = {
       imports = [
         ./home.nix

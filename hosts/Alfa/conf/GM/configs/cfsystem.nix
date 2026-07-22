@@ -71,7 +71,7 @@
   console.keyMap = "us";
 
   programs.fish.shellAliases = {
-    upd = "nh home switch -a -u && nh os switch -a";
+    upd = "nh os switch -a";
     gitupdate = "git add . && git commit && git push origin main";
   };
 

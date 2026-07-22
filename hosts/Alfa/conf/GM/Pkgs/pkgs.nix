@@ -31,7 +31,6 @@
 
     ## Remote desktop
     freerdp
-    kdePackages.krdp
 
     ## Containers
     docker-compose
@@ -66,7 +65,6 @@
     pciutils
 
     ## KDE / utilitários
-    kdePackages.partitionmanager
     kdePackages.ark
     loupe
     onlyoffice-desktopeditors
