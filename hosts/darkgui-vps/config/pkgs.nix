@@ -27,7 +27,6 @@
 
     ## Git
     gitFull
-    git
 
     ## Editor
     vim

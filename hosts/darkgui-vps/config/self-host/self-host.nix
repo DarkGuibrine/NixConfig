@@ -5,6 +5,7 @@
   pkgs,
   ...
 }:
+
 {
 
   mods = {
@@ -14,7 +15,6 @@
 
   services.netbird.enable = true;
 
-  # Enable the OpenSSH daemon.
   services.openssh = {
     enable = true;
     settings = {
@@ -40,13 +40,8 @@
     };
   };
 
-  services.tailscale = {
-    enable = true;
-    extraUpFlags = [
-      "--ssh"
-      "--accept-dns=true"
-      "--advertise-exit-node"
-    ];
-  };
+  services.tailscale.extraUpFlags = [
+    "--advertise-exit-node"
+  ];
 
 }
