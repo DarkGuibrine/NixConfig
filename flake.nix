@@ -49,6 +49,7 @@
             modules = [
               ./hosts/Alfa/configuration.nix
               ./mods/nixos/nixos.nix
+              home-manager.nixosModules.home-manager
             ];
           };
           # VPS
@@ -58,20 +59,6 @@
             modules = [
               ./hosts/darkgui-vps/configuration.nix
               ./mods/nixos/nixos.nix
-            ];
-          };
-        };
-        # Home Manager
-        homeConfigurations = {
-          "gui@Alfa" = home-manager.lib.homeManagerConfiguration {
-            pkgs = import nixpkgs {
-              system = "x86_64-linux";
-              config.allowUnfree = true;
-            };
-            extraSpecialArgs = { inherit inputs; };
-            modules = [
-              ./hosts/Alfa/home.nix
-              ./mods/home/home.nix
             ];
           };
         };

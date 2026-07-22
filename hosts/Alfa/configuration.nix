@@ -88,4 +88,15 @@
     "nix-command"
     "flakes"
   ];
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    users.gui = {
+      imports = [
+        ./home.nix
+        ../../mods/home/home.nix
+      ];
+    };
+  };
 }

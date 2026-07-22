@@ -11,15 +11,11 @@
   ];
 
   home = {
-    username = "gui";
-    homeDirectory = "/home/gui";
     stateVersion = "25.11";
     fileOverlapResolution = "override";
-    pointerCursor.enable = true;
   };
 
   programs = {
-    home-manager.enable = true;
     fish.enable = true;
   };
 
