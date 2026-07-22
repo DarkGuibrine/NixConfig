@@ -48,10 +48,6 @@
         name = "Noto Color Emoji";
       };
     };
-    homeManagerIntegration = {
-      autoImport = true;
-      followSystem = true;
-    };
   };
 
 }
