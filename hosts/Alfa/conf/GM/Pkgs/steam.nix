@@ -30,10 +30,6 @@
           mangohud
           kdePackages.breeze
         ];
-      extraCompatPackages = with inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}; [
-        dwproton
-        proton-cachyos-v3
-        ];
     };
     gamemode.enable = true;
   };

@@ -12,8 +12,11 @@
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware = {
     graphics.enable = true;
-    nvidia.open = false; # # Se sua placa for pascal pra cima troque isso para true
-    # nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+    nvidia = {
+      open = false;
+      modesetting.enable = true;
+      powerManagement.enable = true;
+    };
     nvidia.package = pkgs.linuxPackages_cachyos.nvidiaPackages.legacy_580;
   };
 

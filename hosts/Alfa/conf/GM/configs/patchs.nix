@@ -6,8 +6,6 @@
   ...
 }:
 {
-  imports = [ inputs.preload-ng.nixosModules.default ];
-
   ## Variaveis de ambiente contendo o aumento de cache para placas da nvidia
   environment.variables = {
     __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
@@ -41,7 +39,7 @@
       extraArgs = [
         "-g"
         "--avoid"
-        "'^(X|plasma.*|konsole|kwin|wayland|gnome.*)$'"
+        "'^(X|krunner|systemsettings|baloo.*|org_kde_powerdevil|plasma.*|konsole|kwin|wayland|gnome.*|plasmalogin)$'"
       ];
     };
 
@@ -72,22 +70,6 @@
       '';
     };
 
-    preload-ng = {
-      enable = true;
-      settings = {
-        cycle = 15;
-        memTotal = -5;
-        memFree = 70;
-        memCached = 10;
-        memBuffers = 50;
-        minSize = 1000000;
-        processes = 60;
-        sortStrategy = 0;
-        autoSave = 1800;
-        mapPrefix = "/nix/store/;/run/current-system/;!/";
-        exePrefix = "/nix/store/;/run/current-system/;!/";
-      };
-    };
   };
 
   systemd.services.set-min-free-mem = {

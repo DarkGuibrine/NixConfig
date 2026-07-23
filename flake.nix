@@ -15,7 +15,6 @@
     };
     disko.url = "github:nix-community/disko";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    preload-ng.url = "github:miguel-b-p/preload-ng";
     aagl.url = "github:ezKEa/aagl-gtk-on-nix";
     home-manager.url = "github:nix-community/home-manager/";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";

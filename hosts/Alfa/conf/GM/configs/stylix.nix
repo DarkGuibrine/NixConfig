@@ -18,7 +18,7 @@
     base16Scheme = ../../monochrome.yaml;
 
     targets = {
-      qt.platform = "qtct";
+
     };
 
     icons = {
