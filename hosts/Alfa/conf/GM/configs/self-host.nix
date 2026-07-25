@@ -16,6 +16,7 @@
     enable = true;
     package = inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird;
     ui.enable = true;
+    ui.package = inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird-ui ;
   };
 
 

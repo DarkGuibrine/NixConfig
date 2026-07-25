@@ -24,6 +24,7 @@
     server-box
     tailscale
     inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird
+    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.netbird-ui
     zerotierone
     cloudflared
     sunshine
