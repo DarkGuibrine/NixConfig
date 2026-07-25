@@ -17,7 +17,6 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     nix-packages.url = "github:darkguibrine/nix-packages";
-    kernel-thou.url = "github:thou-vow/linux-cachyos-lto-v3-nix";
     jovian.url = "github:Jovian-Experiments/Jovian-NixOS";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
     proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
