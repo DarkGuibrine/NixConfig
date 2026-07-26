@@ -17,8 +17,8 @@
     jellyfin-desktop
 
     ## Jogos
-    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.faugus-launcher
-    inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.hydralauncher
+    faugus-launcher
+    hydralauncher
     heroic
     prismlauncher
     ryubing
