@@ -7,18 +7,9 @@
 }:
 {
   imports = [
-    inputs.jovian.nixosModules.default
   ];
-
-  #jovian.steam = {
-  #  enable = false;
-  #  autoStart = false;
-  #  user = "gui";
-  #  desktopSession = "mango";
-  #};
-  programs.gamescope.enable = lib.mkForce false;
-
   ## configuraçao da steam
+
   programs = {
     steam = {
       enable = true;
@@ -27,7 +18,7 @@
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
       extraPackages = with pkgs; [
-          mangohud
+          mangohud_git
           kdePackages.breeze
         ];
     };

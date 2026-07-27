@@ -23,6 +23,7 @@
       NVreg_DynamicPowerManagement=0x02 '';
     kernel.sysctl = {
       "kernel.split_lock_mitigate" = 0;
+      "kernel.unprivileged_userns_clone" = 1;
       "kernel.nmi_watchdog" = 0;
       "net.core.netdev_max_backlog" = 4096;
       "fs.file-max" = 2097152;

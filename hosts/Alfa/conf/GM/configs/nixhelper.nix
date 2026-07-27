@@ -71,6 +71,13 @@
     );
   };
 
+  security.wrappers."bwrap" = {
+    source = "${pkgs.bubblewrap}/bin/bwrap";
+    capabilities = "cap_sys_admin+ep";
+    owner = "root";
+    group = "root";
+  };
+
   services.printing.enable = false;
   services = {
     flatpak = {

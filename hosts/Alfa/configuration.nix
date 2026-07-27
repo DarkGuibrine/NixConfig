@@ -75,6 +75,12 @@
     "flakes"
   ];
 
+  system.userActivationScripts.removeHmBackup = {
+    text = ''
+      rm -f /home/gui/.gtkrc-2.0.bak
+    '';
+  };
+
   home-manager = {
     backupFileExtension = "bak";
     useGlobalPkgs = true;

@@ -9,7 +9,7 @@
   ## pacotes home-manager
   home.packages = with pkgs; [
     ## Comunicação / social
-    telegram-desktop
+    telegram-desktop_git
     pear-desktop
     teams-for-linux
     #(discord.override { withEquicord = true; })
@@ -25,7 +25,7 @@
     xclicker
     mangojuice
     goverlay
-    mangohud
+    mangohud_git
     protonplus
     #lsfg-vk
     #lsfg-vk-ui

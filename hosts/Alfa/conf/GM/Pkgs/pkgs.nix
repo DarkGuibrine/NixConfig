@@ -32,7 +32,7 @@
 
     ## Containers
     docker-compose
-    distrobox
+    distrobox_git
     distroshelf
 
     ## Desenvolvimento
@@ -53,6 +53,7 @@
     winboat
 
     ## Sistema
+    bubblewrap
     efibootmgr
     ethtool
     dmidecode
@@ -74,7 +75,7 @@
     #libsForQt5.qt5ct
 
     ## RGB
-    openrgb
+    openrgb_git
     qemu
   ];
   programs.gpu-screen-recorder.enable = true;
