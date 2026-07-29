@@ -19,7 +19,7 @@
 
     greeter = {
       enable = true; # Enables the singularity greeter (default = false)
-      background = ./wallpaper.jpg; # You can also customize greetd by replacing the default background image (default = stock wallpaper)
+     # background = ./wallpaper.jpg; # You can also customize greetd by replacing the default background image (default = stock wallpaper)
     };
   };
 
@@ -28,8 +28,8 @@
 
   ];
 
+
   imports = [
     inputs.singularity-desktop.nixosModules.default
   ];
-
 }

@@ -22,6 +22,7 @@
     #noctalia.url = "github:noctalia-dev/noctalia/cachix";
     #niri.url = "github:sodiboo/niri-flake";
     #mangowm.url = "github:mangowm/mango";
+    #singularity-desktop.url = "github:mateoalfaro/singularity-flake";
   };
   outputs =
     inputs@{
