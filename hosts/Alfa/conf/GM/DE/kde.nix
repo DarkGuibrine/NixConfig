@@ -24,6 +24,13 @@
     kdePackages.accounts-qt
     kdePackages.kweathercore
     kdePackages.plasma-browser-integration
+    ## Dolphin
+    kdePackages.kio
+    kdePackages.kio-fuse
+    kdePackages.kio-admin
+    kdePackages.kio-extras
+    kdePackages.kio-gdrive
+    kdePackages.audiocd-kio
   ];
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
