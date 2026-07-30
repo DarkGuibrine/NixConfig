@@ -31,6 +31,8 @@
     kdePackages.kio-extras
     kdePackages.kio-gdrive
     kdePackages.audiocd-kio
+    kdePackages.kaccounts-providers
+    kdePackages.kaccounts-integration
   ];
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
