@@ -24,7 +24,7 @@
     kdePackages.accounts-qt
     kdePackages.kweathercore
     kdePackages.plasma-browser-integration
-    ## Dolphin
+    ## Dolphin & KIO
     kdePackages.kio
     kdePackages.kio-fuse
     kdePackages.kio-admin
@@ -33,6 +33,9 @@
     kdePackages.audiocd-kio
     kdePackages.kaccounts-providers
     kdePackages.kaccounts-integration
+    kdePackages.signond
+    kdePackages.signon-kwallet-extension
+    kdePackages.signon-plugin-oauth2
   ];
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
