@@ -35,8 +35,11 @@
     kdePackages.kaccounts-integration
     kdePackages.signond
     kdePackages.signon-kwallet-extension
-    kdePackages.signon-plugin-oauth2
+    kdePackages.qtwebengine
   ];
+
+  services.accounts-daemon.enable = true;
+  security.pam.services.kwallet.enable = true;
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     # konsole
