@@ -47,14 +47,14 @@
 
       ## cache
       substituters = [
-        "https://cache.garnix.io"
+        #"https://cache.garnix.io"
         "https://niri.cachix.org/" # niri
         "https://noctalia.cachix.org" # noctalia
         #"https://darkguibrine.cachix.org" # meu cache
         "https://cache.saumon.network/proxmox-nixos" # proxmox-nixos
       ];
       trusted-public-keys = [
-        "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
+        #"cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
         "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=" # niri
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" # noctalia
         #"darkguibrine.cachix.org-1:f3ki2lXiMxyHE83/9bn63nAky0+TF4fu/v3phqIqFMg=" # meu cache

@@ -1,18 +1,21 @@
 { pkgs, inputs, ... }:
 {
-  environment.systemPackages = with pkgs; [
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
+
+  programs.noctalia = {
+    enable = true;
+    recommendedServices.enable = true;
+  };
+
 
   services.greetd = {
     enable = true;
     settings = {
       initial_session = {
-        command = "mango";
+        command = "niri";
         user = "gui"; # auto-login on first start, no password required
       };
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --cmd mango";
+        command = "${pkgs.tuigreet}/bin/tuigreet --cmd niri";
         user = "greeter";
       };
     };
@@ -31,6 +34,7 @@
   };
 
   imports = [
+
   ];
 
 }
