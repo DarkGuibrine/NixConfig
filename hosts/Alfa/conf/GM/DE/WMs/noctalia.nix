@@ -7,20 +7,6 @@
   };
 
 
-  services.greetd = {
-    enable = true;
-    settings = {
-      initial_session = {
-        command = "niri";
-        user = "gui"; # auto-login on first start, no password required
-      };
-      default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --cmd niri";
-        user = "greeter";
-      };
-    };
-  };
-
   nix.settings = {
     extra-substituters = [ "https://noctalia.cachix.org" ];
     extra-trusted-public-keys = [

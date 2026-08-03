@@ -23,9 +23,9 @@
 
     icons = {
       enable = true;
-      package = pkgs.kdePackages.breeze-icons;
-      dark = "Breeze";
-      light = "Breeze";
+      package = pkgs.papirus-icon-theme;
+      dark = "Papirus-Dark";
+      light = "Papirus-Light";
     };
 
     cursor = {

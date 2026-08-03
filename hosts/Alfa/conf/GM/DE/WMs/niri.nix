@@ -31,29 +31,24 @@
   ];
 
   xdg.portal = {
-    enable = true;
-    config = {
-      niri."org.freedesktop.impl.portal.FileChooser" = "gtk";
-      niri.default = "gnome";
-      common.default = "gnome";
-      obs.default = "gnome";
-    };
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-gnome
-      xdg-desktop-portal-gtk
+  enable = true;
+  extraPortals = [
+  pkgs.xdg-desktop-portal-gnome
+  pkgs.xdg-desktop-portal-gtk
+  pkgs.xdg-desktop-portal-wlr
     ];
+    config.common.default = "*";
   };
 
-  #xdg.portal = {
-  #enable = true;
-  #extraPortals = [
-  #pkgs.xdg-desktop-portal-gnome
-  #pkgs.xdg-desktop-portal-gtk
-  #pkgs.xdg-desktop-portal-wlr
-  #  ];
-  #  config.common.default = "*";
-  #};
-  #
-  #
+  services.greetd = {
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${config.programs.niri.package}/bin/niri-session";
+        user = "gui";
+      };
+    };
+  };
+
 
 }
