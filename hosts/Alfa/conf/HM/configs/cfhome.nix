@@ -20,7 +20,7 @@
     settings = {
       user.email = "darkgui@protonmail.com";
       user.name = "DarkGui";
-      credential.helper = "store";
+      credential.helper = "libsecret";
     };
   };
   ## Pacotes extras
@@ -34,8 +34,5 @@
     fishPlugins.grc
     grc
   ];
-
-
-
 
 }

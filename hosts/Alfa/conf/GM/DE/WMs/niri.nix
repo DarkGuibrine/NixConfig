@@ -19,7 +19,6 @@
     package = pkgs.niri-unstable;
   };
 
-
   services.dbus.enable = true;
   security.polkit.enable = true;
   systemd.user.services.niri-flake-polkit.enable = false;
@@ -31,11 +30,11 @@
   ];
 
   xdg.portal = {
-  enable = true;
-  extraPortals = [
-  pkgs.xdg-desktop-portal-gnome
-  pkgs.xdg-desktop-portal-gtk
-  pkgs.xdg-desktop-portal-wlr
+    enable = true;
+    extraPortals = [
+      pkgs.xdg-desktop-portal-gnome
+      pkgs.xdg-desktop-portal-gtk
+      pkgs.xdg-desktop-portal-wlr
     ];
     config.common.default = "*";
   };
@@ -49,6 +48,5 @@
       };
     };
   };
-
 
 }

@@ -35,7 +35,6 @@
     settings = {
       cores = 0;
       max-jobs = "auto";
-      auto-optimise-store = true;
       extra-sandbox-paths = [ "/var/cache/ccache" ];
 
       ## Ativaçao flakes
@@ -47,6 +46,7 @@
 
       ## cache
       substituters = [
+        "https://cache.nixos.org/"
         #"https://cache.garnix.io"
         "https://niri.cachix.org/" # niri
         "https://noctalia.cachix.org" # noctalia
@@ -64,6 +64,12 @@
 
     ## Lix
     package = pkgs.lixPackageSets.latest.lix;
+
+    ## Otimização do store fora do horário de build (evita lock contention)
+    optimise = {
+      automatic = true;
+      dates = [ "03:45" ];
+    };
 
     nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
     registry = lib.mapAttrs (_: value: { flake = value; }) (

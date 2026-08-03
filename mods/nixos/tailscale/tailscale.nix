@@ -12,7 +12,7 @@
     services.tailscale = {
       enable = true;
       extraUpFlags = [
-         "--exit-node-allow-lan-access=true"
+        "--exit-node-allow-lan-access=true"
         "--ssh"
         "--accept-dns=true"
       ];

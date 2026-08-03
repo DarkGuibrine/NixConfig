@@ -16,9 +16,16 @@
     prefer-no-csd = true;
     layout = {
       gaps = 2;
-      border = { width = 1; };
-      focus-ring = { enable = true; width = 1; };
-      default-column-width = { proportion = 0.5; };
+      border = {
+        width = 1;
+      };
+      focus-ring = {
+        enable = true;
+        width = 1;
+      };
+      default-column-width = {
+        proportion = 0.5;
+      };
       always-center-single-column = true;
     };
     binds = {
@@ -51,8 +58,10 @@
 
       # Gravação de tela (plugin screen_recorder)
       "Alt+F9".action.spawn-sh = "noctalia msg plugin noctalia/screen_recorder:service all toggle";
-      "Alt+Ctrl+R".action.spawn-sh = "noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
-      "Alt+Ctrl+Shift+R".action.spawn-sh = "noctalia msg plugin noctalia/screen_recorder:service all replay-save";
+      "Alt+Ctrl+R".action.spawn-sh =
+        "noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
+      "Alt+Ctrl+Shift+R".action.spawn-sh =
+        "noctalia msg plugin noctalia/screen_recorder:service all replay-save";
 
       # Notificações & tema
       "Alt+N".action.spawn-sh = "noctalia msg notification-dnd-toggle";
@@ -64,12 +73,12 @@
       "Alt+P".action.spawn-sh = "noctalia msg power-cycle";
 
       # Janelas
-      "Alt+Q".action.close-window = {};
-      "Alt+F".action.maximize-column = {};
-      "Alt+V".action.toggle-window-floating = {};
-      "Alt+Shift+Space".action.switch-focus-between-floating-and-tiling = {};
-      "Alt+C".action.center-column = {};
-      "Alt+W".action.toggle-column-tabbed-display = {};
+      "Alt+Q".action.close-window = { };
+      "Alt+F".action.maximize-column = { };
+      "Alt+V".action.toggle-window-floating = { };
+      "Alt+Shift+Space".action.switch-focus-between-floating-and-tiling = { };
+      "Alt+C".action.center-column = { };
+      "Alt+W".action.toggle-column-tabbed-display = { };
       "Alt+Shift+W".action.set-column-display = "normal";
 
       # Redimensionar coluna (metade / cheia / proporções)
@@ -77,33 +86,33 @@
       "Alt+Plus".action.set-column-width = "100%";
       "Alt+BracketRight".action.set-column-width = "75%";
       "Alt+BracketLeft".action.set-column-width = "25%";
-      "Alt+Shift+R".action.switch-preset-column-width = {};
+      "Alt+Shift+R".action.switch-preset-column-width = { };
 
       # Niri
-      "Alt+Shift+Q".action.quit = {};
+      "Alt+Shift+Q".action.quit = { };
       "Alt+Shift+E".action.spawn-sh = "niri msg action load-config-file";
 
       # Foco
-      "Alt+Left".action.focus-column-left = {};
-      "Alt+Right".action.focus-column-right = {};
-      "Alt+Up".action.focus-window-up = {};
-      "Alt+Down".action.focus-window-down = {};
-      "Alt+H".action.focus-column-left = {};
-      "Alt+L".action.focus-column-right = {};
-      "Alt+K".action.focus-window-up = {};
-      "Alt+J".action.focus-window-down = {};
-      "Alt+Home".action.focus-column-first = {};
-      "Alt+End".action.focus-column-last = {};
+      "Alt+Left".action.focus-column-left = { };
+      "Alt+Right".action.focus-column-right = { };
+      "Alt+Up".action.focus-window-up = { };
+      "Alt+Down".action.focus-window-down = { };
+      "Alt+H".action.focus-column-left = { };
+      "Alt+L".action.focus-column-right = { };
+      "Alt+K".action.focus-window-up = { };
+      "Alt+J".action.focus-window-down = { };
+      "Alt+Home".action.focus-column-first = { };
+      "Alt+End".action.focus-column-last = { };
 
       # Mover
-      "Alt+Shift+Left".action.move-column-left = {};
-      "Alt+Shift+Right".action.move-column-right = {};
-      "Alt+Shift+Up".action.move-window-up = {};
-      "Alt+Shift+Down".action.move-window-down = {};
-      "Alt+Shift+H".action.move-column-left = {};
-      "Alt+Shift+L".action.move-column-right = {};
-      "Alt+Shift+K".action.move-window-up = {};
-      "Alt+Shift+J".action.move-window-down = {};
+      "Alt+Shift+Left".action.move-column-left = { };
+      "Alt+Shift+Right".action.move-column-right = { };
+      "Alt+Shift+Up".action.move-window-up = { };
+      "Alt+Shift+Down".action.move-window-down = { };
+      "Alt+Shift+H".action.move-column-left = { };
+      "Alt+Shift+L".action.move-column-right = { };
+      "Alt+Shift+K".action.move-window-up = { };
+      "Alt+Shift+J".action.move-window-down = { };
 
       # Workspaces
       "Alt+1".action.focus-workspace = 1;
@@ -124,16 +133,16 @@
       "Alt+Shift+7".action.move-column-to-workspace = 7;
       "Alt+Shift+8".action.move-column-to-workspace = 8;
       "Alt+Shift+9".action.move-column-to-workspace = 9;
-      "Alt+U".action.focus-workspace-down = {};
-      "Alt+I".action.focus-workspace-up = {};
-      "Alt+Page_Down".action.focus-workspace-down = {};
-      "Alt+Page_Up".action.focus-workspace-up = {};
-      "Alt+Ctrl+U".action.move-column-to-workspace-down = {};
-      "Alt+Ctrl+I".action.move-column-to-workspace-up = {};
+      "Alt+U".action.focus-workspace-down = { };
+      "Alt+I".action.focus-workspace-up = { };
+      "Alt+Page_Down".action.focus-workspace-down = { };
+      "Alt+Page_Up".action.focus-workspace-up = { };
+      "Alt+Ctrl+U".action.move-column-to-workspace-down = { };
+      "Alt+Ctrl+I".action.move-column-to-workspace-up = { };
 
       # Ajuda / overview
-      "Alt+Shift+Slash".action.show-hotkey-overlay = {};
-      "Alt+R".action.toggle-overview = {};
+      "Alt+Shift+Slash".action.show-hotkey-overlay = { };
+      "Alt+R".action.toggle-overview = { };
     };
     spawn-at-startup = [
       { command = [ "noctalia" ]; }
@@ -151,16 +160,24 @@
       {
         matches = [ { app-id = "^dev\\.noctalia\\.Noctalia$"; } ];
         open-floating = true;
-        default-column-width = { fixed = 1080; };
-        default-window-height = { fixed = 920; };
+        default-column-width = {
+          fixed = 1080;
+        };
+        default-window-height = {
+          fixed = 920;
+        };
       }
       {
         matches = [ { app-id = "^(app\\.zen|zen)"; } ];
-        default-column-width = { proportion = 0.5; };
+        default-column-width = {
+          proportion = 0.5;
+        };
       }
       {
         matches = [ { app-id = "^(org\\.equibop|equibop)"; } ];
-        default-column-width = { proportion = 0.5; };
+        default-column-width = {
+          proportion = 0.5;
+        };
       }
     ];
     layer-rules = [
@@ -176,7 +193,11 @@
       # Ajuste o nome do conector conforme `niri msg outputs`.
       # A refresh rate precisa bater exatamente com a reportada.
       "DP-1" = {
-        mode = { width = 1920; height = 1080; refresh = 143.981; };
+        mode = {
+          width = 1920;
+          height = 1080;
+          refresh = 143.981;
+        };
         scale = 1.0;
         focus-at-startup = true;
         variable-refresh-rate = "on-demand";

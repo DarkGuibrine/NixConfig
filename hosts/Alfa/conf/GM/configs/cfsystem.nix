@@ -32,8 +32,18 @@
     pulse.enable = true;
     wireplumber.extraConfig."51-echo-pop-fix" = {
       "monitor.bluez.properties" = {
-        "bluez5.codecs" = [ "sbc" "sbc_xq" "aac" "aptx" "aptx_hd" ];
-        "bluez5.roles" = [ "a2dp_source" "hsp_hs" "hfp_hf" ];
+        "bluez5.codecs" = [
+          "sbc"
+          "sbc_xq"
+          "aac"
+          "aptx"
+          "aptx_hd"
+        ];
+        "bluez5.roles" = [
+          "a2dp_source"
+          "hsp_hs"
+          "hfp_hf"
+        ];
       };
       "monitor.bluez.rules" = [
         {

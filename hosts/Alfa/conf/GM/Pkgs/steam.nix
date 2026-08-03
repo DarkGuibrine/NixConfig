@@ -18,9 +18,9 @@
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
       extraPackages = with pkgs; [
-          mangohud_git
-          kdePackages.breeze
-        ];
+        mangohud_git
+        kdePackages.breeze
+      ];
     };
     gamemode.enable = true;
   };

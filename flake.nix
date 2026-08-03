@@ -1,10 +1,8 @@
 {
-  description = "A very basic flake";
+  description = "NixConfig - Desktop Alfa + VPS darkgui-vps";
   inputs = {
     # Repositorios importantes/em uso
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable/";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-master.url = "github:nixos/nixpkgs";
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     stylix.url = "github:nix-community/stylix";
     disko.url = "github:nix-community/disko";
@@ -13,10 +11,10 @@
     home-manager.url = "github:nix-community/home-manager/";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
-    jovian.url = "github:Jovian-Experiments/Jovian-NixOS";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
     proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
     nur.url = "github:nix-community/NUR";
+    treefmt-nix.url = "github:numtide/treefmt-nix";
 
     # Repositorios de intefaces / desativo quando nao estao sendo utilizadas
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
@@ -27,42 +25,45 @@
   outputs =
     inputs@{
       flake-parts,
-      nixpkgs,
-      home-manager,
       ...
     }:
     flake-parts.lib.mkFlake { inherit inputs; } {
-      flake = {
-        nixosConfigurations = {
-          # PC
-          "Alfa" = nixpkgs.lib.nixosSystem {
-            system = "x86_64-linux";
-            specialArgs = { inherit inputs; };
-            modules = [
-              ./hosts/Alfa/configuration.nix
-              ./mods/nixos/nixos.nix
-              home-manager.nixosModules.home-manager
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+
+      imports = [
+        ./flakeModules/nixos.nix
+        ./hosts/Alfa/flake-module.nix
+        ./hosts/darkgui-vps/flake-module.nix
+        inputs.treefmt-nix.flakeModule
+      ];
+
+      perSystem =
+        {
+          pkgs,
+          config,
+          ...
+        }:
+        {
+          treefmt = {
+            projectRootFile = "flake.nix";
+            programs.nixfmt.enable = true;
+            settings.formatter.nixfmt.excludes = [
+              # Auto-gerado pelo nixos-generate-config, não deve ser formatado
+              "**/hardware-configuration.nix"
             ];
           };
-          # VPS
-          "darkgui-vps" = nixpkgs.lib.nixosSystem {
-            system = "aarch64-linux";
-            specialArgs = { inherit inputs; };
-            modules = [
-              ./hosts/darkgui-vps/configuration.nix
-              ./mods/nixos/nixos.nix
+          devShells.default = pkgs.mkShell {
+            packages = with pkgs; [
+              nh
+              git-crypt
+              nil
+              nixfmt
+              config.treefmt.build.wrapper
             ];
           };
         };
-        systems = [
-          "x86_64-linux"
-          "aarch64-linux"
-        ];
-        perSystem =
-          { config, pkgs, ... }:
-          {
-
-          };
-      };
     };
 }

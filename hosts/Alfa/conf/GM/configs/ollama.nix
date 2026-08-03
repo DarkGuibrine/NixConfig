@@ -1,4 +1,4 @@
-ws{
+{
   config,
   lib,
   pkgs,

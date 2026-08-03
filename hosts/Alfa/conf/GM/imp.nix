@@ -1,6 +1,13 @@
-{ config, lib, inputs, pkgs, ... }: {
+{
+  config,
+  lib,
+  inputs,
+  pkgs,
+  ...
+}:
+{
 
-   imports = [
+  imports = [
     ./configs/imp.nix
     ./DE/impde.nix
     ./Pkgs/imp_pkgs.nix
