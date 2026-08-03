@@ -15,7 +15,7 @@
     enable = true;
     autoEnable = true;
     polarity = "dark";
-    base16Scheme = ../../monochrome.yaml;
+    base16Scheme = ../../tokyo-night.yaml;
 
     targets = {
 
