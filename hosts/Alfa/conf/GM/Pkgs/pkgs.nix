@@ -77,6 +77,7 @@
     ## RGB
     openrgb_git
     qemu
+    gpu-screen-recorder
   ];
   programs.gpu-screen-recorder.enable = true;
 
