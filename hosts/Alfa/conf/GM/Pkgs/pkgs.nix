@@ -8,7 +8,7 @@
 {
 
   ## Permitir pacotes não-livres
-  nixpkgs.config.allowUnfree = true;
+  # (allowUnfree está definido no nixhelper.nix)
 
   environment.systemPackages = with pkgs; [
     ## Navegadores
@@ -90,10 +90,11 @@
   programs.sleepy-launcher.enable = true;
   programs.anime-game-launcher.enable = true;
 
-  nixpkgs.config.permittedInsecurePackages = [
-    "electron-38.8.4"
-    "electron-39.8.10"
-    "electron-40.10.5"
-  ];
+  nixpkgs.config = {
+    allowUnfree = true;
+    # Aceita qualquer electron marcado como inseguro: evita quebrar em updates
+    # do nixpkgs (versões fixas no permittedInsecurePackages quebravam).
+    allowInsecurePredicate = pkg: lib.hasPrefix "electron" (pkg.pname or pkg.name or "");
+  };
 
 }

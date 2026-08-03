@@ -11,11 +11,15 @@
 
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware = {
-    graphics.enable = true;
+    graphics = {
+      enable = true;
+      enable32Bit = true; # Obrigatório para jogos 32-bit (Steam/Wine)
+    };
     nvidia = {
       open = false;
       modesetting.enable = true;
       powerManagement.enable = true;
+      nvidiaSettings = true;
     };
     nvidia.package = pkgs.linuxPackages_cachyos.nvidiaPackages.legacy_580;
   };

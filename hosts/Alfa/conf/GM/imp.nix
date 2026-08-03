@@ -5,8 +5,8 @@
   pkgs,
   ...
 }:
-{
 
+{
   imports = [
     ./configs/imp.nix
     ./DE/impde.nix

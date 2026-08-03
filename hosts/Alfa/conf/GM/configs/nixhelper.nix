@@ -84,7 +84,6 @@
     group = "root";
   };
 
-  services.printing.enable = false;
   services = {
     flatpak = {
       enable = true;
