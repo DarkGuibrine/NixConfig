@@ -9,7 +9,8 @@
 
   imports = [
     ./configs/cfhome.nix
-    ./configs/niri.nix
+    ./DE/noctalia.nix
+    ./DE/niri.nix
     ./pkgs/pkgs.nix
   ];
 }

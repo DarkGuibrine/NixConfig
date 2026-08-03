@@ -156,6 +156,7 @@
           bottom-left = 1.0;
         };
         clip-to-geometry = true;
+        opacity = 0.92;
       }
       {
         matches = [ { app-id = "^dev\\.noctalia\\.Noctalia$"; } ];
@@ -184,6 +185,10 @@
       {
         matches = [ { namespace = "^noctalia-backdrop"; } ];
         place-within-backdrop = true;
+      }
+      {
+        matches = [ { namespace = "^noctalia"; } ];
+        opacity = 0.9;
       }
     ];
     debug = {
