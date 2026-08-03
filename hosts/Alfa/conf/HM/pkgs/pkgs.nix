@@ -76,7 +76,6 @@
   ];
 
   #imports = [
-  #  #./firefox.nix
   #  inputs.nur.modules.homeManager.default
   #];
   programs.mpv.enable = true;

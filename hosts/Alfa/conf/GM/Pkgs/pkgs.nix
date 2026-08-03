@@ -91,7 +91,6 @@
   programs.anime-game-launcher.enable = true;
 
   nixpkgs.config = {
-    allowUnfree = true;
     # Aceita qualquer electron marcado como inseguro: evita quebrar em updates
     # do nixpkgs (versões fixas no permittedInsecurePackages quebravam).
     allowInsecurePredicate = pkg: lib.hasPrefix "electron" (pkg.pname or pkg.name or "");

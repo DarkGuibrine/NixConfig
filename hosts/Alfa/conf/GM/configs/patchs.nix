@@ -31,19 +31,7 @@
   };
 
   services = {
-
-    earlyoom = {
-      enable = true;
-      freeSwapThreshold = 10;
-      freeMemThreshold = 10;
-      extraArgs = [
-        "-g"
-        "--avoid"
-        "'^(X|krunner|systemsettings|baloo.*|org_kde_powerdevil|plasma.*|konsole|kwin|wayland|gnome.*|plasmalogin)$'"
-      ];
-    };
-
-    ## Otimizaçao do Udev para placas de Video da Nvidia
+    ## Systemd OOMDaemon nativo (no lugar do earlyoom)
     udev = {
       enable = true;
       extraRules = ''
@@ -70,6 +58,13 @@
       '';
     };
 
+  };
+
+  ## Systemd OOMDaemon nativo (no lugar do earlyoom)
+  systemd.oomd = {
+    enable = true;
+    enableRootSlice = true;
+    enableUserSlices = true;
   };
 
   systemd.services.set-min-free-mem = {

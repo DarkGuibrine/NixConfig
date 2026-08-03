@@ -1,6 +1,8 @@
 { lib, ... }:
 {
   imports = [
+    ./fish.nix
+    ./nix.nix
     ./tailscale/tailscale.nix
   ];
 

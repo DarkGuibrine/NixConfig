@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   inputs,
   ...
 }:
@@ -76,15 +75,8 @@ in
   ];
 
   ## Config do fish
-  programs.fish.enable = true;
-  programs.bash = {
-    interactiveShellInit = ''
-      if [[ $(${pkgs.procps}/bin/ps --no-header --pid=$PPID --format=comm) != "fish" && -z ''${BASH_EXECUTION_STRING} ]]
-         then
-           shopt -q login_shell && LOGIN_OPTION='--login' || LOGIN_OPTION=""
-           exec ${pkgs.fish}/bin/fish $LOGIN_OPTION
-         fi '';
-  };
+  ## Fish como shell de login via módulo compartilhado
+  mods.fish.enable = true;
 
   programs.starship = {
     enable = true;
@@ -92,7 +84,7 @@ in
   };
 
   services.getty.autologinUser = null;
-  nixpkgs.config.allowUnfree = true;
+  ## allowUnfree vem do mods.nix (nix-helper.nix)
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"

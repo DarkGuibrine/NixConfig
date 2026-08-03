@@ -33,8 +33,6 @@
   services = {
     xserver.enable = false; # Ativar sistema gráfico X11
     printing.enable = false;
-    displayManager.autoLogin.enable = true;
-    displayManager.autoLogin.user = "gui";
   };
 
   ## Definição do usuário normal
@@ -70,14 +68,7 @@
     "flakes"
   ];
 
-  system.userActivationScripts.removeHmBackup = {
-    text = ''
-      rm -f /home/gui/.gtkrc-2.0.bak
-    '';
-  };
-
   home-manager = {
-    backupFileExtension = "bak";
     useGlobalPkgs = true;
     useUserPackages = true;
     extraSpecialArgs = { inherit inputs; };
