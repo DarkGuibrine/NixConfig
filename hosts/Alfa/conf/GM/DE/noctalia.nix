@@ -18,6 +18,9 @@
     upower.enable = true;
   };
 
+  services.udev.packages = [ pkgs.ddcutil ];
+  environment.systemPackages = [ pkgs.ddcutil ];
+
   imports = [
 
   ];

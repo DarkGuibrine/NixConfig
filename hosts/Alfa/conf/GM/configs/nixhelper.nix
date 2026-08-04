@@ -40,12 +40,10 @@
       substituters = [
         "https://cache.nixos.org/"
         "https://niri.cachix.org/"
-        "https://noctalia.cachix.org"
         "https://cache.saumon.network/proxmox-nixos"
       ];
       trusted-public-keys = [
         "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
-        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
         "proxmox-nixos:D9RYSWpQQC/msZUWphOY2I5RLH5Dd6yQcaHIuug7dWM="
       ];
     };

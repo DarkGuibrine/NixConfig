@@ -26,6 +26,8 @@
     };
     layout = {
       gaps = 2;
+      center-focused-column = "on-overflow";
+      background-color = "#${config.lib.stylix.colors.base00}";
       border = {
         width = 1;
       };
@@ -35,10 +37,28 @@
         active.color = "#${config.lib.stylix.colors.base0D}";
         inactive.color = "#${config.lib.stylix.colors.base02}";
       };
+      preset-column-widths = [
+        { proportion = 0.33333; }
+        { proportion = 0.5; }
+        { proportion = 0.66667; }
+        { fixed = 1280; }
+      ];
       default-column-width = {
         proportion = 0.5;
       };
       always-center-single-column = true;
+      insert-hint.display.color = "#${config.lib.stylix.colors.base0D}80";
+      tab-indicator = {
+        hide-when-single-tab = true;
+        place-within-column = true;
+      };
+      shadow = {
+        softness = 30;
+        spread = 5;
+        offset.x = 0;
+        offset.y = 5;
+        color = "#00000070";
+      };
     };
     input = {
       mouse = {
@@ -121,10 +141,6 @@
       "Mod+Right".action.focus-column-right = { };
       "Mod+Up".action.focus-window-up = { };
       "Mod+Down".action.focus-window-down = { };
-      "Mod+H".action.focus-column-left = { };
-      "Mod+L".action.focus-column-right = { };
-      "Mod+K".action.focus-window-up = { };
-      "Mod+J".action.focus-window-down = { };
       "Mod+Home".action.focus-column-first = { };
       "Mod+End".action.focus-column-last = { };
 
@@ -133,10 +149,6 @@
       "Mod+Shift+Right".action.move-column-right = { };
       "Mod+Shift+Up".action.move-window-up = { };
       "Mod+Shift+Down".action.move-window-down = { };
-      "Mod+Shift+H".action.move-column-left = { };
-      "Mod+Shift+L".action.move-column-right = { };
-      "Mod+Shift+K".action.move-window-up = { };
-      "Mod+Shift+J".action.move-window-down = { };
 
       # Workspaces
       "Mod+1".action.focus-workspace = 1;
@@ -157,15 +169,10 @@
       "Mod+Shift+7".action.move-column-to-workspace = 7;
       "Mod+Shift+8".action.move-column-to-workspace = 8;
       "Mod+Shift+9".action.move-column-to-workspace = 9;
-      "Mod+U".action.focus-workspace-down = { };
-      "Mod+I".action.focus-workspace-up = { };
       "Mod+Page_Down".action.focus-workspace-down = { };
       "Mod+Page_Up".action.focus-workspace-up = { };
-      "Mod+Ctrl+U".action.move-column-to-workspace-down = { };
-      "Mod+Ctrl+I".action.move-column-to-workspace-up = { };
-
-      "Mod+Ctrl+U".action.move-column-to-workspace-down = { };
-      "Mod+Ctrl+I".action.move-column-to-workspace-up = { };
+      "Mod+Ctrl+Down".action.move-column-to-workspace-down = { };
+      "Mod+Ctrl+Up".action.move-column-to-workspace-up = { };
 
       # Ajuda / overview / screenshot
       "Mod+Shift+Slash".action.show-hotkey-overlay = { };
@@ -241,6 +248,8 @@
     ];
     debug = {
       "honor-xdg-activation-with-invalid-serial" = [ ];
+      "deactivate-unfocused-windows" = [ ];
+      "enable-overlay-planes" = [ ];
     };
     outputs = {
       # Ajuste o nome do conector conforme `niri msg outputs`.

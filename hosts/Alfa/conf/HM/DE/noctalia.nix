@@ -21,9 +21,23 @@
       thickness = 36;
       margin_ends = 0;
       radius = 0;
-      font_family = "DejaVu Sans";
-      start = [ "session" "launcher" "workspaces" ];
-      end = [ "media" "notifications" "clipboard" "bluetooth" "volume" "w-engine-widget" "bar" "tray" "recorder" ];
+      font_family = config.stylix.fonts.sansSerif.name;
+      start = [
+        "session"
+        "launcher"
+        "workspaces"
+      ];
+      end = [
+        "media"
+        "notifications"
+        "clipboard"
+        "bluetooth"
+        "volume"
+        "w-engine-widget"
+        "bar"
+        "tray"
+        "recorder"
+      ];
     };
 
     # Brilho
@@ -146,9 +160,6 @@
 
     # ── Tema (palette vem do stylix; templates independem do source) ──────
     theme = {
-      # builtin / community_palette ficam inativos enquanto source=custom (stylix):
-      builtin = "Catppuccin";
-      community_palette = "Zenbones";
       templates = {
         builtin_ids = [ "btop" ];
         community_ids = [
@@ -173,7 +184,8 @@
       fill_color = "on_primary";
       fill_mode = "fit";
       default.path = "/home/gui/Downloads/Fotos/Wallpaper/1004646.jpg";
-      monitors."DP-1".path = "/home/gui/.local/share/Steam/steamapps/workshop/content/431960/3639948534/preview.gif";
+      monitors."DP-1".path =
+        "/home/gui/.local/share/Steam/steamapps/workshop/content/431960/3639948534/preview.gif";
     };
 
     # Widgets de plugin na barra
