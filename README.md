@@ -29,18 +29,24 @@ Desde 22/07/2025
 
 | Interface | Status |
 |-----------|--------|
-| **KDE Plasma 6** | ✅ Ativo |
+| **Niri (WM)** | ✅ Ativo |
+| KDE Plasma 6 | ⏸️ Comentado |
 | GNOME | ⏸️ Comentado |
 | Cosmic | ⏸️ Comentado |
-| Niri (WM) | ⏸️ Comentado |
+| Sinty | ⏸️ Comentado |
 | Mango (WM) | ⏸️ Comentado |
+| Noctalia (WM) | ⏸️ Comentado |
+| DMs | ⏸️ Comentado |
+
+> Troque a interface ativa em `conf/GM/DE/impde.nix`. Apenas a selecionada é importada (sem dependências extras).
 
 ### 🛠️ Otimizações
-- Kernel CachyOS LTO com patches NVIDIA
-- BBR TCP, Zram (zstd, 40%), earlyOOM, Preload-ng
+- Kernel CachyOS LTO (ZFS, patches NVIDIA)
+- BBR TCP, Zram (zstd, 40%), systemd-oomd, `vm.min_free_kbytes`
 - PipeWire + WirePlumber
 - NVIDIA legacy 580 (runtime PM, PTB)
 - LACT, OpenRGB, Ccache
+- nix-ld, AppImage, Flatpak
 
 ---
 
@@ -60,58 +66,67 @@ Desde 22/07/2025
 /etc/nixos/
 ├── flake.lock
 ├── flake.nix                       # Entrada principal do flake
+├── flakeModules/
+│   └── nixos.nix                   # Helper p/ criar hosts (mkNixosHost)
 ├── hosts/
 │   ├── Alfa/                       # 🖥️ Desktop
-│   │   ├── conf/
-│   │   │   ├── GM/
-│   │   │   │   ├── configs/
-│   │   │   │   │   ├── cfsystem.nix    # Configuraçoes gerais do sistema
-│   │   │   │   │   ├── imp.nix         # Import das coisas no configs
-│   │   │   │   │   ├── nixhelper.nix   # Ajustes e patchs pra o nix
-│   │   │   │   │   ├── nvidia.nix      # Driver NVIDIA
-│   │   │   │   │   ├── ollama.nix
-│   │   │   │   │   ├── patchs.nix      # Alguns patchs para jogos e coisas gerais
-│   │   │   │   │   └── self-host.nix   # Configuraçoes para coisas self-host
-│   │   │   │   ├── DE/
-│   │   │   │   │   ├── cosmic.nix
-│   │   │   │   │   ├── gnome.nix
-│   │   │   │   │   ├── impde.nix       # Import da DE/WM ativa no momento
-│   │   │   │   │   ├── kde.nix         
-│   │   │   │   │   └── WMs/
-│   │   │   │   │       ├── dms.nix
-│   │   │   │   │       ├── mango.nix
-│   │   │   │   │       ├── niri.nix
-│   │   │   │   │       └── noctalia.nix
-│   │   │   │   ├── imp.nix             # Import geral dos outros Import no GM
-│   │   │   │   └── Pkgs/
-│   │   │   │       ├── imp_pkgs.nix    # Import dos pkgs
-│   │   │   │       ├── pkgsconfig.nix  # Config de alguns pacotes
-│   │   │   │       ├── pkgs.nix        # Pacotes instalados no sistema
-│   │   │   │       ├── proxmox.nix
-│   │   │   │       ├── steam.nix
-│   │   │   │       └── thunar.nix
-│   │   │   └── HM/
-│   │   │       ├── configs/
-│   │   │       │   └── cfhome.nix      # Config do Home-Manager
-│   │   │       ├── imp.nix             # Import geral do HM
-│   │   │       └── pkgs/
-│   │   │           ├── firefox.nix
-│   │   │           └── pkgs.nix       # Pacotes do Home-Manager
-│   │   ├── configuration.nix          # Config principal do PC
+│   │   ├── flake-module.nix        # Registro do host no flake
+│   │   ├── configuration.nix       # Config principal do PC
 │   │   ├── hardware-configuration.nix # Gerado automaticamente
-│   │   └── home.nix                   # Config principal do Home-Manager
-│   └── darkgui-vps/                   # ☁️ VPS
-│       ├── config/
-│       │   ├── imp.nix                # Import geral
-│       │   ├── nix-helper.nix         # Ajustes e patchs pra o nix
-│       │   ├── pkgs.nix
-│       │   └── self-host/
-│       │       ├── firewall.nix        # Config do firewall
-│       │       └── self-host.nix       # Configuraçoes para coisas self-host
-│       ├── configuration.nix          # Config principal da VPS
-│       ├── disk-config.nix            # Disko
+│   │   ├── home.nix                # Config principal do Home-Manager
+│   │   ├── conf/
+│   │   │   ├── monochrome.yaml     # Tema do Stylix
+│   │   │   ├── tokyo-night.yaml    # Tema do Stylix
+│   │   │   └── GM/
+│   │   │       ├── imp.nix             # Import geral do GM
+│   │   │       ├── configs/
+│   │   │       │   ├── cfsystem.nix    # Configurações gerais do sistema
+│   │   │       │   ├── imp.nix         # Import das coisas do configs
+│   │   │       │   ├── nixhelper.nix   # Ajustes e patches pro nix
+│   │   │       │   ├── nvidia.nix      # Driver NVIDIA
+│   │   │       │   ├── ollama.nix
+│   │   │       │   ├── patchs.nix      # Patches p/ jogos e otimizações
+│   │   │       │   ├── self-host.nix   # Configurações p/ coisas self-host
+│   │   │       │   └── stylix.nix      # Tema/cores (Stylix)
+│   │   │       ├── DE/
+│   │   │       │   ├── impde.nix       # Import da DE/WM ativa (seletor)
+│   │   │       │   ├── cosmic.nix
+│   │   │       │   ├── dms.nix
+│   │   │       │   ├── gnome.nix
+│   │   │       │   ├── kde.nix
+│   │   │       │   ├── mango.nix
+│   │   │       │   ├── niri.nix
+│   │   │       │   ├── noctalia.nix
+│   │   │       │   └── sinty.nix
+│   │   │       └── Pkgs/
+│   │   │           ├── imp_pkgs.nix    # Import dos pkgs
+│   │   │           ├── pkgsconfig.nix  # Config de alguns pacotes
+│   │   │           ├── pkgs.nix        # Pacotes instalados no sistema
+│   │   │           ├── proxmox.nix
+│   │   │           ├── steam.nix
+│   │   │           └── thunar.nix
+│   │   └── HM/
+│   │       ├── imp.nix             # Import geral do HM
+│   │       ├── configs/
+│   │       │   └── cfhome.nix      # Config do Home-Manager
+│   │       ├── DE/
+│   │       │   ├── niri.nix
+│   │       │   └── noctalia.nix
+│   │       └── pkgs/
+│   │           └── pkgs.nix        # Pacotes do Home-Manager
+│   └── darkgui-vps/                # ☁️ VPS
+│       ├── flake-module.nix        # Registro do host no flake
+│       ├── configuration.nix       # Config principal da VPS
+│       ├── disk-config.nix         # Disko
 │       ├── hardware-configuration.nix # Gerado automaticamente
-│       └── vars.nix                   # Hostname, SSH keys
+│       ├── vars.nix                # Hostname, SSH keys
+│       └── config/
+│           ├── imp.nix             # Import geral
+│           ├── nix-helper.nix      # Ajustes e patches pro nix
+│           ├── pkgs.nix
+│           └── self-host/
+│               ├── firewall.nix    # Config do firewall
+│               └── self-host.nix   # Configurações p/ coisas self-host
 └── mods/
     ├── home/
     │   ├── home.nix
@@ -127,6 +142,8 @@ Desde 22/07/2025
     │       ├── noctalia.conf
     │       └── windowrule.conf
     └── nixos/
+        ├── fish.nix                # Módulo compartilhado Fish
+        ├── nix.nix                 # Módulo compartilhado Nix/nh
         ├── nixos.nix
         └── tailscale/
             └── tailscale.nix
@@ -149,8 +166,6 @@ nix flake update
 # Limpar cache (manter últimos 3 gens + 4 dias)
 nh clean --keep-since 4d --keep 3
 
-# Git-crypt (desbloquear repo)
-git-crypt unlock ~/caminho/da/chave
 ```
 
 ---
@@ -163,12 +178,18 @@ git-crypt unlock ~/caminho/da/chave
 | `chaotic` | Overlay de pacotes |
 | `home-manager` | Gestão de usuário |
 | `disko` | Particionamento declarativo |
+| `flake-parts` | Orquestração do flake |
+| `stylix` | Temas e cores |
 | `aagl` | Launcher de jogos anime |
-| `niri` / `mangowm` | Wayland compositors |
-| `jovian` | Steam Deck / otimizações |
 | `zen-browser` | Navegador web |
-| `thou-pkgs` | Kernels CachyOS + Proton |
 | `millennium` | Customização Steam |
+| `proxmox-nixos` | Proxmox (VPS) |
+| `nur` | Repositório Nixpkgs da comunidade |
+| `treefmt-nix` | Formatação (nixfmt) |
+| `noctalia` | Compositor Noctalia |
+| `niri` | Compositor Niri |
+
+> Comentados/desativados: `mangowm`, `singularity-desktop`.
 
 ---
 
