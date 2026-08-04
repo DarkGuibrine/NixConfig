@@ -26,9 +26,9 @@
     };
     layout = {
       gaps = 2;
-      center-focused-column = "on-overflow";
       background-color = "#${config.lib.stylix.colors.base00}";
       border = {
+        enable = false;
         width = 1;
       };
       focus-ring = {
@@ -69,7 +69,6 @@
       };
       mod-key = "Alt";
       mod-key-nested = "Alt";
-      focus-follows-mouse.enable = true;
     };
     binds = {
       # apps que eu uso
@@ -83,18 +82,48 @@
       "Mod+Tab".action.spawn-sh = "noctalia msg window-switcher";
 
       # Áudio & Brilho
-      "XF86AudioRaiseVolume".action.spawn-sh = "noctalia msg volume-up";
-      "XF86AudioLowerVolume".action.spawn-sh = "noctalia msg volume-down";
-      "XF86AudioMute".action.spawn-sh = "noctalia msg volume-mute";
-      "XF86AudioMicMute".action.spawn-sh = "noctalia msg mic-mute";
-      "XF86MonBrightnessUp".action.spawn-sh = "noctalia msg brightness-up";
-      "XF86MonBrightnessDown".action.spawn-sh = "noctalia msg brightness-down";
+      "XF86AudioRaiseVolume" = {
+        action.spawn-sh = "noctalia msg volume-up";
+        allow-when-locked = true;
+      };
+      "XF86AudioLowerVolume" = {
+        action.spawn-sh = "noctalia msg volume-down";
+        allow-when-locked = true;
+      };
+      "XF86AudioMute" = {
+        action.spawn-sh = "noctalia msg volume-mute";
+        allow-when-locked = true;
+      };
+      "XF86AudioMicMute" = {
+        action.spawn-sh = "noctalia msg mic-mute";
+        allow-when-locked = true;
+      };
+      "XF86MonBrightnessUp" = {
+        action.spawn-sh = "noctalia msg brightness-up";
+        allow-when-locked = true;
+      };
+      "XF86MonBrightnessDown" = {
+        action.spawn-sh = "noctalia msg brightness-down";
+        allow-when-locked = true;
+      };
 
       # Mídia
-      "XF86AudioPlay".action.spawn-sh = "noctalia msg media toggle";
-      "XF86AudioNext".action.spawn-sh = "noctalia msg media next";
-      "XF86AudioPrev".action.spawn-sh = "noctalia msg media previous";
-      "XF86AudioStop".action.spawn-sh = "noctalia msg media stop";
+      "XF86AudioPlay" = {
+        action.spawn-sh = "noctalia msg media toggle";
+        allow-when-locked = true;
+      };
+      "XF86AudioNext" = {
+        action.spawn-sh = "noctalia msg media next";
+        allow-when-locked = true;
+      };
+      "XF86AudioPrev" = {
+        action.spawn-sh = "noctalia msg media previous";
+        allow-when-locked = true;
+      };
+      "XF86AudioStop" = {
+        action.spawn-sh = "noctalia msg media stop";
+        allow-when-locked = true;
+      };
 
       # Screenshots
       "Print".action.spawn-sh = "noctalia msg screenshot-region";
@@ -248,8 +277,6 @@
     ];
     debug = {
       "honor-xdg-activation-with-invalid-serial" = [ ];
-      "deactivate-unfocused-windows" = [ ];
-      "enable-overlay-planes" = [ ];
     };
     outputs = {
       # Ajuste o nome do conector conforme `niri msg outputs`.
