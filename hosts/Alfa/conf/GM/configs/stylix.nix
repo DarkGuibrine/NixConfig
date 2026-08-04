@@ -18,13 +18,6 @@
     base16Scheme = ../../tokyo-night.yaml;
     #base16Scheme = ../../monochrome.yaml;
 
-    opacity = {
-      desktop = 0.95;
-      applications = 1.0;
-      terminal = 0.92;
-      popups = 0.92;
-    };
-
     targets = {
 
     };
@@ -37,8 +30,8 @@
     };
 
     cursor = {
-      package = pkgs.kdePackages.breeze;
-      name = "breeze_cursors";
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
       size = 24;
     };
 

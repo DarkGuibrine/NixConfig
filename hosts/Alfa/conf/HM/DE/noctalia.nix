@@ -6,12 +6,16 @@
   ...
 }:
 {
+  home.sessionVariables = {
+    TERMINAL = "kitty";
+  };
+
   ## Noctalia 100% declarativo via home-manager.
   ## Fonte: overrides da GUI salvos em ~/.local/state/noctalia/settings.toml.
   ## Nota: o target do stylix injeta [theme] (source=custom, custom_palette=stylix),
   ## [theme.templates] acima é independente do source do palette.
   programs.noctalia.settings = {
-    # ── Bar ──────────────────────────────────────────────────────────────────
+    # Barra
     bar.default = {
       position = "left";
       thickness = 36;
@@ -22,13 +26,13 @@
       end = [ "media" "notifications" "clipboard" "bluetooth" "volume" "w-engine-widget" "bar" "tray" "recorder" ];
     };
 
-    # ── Brightness ──────────────────────────────────────────────────────────
+    # Brilho
     brightness = {
       enable_ddcutil = true;
       sync_all_monitors = true;
     };
 
-    # ── Calendar ──────────────────────────────────────────────────────────
+    # Calendario
     calendar = {
       enabled = true;
       account.personal_google = {
@@ -36,7 +40,7 @@
       };
     };
 
-    # ── Dock ─────────────────────────────────────────────────────────────
+    # Dock
     dock = {
       enabled = true;
       icon_size = 32;
@@ -53,21 +57,36 @@
       smart_auto_hide = true;
     };
 
-    # ── Location ──────────────────────────────────────────────────────────
+    # clima
     location = {
       address = "Riachao Do Jacuipe, Brasil";
       latitude = -11.81;
       longitude = -39.39;
     };
 
-    # ── Lockscreen widgets (desabilitado, mas preservado da GUI) ──────────
+    # Widegds da tela de bloqueio
     lockscreen_widgets = {
-      enabled = false;
-      widget_order = [ "lockscreen-login-box@DP-1" ];
+      enabled = true;
+      widget_order = [
+        "lockscreen-login-box@DP-1"
+        "lockscreen-clock@DP-1"
+      ];
       grid = {
         cell_size = 16;
         major_interval = 4;
         visible = true;
+      };
+      widget."lockscreen-clock@DP-1" = {
+        type = "clock";
+        output = "DP-1";
+        cx = 960.0;
+        cy = 300.0;
+        scale = 1.6;
+        rotation = 0.0;
+        settings = {
+          format = "{:%H:%M}";
+          background_opacity = 0.0;
+        };
       };
       widget."lockscreen-login-box@DP-1" = {
         type = "login_box";
@@ -96,7 +115,7 @@
       };
     };
 
-    # ── Plugins ────────────────────────────────────────────────────────────
+    # Plugins
     plugins.enabled = [
       "icefish/phone-connect"
       "noctalia/screen_recorder"
@@ -112,15 +131,9 @@
       video_source = "focused";
     };
 
-    # ── Blur / transparência (glass) ──────────────────────────────────────
-    backdrop = {
-      blur_intensity = 0.5;
-      tint_intensity = 0.1;
-    };
-
-    # ── Shell / Launcher / Screenshot ────────────────────────────────────
+    # Shell / Launcher / Screenshot
     shell = {
-      panel.transparency_mode = "glass";
+      panel.transparency_mode = "solid";
       polkit_agent = true;
       launcher = {
         app_grid = true;
@@ -154,7 +167,7 @@
       };
     };
 
-    # ── Wallpaper ─────────────────────────────────────────────────────────
+    # Wallpaper
     wallpaper = {
       directory = "/home/gui/Downloads/Fotos/Wallpaper";
       fill_color = "on_primary";
@@ -163,7 +176,7 @@
       monitors."DP-1".path = "/home/gui/.local/share/Steam/steamapps/workshop/content/431960/3639948534/preview.gif";
     };
 
-    # ── Widgets de plugin (adicionados à barra) ───────────────────────────
+    # Widgets de plugin na barra
     widget = {
       "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
       bar.type = "icefish/phone-connect:bar";

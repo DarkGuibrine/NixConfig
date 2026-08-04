@@ -36,7 +36,10 @@
       pkgs.xdg-desktop-portal-gtk
       pkgs.xdg-desktop-portal-wlr
     ];
-    config.common.default = "*";
+    config.common = {
+      default = "*";
+      "org.freedesktop.impl.portal.FileChooser" = "gtk";
+    };
   };
 
   services.greetd = {
