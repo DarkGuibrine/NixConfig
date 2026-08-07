@@ -6,20 +6,16 @@
   ...
 }:
 {
-  ## Variaveis de ambiente contendo o aumento de cache para placas da nvidia
+  ## Variaveis de ambiente
   environment.variables = {
-    __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
+    MESA_SHADER_CACHE_MAX_SIZE = "12G";
     NH_SHOW_ACTIVATION_LOGS = "1";
   };
 
-  ## Configuraçoes de boot para otimzar o kernel e alguns patchs para nvidia
+  ## Configuraçoes de boot para otimzar o kernel
   boot = {
     modprobeConfig.enable = true;
     kernelModules = [ "tcp_bbr" ];
-    extraModprobeConfig = ''
-      options nvidia NVreg_UsePageAttributeTable=1
-      NVreg_InitializeSystemMemoryAllocations=0
-      NVreg_DynamicPowerManagement=0x02 '';
     kernel.sysctl = {
       "kernel.split_lock_mitigate" = 0;
       "kernel.unprivileged_userns_clone" = 1;
@@ -35,19 +31,6 @@
     udev = {
       enable = true;
       extraRules = ''
-        # Enable runtime PM for NVIDIA VGA/3D controller devices on driver bind
-        ACTION=="add|bind", SUBSYSTEM=="pci", DRIVERS=="nvidia", \
-        ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", \
-        TEST=="power/control", ATTR{power/control}="auto"
-
-        # Disable runtime PM for NVIDIA VGA/3D controller devices on driver unbind
-        ACTION=="remove|unbind", SUBSYSTEM=="pci", DRIVERS=="nvidia", \
-        ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", \
-        TEST=="power/control", ATTR{power/control}="on"
-
-        ## celular
-
-
         # atack shark
         KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", MODE="0666", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"
         KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa55", MODE="0666", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"

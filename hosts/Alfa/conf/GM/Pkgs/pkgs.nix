@@ -62,6 +62,7 @@
     xwayland-satellite
     android-tools
     pciutils
+    kdePackages.partitionmanager
 
     ## KDE / utilitários
     kdePackages.ark

@@ -46,7 +46,7 @@
     ## Terminal / CLI
     kitty
     fastfetch
-    btop-cuda
+    btop
     tree
     wget
     unrar

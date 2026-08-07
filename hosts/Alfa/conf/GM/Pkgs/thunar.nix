@@ -24,7 +24,6 @@
 
   environment.systemPackages = with pkgs; [
     webp-pixbuf-loader
-    nufraw-thumbnailer
     freetype
     ffmpegthumbnailer
     icoextract
