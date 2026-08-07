@@ -51,6 +51,7 @@
     wget
     unrar
     wlr-randr
+    pmbootstrap
 
     ## Multimídia
     vlc

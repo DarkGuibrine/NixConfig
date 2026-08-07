@@ -10,7 +10,7 @@
   imports = [
     ./cfsystem.nix
     ./nixhelper.nix
-    ./nvidia.nix
+    ./gpu.nix
     #./ollama.nix
     ./patchs.nix
     ./self-host.nix
