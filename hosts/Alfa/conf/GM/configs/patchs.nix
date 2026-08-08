@@ -21,12 +21,18 @@
       "kernel.unprivileged_userns_clone" = 1;
       "kernel.nmi_watchdog" = 0;
       "net.core.netdev_max_backlog" = 4096;
+      "net.core.default_qdisc" = "fq";
       "fs.file-max" = 2097152;
       "net.ipv4.tcp_congestion_control" = "bbr";
+      "vm.swappiness" = 10;
+      "vm.vfs_cache_pressure" = 200;
     };
   };
 
   services = {
+    ## Limita o tamanho do journald
+    journald.extraConfig = "SystemMaxUse=500M";
+
     ## Systemd OOMDaemon nativo (no lugar do earlyoom)
     udev = {
       enable = true;
@@ -68,12 +74,7 @@
     '';
   };
 
-  ## sistema de compressao compressao brtfs
-  #fileSystems = {
-  #  "/" = {
-  #    options = [ "compress=zstd:3" ];
-  #  };
-  #};
+  ## compressao e atime sao configurados nos datasets ZFS via zfs set
 
   ## confiuraçao da zram
   zramSwap = {

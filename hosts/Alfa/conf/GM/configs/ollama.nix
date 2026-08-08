@@ -12,38 +12,36 @@ let
 in
 {
   environment.systemPackages = with pkgs; [
-    ollama-cuda
+    ollama
   ];
 
   services.ollama = {
     enable = true;
     host = proxyAddr;
     port = ollamaPort;
-    package = pkgs.ollama-cuda.override {
-      cudaArches = [
-        "sm_61"
-        "sm_75"
-        "sm_80"
-        "sm_86"
-        "sm_89"
-        "sm_90"
-        "sm_100"
-        "sm_103"
-        "sm_120"
-        "sm_121"
-      ];
-    };
-    loadModels = [ "qwen3.5:4b" ];
+    package = pkgs.ollama-vulkan;
+    loadModels = [
+      "qwen3:8b"
+      "gemma3:4b"
+    ];
     syncModels = true;
     user = "ollama";
     group = "agents";
     environmentVariables = {
+      OLLAMA_FLASH_ATTENTION = "1";
       OLLAMA_KV_CACHE_TYPE = "q8_0";
-      OLLAMA_FLASH_ATTENTION = "0";
-      OLLAMA_NUM_CTX = "8192";
-      OLLAMA_GPU_OVERHEAD = "512";
+      OLLAMA_NUM_CTX = "16384";
       OLLAMA_NUM_PARALLEL = "1";
-      OLLAMA_MAX_LOADED_MODELS = "1";
+      OLLAMA_MAX_LOADED_MODELS = "2";
+      OLLAMA_KEEP_ALIVE = "5m";
+    };
+  };
+
+  # interface web do Ollama em http://localhost:8080
+  services.open-webui = {
+    enable = true;
+    environment = {
+      OLLAMA_BASE_URL = "http://127.0.0.1:11434";
     };
   };
 
@@ -55,14 +53,18 @@ in
     };
   };
 
+  systemd.tmpfiles.rules = [
+    "d /var/lib/ollama/models 0750 ollama agents -"
+  ];
+
   systemd.services.ollama-model-loader.wantedBy = lib.mkForce [ ];
 
-  services.nextjs-ollama-llm-ui = {
-    enable = true;
-    hostname = proxyAddr;
-    port = nextjsOllamaPort;
-    ollamaUrl = "http://${v4}:${toString ollamaPort}";
-  };
-
   users.groups.agents = { };
+
+  # garante acesso ao /dev/dri (renderD128) da Arc para o backend Vulkan
+  users.users.ollama.extraGroups = [
+    "video"
+    "render"
+    "agents"
+  ];
 }

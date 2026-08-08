@@ -11,7 +11,7 @@
     ./cfsystem.nix
     ./nixhelper.nix
     ./gpu.nix
-    #./ollama.nix
+    ./ollama.nix
     ./patchs.nix
     ./self-host.nix
     ./stylix.nix

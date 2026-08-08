@@ -63,6 +63,7 @@
     android-tools
     pciutils
     kdePackages.partitionmanager
+    lmstudio
 
     ## KDE / utilitários
     kdePackages.ark

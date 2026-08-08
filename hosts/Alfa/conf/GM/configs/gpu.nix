@@ -30,7 +30,14 @@
     LIBVA_DRIVER_NAME = "iHD";
   };
 
+  environment.systemPackages = with pkgs; [
+    intel-gpu-tools
+  ];
+
   hardware.enableRedistributableFirmware = true;
-  boot.kernelParams = [ "xe.enable_dsb=0" ];
+  boot.kernelParams = [
+    "xe.enable_dsb=0"
+    "xe.enable_fbc=0"
+  ];
 
 }
