@@ -29,8 +29,9 @@
     "net.ipv6.conf.all.forwarding" = true;
   };
 
-  users.users.gui.extraGroups = [ "docker" ];
+  users.users.gui.extraGroups = [ "docker" "video" "render" ];
   users.groups.docker.gid = 131;
+
 
   virtualisation.docker = {
     enable = true;

@@ -76,8 +76,11 @@
     #jq
   ];
 
-  #imports = [
-  #  inputs.nur.modules.homeManager.default
-  #];
-  programs.mpv.enable = true;
+  programs.mpv = {
+    enable = true;
+    config = {
+      hwdec = "vaapi-copy";
+      hwdec-codecs = "h264,hevc";
+    };
+  };
 }

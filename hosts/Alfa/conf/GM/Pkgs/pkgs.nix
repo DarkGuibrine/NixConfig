@@ -34,6 +34,7 @@
     docker-compose
     distrobox_git
     distroshelf
+    nordvpn
 
     ## Desenvolvimento
     gcc

@@ -7,8 +7,15 @@
 }:
 {
   imports = [
+    inputs.chaotic.vendored.jovian.nixosModules.default
   ];
   ## configuraçao da steam
+
+  jovian = {
+    steam.enable = true;
+    steam.desktopSession = "niri";
+    steam.autoStart = false;
+  };
 
   programs = {
     steam = {
@@ -19,7 +26,6 @@
       localNetworkGameTransfers.openFirewall = true;
       extraPackages = with pkgs; [
         mangohud_git
-        kdePackages.breeze
       ];
     };
     gamemode.enable = true;
