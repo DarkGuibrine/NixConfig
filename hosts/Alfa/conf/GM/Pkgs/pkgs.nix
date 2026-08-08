@@ -86,7 +86,6 @@
 
   imports = [
     inputs.aagl.nixosModules.default
-    inputs.nur.modules.nixos.default
   ];
 
   nix.settings = inputs.aagl.nixConfig;

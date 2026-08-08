@@ -12,8 +12,6 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-    proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
-    nur.url = "github:nix-community/NUR";
     treefmt-nix.url = "github:numtide/treefmt-nix";
 
     # Repositorios de intefaces / desativo quando nao estao sendo utilizadas

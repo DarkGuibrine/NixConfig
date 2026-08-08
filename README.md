@@ -83,7 +83,7 @@ Desde 22/07/2025
 │   │   │       │   ├── cfsystem.nix    # Configurações gerais do sistema
 │   │   │       │   ├── imp.nix         # Import das coisas do configs
 │   │   │       │   ├── nixhelper.nix   # Ajustes e patches pro nix
-│   │   │       │   ├── nvidia.nix      # Driver NVIDIA
+│   │   │       │   ├── gpu.nix         # Driver gráfico (Intel Arc B570)
 │   │   │       │   ├── ollama.nix
 │   │   │       │   ├── patchs.nix      # Patches p/ jogos e otimizações
 │   │   │       │   ├── self-host.nix   # Configurações p/ coisas self-host

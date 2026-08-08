@@ -9,7 +9,6 @@
 
   mods = {
     tailscale.enable = false;
-    flakePath = "/etc/nixos";
   };
 
   services.netbird = {

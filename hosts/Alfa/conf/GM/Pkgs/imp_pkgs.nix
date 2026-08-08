@@ -12,6 +12,5 @@
     ./pkgs.nix
     ./steam.nix
     ./thunar.nix
-    ./proxmox.nix
   ];
 }

@@ -30,6 +30,10 @@
   networking.hostId = "8425e349";
   networking.hostName = "Alfa"; # Defina o nome da sua máquina
 
+  # Firmware redistribuível (microcode AMD, firmware Intel/etc.)
+  # Necessário para o updateMicrocode da CPU (ver hardware-configuration.nix)
+  hardware.enableRedistributableFirmware = true;
+
   services = {
     xserver.enable = false; # Ativar sistema gráfico X11
     printing.enable = false;

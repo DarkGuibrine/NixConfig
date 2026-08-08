@@ -6,18 +6,12 @@
   ...
 }:
 {
-
-  services.xserver.videoDrivers = [ "modesetting" ];
-
   chaotic.mesa-git = {
     enable = true;
     extraPackages = with pkgs; [
+      intel-compute-runtime
       intel-media-driver
       vpl-gpu-rt
-      intel-compute-runtime
-    ];
-    extraPackages32 = with pkgs; [
-      intel-media-driver
     ];
   };
 
@@ -34,10 +28,13 @@
     intel-gpu-tools
   ];
 
-  hardware.enableRedistributableFirmware = true;
   boot.kernelParams = [
     "xe.enable_dsb=0"
     "xe.enable_fbc=0"
+    "pcie_aspm=off"
+    "pcie_port_pm=off"
+    "nvme_core.default_ps_max_latency_us=0"
+    "pci=nomsi"
   ];
 
 }

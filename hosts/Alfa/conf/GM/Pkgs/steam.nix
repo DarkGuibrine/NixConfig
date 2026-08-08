@@ -6,17 +6,6 @@
   ...
 }:
 {
-  imports = [
-    inputs.chaotic.vendored.jovian.nixosModules.default
-  ];
-  ## configuraçao da steam
-
-  jovian = {
-    steam.enable = true;
-    steam.desktopSession = "niri";
-    steam.autoStart = false;
-  };
-
   programs = {
     steam = {
       enable = true;
