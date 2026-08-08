@@ -9,7 +9,7 @@
 
   networking = {
     networkmanager.enable = true;
-    interfaces.enp9s0.wakeOnLan.enable = true;
+    interfaces.enp12s0.wakeOnLan.enable = true;
     firewall.allowedTCPPorts = [ 22 ];
     firewall.allowedUDPPorts = [ ];
   };
