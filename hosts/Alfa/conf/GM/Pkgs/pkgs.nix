@@ -65,6 +65,7 @@
     pciutils
     kdePackages.partitionmanager
     lmstudio
+    fwupd
 
     ## KDE / utilitários
     kdePackages.ark

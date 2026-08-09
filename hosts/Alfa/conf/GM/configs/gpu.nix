@@ -31,10 +31,6 @@
   boot.kernelParams = [
     "xe.enable_dsb=0"
     "xe.enable_fbc=0"
-    "pcie_aspm=off"
-    "pcie_port_pm=off"
-    "nvme_core.default_ps_max_latency_us=0"
-    "pci=nomsi"
   ];
 
 }

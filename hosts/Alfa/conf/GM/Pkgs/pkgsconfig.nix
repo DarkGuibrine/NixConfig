@@ -38,4 +38,7 @@
     motherboard = "amd";
     package = pkgs.openrgb-with-all-plugins; # enable all plugins
   };
+
+  ## FWUPD
+  services.fwupd.enable = true;
 }
