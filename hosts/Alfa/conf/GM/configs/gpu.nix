@@ -13,6 +13,7 @@
       intel-media-driver
       vpl-gpu-rt
     ];
+    fallbackSpecialisation = false;
   };
 
   hardware.graphics = {

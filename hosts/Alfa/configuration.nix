@@ -37,11 +37,6 @@
   services = {
     xserver.enable = false; # Ativar sistema gráfico X11
     printing.enable = false;
-    nordvpn = {
-      enable = true;
-      user = "gui";
-      group = "nordvpn";
-    };
   };
 
   ## Definição do usuário normal
@@ -53,7 +48,6 @@
       "wheel"
       "tailscale"
       "docker"
-      "nordvpn"
     ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQmhMhs1d3o0ZUS2a5i/0fsgg8FgSqCTCABhpc7hyxd"

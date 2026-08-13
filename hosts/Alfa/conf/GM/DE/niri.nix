@@ -11,6 +11,7 @@
     #./dms.nix
     ./noctalia.nix
     inputs.niri.nixosModules.niri
+    inputs.noctalia-greeter.nixosModules.default
   ];
 
   nixpkgs.overlays = [ inputs.niri.overlays.niri ];
@@ -42,12 +43,19 @@
     };
   };
 
-  services.greetd = {
+  programs.noctalia-greeter = {
     enable = true;
     settings = {
-      default_session = {
-        command = "${config.programs.niri.package}/bin/niri-session";
-        user = "gui";
+      session.default = "niri";
+      keyboard.layout = "us";
+    };
+  };
+
+  services.greetd = {
+    settings = {
+      initial_session = {
+        command = "niri-session";
+        user = "gui"; # auto-login on first start, no password required
       };
     };
   };

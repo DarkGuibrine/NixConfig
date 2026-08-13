@@ -4,8 +4,7 @@
   inputs,
   pkgs,
   ...
-}:
-{
+}: {
   programs = {
     steam = {
       enable = true;
@@ -18,6 +17,10 @@
       ];
     };
     gamemode.enable = true;
+    gamescope = {
+      enable = true;
+      capSysNice = true;
+    };
   };
 
   nixpkgs.overlays = [ inputs.millennium.overlays.default ];
