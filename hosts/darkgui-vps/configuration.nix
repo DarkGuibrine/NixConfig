@@ -33,12 +33,7 @@ in
   systemd.targets.multi-user.enable = true;
 
   networking.hostName = vars.hostname;
-  ## VPS headless: usa systemd-networkd (DHCP em interfaces ethernet)
-  networking.useNetworkd = true;
-  systemd.network.networks."10-dhcp" = {
-    matchConfig.Type = "ether";
-    networkConfig.DHCP = "yes";
-  };
+  networking.networkmanager.enable = true;
   networking.enableIPv6 = true;
 
   time.timeZone = vars.timezone;
@@ -49,6 +44,7 @@ in
     users.${vars.username} = {
       isNormalUser = true;
       extraGroups = [
+        "networkmanager"
         "wheel"
         "docker"
       ];
