@@ -30,33 +30,40 @@ Desde 22/07/2025
 | Interface | Status |
 |-----------|--------|
 | **Niri (WM)** | ✅ Ativo |
-| KDE Plasma 6 | ⏸️ Comentado |
-| GNOME | ⏸️ Comentado |
-| Cosmic | ⏸️ Comentado |
-| Sinty | ⏸️ Comentado |
-| Mango (WM) | ⏸️ Comentado |
-| Noctalia (WM) | ⏸️ Comentado |
-| DMs | ⏸️ Comentado |
+| KDE Plasma 6 | ⏸️ Disponível |
+| GNOME | ⏸️ Disponível |
+| Cosmic | ⏸️ Disponível |
+| Sinty | ⏸️ Disponível |
+| Mango (WM) | ⏸️ Disponível |
+| Noctalia (WM) | ⏸️ Disponível |
+| DMs | ⏸️ Disponível |
 
-> Troque a interface ativa em `conf/GM/DE/impde.nix`. Apenas a selecionada é importada (sem dependências extras).
+> Seletor unificado de interfaces: altere o valor em `conf/GM/DE/active.nix`
+> (fonte única de verdade para **system** e **home-manager**). O mapa de
+> módulos fica em `desktops.nix` e as opções em `options.nix`. Apenas a
+> selecionada é importada (sem dependências extras).
 
 ### 🛠️ Otimizações
-- Kernel CachyOS LTO (ZFS, patches NVIDIA)
+- Kernel CachyOS LTO (ZFS)
 - BBR TCP, Zram (zstd, 40%), systemd-oomd, `vm.min_free_kbytes`
-- PipeWire + WirePlumber
-- NVIDIA legacy 580 (runtime PM, PTB)
+- PipeWire + WirePlumber (Bluetooth codecs, echo-pop fix)
+- GPU Intel Arc (mesa-git via Chaotic, Intel compute/media/VPL)
+- Ollama Vulkan + Open WebUI
 - LACT, OpenRGB, Ccache
 - nix-ld, AppImage, Flatpak
+- Steam (Millennium), Gamescope, Gamemode, MangoHUD
 
 ---
 
 ## ☁️ VPS — darkgui-vps
 
 ### Serviços
-- Docker com IPv6
-- Netbird (exit node e proxy reverso)
+- Docker com IPv6 (`fd00:db8:1::/64`) e storage ZFS
+- Tailscale (exit node) + Netbird
 - Self-hosted via Docker (portas 80→8000, 53→5300 via NAT)
-- Firewall com regras customizadas
+- Firewall com regras customizadas (nftables/iptables)
+- Rede headless com `systemd-networkd` (DHCP) em vez de NetworkManager
+- Nix/Lix e `nh` compartilhados com o Alfa
 
 ---
 
@@ -83,13 +90,16 @@ Desde 22/07/2025
 │   │   │       │   ├── cfsystem.nix    # Configurações gerais do sistema
 │   │   │       │   ├── imp.nix         # Import das coisas do configs
 │   │   │       │   ├── nixhelper.nix   # Ajustes e patches pro nix
-│   │   │       │   ├── gpu.nix         # Driver gráfico (Intel Arc B570)
-│   │   │       │   ├── ollama.nix
+│   │   │       │   ├── gpu.nix         # Driver gráfico (Intel Arc)
+│   │   │       │   ├── ollama.nix      # Ollama Vulkan + Open WebUI
 │   │   │       │   ├── patchs.nix      # Patches p/ jogos e otimizações
-│   │   │       │   ├── self-host.nix   # Configurações p/ coisas self-host
+│   │   │       │   ├── self-host.nix   # Docker, Sunshine, Netbird
 │   │   │       │   └── stylix.nix      # Tema/cores (Stylix)
-│   │   │       ├── DE/
-│   │   │       │   ├── impde.nix       # Import da DE/WM ativa (seletor)
+│   │   │       ├── DE/                 # Seletor de interfaces
+│   │   │       │   ├── active.nix      # Desktop ativo (fonte única)
+│   │   │       │   ├── desktops.nix    # Mapa system+home dos desktops
+│   │   │       │   ├── options.nix     # Opção nixos-desktop.active
+│   │   │       │   ├── impde.nix       # Import da DE/WM selecionada
 │   │   │       │   ├── cosmic.nix
 │   │   │       │   ├── dms.nix
 │   │   │       │   ├── gnome.nix
@@ -102,16 +112,26 @@ Desde 22/07/2025
 │   │   │           ├── imp_pkgs.nix    # Import dos pkgs
 │   │   │           ├── pkgsconfig.nix  # Config de alguns pacotes
 │   │   │           ├── pkgs.nix        # Pacotes instalados no sistema
-│   │   │           ├── proxmox.nix
-│   │   │           ├── steam.nix
-│   │   │           └── thunar.nix
-│   │   └── HM/
+│   │   │           ├── steam.nix       # Steam (Millennium) + Gamescope
+│   │   │           └── thunar.nix      # File manager Thunar
+│   │   └── HM/                        # Home-Manager (Alfa)
 │   │       ├── imp.nix             # Import geral do HM
 │   │       ├── configs/
-│   │       │   └── cfhome.nix      # Config do Home-Manager
+│   │       │   ├── cfhome.nix      # Config do Home-Manager
+│   │       │   └── kitty/          # Terminal kitty
+│   │       │       ├── kitty.conf
+│   │       │       ├── kitty.nix
+│   │       │       └── theme.conf
 │   │       ├── DE/
+│   │       │   ├── cosmic.nix
+│   │       │   ├── dms.nix
+│   │       │   ├── gnome.nix
+│   │       │   ├── impde.nix       # Import da DE ativa (HM)
+│   │       │   ├── kde.nix
+│   │       │   ├── mango.nix
 │   │       │   ├── niri.nix
-│   │       │   └── noctalia.nix
+│   │       │   ├── noctalia.nix
+│   │       │   └── sinty.nix
 │   │       └── pkgs/
 │   │           └── pkgs.nix        # Pacotes do Home-Manager
 │   └── darkgui-vps/                # ☁️ VPS
@@ -119,34 +139,14 @@ Desde 22/07/2025
 │       ├── configuration.nix       # Config principal da VPS
 │       ├── disk-config.nix         # Disko
 │       ├── hardware-configuration.nix # Gerado automaticamente
-│       ├── vars.nix                # Hostname, SSH keys
+│       ├── vars.nix                # Hostname, username, SSH keys
 │       └── config/
 │           ├── imp.nix             # Import geral
 │           ├── nix-helper.nix      # Ajustes e patches pro nix
 │           ├── pkgs.nix
 │           └── self-host/
 │               ├── firewall.nix    # Config do firewall
-│               └── self-host.nix   # Configurações p/ coisas self-host
-└── mods/
-    ├── home/
-    │   ├── home.nix
-    │   ├── kitty/
-    │   │   ├── kitty.conf
-    │   │   ├── kitty.nix
-    │   │   └── theme.conf
-    │   └── mango/
-    │       ├── auto_start.conf
-    │       ├── binds.conf
-    │       ├── config.conf
-    │       ├── mango.nix
-    │       ├── noctalia.conf
-    │       └── windowrule.conf
-    └── nixos/
-        ├── fish.nix                # Módulo compartilhado Fish
-        ├── nix.nix                 # Módulo compartilhado Nix/nh
-        ├── nixos.nix
-        └── tailscale/
-            └── tailscale.nix
+│               └── self-host.nix   # Docker, Tailscale, SSH
 ```
 
 ---
@@ -163,8 +163,8 @@ nh os switch . -H darkgui-vps
 # Atualizar inputs
 nix flake update
 
-# Limpar cache (manter últimos 3 gens + 4 dias)
-nh clean --keep-since 4d --keep 3
+# Limpar cache (manter últimos 7 gens + 8 dias — padrão do nh aqui)
+nh clean --keep-since 8d --keep 7
 
 ```
 
@@ -175,7 +175,7 @@ nh clean --keep-since 4d --keep 3
 | Input | Uso |
 |-------|-----|
 | `nixpkgs` (unstable) | Canal principal |
-| `chaotic` | Overlay de pacotes |
+| `chaotic` | Overlay de pacotes (mesa-git etc.) |
 | `home-manager` | Gestão de usuário |
 | `disko` | Particionamento declarativo |
 | `flake-parts` | Orquestração do flake |
@@ -183,13 +183,13 @@ nh clean --keep-since 4d --keep 3
 | `aagl` | Launcher de jogos anime |
 | `zen-browser` | Navegador web |
 | `millennium` | Customização Steam |
-| `proxmox-nixos` | Proxmox (VPS) |
-| `nur` | Repositório Nixpkgs da comunidade |
 | `treefmt-nix` | Formatação (nixfmt) |
 | `noctalia` | Compositor Noctalia |
+| `noctalia-greeter` | Display manager do Noctalia |
 | `niri` | Compositor Niri |
+| `mangowm` | Compositor Mango |
 
-> Comentados/desativados: `mangowm`, `singularity-desktop`.
+> Comentado/desativado: `singularity-desktop`.
 
 ---
 

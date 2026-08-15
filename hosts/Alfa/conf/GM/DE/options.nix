@@ -1,0 +1,20 @@
+{ lib, ... }:
+{
+  options.nixos-desktop = {
+    active = lib.mkOption {
+      type = lib.types.enum [
+        "kde"
+        "gnome"
+        "cosmic"
+        "sinty"
+        "niri"
+        "mango"
+        "noctalia"
+        "dms"
+      ];
+      default = "niri";
+      description = "Desktop environment / window manager ativo no sistema";
+      example = "niri";
+    };
+  };
+}

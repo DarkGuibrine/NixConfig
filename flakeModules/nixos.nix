@@ -14,9 +14,6 @@
         inherit inputs;
       }
       // specialArgs;
-      modules = [
-        ../mods/nixos/nixos.nix
-      ]
-      ++ modules;
+      modules = modules;
     };
 }

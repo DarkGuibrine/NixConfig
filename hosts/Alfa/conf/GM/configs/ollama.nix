@@ -57,8 +57,6 @@ in
     "d /var/lib/ollama/models 0750 ollama agents -"
   ];
 
-  systemd.services.ollama-model-loader.wantedBy = lib.mkForce [ ];
-
   users.groups.agents = { };
 
   # garante acesso ao /dev/dri (renderD128) da Arc para o backend Vulkan

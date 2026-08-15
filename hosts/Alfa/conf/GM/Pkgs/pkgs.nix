@@ -42,6 +42,7 @@
     nh
     home-manager
     lazygit
+    libva-utils
 
     ## Vulkan / gráficos
     vulkan-tools
@@ -63,7 +64,6 @@
     android-tools
     pciutils
     kdePackages.partitionmanager
-    lmstudio
     fwupd
 
     ## KDE / utilitários

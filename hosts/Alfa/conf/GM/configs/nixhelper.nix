@@ -6,31 +6,12 @@
   ...
 }:
 {
-  ## Nix / nh compartilhados (mods/nixos/nix.nix)
-  mods.nix = {
-    package = pkgs.lixPackageSets.latest.lix;
-    allowUnfree = true;
-    nh = true;
-    optimiseAutomatic = true;
-  };
-
-  programs = {
-    ## nix-ld
-    nix-ld = {
-      enable = true;
-      libraries = with pkgs; [ ];
-    };
-    ## appimage
-    appimage = {
-      enable = true;
-      binfmt = true;
-    };
-    ## Cache
-    ccache.enable = true;
-    ccache.cacheDir = "/var/cache/ccache";
-  };
-
+  ## Nix / nh
   nix = {
+    package = pkgs.lixPackageSets.latest.lix;
+    optimise.automatic = true;
+    optimise.dates = [ "03:45" ];
+
     settings = {
       cores = 0;
       max-jobs = "auto";
@@ -50,6 +31,31 @@
     registry = lib.mapAttrs (_: value: { flake = value; }) (
       lib.filterAttrs (_: value: lib.isType "flake" value) inputs
     );
+  };
+
+  nixpkgs.config.allowUnfree = true;
+
+  programs.nh = {
+    enable = true;
+    clean.enable = true;
+    clean.extraArgs = "--keep-since 8d --keep 7";
+    flake = "/etc/nixos";
+  };
+
+  programs = {
+    ## nix-ld
+    nix-ld = {
+      enable = true;
+      libraries = with pkgs; [ ];
+    };
+    ## appimage
+    appimage = {
+      enable = true;
+      binfmt = true;
+    };
+    ## Cache
+    ccache.enable = true;
+    ccache.cacheDir = "/var/cache/ccache";
   };
 
   security.wrappers."bwrap" = {

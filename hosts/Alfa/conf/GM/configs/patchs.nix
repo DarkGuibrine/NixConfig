@@ -65,11 +65,12 @@
       RemainAfterExit = true;
     };
     script = ''
-      TOTAL_MEM=$(${pkgs.gawk}/bin/awk '/MemTotal/ {printf "%.0f", $2 * 0.01}' /proc/meminfo)
-      if [ -z "$TOTAL_MEM" ] || [ "$TOTAL_MEM" -eq 0 ]; then
+      MEM_KB=$(${pkgs.coreutils}/bin/head -n1 /proc/meminfo | ${pkgs.coreutils}/bin/tr -dc '0-9')
+      if [ -z "$MEM_KB" ] || [ "$MEM_KB" -eq 0 ]; then
         echo "Failed to calculate memory size" >&2
         exit 1
       fi
+      TOTAL_MEM=$(( MEM_KB / 100 ))
       ${pkgs.sysctl}/bin/sysctl -w vm.min_free_kbytes=$TOTAL_MEM
     '';
   };

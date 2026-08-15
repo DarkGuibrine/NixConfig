@@ -89,6 +89,9 @@
     gitupdate = "git add . && git commit && git push origin main";
   };
 
-  ## Fish como shell de login, via módulo compartilhado
-  mods.fish.enable = true;
+  ## Fish como shell de login
+  programs.fish.enable = true;
+  programs.bash.interactiveShellInit = ''
+    if [[ $(${pkgs.procps}/bin/ps --no-header --pid=$PPID --format=comm) != "fish" && -z ''${BASH_EXECUTION_STRING} ]]; then shopt -q login_shell && LOGIN_OPTION='--login' || LOGIN_OPTION=""; exec ${pkgs.fish}/bin/fish $LOGIN_OPTION; fi
+  '';
 }

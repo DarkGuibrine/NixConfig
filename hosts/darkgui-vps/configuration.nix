@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   inputs,
   ...
 }:
@@ -32,7 +33,12 @@ in
   systemd.targets.multi-user.enable = true;
 
   networking.hostName = vars.hostname;
-  networking.networkmanager.enable = true;
+  ## VPS headless: usa systemd-networkd (DHCP em interfaces ethernet)
+  networking.useNetworkd = true;
+  systemd.network.networks."10-dhcp" = {
+    matchConfig.Type = "ether";
+    networkConfig.DHCP = "yes";
+  };
   networking.enableIPv6 = true;
 
   time.timeZone = vars.timezone;
@@ -43,7 +49,6 @@ in
     users.${vars.username} = {
       isNormalUser = true;
       extraGroups = [
-        "networkmanager"
         "wheel"
         "docker"
       ];
@@ -74,9 +79,11 @@ in
     }
   ];
 
-  ## Config do fish
-  ## Fish como shell de login via módulo compartilhado
-  mods.fish.enable = true;
+  ## Fish como shell de login
+  programs.fish.enable = true;
+  programs.bash.interactiveShellInit = ''
+    if [[ $(${pkgs.procps}/bin/ps --no-header --pid=$PPID --format=comm) != "fish" && -z ''${BASH_EXECUTION_STRING} ]]; then shopt -q login_shell && LOGIN_OPTION='--login' || LOGIN_OPTION=""; exec ${pkgs.fish}/bin/fish $LOGIN_OPTION; fi
+  '';
 
   programs.starship = {
     enable = true;
@@ -84,7 +91,6 @@ in
   };
 
   services.getty.autologinUser = null;
-  ## allowUnfree vem do mods.nix (nix-helper.nix)
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"

@@ -25,7 +25,6 @@
     xclicker
     mangojuice
     goverlay
-    mangohud_git
     protonplus
     #lsfg-vk
     #lsfg-vk-ui

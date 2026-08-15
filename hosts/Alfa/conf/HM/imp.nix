@@ -1,16 +1,14 @@
 {
   config,
   lib,
-  inputs,
   pkgs,
+  inputs,
   ...
 }:
 {
-
   imports = [
     ./configs/cfhome.nix
-    ./DE/noctalia.nix
-    ./DE/niri.nix
     ./pkgs/pkgs.nix
+    ./DE/impde.nix
   ];
 }

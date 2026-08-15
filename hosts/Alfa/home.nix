@@ -8,6 +8,7 @@
 
   imports = [
     ./conf/HM/imp.nix
+    ./conf/HM/configs/kitty/kitty.nix
   ];
 
   home = {
@@ -16,14 +17,6 @@
     pointerCursor.enable = true;
   };
 
-  programs = {
-    fish.enable = true;
-  };
-
-  mods = {
-    kitty.enable = true;
-    mango.enable = false;
-    flakePath = "/etc/nixos";
-  };
+  programs.fish.enable = true;
 
 }

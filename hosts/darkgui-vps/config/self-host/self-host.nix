@@ -8,9 +8,14 @@
 
 {
 
-  mods = {
-    tailscale.enable = true;
-    flakePath = "/etc/nixos";
+  services.tailscale = {
+    enable = true;
+    extraUpFlags = [
+      "--exit-node-allow-lan-access=true"
+      "--ssh"
+      "--accept-dns=true"
+      "--advertise-exit-node"
+    ];
   };
 
   services.netbird = {
@@ -42,9 +47,5 @@
       experimental = true;
     };
   };
-
-  services.tailscale.extraUpFlags = [
-    "--advertise-exit-node"
-  ];
 
 }

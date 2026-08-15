@@ -79,7 +79,6 @@
     users.gui = {
       imports = [
         ./home.nix
-        ../../mods/home/home.nix
       ];
     };
   };

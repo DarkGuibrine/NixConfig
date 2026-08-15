@@ -20,7 +20,7 @@
     niri.url = "github:sodiboo/niri-flake/6bb99ff875919f03ea6054026619d999061e1170";
     #mangowm.url = "github:mangowm/mango";
     #singularity-desktop.url = "github:mateoalfaro/singularity-flake";
-   };
+  };
   outputs =
     inputs@{
       flake-parts,

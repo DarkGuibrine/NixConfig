@@ -17,13 +17,10 @@
 
   environment.sessionVariables.COSMIC_DATA_CONTROL_ENABLED = 1;
   environment.systemPackages = with pkgs; [
-    gnome-disk-utility
+
   ];
   environment.cosmic.excludePackages = with pkgs; [
-    cosmic-files
-    cosmic-term
-    cosmic-player
-    cosmic-screenshot
+
   ];
   programs.kdeconnect = {
     enable = true;
@@ -41,6 +38,6 @@
   };
 
   imports = [
-    ./WMs/thunar.nix
+
   ];
 }
