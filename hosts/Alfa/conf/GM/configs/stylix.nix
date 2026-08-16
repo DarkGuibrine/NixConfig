@@ -11,6 +11,12 @@
     inputs.stylix.nixosModules.stylix
   ];
 
+  # Qt platform theme nativo do KDE: apps KDE (Dolphin) leem o color scheme
+  # do Stylix (kdeglobals) em vez de usar qt5ct/qt6ct/kvantum.
+  qt = {
+    platformTheme = lib.mkForce "kde";
+  };
+
   stylix = {
     enable = true;
     autoEnable = true;
@@ -19,9 +25,12 @@
     #base16Scheme = ../../monochrome.yaml;
 
     targets = {
-
+      # Qt apps (ex.: Dolphin) fora do KDE precisam do theming via qtct/kvantum
+      qt = {
+        enable = true;
+        platform = "qtct";
+      };
     };
-
     icons = {
       enable = true;
       package = pkgs.papirus-icon-theme;

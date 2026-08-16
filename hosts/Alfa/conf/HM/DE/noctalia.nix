@@ -14,13 +14,19 @@
   ## Fonte: overrides da GUI salvos em ~/.local/state/noctalia/settings.toml.
   ## Nota: o target do stylix injeta [theme] (source=custom, custom_palette=stylix),
   ## [theme.templates] acima é independente do source do palette.
-  programs.noctalia.settings = {
+  programs.noctalia = {
+    enable = true;
+    systemd.enable = true;
+    settings = {
     # Barra
     bar.default = {
       position = "left";
       thickness = 36;
       margin_ends = 0;
       radius = 0;
+      # Docs mango: desligar sombras do noctalia (o mango já usa layer_shadows=0)
+      shadow = false;
+      contact_shadow = false;
       font_family = config.stylix.fonts.sansSerif.name;
       start = [
         "session"
@@ -58,8 +64,10 @@
     dock = {
       enabled = true;
       icon_size = 32;
+      # Docs mango: desligar sombras do noctalia
+      shadow = false;
       pinned = [
-        "thunar"
+        "dolphin"
         "dev.zed.Zed"
         "org.telegram.desktop"
         "kitty"
@@ -148,7 +156,11 @@
     # Shell / Launcher / Screenshot
     shell = {
       panel.transparency_mode = "solid";
+      # Docs mango: desligar sombras do noctalia
+      panel.shadow = false;
       polkit_agent = true;
+      # Apps lançados pelo Noctalia viram serviços systemd user (sobrevivem ao restart)
+      launch_apps_as_systemd_services = true;
       launcher = {
         app_grid = true;
         sort_by_usage = false;
@@ -161,7 +173,10 @@
     # ── Tema (palette vem do stylix; templates independem do source) ──────
     theme = {
       templates = {
-        builtin_ids = [ "btop" ];
+        builtin_ids = [
+          "btop"
+          "mango"
+        ];
         community_ids = [
           "opencode"
           "pear-desktop"
@@ -194,6 +209,7 @@
       bar.type = "icefish/phone-connect:bar";
       recorder.type = "noctalia/screen_recorder:recorder";
       tray.drawer = true;
+    };
     };
   };
 }

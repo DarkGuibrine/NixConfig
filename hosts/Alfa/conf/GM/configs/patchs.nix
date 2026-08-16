@@ -33,7 +33,6 @@
     ## Limita o tamanho do journald
     journald.extraConfig = "SystemMaxUse=500M";
 
-    ## Systemd OOMDaemon nativo (no lugar do earlyoom)
     udev = {
       enable = true;
       extraRules = ''
@@ -47,13 +46,6 @@
       '';
     };
 
-  };
-
-  ## Systemd OOMDaemon nativo (no lugar do earlyoom)
-  systemd.oomd = {
-    enable = true;
-    enableRootSlice = true;
-    enableUserSlices = true;
   };
 
   systemd.services.set-min-free-mem = {

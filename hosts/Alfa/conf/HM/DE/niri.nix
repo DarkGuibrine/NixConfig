@@ -7,9 +7,6 @@
 }:
 {
 
-  stylix.targets.niri.enable = true;
-  stylix.targets.noctalia.enable = true;
-
   programs.noctalia.enable = true;
 
   programs.niri.settings = {
@@ -73,7 +70,7 @@
     binds = {
       # apps que eu uso
       "Mod+T".action.spawn = [ "kitty" ];
-      "Mod+E".action.spawn = [ "thunar" ];
+      "Mod+E".action.spawn = [ "dolphin" ];
 
       # Noctalia IPC
       "Mod+D".action.spawn-sh = "noctalia msg panel-toggle launcher";
@@ -297,5 +294,132 @@
   imports = [
     inputs.noctalia.homeModules.default
   ];
+
+  stylix.targets.niri.enable = true;
+  stylix.targets.noctalia.enable = true;
+  stylix.targets.kde.enable = true;
+
+  # O Stylix coloca o color scheme no profile, mas o Dolphin (via XDG_DATA_DIRS
+  # da sessão niri) nem sempre o encontra. Grava em ~/.local/share/color-schemes
+  # que é o local XDG padrão que apps KDE sempre buscam.
+  xdg.dataFile."color-schemes/TokyoNight.colors".text = ''
+    [ColorEffects:Disabled]
+    ColorAmount=0
+    ColorEffect=0
+    ContrastAmount=0.500000
+    ContrastEffect=1
+    IntensityAmount=0
+    IntensityEffect=0
+    [ColorEffects:Inactive]
+    ColorAmount=0
+    ColorEffect=0
+    ContrastAmount=0.500000
+    ContrastEffect=1
+    IntensityAmount=0
+    IntensityEffect=0
+    [Colors:Button]
+    BackgroundAlternate=22,22,30
+    BackgroundNormal=26,27,38
+    DecorationFocus=122,162,247
+    DecorationHover=122,162,247
+    ForegroundActive=169,177,214
+    ForegroundInactive=169,177,214
+    ForegroundLink=169,177,214
+    ForegroundNegative=247,118,142
+    ForegroundNeutral=122,162,247
+    ForegroundNormal=169,177,214
+    ForegroundPositive=158,206,106
+    ForegroundVisited=169,177,214
+    [Colors:Complementary]
+    BackgroundAlternate=22,22,30
+    BackgroundNormal=26,27,38
+    DecorationFocus=122,162,247
+    DecorationHover=122,162,247
+    ForegroundActive=169,177,214
+    ForegroundInactive=169,177,214
+    ForegroundLink=169,177,214
+    ForegroundNegative=247,118,142
+    ForegroundNeutral=122,162,247
+    ForegroundNormal=169,177,214
+    ForegroundPositive=158,206,106
+    ForegroundVisited=169,177,214
+    [Colors:Selection]
+    BackgroundAlternate=122,162,247
+    BackgroundNormal=122,162,247
+    DecorationFocus=122,162,247
+    DecorationHover=122,162,247
+    ForegroundActive=26,27,38
+    ForegroundInactive=26,27,38
+    ForegroundLink=26,27,38
+    ForegroundNegative=247,118,142
+    ForegroundNeutral=122,162,247
+    ForegroundNormal=26,27,38
+    ForegroundPositive=158,206,106
+    ForegroundVisited=26,27,38
+    [Colors:Tooltip]
+    BackgroundAlternate=22,22,30
+    BackgroundNormal=26,27,38
+    DecorationFocus=122,162,247
+    DecorationHover=122,162,247
+    ForegroundActive=169,177,214
+    ForegroundInactive=169,177,214
+    ForegroundLink=169,177,214
+    ForegroundNegative=247,118,142
+    ForegroundNeutral=122,162,247
+    ForegroundNormal=169,177,214
+    ForegroundPositive=158,206,106
+    ForegroundVisited=169,177,214
+    [Colors:View]
+    BackgroundAlternate=22,22,30
+    BackgroundNormal=26,27,38
+    DecorationFocus=122,162,247
+    DecorationHover=122,162,247
+    ForegroundActive=169,177,214
+    ForegroundInactive=169,177,214
+    ForegroundLink=169,177,214
+    ForegroundNegative=247,118,142
+    ForegroundNeutral=122,162,247
+    ForegroundNormal=169,177,214
+    ForegroundPositive=158,206,106
+    ForegroundVisited=169,177,214
+    [Colors:Window]
+    BackgroundAlternate=22,22,30
+    BackgroundNormal=26,27,38
+    DecorationFocus=122,162,247
+    DecorationHover=122,162,247
+    ForegroundActive=169,177,214
+    ForegroundInactive=169,177,214
+    ForegroundLink=169,177,214
+    ForegroundNegative=247,118,142
+    ForegroundNeutral=122,162,247
+    ForegroundNormal=169,177,214
+    ForegroundPositive=158,206,106
+    ForegroundVisited=169,177,214
+    [General]
+    ColorScheme=TokyoNight
+    Name=Tokyo Night
+    [WM]
+    activeBackground=26,27,38
+    activeBlend=224,175,104
+    activeForeground=169,177,214
+    inactiveBackground=26,27,38
+    inactiveBlend=68,75,106
+    inactiveForeground=169,177,214
+  '';
+
+  # Garante que o Dolphin use o color scheme TokyoNight do Stylix,
+  # lido de ~/.config/kdeglobals (precedência sobre XDG_CONFIG_DIRS).
+  home.file.".config/kdeglobals" = {
+    force = true;
+    text = ''
+      [General]
+      ColorScheme=TokyoNight
+      TerminalApplication=kitty
+      [Icons]
+      Theme=Papirus-Dark
+      [UiSettings]
+      ColorScheme=TokyoNight
+    '';
+  };
 
 }

@@ -65,6 +65,7 @@
     pciutils
     kdePackages.partitionmanager
     fwupd
+    mangohud_git
 
     ## KDE / utilitários
     kdePackages.ark
