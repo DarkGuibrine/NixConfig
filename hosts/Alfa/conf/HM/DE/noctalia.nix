@@ -137,6 +137,13 @@
       };
     };
 
+    # Blur do fundo (desfoca o wallpaper atrás dos painéis translúcidos)
+    backdrop = {
+      enabled = true;
+      blur_intensity = 0.5;
+      tint_intensity = 0.3;
+    };
+
     # Plugins
     plugins.enabled = [
       "icefish/phone-connect"
@@ -175,7 +182,6 @@
       templates = {
         builtin_ids = [
           "btop"
-          "mango"
         ];
         community_ids = [
           "opencode"

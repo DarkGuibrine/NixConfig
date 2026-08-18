@@ -25,7 +25,6 @@
     #base16Scheme = ../../monochrome.yaml;
 
     targets = {
-      # Qt apps (ex.: Dolphin) fora do KDE precisam do theming via qtct/kvantum
       qt = {
         enable = true;
         platform = "qtct";

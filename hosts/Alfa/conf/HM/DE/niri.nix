@@ -9,32 +9,40 @@
 
   programs.noctalia.enable = true;
 
-  programs.niri.settings = {
-    prefer-no-csd = true;
+  wayland.windowManager.niri = {
+    enable = true;
+    package = pkgs.niri-unstable;
+    settings = {
+    prefer-no-csd = [ ];
+    environment."NIXOS_OZONE_WL" = "1";
     cursor = {
-      theme = "default";
-      size = 24;
+      xcursor-theme = "default";
+      xcursor-size = 24;
     };
     hotkey-overlay = {
-      skip-at-startup = true;
+      skip-at-startup = [ ];
     };
     clipboard = {
-      disable-primary = true;
+      disable-primary = [ ];
+    };
+    blur = {
+      passes = 3;
+      offset = 3.0;
+      noise = 0.02;
+      saturation = 1.5;
     };
     layout = {
       gaps = 2;
       background-color = "#${config.lib.stylix.colors.base00}";
       border = {
-        enable = false;
-        width = 1;
+        off = [ ];
       };
       focus-ring = {
-        enable = true;
         width = 1;
-        active.color = "#${config.lib.stylix.colors.base0D}";
-        inactive.color = "#${config.lib.stylix.colors.base02}";
+        active-color = "#${config.lib.stylix.colors.base0D}";
+        inactive-color = "#${config.lib.stylix.colors.base02}";
       };
-      preset-column-widths = [
+      preset-column-widths._children = [
         { proportion = 0.33333; }
         { proportion = 0.5; }
         { proportion = 0.66667; }
@@ -43,23 +51,24 @@
       default-column-width = {
         proportion = 0.5;
       };
-      always-center-single-column = true;
-      insert-hint.display.color = "#${config.lib.stylix.colors.base0D}80";
+      always-center-single-column = [ ];
+      insert-hint.color = "#${config.lib.stylix.colors.base0D}80";
       tab-indicator = {
-        hide-when-single-tab = true;
-        place-within-column = true;
+        hide-when-single-tab = [ ];
+        place-within-column = [ ];
       };
       shadow = {
         softness = 30;
         spread = 5;
-        offset.x = 0;
-        offset.y = 5;
+        offset._props = {
+          x = 0;
+          y = 5;
+        };
         color = "#00000070";
       };
     };
     input = {
       mouse = {
-        natural-scroll = false;
         accel-speed = 0.2;
         accel-profile = "flat";
         scroll-factor = 1.0;
@@ -69,179 +78,202 @@
     };
     binds = {
       # apps que eu uso
-      "Mod+T".action.spawn = [ "kitty" ];
-      "Mod+E".action.spawn = [ "dolphin" ];
+      "Mod+T" = { spawn = [ "kitty" ]; };
+      "Mod+E" = { spawn = [ "dolphin" ]; };
 
       # Noctalia IPC
-      "Mod+D".action.spawn-sh = "noctalia msg panel-toggle launcher";
-      "Mod+S".action.spawn-sh = "noctalia msg panel-toggle control-center";
-      "Mod+Comma".action.spawn-sh = "noctalia msg settings-toggle";
-      "Mod+Tab".action.spawn-sh = "noctalia msg window-switcher";
+      "Mod+D" = { spawn-sh = "noctalia msg panel-toggle launcher"; };
+      "Mod+S" = { spawn-sh = "noctalia msg panel-toggle control-center"; };
+      "Mod+Comma" = { spawn-sh = "noctalia msg settings-toggle"; };
+      "Mod+Tab" = { spawn-sh = "noctalia msg window-switcher"; };
+      "Mod+V" = { spawn-sh = "noctalia msg panel-toggle clipboard"; };
 
       # Áudio & Brilho
       "XF86AudioRaiseVolume" = {
-        action.spawn-sh = "noctalia msg volume-up";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg volume-up";
       };
       "XF86AudioLowerVolume" = {
-        action.spawn-sh = "noctalia msg volume-down";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg volume-down";
       };
       "XF86AudioMute" = {
-        action.spawn-sh = "noctalia msg volume-mute";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg volume-mute";
       };
       "XF86AudioMicMute" = {
-        action.spawn-sh = "noctalia msg mic-mute";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg mic-mute";
       };
       "XF86MonBrightnessUp" = {
-        action.spawn-sh = "noctalia msg brightness-up";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg brightness-up";
       };
       "XF86MonBrightnessDown" = {
-        action.spawn-sh = "noctalia msg brightness-down";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg brightness-down";
       };
 
       # Mídia
       "XF86AudioPlay" = {
-        action.spawn-sh = "noctalia msg media toggle";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg media toggle";
       };
       "XF86AudioNext" = {
-        action.spawn-sh = "noctalia msg media next";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg media next";
       };
       "XF86AudioPrev" = {
-        action.spawn-sh = "noctalia msg media previous";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg media previous";
       };
       "XF86AudioStop" = {
-        action.spawn-sh = "noctalia msg media stop";
-        allow-when-locked = true;
+        _props."allow-when-locked" = true;
+        spawn-sh = "noctalia msg media stop";
       };
 
       # Screenshots
-      "Print".action.spawn-sh = "noctalia msg screenshot-region";
-      "Shift+Print".action.spawn-sh = "noctalia msg screenshot-fullscreen";
+      "Print" = { spawn-sh = "noctalia msg screenshot-region"; };
+      "Shift+Print" = { spawn-sh = "noctalia msg screenshot-fullscreen"; };
 
       # Gravação de tela (plugin screen_recorder)
-      "Mod+F9".action.spawn-sh = "noctalia msg plugin noctalia/screen_recorder:service all toggle";
-      "Mod+Ctrl+R".action.spawn-sh =
-        "noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
-      "Mod+Ctrl+Shift+R".action.spawn-sh =
-        "noctalia msg plugin noctalia/screen_recorder:service all replay-save";
+      "Mod+F9" = { spawn-sh = "noctalia msg plugin noctalia/screen_recorder:service all toggle"; };
+      "Mod+Ctrl+R" = {
+        spawn-sh = "noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
+      };
+      "Mod+Ctrl+Shift+R" = {
+        spawn-sh = "noctalia msg plugin noctalia/screen_recorder:service all replay-save";
+      };
 
       # Notificações & tema
-      "Mod+N".action.spawn-sh = "noctalia msg notification-dnd-toggle";
-      "Mod+Shift+T".action.spawn-sh = "noctalia msg theme-mode-toggle";
+      "Mod+N" = { spawn-sh = "noctalia msg notification-dnd-toggle"; };
+      "Mod+Shift+T" = { spawn-sh = "noctalia msg theme-mode-toggle"; };
 
       # Caffeine, night light e power profile
-      "Mod+Shift+C".action.spawn-sh = "noctalia msg caffeine-toggle";
-      "Mod+Shift+N".action.spawn-sh = "noctalia msg nightlight-toggle";
-      "Mod+P".action.spawn-sh = "noctalia msg power-cycle";
+      "Mod+Shift+C" = { spawn-sh = "noctalia msg caffeine-toggle"; };
+      "Mod+Shift+N" = { spawn-sh = "noctalia msg nightlight-toggle"; };
+      "Mod+P" = { spawn-sh = "noctalia msg power-cycle"; };
 
       # Janelas
-      "Mod+Q".action.close-window = { };
-      "Mod+F".action.maximize-column = { };
-      "Mod+V".action.toggle-window-floating = { };
-      "Mod+Shift+Space".action.switch-focus-between-floating-and-tiling = { };
-      "Mod+C".action.center-column = { };
-      "Mod+W".action.toggle-column-tabbed-display = { };
-      "Mod+Shift+W".action.set-column-display = "normal";
+      "Mod+Q" = { close-window = [ ]; };
+      "Mod+F" = { maximize-column = [ ]; };
+      "Mod+M" = { toggle-window-floating = [ ]; };
+      "Mod+Shift+Space" = { switch-focus-between-floating-and-tiling = [ ]; };
+      "Mod+C" = { center-column = [ ]; };
+      "Mod+W" = { toggle-column-tabbed-display = [ ]; };
+      "Mod+Shift+W" = { set-column-display = "normal"; };
 
       # Redimensionar coluna (metade / cheia / proporções)
-      "Mod+Minus".action.set-column-width = "50%";
-      "Mod+Plus".action.set-column-width = "100%";
-      "Mod+BracketRight".action.set-column-width = "75%";
-      "Mod+BracketLeft".action.set-column-width = "25%";
-      "Mod+Shift+R".action.switch-preset-column-width = { };
+      "Mod+Minus" = { set-column-width = "50%"; };
+      "Mod+Plus" = { set-column-width = "100%"; };
+      "Mod+BracketRight" = { set-column-width = "75%"; };
+      "Mod+BracketLeft" = { set-column-width = "25%"; };
+      "Mod+Shift+R" = { switch-preset-column-width = [ ]; };
 
       # Niri
-      "Mod+Shift+Q".action.quit = { };
-      "Mod+Shift+E".action.spawn-sh = "niri msg action load-config-file";
+      "Mod+Shift+Q" = { quit = [ ]; };
+      "Mod+Shift+E" = { spawn-sh = "niri msg action load-config-file"; };
 
       # Foco
-      "Mod+Left".action.focus-column-left = { };
-      "Mod+Right".action.focus-column-right = { };
-      "Mod+Up".action.focus-window-up = { };
-      "Mod+Down".action.focus-window-down = { };
-      "Mod+Home".action.focus-column-first = { };
-      "Mod+End".action.focus-column-last = { };
+      "Mod+Left" = { focus-column-left = [ ]; };
+      "Mod+Right" = { focus-column-right = [ ]; };
+      "Mod+Up" = { focus-window-up = [ ]; };
+      "Mod+Down" = { focus-window-down = [ ]; };
+      "Mod+Home" = { focus-column-first = [ ]; };
+      "Mod+End" = { focus-column-last = [ ]; };
 
       # Mover
-      "Mod+Shift+Left".action.move-column-left = { };
-      "Mod+Shift+Right".action.move-column-right = { };
-      "Mod+Shift+Up".action.move-window-up = { };
-      "Mod+Shift+Down".action.move-window-down = { };
+      "Mod+Shift+Left" = { move-column-left = [ ]; };
+      "Mod+Shift+Right" = { move-column-right = [ ]; };
+      "Mod+Shift+Up" = { move-window-up = [ ]; };
+      "Mod+Shift+Down" = { move-window-down = [ ]; };
 
       # Workspaces
-      "Mod+1".action.focus-workspace = 1;
-      "Mod+2".action.focus-workspace = 2;
-      "Mod+3".action.focus-workspace = 3;
-      "Mod+4".action.focus-workspace = 4;
-      "Mod+5".action.focus-workspace = 5;
-      "Mod+6".action.focus-workspace = 6;
-      "Mod+7".action.focus-workspace = 7;
-      "Mod+8".action.focus-workspace = 8;
-      "Mod+9".action.focus-workspace = 9;
-      "Mod+Shift+1".action.move-column-to-workspace = 1;
-      "Mod+Shift+2".action.move-column-to-workspace = 2;
-      "Mod+Shift+3".action.move-column-to-workspace = 3;
-      "Mod+Shift+4".action.move-column-to-workspace = 4;
-      "Mod+Shift+5".action.move-column-to-workspace = 5;
-      "Mod+Shift+6".action.move-column-to-workspace = 6;
-      "Mod+Shift+7".action.move-column-to-workspace = 7;
-      "Mod+Shift+8".action.move-column-to-workspace = 8;
-      "Mod+Shift+9".action.move-column-to-workspace = 9;
-      "Mod+Page_Down".action.focus-workspace-down = { };
-      "Mod+Page_Up".action.focus-workspace-up = { };
-      "Mod+Ctrl+Down".action.move-column-to-workspace-down = { };
-      "Mod+Ctrl+Up".action.move-column-to-workspace-up = { };
+      "Mod+1" = { focus-workspace = 1; };
+      "Mod+2" = { focus-workspace = 2; };
+      "Mod+3" = { focus-workspace = 3; };
+      "Mod+4" = { focus-workspace = 4; };
+      "Mod+5" = { focus-workspace = 5; };
+      "Mod+6" = { focus-workspace = 6; };
+      "Mod+7" = { focus-workspace = 7; };
+      "Mod+8" = { focus-workspace = 8; };
+      "Mod+9" = { focus-workspace = 9; };
+      "Mod+Shift+1" = { move-column-to-workspace = 1; };
+      "Mod+Shift+2" = { move-column-to-workspace = 2; };
+      "Mod+Shift+3" = { move-column-to-workspace = 3; };
+      "Mod+Shift+4" = { move-column-to-workspace = 4; };
+      "Mod+Shift+5" = { move-column-to-workspace = 5; };
+      "Mod+Shift+6" = { move-column-to-workspace = 6; };
+      "Mod+Shift+7" = { move-column-to-workspace = 7; };
+      "Mod+Shift+8" = { move-column-to-workspace = 8; };
+      "Mod+Shift+9" = { move-column-to-workspace = 9; };
+      "Mod+Page_Down" = { focus-workspace-down = [ ]; };
+      "Mod+Page_Up" = { focus-workspace-up = [ ]; };
+      "Mod+Ctrl+Down" = { move-column-to-workspace-down = [ ]; };
+      "Mod+Ctrl+Up" = { move-column-to-workspace-up = [ ]; };
 
       # Ajuda / overview / screenshot
-      "Mod+Shift+Slash".action.show-hotkey-overlay = { };
-      "Mod+R".action.toggle-overview = { };
-      "Mod+Shift+S".action.spawn-sh = "noctalia msg screenshot";
+      "Mod+Shift+Slash" = { show-hotkey-overlay = [ ]; };
+      "Mod+R" = { toggle-overview = [ ]; };
+      "Mod+Shift+S" = { spawn-sh = "noctalia msg screenshot"; };
     };
     animations = {
-      "window-open".kind.easing = {
+      "window-open" = {
         duration-ms = 200;
         curve = "ease-out-cubic";
       };
-      "window-close".kind.easing = {
+      "window-close" = {
         duration-ms = 200;
         curve = "ease-out-cubic";
       };
-      "window-movement".kind.easing = {
+      "window-movement" = {
         duration-ms = 150;
         curve = "ease-out-cubic";
       };
-      "workspace-switch".kind.easing = {
+      "workspace-switch" = {
         duration-ms = 150;
         curve = "ease-out-cubic";
       };
-      "horizontal-view-movement".kind.easing = {
+      "horizontal-view-movement" = {
         duration-ms = 150;
         curve = "ease-out-cubic";
+      };
+      "window-resize" = {
+        duration-ms = 150;
+        curve = "ease-out-cubic";
+      };
+      "overview-open-close" = {
+        spring._props = {
+          damping-ratio = 1.0;
+          stiffness = 800;
+          epsilon = 0.0001;
+        };
+      };
+      "screenshot-ui-open" = {
+        duration-ms = 200;
+        curve = "ease-out-quad";
+      };
+      "config-notification-open-close" = {
+        spring._props = {
+          damping-ratio = 0.6;
+          stiffness = 1000;
+          epsilon = 0.001;
+        };
       };
     };
     spawn-at-startup = [
-      { command = [ "noctalia" ]; }
+      [ "noctalia" ]
     ];
-    window-rules = [
+    window-rule = [
       {
-        geometry-corner-radius = {
-          top-left = 1.0;
-          top-right = 1.0;
-          bottom-right = 1.0;
-          bottom-left = 1.0;
-        };
+        geometry-corner-radius = [ 1.0 1.0 1.0 1.0 ];
         clip-to-geometry = true;
+        background-effect = {
+          blur = true;
+        };
       }
       {
-        matches = [ { app-id = "^dev\\.noctalia\\.Noctalia$"; } ];
+        match._props."app-id"._raw = ''r#"^dev\.noctalia\.Noctalia$"#'';
         open-floating = true;
         default-column-width = {
           fixed = 1080;
@@ -251,48 +283,70 @@
         };
       }
       {
-        matches = [ { app-id = "^(app\\.zen|zen)"; } ];
+        match._props."app-id"._raw = ''r#"^(app\.zen|zen)"#'';
         default-column-width = {
           proportion = 0.5;
         };
       }
       {
-        matches = [ { app-id = "^(org\\.equibop|equibop)"; } ];
+        match._props."app-id"._raw = ''r#"^(org\.equibop|equibop)"#'';
         default-column-width = {
           proportion = 0.5;
+        };
+      }
+      {
+        match._props."app-id"._raw = ''r#"^mpv$"#'';
+        variable-refresh-rate = true;
+      }
+      {
+        match._props."app-id"._raw = ''r#"^steam$"#'';
+        match._props.title._raw = ''r#"^notificationtoasts_\d+_desktop$"#'';
+        default-floating-position = {
+          _props = {
+            x = 10;
+            y = 10;
+            relative-to = "bottom-right";
+          };
+        };
+      }
+      {
+        match._props."is-window-cast-target" = true;
+        focus-ring = {
+          active-color = "#f38ba8";
+          inactive-color = "#7d0d2d";
         };
       }
     ];
-    layer-rules = [
+    layer-rule = [
       {
-        matches = [ { namespace = "^noctalia-backdrop"; } ];
+        match._props.namespace._raw = ''r#"^noctalia-backdrop"#'';
         place-within-backdrop = true;
       }
       {
-        matches = [ { namespace = "^noctalia"; } ];
+        match._props.namespace._raw = ''r#"^noctalia"#'';
       }
     ];
     debug = {
       "honor-xdg-activation-with-invalid-serial" = [ ];
     };
-    outputs = {
+    output = [
       # Ajuste o nome do conector conforme `niri msg outputs`.
       # A refresh rate precisa bater exatamente com a reportada.
-      "DP-1" = {
-        mode = {
-          width = 1920;
-          height = 1080;
-          refresh = 143.981;
-        };
+      {
+        _args = [ "DP-1" ];
+        mode = "1920x1080@143.981000";
         scale = 1.0;
-        focus-at-startup = true;
-        variable-refresh-rate = "on-demand";
-      };
+        focus-at-startup = [ ];
+        variable-refresh-rate._props."on-demand" = true;
+      }
+    ];
     };
   };
 
   imports = [
     inputs.noctalia.homeModules.default
+    inputs.niri.homeModules.niri-nix
+    inputs.niri.homeModules.stylix
   ];
 
   stylix.targets.niri.enable = true;
