@@ -26,6 +26,7 @@
     cloudflared
     sunshine
     ookla-speedtest
+    xapp
 
     ## Remote desktop
     freerdp

@@ -149,6 +149,7 @@
       "icefish/phone-connect"
       "noctalia/screen_recorder"
       "tadomika_ari/w-engine"
+      "cleboost/anilist"
     ];
 
     plugin_settings."noctalia/screen_recorder" = {

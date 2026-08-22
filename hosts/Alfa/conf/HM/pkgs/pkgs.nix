@@ -46,6 +46,8 @@
     kitty
     fastfetch
     btop
+    nvtopPackages.intel
+    intel-gpu-tools
     tree
     wget
     unrar

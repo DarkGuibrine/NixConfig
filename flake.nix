@@ -17,6 +17,7 @@
     # Repositorios de intefaces / desativo quando nao estao sendo utilizadas
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+    umbriel.url = "github:noctalia-dev/umbriel";
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     mangowm.url = "github:mangowm/mango";
     #singularity-desktop.url = "github:mateoalfaro/singularity-flake";

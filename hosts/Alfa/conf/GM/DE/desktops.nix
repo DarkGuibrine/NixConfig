@@ -30,6 +30,10 @@ let
       system = ./noctalia.nix;
       home = ../HM/DE/noctalia.nix;
     };
+    umbriel = {
+      system = ./umbriel.nix;
+      home = ../HM/DE/umbriel.nix;
+    };
     dms = {
       system = ./dms.nix;
       home = ../HM/DE/dms.nix;

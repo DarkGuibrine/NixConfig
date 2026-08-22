@@ -15,6 +15,7 @@ let
     niri = ./niri.nix;
     mango = ./mango.nix;
     noctalia = ./noctalia.nix;
+    umbriel = ./umbriel.nix;
     dms = ./dms.nix;
   };
 

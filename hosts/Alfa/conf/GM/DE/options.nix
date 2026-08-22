@@ -10,6 +10,7 @@
         "niri"
         "mango"
         "noctalia"
+        "umbriel"
         "dms"
       ];
       default = "niri";
