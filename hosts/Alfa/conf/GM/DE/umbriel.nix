@@ -26,16 +26,22 @@
     dgop
   ];
 
-  # Umbriel inclui seu próprio backend de portal (xdg-desktop-portal-umbriel).
-  # Mantém o wlr como fallback para FileChooser/etc. em apps que não usam o backend.
+  # Backend de portal do Umbriel (ScreenCast/Screenshot). O wlr fica como
+  # fallback para interfaces não cobertas (FileChooser etc.).
   xdg.portal = {
     enable = true;
     extraPortals = [
+      inputs.umbriel-portal.packages.${pkgs.system}.default
       pkgs.xdg-desktop-portal-wlr
     ];
     config.common = {
       default = "*";
       "org.freedesktop.impl.portal.FileChooser" = "gtk";
+    };
+    config.umbriel = {
+      default = "*";
+      "org.freedesktop.impl.portal.ScreenCast" = "umbriel";
+      "org.freedesktop.impl.portal.Screenshot" = "umbriel";
     };
   };
 

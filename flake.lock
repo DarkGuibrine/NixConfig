@@ -750,6 +750,7 @@
         "stylix": "stylix",
         "treefmt-nix": "treefmt-nix",
         "umbriel": "umbriel",
+        "umbriel-portal": "umbriel-portal",
         "zen-browser": "zen-browser"
       }
     },
@@ -974,6 +975,26 @@
       "original": {
         "owner": "noctalia-dev",
         "repo": "umbriel",
+        "type": "github"
+      }
+    },
+    "umbriel-portal": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787324663,
+        "narHash": "sha256-/2bD6z4CNZZu7dVz/DPoin/CH921902FZOUe7f1q1hg=",
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
+        "rev": "90171b7aafa3d94594b7ae3ba68428730cde1f45",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "xdg-desktop-portal-umbriel",
         "type": "github"
       }
     },
