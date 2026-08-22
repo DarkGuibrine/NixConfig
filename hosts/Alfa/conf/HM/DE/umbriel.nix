@@ -6,9 +6,6 @@
   ...
 }:
 {
-  # Reusa a config declarativa do Noctalia (bar, dock, wallpaper, plugins...)
-  # que vive em hosts/Alfa/conf/HM/DE/noctalia.nix. Aqui fica só o que é
-  # específico do Umbriel + ajustes de sessão.
   imports = [
     ./noctalia.nix
     inputs.noctalia.homeModules.default
