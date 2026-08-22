@@ -22,8 +22,9 @@
     settings = {
       general = {
         autostart = [ "noctalia" ];
-        mod_key = "Super";
-        show_cheatsheet = true;
+        mod_key = "Alt";
+        xwayland = true;
+        show_cheatsheet = false;
         focus_on_activate = false;
       };
 
@@ -41,10 +42,10 @@
         prefer_no_csd = true;
         border_width = 2;
         outer_border_width = 0;
-        corner_radius = 10;
+        corner_radius = 5;
         border_focused = "#${config.lib.stylix.colors.base0D}FF";
         border_unfocused = "#${config.lib.stylix.colors.base02}FF";
-        animation_ms = 250;
+        animation_ms = 300;
 
         blur = {
           enabled = true;
@@ -80,7 +81,7 @@
 
       layout = {
         mode = "scrolling";
-        gap = 8;
+        gap = 3;
         width_presets = [ 0.333 0.5 0.667 ];
         scrolling = {
           default_width_fraction = 0.5;
@@ -88,10 +89,21 @@
         };
       };
 
+      # Monitor principal (conector visto em `umbriel outputs`)
+      output = {
+        "DP-1" = {
+          mode = "1920x1080@143.981000";
+          scale = 1.0;
+          vrr = "fullscreen";
+          workspaces = 9;
+        };
+      };
+
       input = {
-        middle_click_paste = true;
+        middle_click_paste = false;
         keyboard = {
           layout = "us";
+          variant = "altgr-intl";
           repeat_rate = 25;
           repeat_delay = 600;
         };
@@ -116,28 +128,31 @@
       keybinds = {
         # Apps
         "Mod+T" = "spawn:kitty";
+        "Mod+Return" = "spawn:kitty";
         "Mod+E" = "spawn:dolphin";
 
         # Noctalia IPC
         "Mod+D" = "spawn:noctalia msg panel-toggle launcher";
         "Mod+S" = "spawn:noctalia msg panel-toggle control-center";
-        "Mod+Comma" = "spawn:noctalia msg settings-toggle";
+        #"Mod+Comma" = "spawn:noctalia msg settings-toggle";
         "Mod+Tab" = "spawn:noctalia msg window-switcher";
         "Mod+V" = "spawn:noctalia msg panel-toggle clipboard";
 
-        # Áudio & Brilho
-        "XF86AudioRaiseVolume" = "spawn:noctalia msg volume-up";
-        "XF86AudioLowerVolume" = "spawn:noctalia msg volume-down";
+        # Áudio (OSD do Noctalia, passo de 2%)
+        "XF86AudioRaiseVolume" = "spawn:noctalia msg volume-up 2%";
+        "XF86AudioLowerVolume" = "spawn:noctalia msg volume-down 2%";
         "XF86AudioMute" = "spawn:noctalia msg volume-mute";
         "XF86AudioMicMute" = "spawn:noctalia msg mic-mute";
-        "XF86MonBrightnessUp" = "spawn:noctalia msg brightness-up";
-        "XF86MonBrightnessDown" = "spawn:noctalia msg brightness-down";
 
         # Mídia
         "XF86AudioPlay" = "spawn:noctalia msg media toggle";
         "XF86AudioNext" = "spawn:noctalia msg media next";
         "XF86AudioPrev" = "spawn:noctalia msg media previous";
         "XF86AudioStop" = "spawn:noctalia msg media stop";
+
+        # Brilho (Noctalia + ddcutil; monitor externo DP-1 não usa brightnessctl)
+        "XF86MonBrightnessUp" = "spawn:noctalia msg brightness-up";
+        "XF86MonBrightnessDown" = "spawn:noctalia msg brightness-down";
 
         # Screenshots
         "Print" = "spawn:noctalia msg screenshot-region";
@@ -161,7 +176,8 @@
         "Mod+Q" = "window-close";
         "Mod+Shift+Q" = "session-quit";
         "Mod+Escape" = "session-quit";
-        "Mod+F" = "window-toggle-fullscreen";
+        "Mod+Enter" = "window-toggle-fullscreen";
+        "Mod+F" = "window-toggle-maximize";
         "Mod+M" = "window-toggle-maximize-to-edges";
         "Mod+Shift+Space" = "window-move-to-scratchpad";
         "Mod+Space" = "scratchpad-toggle";
@@ -185,6 +201,12 @@
         "Mod+Up" = "window-focus-up";
         "Mod+Down" = "window-focus-down";
         "Mod+Home" = "window-focus-next";
+        # Foco mouse
+        "Mod+WheelUp" = "window-focus-left";
+        "Mod+WheelDown" = "window-focus-right";
+        "Mod+Shift+WheelUp" = "column-move-left";
+        "Mod+Shift+WheelDown" = "column-move-right";
+        "Mod+MouseMiddle" = "overview-toggle";
 
         # Mover
         "Mod+Shift+Left" = "column-move-left";
@@ -213,39 +235,117 @@
         "Mod+Shift+9" = "window-move-to-workspace:9";
         "Mod+Page_Down" = "workspace-next";
         "Mod+Page_Up" = "workspace-previous";
-        "Mod+Ctrl+Down" = "window-move-to-workspace:next";
-        "Mod+Ctrl+Up" = "window-move-to-workspace:previous";
 
         # Overview / ajuda
         "Mod+O" = "overview-toggle";
         "Mod+Shift+Slash" = "cheatsheet-toggle";
 
         # Launcher Noctalia (Mod solto)
-        "Mod" = "spawn:noctalia msg panel-toggle launcher";
+        #"Mod" = "spawn:noctalia msg panel-toggle launcher";
       };
 
-      # Regras de janela (Noctalia flutua como painel)
+      # Regras de janela
       window_rule = [
+        # Enable blur for every window
+        { blur = true; }
+
+        # Narrow columns for terminals and file managers
+        {
+          match.app_id = "^(Alacritty|kitty|org\\.gnome\\.Nautilus)$";
+          default_width = 0.33;
+        }
+
+        # Wide columns for browsers
+        {
+          match.app_id = "^(helium|chromium)$";
+          default_width = 0.75;
+        }
+
+        # Always use VRR while a game is focused, even when the output policy disables it
+        {
+          match.app_id = "^(steam_app_[0-9]+|gamescope)$";
+          vrr = "always";
+        }
+
+        # Slight transparency for editors and file managers
+        {
+          match.app_id = "^(code|org\\.gnome\\.Nautilus)$";
+          opacity = 0.97;
+        }
+
+        # Float utility windows
+        {
+          match.app_id = "^(Emulator|zenity|xdg-desktop-portal|qalculate-gtk|org\\.pulseaudio\\.pavucontrol)$";
+          default_floating = true;
+        }
+
+        # Float common dialogs by title
+        {
+          match.title = "^(Open File|Select|Choose a wallpaper|Open Folder|Save As|Library|Choose Where to Download|File Operation Progress|Rename|Copy Files|Move Files|Search Files)";
+          default_floating = true;
+        }
+
+        # Games on workspace 3
+        {
+          match.app_id = "^(steam.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|wine|retroarch)$";
+          default_workspace = 3;
+        }
+
+        # Games fullscreen
+        {
+          match.app_id = "^(steam_proton|steam_app.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|wine|retroarch)$";
+          default_fullscreen = true;
+        }
+
+        # Steam notification toasts
+        {
+          match.title = "^notificationtoasts_.+_desktop";
+          default_position = { x = 0; y = 0; anchor = "bottom_right"; };
+          default_focused = false;
+          default_pinned = true;
+        }
+
+        # Noctalia settings
         {
           match.app_id = "^dev.noctalia.Noctalia$";
           default_floating = true;
           default_size = [ 1020 900 ];
+          blur_popups = false;
         }
+
+        # Noctalia share picker
         {
           match.app_id = "^dev.noctalia.UmbrielSharePicker$";
           default_floating = true;
           default_size = [ 800 600 ];
+          default_position = { x = 32; y = 32; anchor = "bottom_right"; };
         }
+
+        # Swash
         {
-          match.app_id = "^mpv$";
-          variable_refresh_rate = true;
+          match.app_id = "^dev.lemmy.swash$";
+          default_floating = true;
+          default_size = [ 1000 900 ];
+        }
+
+        # Dim unfocused windows
+        {
+          match.is_focused = false;
+          opacity = 0.85;
+        }
+
+        {
+          match.is_focused = true;
+          opacity = 1.0;
         }
       ];
 
+      # Regras de layer-shell (blur no painel do Noctalia)
       layer_rule = [
         {
-          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$";
+          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$";
           blur = true;
+          blur_popups = true;
           blur_ignore_alpha = 0.5;
         }
       ];
