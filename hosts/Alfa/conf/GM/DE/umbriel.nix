@@ -22,6 +22,10 @@
   programs.xwayland.enable = true;
   programs.kdeconnect.enable = true;
 
+  # Secret Service (D-Bus org.freedesktop.secrets) para apps guardarem senhas.
+  # Sem GDM, o login keyring não destrava sozinho; na primeira vez pede senha.
+  services.gnome.gnome-keyring.enable = true;
+
   environment.systemPackages = with pkgs; [
     dgop
   ];
