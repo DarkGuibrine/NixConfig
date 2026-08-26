@@ -13,6 +13,7 @@
   environment.systemPackages = with pkgs; [
     ## Navegadores
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.mocktail.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     ## Streaming / mídia
     shiru

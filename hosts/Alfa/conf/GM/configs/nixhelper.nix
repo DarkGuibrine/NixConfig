@@ -16,6 +16,7 @@
       cores = 0;
       max-jobs = "auto";
       extra-sandbox-paths = [ "/var/cache/ccache" ];
+      extra-experimental-features = "flake-self-attrs";
 
       ## cache
       substituters = [

@@ -7,11 +7,7 @@
 }:
 {
   imports = [
-    # Import mango home-manager module (hmModules.mango binds the flake `self`)
     inputs.mangowm.hmModules.mango
-    # Noctalia home-manager module (defines the programs.noctalia option)
-    inputs.noctalia.homeModules.default
-    # Import noctalia config (bar, theme, mango template) so it applies on the mango desktop
     ./noctalia.nix
   ];
 

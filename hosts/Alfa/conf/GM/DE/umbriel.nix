@@ -15,6 +15,7 @@
 
   programs.umbriel = {
     enable = true;
+    portalPackage = inputs.xdg-desktop-portal-umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
   };
 
   services.dbus.enable = true;
@@ -22,32 +23,12 @@
   programs.xwayland.enable = true;
   programs.kdeconnect.enable = true;
 
-  # Secret Service (D-Bus org.freedesktop.secrets) para apps guardarem senhas.
-  # Sem GDM, o login keyring não destrava sozinho; na primeira vez pede senha.
   services.gnome.gnome-keyring.enable = true;
 
   environment.systemPackages = with pkgs; [
     dgop
   ];
 
-  # Backend de portal do Umbriel (ScreenCast/Screenshot). O wlr fica como
-  # fallback para interfaces não cobertas (FileChooser etc.).
-  xdg.portal = {
-    enable = true;
-    extraPortals = [
-      inputs.umbriel-portal.packages.${pkgs.system}.default
-      pkgs.xdg-desktop-portal-wlr
-    ];
-    config.common = {
-      default = "*";
-      "org.freedesktop.impl.portal.FileChooser" = "gtk";
-    };
-    config.umbriel = {
-      default = "*";
-      "org.freedesktop.impl.portal.ScreenCast" = "umbriel";
-      "org.freedesktop.impl.portal.Screenshot" = "umbriel";
-    };
-  };
 
   programs.noctalia-greeter = {
     enable = true;

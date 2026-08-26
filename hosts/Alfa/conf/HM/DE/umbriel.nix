@@ -8,7 +8,6 @@
 {
   imports = [
     ./noctalia.nix
-    inputs.noctalia.homeModules.default
     inputs.umbriel.homeModules.default
   ];
 
@@ -139,8 +138,8 @@
         "Mod+V" = "spawn:noctalia msg panel-toggle clipboard";
 
         # Áudio (OSD do Noctalia, passo de 2%)
-        "XF86AudioRaiseVolume" = "spawn:noctalia msg volume-up 2%";
-        "XF86AudioLowerVolume" = "spawn:noctalia msg volume-down 2%";
+        "XF86AudioRaiseVolume" = "spawn:noctalia msg volume-up";
+        "XF86AudioLowerVolume" = "spawn:noctalia msg volume-down";
         "XF86AudioMute" = "spawn:noctalia msg volume-mute";
         "XF86AudioMicMute" = "spawn:noctalia msg mic-mute";
 
@@ -176,7 +175,7 @@
         "Mod+Q" = "window-close";
         "Mod+Shift+Q" = "session-quit";
         "Mod+Escape" = "session-quit";
-        "Mod+Enter" = "window-toggle-fullscreen";
+        "Mod+f11" = "window-toggle-fullscreen";
         "Mod+F" = "window-toggle-maximize";
         "Mod+M" = "window-toggle-maximize-to-edges";
         "Mod+Shift+Space" = "window-move-to-scratchpad";
@@ -249,54 +248,31 @@
         # Enable blur for every window
         { blur = true; }
 
-        # Narrow columns for terminals and file managers
-        {
-          match.app_id = "^(Alacritty|kitty|org\\.gnome\\.Nautilus)$";
-          default_width = 0.33;
-        }
-
-        # Wide columns for browsers
-        {
-          match.app_id = "^(helium|chromium)$";
-          default_width = 0.75;
-        }
-
         # Always use VRR while a game is focused, even when the output policy disables it
         {
           match.app_id = "^(steam_app_[0-9]+|gamescope)$";
           vrr = "always";
         }
-
-        # Slight transparency for editors and file managers
-        {
-          match.app_id = "^(code|org\\.gnome\\.Nautilus)$";
-          opacity = 0.97;
-        }
-
         # Float utility windows
         {
           match.app_id = "^(Emulator|zenity|xdg-desktop-portal|qalculate-gtk|org\\.pulseaudio\\.pavucontrol)$";
           default_floating = true;
         }
-
         # Float common dialogs by title
         {
           match.title = "^(Open File|Select|Choose a wallpaper|Open Folder|Save As|Library|Choose Where to Download|File Operation Progress|Rename|Copy Files|Move Files|Search Files)";
           default_floating = true;
         }
-
         # Games on workspace 3
         {
           match.app_id = "^(steam.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|wine|retroarch)$";
           default_workspace = 3;
         }
-
         # Games fullscreen
         {
           match.app_id = "^(steam_proton|steam_app.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|wine|retroarch)$";
           default_fullscreen = true;
         }
-
         # Steam notification toasts
         {
           match.title = "^notificationtoasts_.+_desktop";
@@ -304,7 +280,6 @@
           default_focused = false;
           default_pinned = true;
         }
-
         # Noctalia settings
         {
           match.app_id = "^dev.noctalia.Noctalia$";
@@ -312,7 +287,6 @@
           default_size = [ 1020 900 ];
           blur_popups = false;
         }
-
         # Noctalia share picker
         {
           match.app_id = "^dev.noctalia.UmbrielSharePicker$";
@@ -320,23 +294,11 @@
           default_size = [ 800 600 ];
           default_position = { x = 32; y = 32; anchor = "bottom_right"; };
         }
-
         # Swash
         {
           match.app_id = "^dev.lemmy.swash$";
           default_floating = true;
           default_size = [ 1000 900 ];
-        }
-
-        # Dim unfocused windows
-        {
-          match.is_focused = false;
-          opacity = 0.85;
-        }
-
-        {
-          match.is_focused = true;
-          opacity = 1.0;
         }
       ];
 

@@ -12,14 +12,14 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
+    mocktail.url = "github:komaruworld/mocktail";
     treefmt-nix.url = "github:numtide/treefmt-nix";
 
     # Repositorios de intefaces / desativo quando nao estao sendo utilizadas
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
-    umbriel.url = "github:noctalia-dev/umbriel";
-    umbriel-portal.url = "github:noctalia-dev/xdg-desktop-portal-umbriel";
-    umbriel-portal.inputs.nixpkgs.follows = "nixpkgs";
+    umbriel.url = "git+https://github.com/noctalia-dev/umbriel";
+    xdg-desktop-portal-umbriel.url = "github:noctalia-dev/xdg-desktop-portal-umbriel";
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     mangowm.url = "github:mangowm/mango";
     #singularity-desktop.url = "github:mateoalfaro/singularity-flake";
