@@ -9,6 +9,7 @@
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [
+      8
       22
       80
       81
@@ -34,6 +35,7 @@
       8443
       40000
     ];
+    allowPing = true;
     extraCommands = ''
       iptables -A PREROUTING -t nat -i eth0 -p TCP --dport 80 -j REDIRECT --to-port 8000
       iptables -A PREROUTING -t nat -i eth0 -p TCP --dport 53 -j REDIRECT --to-port 5300
