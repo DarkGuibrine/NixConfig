@@ -17,7 +17,6 @@
 
     ## Streaming / mídia
     shiru
-    linux-wallpaperengine
 
     ## Segurança / rede
     #bitwarden-desktop
@@ -84,6 +83,21 @@
     openrgb_git
     qemu
     gpu-screen-recorder
+
+    ## Overlays
+    # Wrapper: o binário nativo exige XDG_SESSION_TYPE p/ detectar o servidor
+    # gráfico; sem ela ele falha com "window server detection failed".
+    (pkgs.writeShellScriptBin "linux-wallpaperengine" ''
+      #!${pkgs.bash}/bin/bash
+      if [ -z "''${XDG_SESSION_TYPE:-}" ]; then
+        if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
+          export XDG_SESSION_TYPE=wayland
+        elif [ -n "''${DISPLAY:-}" ]; then
+          export XDG_SESSION_TYPE=x11
+        fi
+      fi
+      exec ${pkgs.linux-wallpaperengine}/bin/linux-wallpaperengine "$@"
+    '')
   ];
   programs.gpu-screen-recorder.enable = true;
 
