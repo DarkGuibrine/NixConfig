@@ -11,8 +11,6 @@
     ## Comunicação / social
     telegram-desktop_git
     pear-desktop
-    teams-for-linux
-    #(discord.override { withEquicord = true; })
     equibop
     jellyfin-desktop
 
@@ -22,22 +20,19 @@
     heroic
     prismlauncher
     ryubing
-    xclicker
+    mangohud_git
     mangojuice
     goverlay
     protonplus
-    #lsfg-vk
-    #lsfg-vk-ui
+    inputs.mocktail.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     ## Desenvolvimento
     zed-editor
     lmstudio
-    vscodium
     nil
     nixd
     nodejs
     python3
-    godot
     dig
     uv
     bun
@@ -57,24 +52,16 @@
     ## Multimídia
     vlc
     qbittorrent
-    easyeffects
-    motrix
 
     ## Sistema
     cpu-x
     mission-center
-    droidcam
     ddcutil
     ddcutil-service
 
     ## Temas / aparência
-    #lxappearance
-    #nwg-look
-    #adw-gtk3
     kdePackages.qt6ct
     libsForQt5.qt5ct
-    #gnome-themes-extra
-    #jq
   ];
 
   programs.mpv = {

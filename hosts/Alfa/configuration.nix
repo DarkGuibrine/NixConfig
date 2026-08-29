@@ -28,14 +28,12 @@
   };
 
   networking.hostId = "8425e349";
-  networking.hostName = "Alfa"; # Defina o nome da sua máquina
+  networking.hostName = "Alfa";
 
-  # Firmware redistribuível (microcode AMD, firmware Intel/etc.)
-  # Necessário para o updateMicrocode da CPU (ver hardware-configuration.nix)
   hardware.enableRedistributableFirmware = true;
 
   services = {
-    xserver.enable = false; # Ativar sistema gráfico X11
+    xserver.enable = false;
     printing.enable = false;
   };
 
@@ -43,6 +41,7 @@
   users.users.gui = {
     isNormalUser = true;
     description = "Gui";
+    shell = pkgs.fish;
     extraGroups = [
       "networkmanager"
       "wheel"
@@ -65,7 +64,7 @@
     };
   };
 
-  system.stateVersion = "25.11"; # versao do nix
+  system.stateVersion = "25.11"; # versao do ni
 
   nix.settings.experimental-features = [
     "nix-command"

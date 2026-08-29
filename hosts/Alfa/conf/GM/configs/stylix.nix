@@ -20,10 +20,10 @@
   stylix = {
     enable = true;
     autoEnable = true;
-    polarity = "light";
+    polarity = "dark";
     #base16Scheme = ../../stylix/tokyo-night-moon.yaml;
-    base16Scheme = ../../stylix/tokyo-night-moon-light.yaml; # tema claro (Moon Light)
-    #base16Scheme = ../../stylix/tokyo-night.yaml;           # Tokyo Night (Night) original
+    #base16Scheme = ../../stylix/tokyo-night-moon-light.yaml; # tema claro (Moon Light)
+    base16Scheme = ../../stylix/tokyo-night.yaml; # Tokyo Night (Night) original
     #base16Scheme = ../../stylix/monochrome.yaml;            # Monochrome
 
     targets = {

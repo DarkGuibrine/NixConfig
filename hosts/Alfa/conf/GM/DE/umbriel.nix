@@ -15,7 +15,6 @@
 
   programs.umbriel = {
     enable = true;
-    portalPackage = inputs.xdg-desktop-portal-umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
   };
 
   services.dbus.enable = true;
@@ -28,7 +27,6 @@
   environment.systemPackages = with pkgs; [
     dgop
   ];
-
 
   programs.noctalia-greeter = {
     enable = true;

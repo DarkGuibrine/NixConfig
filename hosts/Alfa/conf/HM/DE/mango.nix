@@ -30,7 +30,6 @@
       # Cores são geradas pelo target do Stylix (stylix.targets.mango),
       # que injeta diretamente em wayland.windowManager.mango.settings.
 
-
       # Keybinds (bind) - organizados por seção
       bind = [
         # ── Sistema ──────────────────────────────────────────────
@@ -320,7 +319,11 @@
   # então é preciso iniciar o daemon aqui (senão apps reclamam "sem secret service").
   services.gnome-keyring = {
     enable = true;
-    components = [ "pkcs11" "secrets" "ssh" ];
+    components = [
+      "pkcs11"
+      "secrets"
+      "ssh"
+    ];
   };
 
   # Portals (same as before)

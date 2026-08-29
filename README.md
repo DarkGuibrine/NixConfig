@@ -18,8 +18,10 @@ Desde 22/07/2025
 
 | Host | Arquitetura | Função | Kernel |
 |------|------------|--------|--------|
-| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming | CachyOS LTO |
+| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming | CachyOS (genérico) |
 | **darkgui-vps** | `aarch64-linux` | VPS Headless (serviços + exit node) | padrão |
+
+> 💡 O kernel do Alfa é o `linuxPackages_cachyos` (genérico, com patches BORE). Para a variante LTO basta trocar para `linuxPackages_cachyos-lto` em `hosts/Alfa/configuration.nix`.
 
 ---
 
@@ -29,7 +31,8 @@ Desde 22/07/2025
 
 | Interface | Status |
 |-----------|--------|
-| **Niri (WM)** | ✅ Ativo |
+| **Umbriel (WM)** | ✅ Ativo |
+| Niri (WM) | ⏸️ Disponível |
 | KDE Plasma 6 | ⏸️ Disponível |
 | GNOME | ⏸️ Disponível |
 | Cosmic | ⏸️ Disponível |
@@ -41,11 +44,15 @@ Desde 22/07/2025
 > Seletor unificado de interfaces: altere o valor em `conf/GM/DE/active.nix`
 > (fonte única de verdade para **system** e **home-manager**). O mapa de
 > módulos fica em `desktops.nix` e as opções em `options.nix`. Apenas a
-> selecionada é importada (sem dependências extras).
+> selecionada é importada (sem dependências extras). **Ativo atualmente: `umbriel`.**
+>
+> ⚠️ `dms` e `sinty` são **dormantes e atualmente incompletos** (os módulos
+> referenciam inputs `dms`/`quickshell`/`singularity-desktop` que estão
+> comentados ou ausentes no `flake.nix`). Não selecione-os até declarar os inputs.
 
 ### 🛠️ Otimizações
-- Kernel CachyOS LTO (ZFS)
-- BBR TCP, Zram (zstd, 40%), systemd-oomd, `vm.min_free_kbytes`
+- Kernel CachyOS (compatível com ZFS via `zfs_cachyos`)
+- BBR TCP, Zram (zstd, 40%), `vm.min_free_kbytes` dinâmico
 - PipeWire + WirePlumber (Bluetooth codecs, echo-pop fix)
 - GPU Intel Arc (mesa-git via Chaotic, Intel compute/media/VPL)
 - Ollama Vulkan + Open WebUI
@@ -58,12 +65,12 @@ Desde 22/07/2025
 ## ☁️ VPS — darkgui-vps
 
 ### Serviços
-- Docker com IPv6 (`fd00:db8:1::/64`) e storage ZFS
+- Docker com IPv6 (`fd00:db8:1::/64`) — storage padrão (overlay2); o ZFS fica só no Alfa
 - Tailscale (exit node) + Netbird
 - Self-hosted via Docker (portas 80→8000, 53→5300 via NAT)
 - Firewall com regras customizadas (nftables/iptables)
-- Rede headless com `systemd-networkd` (DHCP) em vez de NetworkManager
-- Nix/Lix e `nh` compartilhados com o Alfa
+- Rede com **NetworkManager** (as variáveis ficam em `vars.nix`)
+- Nix (Lix) e `nh` compartilhados com o Alfa
 
 ---
 
@@ -82,58 +89,65 @@ Desde 22/07/2025
 │   │   ├── hardware-configuration.nix # Gerado automaticamente
 │   │   ├── home.nix                # Config principal do Home-Manager
 │   │   ├── conf/
-│   │   │   ├── monochrome.yaml     # Tema do Stylix
-│   │   │   ├── tokyo-night.yaml    # Tema do Stylix
-│   │   │   └── GM/
-│   │   │       ├── imp.nix             # Import geral do GM
-│   │   │       ├── configs/
-│   │   │       │   ├── cfsystem.nix    # Configurações gerais do sistema
-│   │   │       │   ├── imp.nix         # Import das coisas do configs
-│   │   │       │   ├── nixhelper.nix   # Ajustes e patches pro nix
-│   │   │       │   ├── gpu.nix         # Driver gráfico (Intel Arc)
-│   │   │       │   ├── ollama.nix      # Ollama Vulkan + Open WebUI
-│   │   │       │   ├── patchs.nix      # Patches p/ jogos e otimizações
-│   │   │       │   ├── self-host.nix   # Docker, Sunshine, Netbird
-│   │   │       │   └── stylix.nix      # Tema/cores (Stylix)
-│   │   │       ├── DE/                 # Seletor de interfaces
-│   │   │       │   ├── active.nix      # Desktop ativo (fonte única)
-│   │   │       │   ├── desktops.nix    # Mapa system+home dos desktops
-│   │   │       │   ├── options.nix     # Opção nixos-desktop.active
-│   │   │       │   ├── impde.nix       # Import da DE/WM selecionada
-│   │   │       │   ├── cosmic.nix
-│   │   │       │   ├── dms.nix
-│   │   │       │   ├── gnome.nix
-│   │   │       │   ├── kde.nix
-│   │   │       │   ├── mango.nix
-│   │   │       │   ├── niri.nix
-│   │   │       │   ├── noctalia.nix
-│   │   │       │   └── sinty.nix
-│   │   │       └── Pkgs/
-│   │   │           ├── imp_pkgs.nix    # Import dos pkgs
-│   │   │           ├── pkgsconfig.nix  # Config de alguns pacotes
-│   │   │           ├── pkgs.nix        # Pacotes instalados no sistema
-│   │   │           ├── steam.nix       # Steam (Millennium) + Gamescope
-│   │   │           └── thunar.nix      # File manager Thunar
-│   │   └── HM/                        # Home-Manager (Alfa)
-│   │       ├── imp.nix             # Import geral do HM
-│   │       ├── configs/
-│   │       │   ├── cfhome.nix      # Config do Home-Manager
-│   │       │   └── kitty/          # Terminal kitty
-│   │       │       ├── kitty.conf
-│   │       │       ├── kitty.nix
-│   │       │       └── theme.conf
-│   │       ├── DE/
-│   │       │   ├── cosmic.nix
-│   │       │   ├── dms.nix
-│   │       │   ├── gnome.nix
-│   │       │   ├── impde.nix       # Import da DE ativa (HM)
-│   │       │   ├── kde.nix
-│   │       │   ├── mango.nix
-│   │       │   ├── niri.nix
-│   │       │   ├── noctalia.nix
-│   │       │   └── sinty.nix
-│   │       └── pkgs/
-│   │           └── pkgs.nix        # Pacotes do Home-Manager
+│   │   │   ├── GM/
+│   │   │   │   ├── imp.nix             # Import geral do GM
+│   │   │   │   ├── configs/
+│   │   │   │   │   ├── cfsystem.nix    # Configurações gerais do sistema
+│   │   │   │   │   ├── imp.nix         # Import das coisas do configs
+│   │   │   │   │   ├── nixhelper.nix   # Ajustes e patches pro nix
+│   │   │   │   │   ├── gpu.nix         # Driver gráfico (Intel Arc)
+│   │   │   │   │   ├── ollama.nix      # Ollama Vulkan + Open WebUI
+│   │   │   │   │   ├── patchs.nix      # Patches p/ jogos e otimizações
+│   │   │   │   │   ├── self-host.nix   # Docker, Sunshine, Netbird
+│   │   │   │   │   └── stylix.nix      # Tema/cores (Stylix)
+│   │   │   │   ├── DE/                 # Seletor de interfaces
+│   │   │   │   │   ├── active.nix      # Desktop ativo (fonte única)
+│   │   │   │   │   ├── desktops.nix    # Mapa system+home dos desktops
+│   │   │   │   │   ├── options.nix     # Opção nixos-desktop.active
+│   │   │   │   │   ├── impde.nix       # Import da DE/WM selecionada
+│   │   │   │   │   ├── cosmic.nix
+│   │   │   │   │   ├── dms.nix
+│   │   │   │   │   ├── gnome.nix
+│   │   │   │   │   ├── kde.nix
+│   │   │   │   │   ├── mango.nix
+│   │   │   │   │   ├── niri.nix
+│   │   │   │   │   ├── noctalia.nix
+│   │   │   │   │   ├── sinty.nix
+│   │   │   │   │   └── umbriel.nix
+│   │   │   │   └── Pkgs/
+│   │   │   │       ├── imp_pkgs.nix    # Import dos pkgs
+│   │   │   │       ├── pkgsconfig.nix  # Config de alguns pacotes
+│   │   │   │       ├── pkgs.nix        # Pacotes instalados no sistema
+│   │   │   │       ├── steam.nix       # Steam (Millennium) + Gamescope
+│   │   │   │       ├── thunar.nix      # File manager Thunar (desativado)
+│   │   │   │       └── dolphin.nix     # File manager Dolphin
+│   │   │   ├── HM/                        # Home-Manager (Alfa)
+│   │   │   │   ├── imp.nix             # Import geral do HM
+│   │   │   │   ├── configs/
+│   │   │   │   │   ├── cfhome.nix      # Config do Home-Manager
+│   │   │   │   │   ├── stylix.nix      # Tema/cores (Stylix)
+│   │   │   │   │   └── kitty/          # Terminal kitty
+│   │   │   │   │       ├── kitty.conf
+│   │   │   │   │       ├── kitty.nix
+│   │   │   │   │       └── theme.conf
+│   │   │   │   ├── DE/
+│   │   │   │   │   ├── cosmic.nix
+│   │   │   │   │   ├── dms.nix
+│   │   │   │   │   ├── gnome.nix
+│   │   │   │   │   ├── impde.nix       # Import da DE ativa (HM)
+│   │   │   │   │   ├── kde.nix
+│   │   │   │   │   ├── mango.nix
+│   │   │   │   │   ├── niri.nix
+│   │   │   │   │   ├── noctalia.nix
+│   │   │   │   │   ├── sinty.nix
+│   │   │   │   │   └── umbriel.nix
+│   │   │   │   └── pkgs/
+│   │   │   │       └── pkgs.nix        # Pacotes do Home-Manager
+│   │   │   └── stylix/                 # Temas Stylix
+│   │   │       ├── monochrome.yaml
+│   │   │       ├── tokyo-night.yaml
+│   │   │       ├── tokyo-night-moon.yaml
+│   │   │       └── tokyo-night-moon-light.yaml
 │   └── darkgui-vps/                # ☁️ VPS
 │       ├── flake-module.nix        # Registro do host no flake
 │       ├── configuration.nix       # Config principal da VPS
@@ -165,7 +179,6 @@ nix flake update
 
 # Limpar cache (manter últimos 7 gens + 8 dias — padrão do nh aqui)
 nh clean --keep-since 8d --keep 7
-
 ```
 
 ---
@@ -175,21 +188,25 @@ nh clean --keep-since 8d --keep 7
 | Input | Uso |
 |-------|-----|
 | `nixpkgs` (unstable) | Canal principal |
-| `chaotic` | Overlay de pacotes (mesa-git etc.) |
+| `chaotic` (nyx) | Overlay de pacotes (mesa-git, kernel CachyOS, Lix…) |
 | `home-manager` | Gestão de usuário |
 | `disko` | Particionamento declarativo |
 | `flake-parts` | Orquestração do flake |
 | `stylix` | Temas e cores |
+| `treefmt-nix` | Formatação (nixfmt) + devShell |
 | `aagl` | Launcher de jogos anime |
 | `zen-browser` | Navegador web |
-| `millennium` | Customização Steam |
-| `treefmt-nix` | Formatação (nixfmt) |
-| `noctalia` | Compositor Noctalia |
-| `noctalia-greeter` | Display manager do Noctalia |
-| `niri` | Compositor Niri |
-| `mangowm` | Compositor Mango |
+| `millennium` | Customização Steam (overlay) |
+| `mocktail` | Pacote extra via Home-Manager |
+| `noctalia` | Shell/panel/bar/noctalia (compositor & shell) |
+| `noctalia-greeter` | Display manager (greetd) |
+| `umbriel` | Compositor ativo |
+| `niri` | Compositor Niri — ⚠️ **comentado** |
+| `mangowm` | Compositor Mango — ⚠️ **comentado** |
+| `singularity-desktop` | Sinty — ⚠️ **comentado** |
 
-> Comentado/desativado: `singularity-desktop`.
+> ⚠️ `dms` e `quickshell` são referenciados em `DE/dms.nix` mas **não estão
+> declarados** no `flake.nix` — selecionar `dms` quebra o build até que sejam adicionados.
 
 ---
 

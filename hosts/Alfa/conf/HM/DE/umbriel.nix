@@ -44,7 +44,6 @@
         corner_radius = 5;
         border_focused = "#${config.lib.stylix.colors.base0D}FF";
         border_unfocused = "#${config.lib.stylix.colors.base02}FF";
-        animation_ms = 300;
 
         blur = {
           enabled = true;
@@ -70,6 +69,36 @@
         zoom = 0.5;
       };
 
+      animation = {
+        windows_in = {
+          duration_ms = 300;
+        };
+        windows_out = {
+          duration_ms = 300;
+        };
+        windows_move = {
+          duration_ms = 300;
+        };
+        workspaces = {
+          duration_ms = 300;
+        };
+        overview = {
+          duration_ms = 300;
+        };
+        scratchpad = {
+          duration_ms = 300;
+        };
+        border = {
+          duration_ms = 300;
+        };
+        dim_unfocused = {
+          duration_ms = 300;
+        };
+        layers = {
+          duration_ms = 300;
+        };
+      };
+
       hot_corners = {
         top_left = {
           enabled = true;
@@ -81,7 +110,11 @@
       layout = {
         mode = "scrolling";
         gap = 3;
-        width_presets = [ 0.333 0.5 0.667 ];
+        width_presets = [
+          0.333
+          0.5
+          0.667
+        ];
         scrolling = {
           default_width_fraction = 0.5;
           center_underfull_strip = true;
@@ -94,7 +127,7 @@
           mode = "1920x1080@143.981000";
           scale = 1.0;
           vrr = "fullscreen";
-          workspaces = 9;
+          workspaces = "dynamic";
         };
       };
 
@@ -263,20 +296,24 @@
           match.title = "^(Open File|Select|Choose a wallpaper|Open Folder|Save As|Library|Choose Where to Download|File Operation Progress|Rename|Copy Files|Move Files|Search Files)";
           default_floating = true;
         }
-        # Games on workspace 3
+        # Games on workspace 2
         {
-          match.app_id = "^(steam.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|wine|retroarch)$";
-          default_workspace = 3;
+          match.app_id = "^(steam.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|retroarch)$";
+          default_workspace = 2;
         }
         # Games fullscreen
         {
-          match.app_id = "^(steam_proton|steam_app.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|wine|retroarch)$";
+          match.app_id = "^(steam_proton|steam_app.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|retroarch)$";
           default_fullscreen = true;
         }
         # Steam notification toasts
         {
           match.title = "^notificationtoasts_.+_desktop";
-          default_position = { x = 0; y = 0; anchor = "bottom_right"; };
+          default_position = {
+            x = 0;
+            y = 0;
+            anchor = "bottom_right";
+          };
           default_focused = false;
           default_pinned = true;
         }
@@ -284,21 +321,34 @@
         {
           match.app_id = "^dev.noctalia.Noctalia$";
           default_floating = true;
-          default_size = [ 1020 900 ];
+          default_size = [
+            1020
+            900
+          ];
           blur_popups = false;
         }
         # Noctalia share picker
         {
           match.app_id = "^dev.noctalia.UmbrielSharePicker$";
           default_floating = true;
-          default_size = [ 800 600 ];
-          default_position = { x = 32; y = 32; anchor = "bottom_right"; };
+          default_size = [
+            800
+            600
+          ];
+          default_position = {
+            x = 32;
+            y = 32;
+            anchor = "bottom_right";
+          };
         }
         # Swash
         {
           match.app_id = "^dev.lemmy.swash$";
           default_floating = true;
-          default_size = [ 1000 900 ];
+          default_size = [
+            1000
+            900
+          ];
         }
       ];
 
