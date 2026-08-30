@@ -47,12 +47,15 @@
       "wheel"
       "tailscale"
       "docker"
+      "i2c"
     ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQmhMhs1d3o0ZUS2a5i/0fsgg8FgSqCTCABhpc7hyxd"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHrTyOKfZTpfNywj/63+PvfE9rKt67sTnbe7ostVZrUP root@darkgui-vps"
     ];
   };
+  users.groups.i2c = { };
+  hardware.i2c.enable = true;
 
   ## sudo-rs
   security = {

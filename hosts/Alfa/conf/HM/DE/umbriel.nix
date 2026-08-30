@@ -25,16 +25,22 @@
         xwayland = true;
         show_cheatsheet = false;
         focus_on_activate = false;
+        honor_restored_maximize = true;
       };
 
       workspaces = {
         back_and_forth = false;
+        empty_above = true;
       };
 
       colors = {
         background = "#${config.lib.stylix.colors.base00}FF";
         text_primary = "#${config.lib.stylix.colors.base05}FF";
+        text_muted = "#${config.lib.stylix.colors.base03}FF";
         accent_primary = "#${config.lib.stylix.colors.base0D}FF";
+        accent_secondary = "#${config.lib.stylix.colors.base0A}FF";
+        warning = "#${config.lib.stylix.colors.base0A}FF";
+        error = "#${config.lib.stylix.colors.base08}FF";
       };
 
       appearance = {
@@ -44,6 +50,12 @@
         corner_radius = 5;
         border_focused = "#${config.lib.stylix.colors.base0D}FF";
         border_unfocused = "#${config.lib.stylix.colors.base02}FF";
+        scratchpad_border_focused = "#${config.lib.stylix.colors.base0A}FF";
+        scratchpad_border_unfocused = "#${config.lib.stylix.colors.base01}FF";
+        outer_border_color = "#${config.lib.stylix.colors.base01}FF";
+        insert_hint_color = "#${config.lib.stylix.colors.base0D}80";
+        backdrop_color = "#${config.lib.stylix.colors.base00}FF";
+        drag_opacity = 0.75;
 
         blur = {
           enabled = true;
@@ -67,35 +79,47 @@
 
       overview = {
         zoom = 0.5;
+        background_blur = true;
+        background_tint = "#${config.lib.stylix.colors.base00}30";
+        workspace_background = "#${config.lib.stylix.colors.base01}44";
+        shortcuts = true;
+        shortcut_keys = "1234567890";
       };
 
       animation = {
+        enabled = true;
+        duration_ms = 250;
+        curve = "easeout";
+
         windows_in = {
-          duration_ms = 300;
+          duration_ms = 200;
+          style = "popin";
+          scale = 0.9;
         };
         windows_out = {
-          duration_ms = 300;
+          duration_ms = 150;
+          style = "fade";
         };
         windows_move = {
-          duration_ms = 300;
+          curve = "snappy";
         };
-        workspaces = {
-          duration_ms = 300;
-        };
-        overview = {
-          duration_ms = 300;
-        };
+        workspaces = { };
+        overview = { };
         scratchpad = {
-          duration_ms = 300;
+          enabled = true;
+          dim = 0.5;
+          blur = true;
+          scale = 0.0;
         };
         border = {
-          duration_ms = 300;
+          enabled = true;
+          duration_ms = 200;
         };
         dim_unfocused = {
-          duration_ms = 300;
+          enabled = false;
         };
         layers = {
-          duration_ms = 300;
+          enabled = true;
         };
       };
 
@@ -104,6 +128,11 @@
           enabled = true;
           delay_ms = 500;
           action = "overview-open";
+        };
+        bottom_right = {
+          enabled = true;
+          delay_ms = 500;
+          action = "spawn:noctalia msg panel-toggle launcher";
         };
       };
 
@@ -127,6 +156,7 @@
           mode = "1920x1080@143.981000";
           scale = 1.0;
           vrr = "fullscreen";
+          tearing = true;
           workspaces = "dynamic";
         };
       };
@@ -151,6 +181,7 @@
         cursor = {
           size = 24;
           hide_when_typing = false;
+          follows_focus = true;
         };
         focus = {
           follows_mouse = false;
@@ -186,7 +217,24 @@
         "XF86MonBrightnessUp" = "spawn:noctalia msg brightness-up";
         "XF86MonBrightnessDown" = "spawn:noctalia msg brightness-down";
 
-        # Screenshots
+        # Screenshots (submap)
+        "Mod+Shift+S" = {
+          action = "submap:screenshot";
+          repeat = false;
+        };
+        "submap[screenshot],r" = {
+          action = "spawn:noctalia msg screenshot-region";
+          submap = "reset";
+        };
+        "submap[screenshot],f" = {
+          action = "spawn:noctalia msg screenshot-fullscreen";
+          submap = "reset";
+        };
+        "submap[screenshot],w" = {
+          action = "spawn:noctalia msg screenshot-window";
+          submap = "reset";
+        };
+        "submap[screenshot],Escape" = "submap:reset";
         "Print" = "spawn:noctalia msg screenshot-region";
         "Shift+Print" = "spawn:noctalia msg screenshot-fullscreen";
 
@@ -218,7 +266,6 @@
         "Mod+C" = "window-center";
         "Mod+R" = "workspace-set-layout:toggle";
         "Mod+Shift+E" = "config-reload";
-        "Mod+Shift+S" = "spawn:noctalia msg screenshot";
 
         # Largura de coluna
         "Mod+Minus" = "window-set-width:0.5";
@@ -349,6 +396,22 @@
             1000
             900
           ];
+        }
+        # Tearing for fullscreen games (output must have tearing = true)
+        {
+          match.app_id = "^(steam_app_[0-9]+|gamescope)$";
+          tearing = true;
+        }
+        # Auto-fullscreen and VRR for game content type
+        {
+          match.content_type = "game";
+          vrr = "always";
+          default_fullscreen = true;
+        }
+        # Proton/Wine games via xdg_tag
+        {
+          match.xdg_tag = "^proton-game$";
+          default_fullscreen = true;
         }
       ];
 

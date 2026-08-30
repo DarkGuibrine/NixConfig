@@ -18,16 +18,46 @@
     enable = true;
     systemd.enable = true;
     settings = {
-      # Barra
+      # ── Shell ──────────────────────────────────────────────────────────
+      shell = {
+        panel.transparency_mode = "solid";
+        panel.shadow = false;
+        popup_shadows = true;
+        polkit_agent = true;
+        launch_apps_as_systemd_services = true;
+        app_icon_colorize = true;
+        settings_show_advanced = true;
+        screen_time_enabled = true;
+        clipboard_image_action_command = "satty -f -";
+        launcher = {
+          categories = true;
+          app_grid = true;
+          sort_by_usage = false;
+          show_app_actions = true;
+          providers.calculator.global = true;
+          providers.emoji.prefix = "emo";
+          providers.wallpaper.prefix = "wall";
+          providers.windows.prefix = "win";
+        };
+        screenshot = {
+          confirm_region = true;
+          copy_to_clipboard = true;
+        };
+      };
+
+      # ── Barra ──────────────────────────────────────────────────────────
       bar.default = {
         position = "left";
         thickness = 36;
         margin_ends = 0;
         radius = 0;
-        # Docs mango: desligar sombras do noctalia (o mango já usa layer_shadows=0)
         shadow = false;
         contact_shadow = false;
         font_family = config.stylix.fonts.sansSerif.name;
+        layer = "overlay";
+        capsule = true;
+        capsule_fill = "surface_variant";
+        hover_highlight = true;
         start = [
           "session"
           "launcher"
@@ -44,15 +74,20 @@
           "tray"
           "recorder"
         ];
+        dead_zone.actions = {
+          middle = "exec kitty";
+          scroll_up = "volume-up";
+          scroll_down = "volume-down";
+        };
       };
 
-      # Brilho
+      # ── Brilho ─────────────────────────────────────────────────────────
       brightness = {
         enable_ddcutil = true;
         sync_all_monitors = true;
       };
 
-      # Calendario
+      # ── Calendario ─────────────────────────────────────────────────────
       calendar = {
         enabled = true;
         account.personal_google = {
@@ -60,12 +95,18 @@
         };
       };
 
-      # Dock
+      # ── Dock ───────────────────────────────────────────────────────────
       dock = {
         enabled = true;
         icon_size = 32;
-        # Docs mango: desligar sombras do noctalia
         shadow = false;
+        magnification = true;
+        magnification_scale = 1.45;
+        active_scale = 1.0;
+        inactive_scale = 0.85;
+        show_running = true;
+        show_dots = true;
+        launcher_position = "start";
         pinned = [
           "dolphin"
           "dev.zed.Zed"
@@ -79,14 +120,65 @@
         smart_auto_hide = true;
       };
 
-      # clima
+      # ── Localização ────────────────────────────────────────────────────
       location = {
         address = "Riachao Do Jacuipe, Brasil";
         latitude = -11.81;
         longitude = -39.39;
       };
 
-      # Widegds da tela de bloqueio
+      # ── Notificações ───────────────────────────────────────────────────
+      notification = {
+        position = "top_right";
+        layer = "top";
+        border = true;
+        collapse_on_dismiss = true;
+      };
+
+      # ── Idle (bloqueio e desligar tela) ────────────────────────────────
+      idle = {
+        behavior_order = [
+          "lock"
+          "screen-off"
+        ];
+        behavior.lock = {
+          timeout = 600;
+          action = "lock";
+          enabled = false;
+        };
+        behavior.screen-off = {
+          timeout = 660;
+          action = "screen_off";
+          enabled = false;
+        };
+      };
+
+      # ── Night Light ────────────────────────────────────────────────────
+      nightlight = {
+        enabled = false;
+        temperature_day = 6500;
+        temperature_night = 4000;
+      };
+
+      # ── Clima ──────────────────────────────────────────────────────────
+      weather = {
+        enabled = true;
+        refresh_minutes = 30;
+        unit = "metric";
+      };
+
+      # ── System Monitor ─────────────────────────────────────────────────
+      system.monitor = {
+        enabled = true;
+      };
+
+      # ── Hooks ──────────────────────────────────────────────────────────
+      hooks = {
+        session_locked = "playerctl pause";
+        session_unlocked = "playerctl play";
+      };
+
+      # ── Widgets da tela de bloqueio ────────────────────────────────────
       lockscreen_widgets = {
         enabled = true;
         widget_order = [
@@ -137,14 +229,14 @@
         };
       };
 
-      # Blur do fundo (desfoca o wallpaper atrás dos painéis translúcidos)
+      # ── Backdrop ───────────────────────────────────────────────────────
       backdrop = {
         enabled = true;
         blur_intensity = 0.5;
         tint_intensity = 0.3;
       };
 
-      # Plugins
+      # ── Plugins ────────────────────────────────────────────────────────
       plugins.enabled = [
         "icefish/phone-connect"
         "noctalia/screen_recorder"
@@ -161,24 +253,7 @@
         video_source = "focused";
       };
 
-      # Shell / Launcher / Screenshot
-      shell = {
-        panel.transparency_mode = "solid";
-        # Docs mango: desligar sombras do noctalia
-        panel.shadow = false;
-        polkit_agent = true;
-        # Apps lançados pelo Noctalia viram serviços systemd user (sobrevivem ao restart)
-        launch_apps_as_systemd_services = true;
-        launcher = {
-          app_grid = true;
-          sort_by_usage = false;
-        };
-        screenshot = {
-          confirm_region = true;
-        };
-      };
-
-      # ── Tema (palette vem do stylix; templates independem do source) ──────
+      # ── Tema ───────────────────────────────────────────────────────────
       theme = {
         templates = {
           builtin_ids = [
@@ -200,17 +275,23 @@
         };
       };
 
-      # Wallpaper
+      # ── Wallpaper ──────────────────────────────────────────────────────
       wallpaper = {
         directory = "/home/gui/Downloads/Fotos/Wallpaper";
         fill_color = "on_primary";
         fill_mode = "fit";
+        transition = [
+          "fade"
+          "wipe"
+          "disc"
+        ];
+        transition_duration = 1500;
         default.path = "/home/gui/Downloads/Fotos/Wallpaper/1004646.jpg";
         monitors."DP-1".path =
           "/home/gui/.local/share/Steam/steamapps/workshop/content/431960/3639948534/preview.gif";
       };
 
-      # Widgets de plugin na barra
+      # ── Widgets de plugin na barra ─────────────────────────────────────
       widget = {
         "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
         bar.type = "icefish/phone-connect:bar";
