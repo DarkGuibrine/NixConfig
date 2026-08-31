@@ -74,11 +74,9 @@
   programs.gpu-screen-recorder.enable = true;
 
   imports = [
-    inputs.aagl.nixosModules.default
+
   ];
 
-  nix.settings = inputs.aagl.nixConfig;
-  programs.anime-game-launcher.enable = true;
 
   nixpkgs.config = {
     allowInsecurePredicate = pkg: lib.hasPrefix "electron" (pkg.pname or pkg.name or "");

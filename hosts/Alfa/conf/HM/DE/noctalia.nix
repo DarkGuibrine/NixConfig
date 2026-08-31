@@ -25,7 +25,7 @@
         popup_shadows = true;
         polkit_agent = true;
         launch_apps_as_systemd_services = true;
-        app_icon_colorize = true;
+        app_icon_colorize = false;
         settings_show_advanced = true;
         screen_time_enabled = true;
         clipboard_image_action_command = "satty -f -";
@@ -54,7 +54,7 @@
         shadow = false;
         contact_shadow = false;
         font_family = config.stylix.fonts.sansSerif.name;
-        layer = "overlay";
+        layer = "top";
         capsule = true;
         capsule_fill = "surface_variant";
         hover_highlight = true;

@@ -30,7 +30,7 @@
 
       workspaces = {
         back_and_forth = false;
-        empty_above = true;
+        empty_above = false;
       };
 
       colors = {
