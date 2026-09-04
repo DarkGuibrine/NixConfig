@@ -30,9 +30,6 @@
   };
 
   services = {
-    ## Limita o tamanho do journald
-    journald.extraConfig = "SystemMaxUse=500M";
-
     udev = {
       enable = true;
       extraRules = ''

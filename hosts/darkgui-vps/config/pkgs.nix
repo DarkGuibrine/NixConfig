@@ -34,6 +34,7 @@
     ## Dev
     nixd
     python3
+    php
 
     ## Segurança
     dig

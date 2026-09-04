@@ -48,13 +48,6 @@
         border_width = 2;
         outer_border_width = 0;
         corner_radius = 5;
-        border_focused = "#${config.lib.stylix.colors.base0D}FF";
-        border_unfocused = "#${config.lib.stylix.colors.base02}FF";
-        scratchpad_border_focused = "#${config.lib.stylix.colors.base0A}FF";
-        scratchpad_border_unfocused = "#${config.lib.stylix.colors.base01}FF";
-        outer_border_color = "#${config.lib.stylix.colors.base01}FF";
-        insert_hint_color = "#${config.lib.stylix.colors.base0D}80";
-        backdrop_color = "#${config.lib.stylix.colors.base00}FF";
         drag_opacity = 0.75;
 
         blur = {
@@ -73,15 +66,12 @@
           softness = 10;
           offset_x = 2;
           offset_y = 2;
-          color = "#0000007F";
         };
       };
 
       overview = {
         zoom = 0.5;
         background_blur = true;
-        background_tint = "#${config.lib.stylix.colors.base00}30";
-        workspace_background = "#${config.lib.stylix.colors.base01}44";
         shortcuts = true;
         shortcut_keys = "1234567890";
       };
@@ -181,7 +171,7 @@
         cursor = {
           size = 24;
           hide_when_typing = false;
-          follows_focus = true;
+          follows_focus = false;
         };
         focus = {
           follows_mouse = false;
