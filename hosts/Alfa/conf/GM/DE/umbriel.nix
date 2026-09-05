@@ -35,6 +35,14 @@
       session.default = "umbriel";
       user.default = "gui";
       keyboard.layout = "us";
+      appearance = {
+        theme_mode = "dark";
+        font_family = config.stylix.fonts.sansSerif.name;
+        wallpaper = {
+          path = "${config.stylix.image}";
+          fill_mode = "crop";
+        };
+      };
     };
   };
 

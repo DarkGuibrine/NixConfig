@@ -242,6 +242,7 @@
         "Mod+Shift+C" = "spawn:noctalia msg caffeine-toggle";
         "Mod+Shift+N" = "spawn:noctalia msg nightlight-toggle";
         "Mod+P" = "spawn:noctalia msg power-cycle";
+        "Mod+Shift+O" = "dpms-off";
 
         # Janelas
         "Mod+Q" = "window-close";
@@ -251,6 +252,9 @@
         "Mod+f11" = "window-toggle-fullscreen";
         "Mod+F" = "window-toggle-maximize";
         "Mod+M" = "window-toggle-maximize-to-edges";
+        "Mod+Shift+P" = "window-toggle-pinned";
+        "Mod+Ctrl+Right" = "window-swap-next";
+        "Mod+Ctrl+Left" = "window-swap-previous";
         "Mod+Shift+Space" = "window-move-to-scratchpad";
         "Mod+Space" = "scratchpad-toggle";
         "Mod+Ctrl+Space" = "window-restore-from-scratchpad";
@@ -306,6 +310,7 @@
         "Mod+Shift+9" = "window-move-to-workspace:9";
         "Mod+Page_Down" = "workspace-next";
         "Mod+Page_Up" = "workspace-previous";
+        "Mod+0" = "workspace-focus-last";
 
         # Overview / ajuda
         "Mod+O" = "overview-toggle";

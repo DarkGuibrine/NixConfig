@@ -31,6 +31,9 @@
         settings_show_advanced = true;
         screen_time_enabled = true;
         clipboard_image_action_command = "satty -f -";
+        window_switcher = {
+          mru = true;
+        };
         launcher = {
           categories = true;
           app_grid = true;
@@ -198,7 +201,6 @@
           output = "DP-1";
           cx = 960.0;
           cy = 300.0;
-          scale = 1.6;
           rotation = 0.0;
           settings = {
             format = "{:%H:%M}";
@@ -288,6 +290,7 @@
           "disc"
         ];
         transition_duration = 1500;
+        transition_on_startup = true;
         default.path = lib.mkForce "/home/gui/Downloads/Fotos/Wallpaper/1004646.jpg";
       };
 
@@ -297,6 +300,7 @@
         bar.type = "icefish/phone-connect:bar";
         recorder.type = "noctalia/screen_recorder:recorder";
         tray.drawer = true;
+        notifications.hide_when_no_unread = true;
       };
     };
   };
