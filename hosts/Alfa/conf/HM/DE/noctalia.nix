@@ -24,6 +24,8 @@
         panel.shadow = false;
         popup_shadows = true;
         polkit_agent = true;
+        setup_wizard_enabled = false;
+        greeter_sync.auto_sync = true;
         launch_apps_as_systemd_services = true;
         app_icon_colorize = false;
         settings_show_advanced = true;
@@ -133,6 +135,7 @@
         layer = "top";
         border = true;
         collapse_on_dismiss = true;
+        max_visible = 6;
       };
 
       # ── Idle (bloqueio e desligar tela) ────────────────────────────────
@@ -262,7 +265,6 @@
           community_ids = [
             "opencode"
             "pear-desktop"
-            "zen-browser"
             "discord"
             "telegram"
             "zed"
@@ -286,9 +288,7 @@
           "disc"
         ];
         transition_duration = 1500;
-        default.path = "/home/gui/Downloads/Fotos/Wallpaper/1004646.jpg";
-        monitors."DP-1".path =
-          "/home/gui/.local/share/Steam/steamapps/workshop/content/431960/3639948534/preview.gif";
+        default.path = lib.mkForce "/home/gui/Downloads/Fotos/Wallpaper/1004646.jpg";
       };
 
       # ── Widgets de plugin na barra ─────────────────────────────────────

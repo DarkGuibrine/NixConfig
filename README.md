@@ -38,8 +38,8 @@ Desde 22/07/2025
 | Cosmic | ⏸️ Disponível |
 | Sinty | ⏸️ Disponível |
 | Mango (WM) | ⏸️ Disponível |
-| Noctalia (WM) | ⏸️ Disponível |
-| DMs | ⏸️ Disponível |
+| Noctalia (Shell) | ✅ Ativo (shell do Umbriel) |
+| Noctalia Greeter (DM) | ✅ Ativo |
 
 > Seletor unificado de interfaces: altere o valor em `conf/GM/DE/active.nix`
 > (fonte única de verdade para **system** e **home-manager**). O mapa de
@@ -179,6 +179,12 @@ nix flake update
 
 # Limpar cache (manter últimos 7 gens + 8 dias — padrão do nh aqui)
 nh clean --keep-since 8d --keep 7
+
+# Validar configs declarativos (rodar após editar os settings)
+noctalia config validate ~/.config/noctalia/config.toml
+umbriel validate -c ~/.config/umbriel/config.toml
+# Nota: config runtime (IPCs/settings GUI) tem precedência e fica em
+# ~/.local/state/noctalia/settings.toml — fora do declarativo.
 ```
 
 ---
@@ -198,7 +204,7 @@ nh clean --keep-since 8d --keep 7
 | `zen-browser` | Navegador web |
 | `millennium` | Customização Steam (overlay) |
 | `mocktail` | Pacote extra via Home-Manager |
-| `noctalia` | Shell/panel/bar/noctalia (compositor & shell) |
+| `noctalia` | Shell/panel/bar (roda como shell do Umbriel) |
 | `noctalia-greeter` | Display manager (greetd) |
 | `umbriel` | Compositor ativo |
 | `niri` | Compositor Niri — ⚠️ **comentado** |

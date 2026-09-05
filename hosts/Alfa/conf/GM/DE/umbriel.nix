@@ -30,8 +30,10 @@
 
   programs.noctalia-greeter = {
     enable = true;
+    passwordless-sync-users = [ "gui" ];
     settings = {
       session.default = "umbriel";
+      user.default = "gui";
       keyboard.layout = "us";
     };
   };

@@ -15,5 +15,6 @@
     ./patchs.nix
     ./self-host.nix
     ./stylix.nix
+    ./virtualization.nix
   ];
 }

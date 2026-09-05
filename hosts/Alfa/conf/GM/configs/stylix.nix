@@ -5,6 +5,14 @@
   pkgs,
   ...
 }:
+let
+  # Wallpaper derivado do tema (gradiente base00 → base01), determinístico e
+  # sem depender de arquivo externo. Troque por pkgs.fetchurl/./img.png se quiser.
+  c = config.lib.stylix.colors;
+  wallpaper = pkgs.runCommand "stylix-wallpaper.png" { } ''
+    ${lib.getExe' pkgs.imagemagick "convert"} -size 1920x1080 gradient:'#${c.base00}'-'#${c.base01}' $out
+  '';
+in
 {
 
   imports = [
@@ -21,10 +29,15 @@
     enable = true;
     autoEnable = true;
     polarity = "dark";
+    image = wallpaper;
     #base16Scheme = ../../stylix/tokyo-night-moon.yaml;
     #base16Scheme = ../../stylix/tokyo-night-moon-light.yaml; # tema claro (Moon Light)
     base16Scheme = ../../stylix/tokyo-night.yaml; # Tokyo Night (Night) original
     #base16Scheme = ../../stylix/monochrome.yaml;            # Monochrome
+
+    opacity = {
+      terminal = 0.8;
+    };
 
     targets = {
       qt = {
@@ -61,6 +74,9 @@
       emoji = {
         package = pkgs.noto-fonts-color-emoji;
         name = "Noto Color Emoji";
+      };
+      sizes = {
+        terminal = 10;
       };
     };
   };

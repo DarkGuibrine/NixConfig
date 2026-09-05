@@ -11,9 +11,6 @@
   # (allowUnfree está definido no nixhelper.nix)
 
   environment.systemPackages = with pkgs; [
-    ## Navegadores
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-
     ## Streaming / mídia
     shiru
 
@@ -40,6 +37,7 @@
     home-manager
     lazygit
     libva-utils
+    vinegar
 
     ## Vulkan / gráficos
     vulkan-tools

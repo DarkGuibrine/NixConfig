@@ -147,6 +147,7 @@
           scale = 1.0;
           vrr = "fullscreen";
           tearing = true;
+          hdr = "auto";
           workspaces = "dynamic";
         };
       };
@@ -246,6 +247,7 @@
         "Mod+Q" = "window-close";
         "Mod+Shift+Q" = "session-quit";
         "Mod+Escape" = "session-quit";
+        "Mod+Shift+L" = "spawn:noctalia msg session lock";
         "Mod+f11" = "window-toggle-fullscreen";
         "Mod+F" = "window-toggle-maximize";
         "Mod+M" = "window-toggle-maximize-to-edges";
