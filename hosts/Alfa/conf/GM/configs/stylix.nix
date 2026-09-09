@@ -5,40 +5,43 @@
   pkgs,
   ...
 }:
-let
-  # Wallpaper derivado do tema (gradiente base00 → base01), determinístico e
-  # sem depender de arquivo externo. Troque por pkgs.fetchurl/./img.png se quiser.
-  c = config.lib.stylix.colors;
-  wallpaper = pkgs.runCommand "stylix-wallpaper.png" { } ''
-    ${lib.getExe' pkgs.imagemagick "convert"} -size 1920x1080 gradient:'#${c.base00}'-'#${c.base01}' $out
-  '';
-in
 {
 
   imports = [
     inputs.stylix.nixosModules.stylix
   ];
 
-  # Qt platform theme nativo do KDE: apps KDE (Dolphin) leem o color scheme
-  # do Stylix (kdeglobals) em vez de usar qt5ct/qt6ct/kvantum.
-  qt = {
-    platformTheme = lib.mkForce "kde";
-  };
+  # Qt platform theme nativo do KDE: apps KDE (Dolphin) e apps Qt genéricos
+  # (qBittorrent, qalculate, ...) leem o color scheme/fontes do Stylix via
+  # kdeglobals em vez de qt5ct/qt6ct/kvantum.
+  # Requer kdePackages.plasma-integration como pacote de sistema (ver
+  # conf/GM/Pkgs/pkgs.nix "## KDE / utilitários") para que o plugin "kde"
+  # esteja disponível para todo app Qt.
+  qt.platformTheme = lib.mkForce "kde";
 
   stylix = {
     enable = true;
     autoEnable = true;
     polarity = "dark";
-    image = wallpaper;
+    # Foto real do usuário, mantida no repo (independente de ~/Downloads).
+    # O Noctalia usa o mesmo arquivo via conf/HM/DE/noctalia.nix (wallpaper).
+    image = ../../stylix/wallpaper.jpg;
     #base16Scheme = ../../stylix/tokyo-night-moon.yaml;
     #base16Scheme = ../../stylix/tokyo-night-moon-light.yaml; # tema claro (Moon Light)
     base16Scheme = ../../stylix/tokyo-night.yaml; # Tokyo Night (Night) original
     #base16Scheme = ../../stylix/monochrome.yaml;            # Monochrome
 
     opacity = {
+      applications = 0.95;
+      popups = 0.95;
       terminal = 0.8;
     };
 
+    # targets.qt.platform = "qtct" (valor natural no nosso DE) + qt.platformTheme
+    # "kde" acima: o Stylix ainda aplica o QStyle Breeze aos apps Qt e todo o
+    # color/fonte vem do kdeglobals (target kde). Usar "kde" aqui também, além
+    # de conflitar com o valor inferido pelo módulo, gera o aviso do módulo Qt
+    # do Home Manager de que plataformas != qtct não são suportadas.
     targets = {
       qt = {
         enable = true;
@@ -76,7 +79,10 @@ in
         name = "Noto Color Emoji";
       };
       sizes = {
-        terminal = 10;
+        applications = 10;
+        desktop = 10;
+        popups = 10;
+        terminal = 11;
       };
     };
   };

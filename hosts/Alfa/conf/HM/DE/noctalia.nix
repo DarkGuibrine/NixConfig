@@ -75,6 +75,7 @@
           "bluetooth"
           "volume"
           "w-engine-widget"
+          "umbriel"
           "bar"
           "tray"
           "recorder"
@@ -243,10 +244,10 @@
 
       # ── Plugins ────────────────────────────────────────────────────────
       plugins.enabled = [
-        "icefish/phone-connect"
+        "icefish/phone-operate"
         "noctalia/screen_recorder"
+        "noctalia/umbriel-companion"
         "tadomika_ari/w-engine"
-        "cleboost/anilist"
       ];
 
       plugin_settings."noctalia/screen_recorder" = {
@@ -258,12 +259,41 @@
         video_source = "focused";
       };
 
+      plugin_settings."icefish/phone-operate" = {
+        state_update_interval = 30;
+        enable_charging_animation = true;
+        show_device_name = false;
+        battery_display = "hidden";
+        language = "en";
+        enable_clipboard_action = true;
+        panel_placement = "attached";
+        max_size = 1920;
+        bit_rate = 8;
+        max_fps = 60;
+        turn_screen_off = false;
+        record = false;
+        record_max_files = 10;
+        poll_interval_ms = 3000;
+      };
+
       # ── Tema ───────────────────────────────────────────────────────────
       theme = {
         templates = {
+          # Templates "builtin" (compilados no Noctalia 5.0.1).
+          # Inclui apps ainda não instalados: ao instalar, já vêm tematizados.
+          # Fora daqui os que o Stylix já cobre (kitty, starship, gtk/qt/kde),
+          # pra evitar dois geradores escrevendo na mesma config.
           builtin_ids = [
+            "alacritty"
             "btop"
+            "cava"
+            "foot"
+            "ghostty"
+            "helix"
+            "wezterm"
           ];
+          # Templates da comunidade (noctalia-dev/community-templates).
+          # Mesma lógica: os que já instalou + os que pode baixar.
           community_ids = [
             "opencode"
             "pear-desktop"
@@ -275,6 +305,28 @@
             "steam"
             "obs"
             "papirus-icons"
+            "fastfetch"
+            # ainda não instalado (fica pronto ao baixar)
+            "blender"
+            "brave"
+            "claude-code"
+            "codex"
+            "darktable"
+            "feishin"
+            "gimp"
+            "glow"
+            "inkscape"
+            "libreoffice"
+            "mailspring"
+            "micro"
+            "neovim"
+            "obsidian"
+            "rio"
+            "vscode"
+            "whitesur-icons"
+            "yazi"
+            "zathura"
+            "zellij"
           ];
         };
       };
@@ -296,9 +348,10 @@
 
       # ── Widgets de plugin na barra ─────────────────────────────────────
       widget = {
-        "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
-        bar.type = "icefish/phone-connect:bar";
+        bar.type = "icefish/phone-operate:status";
+        umbriel.type = "noctalia/umbriel-companion:bar";
         recorder.type = "noctalia/screen_recorder:recorder";
+        "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
         tray.drawer = true;
         notifications.hide_when_no_unread = true;
       };

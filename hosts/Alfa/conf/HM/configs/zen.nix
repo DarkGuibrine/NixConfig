@@ -21,5 +21,8 @@
     };
   };
 
-  stylix.targets.zen-browser.profileNames = [ "Default Profile" ];
+  stylix.targets.zen-browser = {
+    enableCss = true;
+    profileNames = [ "Default Profile" ];
+  };
 }

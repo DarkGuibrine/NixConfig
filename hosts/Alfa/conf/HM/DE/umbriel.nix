@@ -72,6 +72,7 @@
       overview = {
         zoom = 0.5;
         background_blur = true;
+        workspace_wallpaper = true;
         shortcuts = true;
         shortcut_keys = "1234567890";
       };
@@ -148,6 +149,7 @@
           vrr = "fullscreen";
           tearing = true;
           hdr = "auto";
+          direct_scanout = true;
           workspaces = "dynamic";
         };
       };
@@ -159,6 +161,7 @@
           variant = "altgr-intl";
           repeat_rate = 25;
           repeat_delay = 600;
+          numlock_toggle = true;
         };
         touchpad = {
           tap = true;
@@ -171,6 +174,7 @@
         };
         cursor = {
           size = 24;
+          hardware_cursor = true;
           hide_when_typing = false;
           follows_focus = false;
         };
@@ -269,6 +273,8 @@
         "Mod+BracketRight" = "window-set-width:0.75";
         "Mod+BracketLeft" = "window-set-width:0.25";
         "Mod+Shift+R" = "window-cycle-width";
+        "Mod+Alt+R" = "window-cycle-height";
+        "Mod+Alt+Shift+R" = "window-cycle-height-back";
 
         # Foco
         "Mod+Left" = "window-focus-left";
@@ -276,6 +282,8 @@
         "Mod+Up" = "window-focus-up";
         "Mod+Down" = "window-focus-down";
         "Mod+Home" = "window-focus-next";
+        "Mod+Grave" = "window-focus-last";
+        "Mod+BackSpace" = "window-consume-or-expel-left";
         # Foco mouse
         "Mod+WheelUp" = "window-focus-left";
         "Mod+WheelDown" = "window-focus-right";
@@ -288,6 +296,8 @@
         "Mod+Shift+Right" = "column-move-right";
         "Mod+Shift+Up" = "window-move-up";
         "Mod+Shift+Down" = "window-move-down";
+        "Mod+Shift+Home" = "column-move-to-first";
+        "Mod+Shift+End" = "column-move-to-last";
 
         # Workspaces
         "Mod+1" = "workspace-switch:1";

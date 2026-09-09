@@ -59,9 +59,12 @@
     ddcutil
     ddcutil-service
 
-    ## Temas / aparência
-    kdePackages.qt6ct
-    libsForQt5.qt5ct
+    ## Ecosistema Proton
+    proton-vpn
+    protonmail-bridge
+    protonmail-bridge-gui
+    protonmail-desktop
+
   ];
 
   programs.mpv = {

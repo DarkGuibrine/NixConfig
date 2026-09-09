@@ -38,6 +38,8 @@
     lazygit
     libva-utils
     vinegar
+    opencode
+    opencode-desktop
 
     ## Vulkan / gráficos
     vulkan-tools
@@ -56,12 +58,16 @@
     usbutils
     xwayland-satellite
     android-tools
+    scrcpy
+    sshfs
+    glib.bin
     pciutils
     kdePackages.partitionmanager
     fwupd
 
     ## KDE / utilitários
     kdePackages.ark
+    kdePackages.plasma-integration # plugin "kde" do Qt (lê kdeglobals do Stylix)
     loupe
     onlyoffice-desktopeditors
 
