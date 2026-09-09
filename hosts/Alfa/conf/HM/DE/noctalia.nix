@@ -281,8 +281,8 @@
         templates = {
           # Templates "builtin" (compilados no Noctalia 5.0.1).
           # Inclui apps ainda não instalados: ao instalar, já vêm tematizados.
-          # Fora daqui os que o Stylix já cobre (kitty, starship, gtk/qt/kde),
-          # pra evitar dois geradores escrevendo na mesma config.
+          # Qt/KDE (Dolphin e afins) fica por conta do Stylix (targets.kde +
+          # platformTheme kde) — não entra aqui pra não ter dois escribas.
           builtin_ids = [
             "alacritty"
             "btop"

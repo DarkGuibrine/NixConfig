@@ -12,12 +12,16 @@
   ];
 
   # Qt platform theme nativo do KDE: apps KDE (Dolphin) e apps Qt genéricos
-  # (qBittorrent, qalculate, ...) leem o color scheme/fontes do Stylix via
-  # kdeglobals em vez de qt5ct/qt6ct/kvantum.
-  # Requer kdePackages.plasma-integration como pacote de sistema (ver
-  # conf/GM/Pkgs/pkgs.nix "## KDE / utilitários") para que o plugin "kde"
-  # esteja disponível para todo app Qt.
-  qt.platformTheme = lib.mkForce "kde";
+  # (qBittorrent, qalculate, ...) leem o color scheme/fontes via kdeglobals,
+  # sem depender de qt5ct/qt6ct/kvantum. O módulo NixOS `qt` (enable +
+  # platformTheme "kde") gera QT_QPA_PLATFORMTHEME=kde, adiciona
+  # kdePackages.plasma-integration (kio/systemsettings) ao perfil de sistema e
+  # define o QT_PLUGIN_PATH perfil-relativo, então todo app Qt enxerga o
+  # plugin "kde".
+  qt = {
+    enable = true;
+    platformTheme = "kde";
+  };
 
   stylix = {
     enable = true;
@@ -37,16 +41,14 @@
       terminal = 0.8;
     };
 
-    # targets.qt.platform = "qtct" (valor natural no nosso DE) + qt.platformTheme
-    # "kde" acima: o Stylix ainda aplica o QStyle Breeze aos apps Qt e todo o
-    # color/fonte vem do kdeglobals (target kde). Usar "kde" aqui também, além
-    # de conflitar com o valor inferido pelo módulo, gera o aviso do módulo Qt
-    # do Home Manager de que plataformas != qtct não são suportadas.
+    # target qt desligado (nos dois lados): o módulo `qt` do Home Manager se
+    # auto-habilita com a integração NixOS->HM (nixosConfig != null) e forçaria
+    # platformTheme=qtct + style=kvantum + Base16Kvantum, que sobrescreveria o
+    # QT_QPA_PLATFORMTHEME=kde acima e não tematiza KColorScheme (Dolphin).
+    # O tema KDE/Qt é gerenciado pelo stylix.targets.kde (TokyoNight.colors +
+    # kdeglobals) em conf/HM/DE/umbriel.nix.
     targets = {
-      qt = {
-        enable = true;
-        platform = "qtct";
-      };
+      qt.enable = lib.mkForce false;
     };
     icons = {
       enable = true;

@@ -65,6 +65,8 @@
     protonmail-bridge-gui
     protonmail-desktop
 
+    ## Temas
+    kdePackages.plasma-integration
   ];
 
   programs.mpv = {

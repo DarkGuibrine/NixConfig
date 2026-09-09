@@ -435,6 +435,15 @@
   };
 
   stylix.targets.noctalia.enable = true;
+
+  # O alvo `qt` do Home Manager se auto-habilita com a integração
+  # NixOS -> HM (nixosConfig != null), então precisa ser desligado aqui
+  # também, senão o módulo qt5ct/kvantum volta a sobrescrever o tema Qt.
+  stylix.targets.qt.enable = lib.mkForce false;
+
+  # Determinístico: usa os bins do plasma-workspace em vez de adivinhar
+  # caminhos (get_exe) na ativação do tema KDE do Stylix.
   stylix.targets.kde.enable = true;
+  stylix.targets.kde.plasmaWorkspacePackage = pkgs.kdePackages.plasma-workspace;
 
 }
