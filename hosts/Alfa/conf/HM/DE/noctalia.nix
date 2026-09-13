@@ -21,6 +21,7 @@
       # ── Shell ──────────────────────────────────────────────────────────
       shell = {
         panel.transparency_mode = "solid";
+        panel.floating_layer = "top";
         panel.shadow = false;
         popup_shadows = true;
         polkit_agent = true;
@@ -34,6 +35,7 @@
         window_switcher = {
           mru = true;
         };
+        mpris.blacklist = [ "whatsapp" ];
         launcher = {
           categories = true;
           app_grid = true;
@@ -114,7 +116,7 @@
         show_dots = true;
         launcher_position = "start";
         pinned = [
-          "dolphin"
+          "Dolphin"
           "dev.zed.Zed"
           "org.telegram.desktop"
           "kitty"

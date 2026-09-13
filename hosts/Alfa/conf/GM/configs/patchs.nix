@@ -9,6 +9,7 @@
   ## Variaveis de ambiente
   environment.variables = {
     MESA_SHADER_CACHE_MAX_SIZE = "12G";
+    GSK_RENDERER = "gl";
     NH_SHOW_ACTIVATION_LOGS = "1";
   };
 

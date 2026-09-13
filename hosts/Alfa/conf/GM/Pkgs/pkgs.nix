@@ -40,6 +40,7 @@
     vinegar
     opencode
     opencode-desktop
+    cisco-packet-tracer_9
 
     ## Vulkan / gráficos
     vulkan-tools

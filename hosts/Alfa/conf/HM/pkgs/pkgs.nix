@@ -48,6 +48,7 @@
     unrar
     wlr-randr
     pmbootstrap
+    thunderbird
 
     ## Multimídia
     vlc
@@ -58,6 +59,9 @@
     mission-center
     ddcutil
     ddcutil-service
+
+    ## Captura / anotação (clipboard_image_action_command do Noctalia)
+    satty
 
     ## Ecosistema Proton
     proton-vpn

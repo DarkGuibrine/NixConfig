@@ -2,7 +2,7 @@
 
 # ❄️ NixConfig
 
-**Configuração NixOS — Desktop `Alfa` + VPS `darkgui-vps`**
+**Configuração NixOS — Desktop `Alfa` + VPS `omega`**
 
 Desde 22/07/2025
 
@@ -19,7 +19,7 @@ Desde 22/07/2025
 | Host | Arquitetura | Função | Kernel |
 |------|------------|--------|--------|
 | **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming | CachyOS (genérico) |
-| **darkgui-vps** | `aarch64-linux` | VPS Headless (serviços + exit node) | padrão |
+| **omega** | `aarch64-linux` | VPS Headless (serviços + exit node) | padrão |
 
 > 💡 O kernel do Alfa é o `linuxPackages_cachyos` (genérico, com patches BORE). Para a variante LTO basta trocar para `linuxPackages_cachyos-lto` em `hosts/Alfa/configuration.nix`.
 
@@ -62,7 +62,7 @@ Desde 22/07/2025
 
 ---
 
-## ☁️ VPS — darkgui-vps
+## ☁️ VPS — omega
 
 ### Serviços
 - Docker com IPv6 (`fd00:db8:1::/64`) — storage padrão (overlay2); o ZFS fica só no Alfa
@@ -148,7 +148,7 @@ Desde 22/07/2025
 │   │   │       ├── tokyo-night.yaml
 │   │   │       ├── tokyo-night-moon.yaml
 │   │   │       └── tokyo-night-moon-light.yaml
-│   └── darkgui-vps/                # ☁️ VPS
+│   └── omega/                      # ☁️ VPS
 │       ├── flake-module.nix        # Registro do host no flake
 │       ├── configuration.nix       # Config principal da VPS
 │       ├── disk-config.nix         # Disko
@@ -171,8 +171,8 @@ Desde 22/07/2025
 # Rebuild (Alfa) — nh gerencia sudo automaticamente
 nh os switch
 
-# Rebuild (darkgui-vps)
-nh os switch . -H darkgui-vps
+# Rebuild (omega)
+nh os switch . -H omega
 
 # Atualizar inputs
 nix flake update

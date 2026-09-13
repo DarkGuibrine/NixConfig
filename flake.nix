@@ -1,5 +1,5 @@
 {
-  description = "NixConfig - Desktop Alfa + VPS darkgui-vps";
+  description = "NixConfig - Desktop Alfa + VPS omega";
   inputs = {
     # Repositorios importantes/em uso
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -37,7 +37,7 @@
       imports = [
         ./flakeModules/nixos.nix
         ./hosts/Alfa/flake-module.nix
-        ./hosts/darkgui-vps/flake-module.nix
+        ./hosts/omega/flake-module.nix
         inputs.treefmt-nix.flakeModule
       ];
 

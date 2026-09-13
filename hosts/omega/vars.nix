@@ -1,5 +1,5 @@
 {
-  hostname = "darkgui-vps"; # Replace with your desired hostname.
+  hostname = "omega"; # Replace with your desired hostname.
   username = "nixos"; # Replace with your desired username.
   sshKey = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHr63aXlTSmorypxb689ApdqjEmyTKJbLtelYsvQpBdu darkgui@protonmail.com"

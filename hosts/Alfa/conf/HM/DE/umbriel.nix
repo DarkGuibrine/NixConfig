@@ -20,12 +20,23 @@
     enable = true;
     settings = {
       general = {
-        autostart = [ "noctalia" ];
+        # O shell sobe pelo serviço systemd do módulo programs.noctalia
+        # (programs.noctalia.systemd.enable). Não iniciar aqui também, senão
+        # sobe duas instâncias ("noctalia is already running") e o serviço falha.
+        autostart = [ ];
         mod_key = "Alt";
         xwayland = true;
         show_cheatsheet = false;
         focus_on_activate = false;
         honor_restored_maximize = true;
+      };
+
+      # Exportado ao session; exige restart do Umbriel (doc: Configuration).
+      environment = {
+        PROTON_ENABLE_WAYLAND = "1";
+        DXVK_HDR = "1";
+        ELECTRON_OZONE_PLATFORM_HINT = "auto";
+        SDL_VIDEODRIVER = "wayland";
       };
 
       workspaces = {
@@ -41,6 +52,21 @@
         accent_secondary = "#${config.lib.stylix.colors.base0A}FF";
         warning = "#${config.lib.stylix.colors.base0A}FF";
         error = "#${config.lib.stylix.colors.base08}FF";
+        insert_hint = "#${config.lib.stylix.colors.base0D}80";
+        backdrop = "#${config.lib.stylix.colors.base00}FF";
+        shadow = "#00000080";
+        border = {
+          focused = "#${config.lib.stylix.colors.base0D}FF";
+          unfocused = "#${config.lib.stylix.colors.base01}FF";
+          scratchpad_focused = "#${config.lib.stylix.colors.base0A}FF";
+          scratchpad_unfocused = "#${config.lib.stylix.colors.base02}FF";
+          outer = "#${config.lib.stylix.colors.base00}FF";
+        };
+        overview = {
+          background_tint = "#${config.lib.stylix.colors.base00}AA";
+          workspace_background = "#${config.lib.stylix.colors.base00}66";
+          badge = "#${config.lib.stylix.colors.base0D}FF";
+        };
       };
 
       appearance = {
@@ -151,6 +177,7 @@
           hdr = "auto";
           direct_scanout = true;
           workspaces = "dynamic";
+          min_workspaces = 5;
         };
       };
 
@@ -265,6 +292,9 @@
         "Mod+Ctrl+Tab" = "scratchpad-focus-next";
         "Mod+C" = "window-center";
         "Mod+R" = "workspace-set-layout:toggle";
+        "Mod+Ctrl+1" = "workspace-set-layout:scrolling";
+        "Mod+Ctrl+2" = "workspace-set-layout:dwindle";
+        "Mod+Ctrl+3" = "workspace-set-layout:master";
         "Mod+Shift+E" = "config-reload";
 
         # Largura de coluna
@@ -433,6 +463,10 @@
       ];
     };
   };
+
+  # Exposição do colorscheme/look-and-feel do Stylix em ~/.local/share e o
+  # kdeglobals (ícones/scheme) do usuário ficam centralizados em
+  # conf/HM/configs/stylix.nix.
 
   stylix.targets.noctalia.enable = true;
 
