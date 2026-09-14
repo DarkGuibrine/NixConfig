@@ -24,7 +24,6 @@
     mangojuice
     goverlay
     protonplus
-    inputs.mocktail.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     ## Desenvolvimento
     zed-editor
