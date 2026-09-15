@@ -20,6 +20,8 @@
     settings = {
       # ── Shell ──────────────────────────────────────────────────────────
       shell = {
+        telemetry_enabled = false;
+        offline_mode = false;
         panel.transparency_mode = "solid";
         panel.floating_layer = "top";
         panel.shadow = false;
@@ -28,6 +30,8 @@
         setup_wizard_enabled = false;
         greeter_sync.auto_sync = true;
         launch_apps_as_systemd_services = true;
+        # Doc shell/: requer rodar como user unit (systemd.enable acima).
+        font_family = config.stylix.fonts.sansSerif.name;
         app_icon_colorize = false;
         settings_show_advanced = true;
         screen_time_enabled = true;
@@ -279,12 +283,22 @@
       };
 
       # ── Tema ───────────────────────────────────────────────────────────
+      # Doc: theming/ + app-theming/. O target Stylix (HM/configs/stylix.nix)
+      # injeta source=custom/custom_palette=stylix; aqui definimos mode e
+      # os templates. IMPORTANTE: builtin_ids/community_ids sem os
+      # enable_* = true não fazem nada.
       theme = {
+        mode = "dark";
+        shell_mode = "follow";
         templates = {
+          enable_builtin_templates = true;
+          enable_community_templates = true;
           # Templates "builtin" (compilados no Noctalia 5.0.1).
           # Inclui apps ainda não instalados: ao instalar, já vêm tematizados.
           # Qt/KDE (Dolphin e afins) fica por conta do Stylix (targets.kde +
           # platformTheme kde) — não entra aqui pra não ter dois escribas.
+          # Umbriel (compositor) vem por template oficial: doc templates/
+          # official/umbriel — gera ~/.config/umbriel/noctalia.toml.
           builtin_ids = [
             "alacritty"
             "btop"
@@ -293,6 +307,7 @@
             "ghostty"
             "helix"
             "wezterm"
+            "umbriel"
           ];
           # Templates da comunidade (noctalia-dev/community-templates).
           # Mesma lógica: os que já instalou + os que pode baixar.
@@ -334,18 +349,28 @@
       };
 
       # ── Wallpaper ──────────────────────────────────────────────────────
+      # Doc: desktop/wallpaper/. fill_mode crop = cobre a tela (padrão).
+      # fill_color usa role da paleta (segue o tema); default.path segue
+      # o Stylix (fonte única) — a GUI grava override em settings.toml.
       wallpaper = {
-        directory = "/home/gui/Downloads/Fotos/Wallpaper";
-        fill_color = "on_primary";
+        enabled = true;
+        directory = "";
         fill_mode = "fit";
+        fill_color = "surface";
         transition = [
           "fade"
           "wipe"
           "disc"
         ];
         transition_duration = 1500;
-        transition_on_startup = true;
-        default.path = lib.mkForce "/home/gui/Downloads/Fotos/Wallpaper/1004646.jpg";
+        transition_on_startup = false;
+        automation = {
+          enabled = false;
+          interval_seconds = 1800;
+          order = "random";
+          recursive = false;
+        };
+        default.path = "${config.stylix.image}";
       };
 
       # ── Widgets de plugin na barra ─────────────────────────────────────

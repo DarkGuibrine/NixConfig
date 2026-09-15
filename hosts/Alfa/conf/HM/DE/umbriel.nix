@@ -20,9 +20,9 @@
     enable = true;
     settings = {
       general = {
-        # O shell sobe pelo serviço systemd do módulo programs.noctalia
-        # (programs.noctalia.systemd.enable). Não iniciar aqui também, senão
-        # sobe duas instâncias ("noctalia is already running") e o serviço falha.
+        # Noctalia sobe pelo user service do módulo programs.noctalia
+        # (doc: running-the-shell recomenda autostart do compositor, mas
+        # com systemd.enable o serviço já cumpre esse papel — não duplicar).
         autostart = [ ];
         mod_key = "Alt";
         xwayland = true;
@@ -44,30 +44,12 @@
         empty_above = false;
       };
 
-      colors = {
-        background = "#${config.lib.stylix.colors.base00}FF";
-        text_primary = "#${config.lib.stylix.colors.base05}FF";
-        text_muted = "#${config.lib.stylix.colors.base03}FF";
-        accent_primary = "#${config.lib.stylix.colors.base0D}FF";
-        accent_secondary = "#${config.lib.stylix.colors.base0A}FF";
-        warning = "#${config.lib.stylix.colors.base0A}FF";
-        error = "#${config.lib.stylix.colors.base08}FF";
-        insert_hint = "#${config.lib.stylix.colors.base0D}80";
-        backdrop = "#${config.lib.stylix.colors.base00}FF";
-        shadow = "#00000080";
-        border = {
-          focused = "#${config.lib.stylix.colors.base0D}FF";
-          unfocused = "#${config.lib.stylix.colors.base01}FF";
-          scratchpad_focused = "#${config.lib.stylix.colors.base0A}FF";
-          scratchpad_unfocused = "#${config.lib.stylix.colors.base02}FF";
-          outer = "#${config.lib.stylix.colors.base00}FF";
-        };
-        overview = {
-          background_tint = "#${config.lib.stylix.colors.base00}AA";
-          workspace_background = "#${config.lib.stylix.colors.base00}66";
-          badge = "#${config.lib.stylix.colors.base0D}FF";
-        };
-      };
+      # Cores vêm do template oficial "umbriel" do Noctalia (theme.templates
+      # builtin_ids em noctalia.nix): ele gera ~/.config/umbriel/noctalia.toml
+      # e faz include automático. Doc: templates/official/umbriel.
+      # NÃO duplicar [colors] aqui — dois escribas brigam no reload.
+      # O bloco abaixo existia antes; mantido comentado como referência:
+      # colors.background = "#${config.lib.stylix.colors.base00}FF"; ...
 
       appearance = {
         prefer_no_csd = true;
@@ -219,7 +201,7 @@
         # Noctalia IPC
         "Mod+D" = "spawn:noctalia msg panel-toggle launcher";
         "Mod+S" = "spawn:noctalia msg panel-toggle control-center";
-        #"Mod+Comma" = "spawn:noctalia msg settings-toggle";
+        "Mod+Comma" = "spawn:noctalia msg settings-toggle";
         "Mod+Tab" = "spawn:noctalia msg window-switcher";
         "Mod+V" = "spawn:noctalia msg panel-toggle clipboard";
 
@@ -362,8 +344,8 @@
 
       # Regras de janela
       window_rule = [
-        # Enable blur for every window
-        { blur = true; }
+        # Doc compositor-settings/umbriel: blur global + settings flutuante.
+        { blur = true; blur_optimized = true; }
 
         # Always use VRR while a game is focused, even when the output policy disables it
         {
@@ -452,13 +434,15 @@
         }
       ];
 
-      # Regras de layer-shell (blur no painel do Noctalia)
+      # Doc compositor-settings/umbriel: blur via ext-background-effects.
+      # Namespace oficial (sem desktop-widget); blur_optimized=false usa o
+      # path normal em vez do otimizado global. Verifique com `umbriel layers`.
       layer_rule = [
         {
-          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$";
+          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$";
           blur = true;
-          blur_popups = true;
           blur_ignore_alpha = 0.5;
+          blur_optimized = false;
         }
       ];
     };
@@ -478,6 +462,6 @@
   # Determinístico: usa os bins do plasma-workspace em vez de adivinhar
   # caminhos (get_exe) na ativação do tema KDE do Stylix.
   stylix.targets.kde.enable = true;
-  stylix.targets.kde.plasmaWorkspacePackage = pkgs.kdePackages.plasma-workspace;
+  # plasmaWorkspacePackage centralizado em HM/configs/stylix.nix.
 
 }

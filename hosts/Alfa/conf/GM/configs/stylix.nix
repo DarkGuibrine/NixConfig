@@ -1,23 +1,9 @@
+{ config, lib, inputs, pkgs, ... }:
 {
-  config,
-  lib,
-  inputs,
-  pkgs,
-  ...
-}:
-{
+  imports = [ inputs.stylix.nixosModules.stylix ];
 
-  imports = [
-    inputs.stylix.nixosModules.stylix
-  ];
-
-  # Qt platform theme nativo do KDE: apps KDE (Dolphin) e apps Qt genéricos
-  # (qBittorrent, qalculate, ...) leem o color scheme/fontes via kdeglobals,
-  # sem depender de qt5ct/qt6ct/kvantum. O módulo NixOS `qt` (enable +
-  # platformTheme "kde") gera QT_QPA_PLATFORMTHEME=kde, adiciona
-  # kdePackages.plasma-integration (kio/systemsettings) ao perfil de sistema e
-  # define o QT_PLUGIN_PATH perfil-relativo, então todo app Qt enxerga o
-  # plugin "kde".
+  # Qt nativo do KDE: Dolphin e apps Qt leem kdeglobals via
+  # kdePackages.plasma-integration. Não usar qtct/kvantum aqui.
   qt = {
     enable = true;
     platformTheme = "kde";
@@ -25,31 +11,48 @@
 
   stylix = {
     enable = true;
-    autoEnable = true;
+    autoEnable = true; # tematiza automaticamente todo target instalado
     polarity = "dark";
-    # Foto real do usuário, mantida no repo (independente de ~/Downloads).
-    # O Noctalia usa o mesmo arquivo via conf/HM/DE/noctalia.nix (wallpaper).
-    image = ../../stylix/wallpaper.jpg;
-    #base16Scheme = ../../stylix/tokyo-night-moon.yaml;
-    #base16Scheme = ../../stylix/tokyo-night-moon-light.yaml; # tema claro (Moon Light)
-    base16Scheme = ../../stylix/tokyo-night.yaml; # Tokyo Night (Night) original
-    #base16Scheme = ../../stylix/monochrome.yaml;            # Monochrome
+
+    # FONTE ÚNICA DE VERDADE: HM herda tudo (followSystem é padrão).
+    # Não redeclare image/base16Scheme no Home Manager.
+    # Coloque seu wallpaper em hosts/Alfa/conf/GM/wallpaper.jpg e troque
+    # a linha abaixo por: image = ./wallpaper.jpg;
+    image = config.lib.stylix.pixel "base00";
+    imageScalingMode = "fill";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
+
+    # Para trocar de tema, troque só esta linha. Exemplos testados:
+    # "${pkgs.base16-schemes}/share/themes/tokyo-night-moon.yaml";
+    # "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
+    # "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
+    # Para gerar paleta do wallpaper automaticamente, comente base16Scheme.
+
+    override = {
+      # Ajustes finos opcionais (exemplo: fundo um pouco mais escuro):
+      # base00 = "1a1b26";
+    };
 
     opacity = {
       applications = 0.95;
+      desktop = 1.0;
       popups = 0.95;
-      terminal = 0.8;
+      terminal = 0.85;
     };
 
-    # target qt desligado (nos dois lados): o módulo `qt` do Home Manager se
-    # auto-habilita com a integração NixOS->HM (nixosConfig != null) e forçaria
-    # platformTheme=qtct + style=kvantum + Base16Kvantum, que sobrescreveria o
-    # QT_QPA_PLATFORMTHEME=kde acima e não tematiza KColorScheme (Dolphin).
-    # O tema KDE/Qt é gerenciado pelo stylix.targets.kde (TokyoNight.colors +
-    # kdeglobals) em conf/HM/DE/umbriel.nix.
     targets = {
+      # Boot / login: deixe o Stylix tematizar junto (desligue se usar
+      # outro tema de grub/plymouth manualmente).
+      grub.enable = true;
+      plymouth.enable = true;
+      # Desligado: qtct/kvantum sobrescreveria QT_QPA_PLATFORMTHEME=kde
+      # e não tematiza KColorScheme (Dolphin). KDE/Qt vem do targets.kde.
       qt.enable = lib.mkForce false;
+      # GNOME tem módulo próprio; só ativa se o GDM/GNOME estiver instalado.
+      gnome.enable = true;
+      gtk.enable = true;
     };
+
     icons = {
       enable = true;
       package = pkgs.papirus-icon-theme;
@@ -64,10 +67,7 @@
     };
 
     fonts = {
-      serif = {
-        package = pkgs.nerd-fonts.ubuntu-sans;
-        name = "UbuntuSans Nerd Font";
-      };
+      serif = config.stylix.fonts.sansSerif; # uniforme: serif = sans
       sansSerif = {
         package = pkgs.nerd-fonts.ubuntu-sans;
         name = "UbuntuSans Nerd Font";
@@ -89,4 +89,10 @@
     };
   };
 
+  # Herança NixOS -> Home Manager explícita (padrão, mas deixa claro
+  # que o HM segue o sistema; overrides por usuário vão no HM).
+  stylix.homeManagerIntegration = {
+    autoImport = true;
+    followSystem = true;
+  };
 }

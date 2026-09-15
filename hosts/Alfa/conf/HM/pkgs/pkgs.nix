@@ -53,7 +53,8 @@
     vlc
     qbittorrent
 
-    ## Sistema (mission-center cobre cpu-x)
+    ## Sistema
+    cpu-x
     mission-center
 
     ## Captura / anotação (clipboard_image_action_command do Noctalia)

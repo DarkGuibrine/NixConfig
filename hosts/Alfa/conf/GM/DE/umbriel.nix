@@ -46,13 +46,11 @@
     };
   };
 
-  services.greetd = {
-    settings = {
-      initial_session = {
-        command = "start-umbriel";
-        user = "gui"; # auto-login on first start, no password required
-      };
-    };
+  # Auto-login no boot + greeter nas próximas vezes: o greetd roda
+  # initial_session uma vez (entra direto) e depois cai no greeter
+  # (default_session do módulo noctalia-greeter) ao sair da sessão.
+  services.greetd.settings.initial_session = {
+    command = "start-umbriel";
+    user = "gui";
   };
-
 }
