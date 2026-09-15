@@ -20,10 +20,13 @@
     # a linha abaixo por: image = ./wallpaper.jpg;
     image = config.lib.stylix.pixel "base00";
     imageScalingMode = "fill";
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
+    base16Scheme = ./../../stylix/tokyo-night-moon.yaml;
 
     # Para trocar de tema, troque só esta linha. Exemplos testados:
-    # "${pkgs.base16-schemes}/share/themes/tokyo-night-moon.yaml";
+    # ./../../stylix/tokyo-night.yaml;
+    # ./../../stylix/tokyo-night-moon-light.yaml;
+    # ./../../stylix/monochrome.yaml;
+    # "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
     # "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
     # "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
     # Para gerar paleta do wallpaper automaticamente, comente base16Scheme.
