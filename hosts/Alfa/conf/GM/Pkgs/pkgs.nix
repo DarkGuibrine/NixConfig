@@ -14,8 +14,8 @@
     ## Streaming / mídia
     shiru
 
-    ## Segurança / rede
-    tailscale
+    ## Segurança / rede (NetBird é o overlay padrão; tailscale removido)
+    netbird
     sunshine
     ookla-speedtest
     xapp
@@ -64,7 +64,7 @@
     glib.bin
     pciutils
     kdePackages.partitionmanager
-    fwupd
+    # fwupd fica em pkgsconfig.nix (services.fwupd); qemu fica em virtualization.nix
 
     ## KDE / utilitários
     kdePackages.ark
@@ -72,9 +72,8 @@
     loupe
     onlyoffice-desktopeditors
 
-    ## RGB
+    ## RGB / captura (qemu fica em virtualization.nix)
     openrgb_git
-    qemu
     gpu-screen-recorder
   ];
   programs.gpu-screen-recorder.enable = true;
@@ -87,7 +86,10 @@
   programs.anime-game-launcher.enable = true;
 
   nixpkgs.config = {
-    allowInsecurePredicate = pkg: lib.hasPrefix "electron" (pkg.pname or pkg.name or "");
+    # Lista explícita em vez de prefixo "electron" (evita puxar Electrons EOL com CVE).
+    permittedInsecurePackages = [
+      # "electron-33.4.11" # exemplo: descomente só o necessário p/ build atual
+    ];
   };
 
 }

@@ -4,39 +4,39 @@ let
   desktops = {
     kde = {
       system = ./kde.nix;
-      home = ../HM/DE/kde.nix;
+      home = ../../HM/DE/kde.nix;
     };
     gnome = {
       system = ./gnome.nix;
-      home = ../HM/DE/gnome.nix;
+      home = ../../HM/DE/gnome.nix;
     };
     cosmic = {
       system = ./cosmic.nix;
-      home = ../HM/DE/cosmic.nix;
+      home = ../../HM/DE/cosmic.nix;
     };
     sinty = {
       system = ./sinty.nix;
-      home = ../HM/DE/sinty.nix;
+      home = ../../HM/DE/sinty.nix;
     };
     niri = {
       system = ./niri.nix;
-      home = ../HM/DE/niri.nix;
+      home = ../../HM/DE/niri.nix;
     };
     mango = {
       system = ./mango.nix;
-      home = ../HM/DE/mango.nix;
+      home = ../../HM/DE/mango.nix;
     };
     noctalia = {
       system = ./noctalia.nix;
-      home = ../HM/DE/noctalia.nix;
+      home = ../../HM/DE/noctalia.nix;
     };
     umbriel = {
       system = ./umbriel.nix;
-      home = ../HM/DE/umbriel.nix;
+      home = ../../HM/DE/umbriel.nix;
     };
     dms = {
       system = ./dms.nix;
-      home = ../HM/DE/dms.nix;
+      home = ../../HM/DE/dms.nix;
     };
   };
 in

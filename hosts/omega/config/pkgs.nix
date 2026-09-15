@@ -15,12 +15,9 @@
     btop
     fastfetch
     unzip
-    unrar
-    zerotierone
-    ookla-speedtest
+    unrar # unfree: necessário p/ descompactar rar
+    # zerotier removido: overlay padrão é NetBird (100.104.0.0/16)
     just
-    cargo
-    gcc
     netbird
     openssl
     jq
@@ -31,12 +28,8 @@
     ## Editor
     vim
 
-    ## Dev
+    ## Dev mínimo no servidor (toolchains completas vão no devShell)
     nixd
-    python3
-    php
-
-    ## Segurança
     dig
   ];
 }

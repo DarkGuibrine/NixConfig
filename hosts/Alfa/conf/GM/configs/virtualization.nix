@@ -22,8 +22,6 @@
 
   programs.virt-manager.enable = true;
 
-  services.spice-vdagentd.enable = true;
-
   environment.systemPackages = with pkgs; [
     ## virt-install já vem incluso no pacote virt-manager
     virt-viewer

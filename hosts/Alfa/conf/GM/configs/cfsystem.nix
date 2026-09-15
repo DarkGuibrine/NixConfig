@@ -86,7 +86,7 @@
 
   programs.fish.shellAliases = {
     upd = "nh os switch -a";
-    gitupdate = "git add . && git commit && git push origin main";
+    gitupdate = "git add -A && git commit -m"; # uso: gitupdate "msg" && git push origin main
   };
 
   ## Fish como shell de login

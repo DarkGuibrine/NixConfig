@@ -41,7 +41,7 @@
     fastfetch
     btop
     nvtopPackages.intel
-    intel-gpu-tools
+    # intel-gpu-tools fica no system (gpu.nix); ddcutil fica no system (noctalia.nix)
     tree
     wget
     unrar
@@ -53,11 +53,8 @@
     vlc
     qbittorrent
 
-    ## Sistema
-    cpu-x
+    ## Sistema (mission-center cobre cpu-x)
     mission-center
-    ddcutil
-    ddcutil-service
 
     ## Captura / anotação (clipboard_image_action_command do Noctalia)
     satty
@@ -68,8 +65,6 @@
     protonmail-bridge-gui
     protonmail-desktop
 
-    ## Temas
-    kdePackages.plasma-integration
   ];
 
   programs.mpv = {

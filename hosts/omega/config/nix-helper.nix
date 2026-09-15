@@ -4,7 +4,18 @@
 }:
 {
   ## Nix / nh
-  nix.package = pkgs.lixPackageSets.latest.lix;
+  nix = {
+    package = pkgs.lixPackageSets.latest.lix;
+    settings = {
+      auto-optimise-store = true;
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+      trusted-users = [ "root" "nixos" ];
+    };
+    gc.automatic = true;
+  };
   nixpkgs.config.allowUnfree = true;
 
   programs.nh = {

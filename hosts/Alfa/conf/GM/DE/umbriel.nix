@@ -28,7 +28,7 @@
     dgop
   ];
 
-  programs.noctalia-greeter = {
+  services.displayManager.noctalia-greeter = {
     enable = true;
     passwordless-sync-users = [ "gui" ];
     settings = {

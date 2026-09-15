@@ -6,28 +6,18 @@
   ...
 }:
 let
-  # Mapa de módulos home-manager (DE-specific)
-  homeModules = {
-    kde = ./kde.nix;
-    gnome = ./gnome.nix;
-    cosmic = ./cosmic.nix;
-    sinty = ./sinty.nix;
-    niri = ./niri.nix;
-    mango = ./mango.nix;
-    noctalia = ./noctalia.nix;
-    umbriel = ./umbriel.nix;
-    dms = ./dms.nix;
-  };
+  # Fonte única: mapa unificado em GM/DE/desktops.nix (campos { system, home }).
+  inherit (import ../../GM/DE/desktops.nix { inherit lib; }) desktops;
 
   # Lê o desktop ativo (mesmo arquivo do system)
   desktop = (import ../../GM/DE/active.nix).desktop;
 
   # Validação
-  validDesktops = lib.attrNames homeModules;
-  validation = lib.assertMsg (builtins.hasAttr desktop homeModules) "Desktop '${desktop}' inválido. Opções: ${lib.concatStringsSep " " validDesktops}";
+  validDesktops = lib.attrNames desktops;
+  validation = lib.assertMsg (builtins.hasAttr desktop desktops) "Desktop '${desktop}' inválido. Opções: ${lib.concatStringsSep " " validDesktops}";
 
   selectedHome = builtins.seq validation (
-    lib.optional (builtins.pathExists homeModules.${desktop}) homeModules.${desktop}
+    lib.optional (builtins.pathExists desktops.${desktop}.home) desktops.${desktop}.home
   );
 in
 {

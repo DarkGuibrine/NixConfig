@@ -35,10 +35,10 @@ in
     };
   };
 
-  # interface web do Ollama em http://localhost:8080
+  # interface web do Ollama em http://localhost:8080 (só loopback; exponha via NetBird serve se precisar)
   services.open-webui = {
     enable = true;
-    host = "0.0.0.0";
+    host = "127.0.0.1";
     port = 8080;
     environment = {
       OLLAMA_BASE_URL = "http://127.0.0.1:11434";
@@ -59,25 +59,28 @@ in
 
   systemd.services.ollama-custom-models = {
     description = "Cria modelos Ollama com limite de output maior";
-    wantedBy = [ "multi-user.target" ];
-    requires = [ "ollama-model-loader.service" ];
-    after = [ "ollama-model-loader.service" ];
+    wantedBy = [ "ollama.service" ];
+    requires = [ "ollama.service" ];
+    after = [ "ollama.service" ];
     serviceConfig = {
       Type = "oneshot";
       User = "ollama";
       RemainAfterExit = true;
     };
     script = ''
-      ${pkgs.ollama}/bin/ollama create qwen3.5-9b -f /etc/ollama-models/qwen.Modelfile || true
-      ${pkgs.ollama}/bin/ollama create gemma3-4b -f /etc/ollama-models/gemma.Modelfile || true
+      ${config.services.ollama.package}/bin/ollama create qwen3.5-9b -f /etc/ollama-models/qwen.Modelfile
+      ${config.services.ollama.package}/bin/ollama create gemma3-4b -f /etc/ollama-models/gemma.Modelfile
     '';
   };
 
   systemd.services.ollama = {
     serviceConfig = {
+      # Vulkan/DRI exige acesso real a /dev/dri; relaxamento documentado:
+      # suplementado por DeviceAllow + grupos video/render abaixo.
       DynamicUser = lib.mkForce false;
       PrivateUsers = lib.mkForce false;
       RestrictNamespaces = lib.mkForce false;
+      DeviceAllow = [ "/dev/dri rw" ];
     };
   };
 

@@ -1,2 +1,4 @@
 # Artefato de build (symlink para o nix store)
 result
+result-*
+.direnv

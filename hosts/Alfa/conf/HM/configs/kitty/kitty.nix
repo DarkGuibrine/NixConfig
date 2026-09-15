@@ -4,9 +4,7 @@
   # (segue base16Scheme), então não incluímos mais theme.conf aqui.
   programs.kitty = {
     enable = true;
-    extraConfig = ''
-      include /etc/nixos/hosts/Alfa/conf/HM/configs/kitty/kitty.conf
-    '';
+    extraConfig = builtins.readFile ./kitty.conf;
     settings.clear_all_shortcuts = "yes";
   };
 }

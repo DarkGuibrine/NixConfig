@@ -50,8 +50,12 @@
     settings = {
       PermitRootLogin = "no";
       PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      MaxAuthTries = 3;
     };
   };
+
+  services.fail2ban.enable = true;
 
   services.sunshine = {
     enable = true;

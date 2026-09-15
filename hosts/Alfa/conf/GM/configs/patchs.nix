@@ -27,6 +27,10 @@
       "net.ipv4.tcp_congestion_control" = "bbr";
       "vm.swappiness" = 10;
       "vm.vfs_cache_pressure" = 200;
+      # ~1 GiB de min_free_kbytes (antes calculado dinamicamente como 1% da RAM
+      # via unit set-min-free-mem; valor estático elimina shell em toda boot).
+      # Ajuste p/ ~1% da sua RAM se ela fugir muito de 100 GiB.
+      "vm.min_free_kbytes" = 1048576;
     };
   };
 
@@ -35,34 +39,15 @@
       enable = true;
       extraRules = ''
         # atack shark
-        KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", MODE="0666", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"
-        KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa55", MODE="0666", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"
+        KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"
+        KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa55", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"
 
         # Akko Keyboard (WebHID)
-        KERNEL=="hidraw*", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="502d", MODE="0666", TAG+="uaccess"
-        SUBSYSTEM=="usb", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="502d", MODE="0666", TAG+="uaccess"
+        KERNEL=="hidraw*", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="502d", TAG+="uaccess"
+        SUBSYSTEM=="usb", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="502d", TAG+="uaccess"
       '';
     };
 
-  };
-
-  systemd.services.set-min-free-mem = {
-    description = "Set vm.min_free_kbytes dynamically";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "local-fs.target" ];
-    serviceConfig = {
-      User = "root";
-      RemainAfterExit = true;
-    };
-    script = ''
-      MEM_KB=$(${pkgs.coreutils}/bin/head -n1 /proc/meminfo | ${pkgs.coreutils}/bin/tr -dc '0-9')
-      if [ -z "$MEM_KB" ] || [ "$MEM_KB" -eq 0 ]; then
-        echo "Failed to calculate memory size" >&2
-        exit 1
-      fi
-      TOTAL_MEM=$(( MEM_KB / 100 ))
-      ${pkgs.sysctl}/bin/sysctl -w vm.min_free_kbytes=$TOTAL_MEM
-    '';
   };
 
   ## compressao e atime sao configurados nos datasets ZFS via zfs set

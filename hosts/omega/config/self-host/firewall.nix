@@ -6,41 +6,36 @@
   ...
 }:
 {
+  networking.nftables.enable = true;
+  # Portas públicas: só 22/80/443. Gerência (3000,9000,8443,etc) só via NetBird (100.104.0.0/16).
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [
-      8
       22
       80
-      81
-      222
       443
+    ];
+    interfaces.wt0.allowedTCPPorts = [
+      22
       3000
-      3478
-      5335
-      7777
+      8000
       8443
       9000
     ];
     trustedInterfaces = [
-      "tailscale0"
+      "wt0" # netbird 100.104.0.0/16
       "docker0"
     ];
-    allowedUDPPorts = [
-      config.services.tailscale.port
+    allowedUDPPorts = [ ];
+    interfaces.wt0.allowedUDPPorts = [
       53
-      3478
       5300
-      7777
-      8443
-      40000
     ];
-    allowPing = true;
-    extraCommands = ''
-      iptables -A PREROUTING -t nat -i eth0 -p TCP --dport 80 -j REDIRECT --to-port 8000
-      iptables -A PREROUTING -t nat -i eth0 -p TCP --dport 53 -j REDIRECT --to-port 5300
-      iptables -A PREROUTING -t nat -i eth0 -p UDP --dport 53 -j REDIRECT --to-port 5300
-    '';
+    allowPing = false;
   };
+
+  # Sem NAT 80->8000: o Traefik (Docker) escuta 80/443 direto e faz o roteamento.
+  # O dashboard do Traefik deve escutar só no IP NetBird (ex.: --api.insecure=false + entrypoint em wt0)
+  # ou ser acessado via `interfaces.wt0` abaixo, nunca exposto em 0.0.0.0.
 
 }

@@ -13,7 +13,7 @@
         "umbriel"
         "dms"
       ];
-      default = "niri";
+      default = "umbriel";
       description = "Desktop environment / window manager ativo no sistema";
       example = "niri";
     };

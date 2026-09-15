@@ -59,12 +59,8 @@
     ccache.cacheDir = "/var/cache/ccache";
   };
 
-  security.wrappers."bwrap" = {
-    source = "${pkgs.bubblewrap}/bin/bwrap";
-    capabilities = "cap_sys_admin+ep";
-    owner = "root";
-    group = "root";
-  };
+  # bwrap com cap_sys_admin removido (superfície excessiva).
+  # Flatpak/AppImage já funcionam com userns (kernel.unprivileged_userns_clone=1).
 
   services.flatpak.enable = true;
 

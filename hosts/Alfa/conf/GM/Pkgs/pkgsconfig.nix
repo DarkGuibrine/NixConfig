@@ -7,17 +7,8 @@
 }:
 {
 
-  ## Configuraçoes do LACT
-  environment.systemPackages = with pkgs; [ lact ];
-  systemd.services.lact = {
-    description = "GPU Control Daemon";
-    after = [ "multi-user.target" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.lact}/bin/lact daemon";
-    };
-    enable = true;
-  };
+  ## LACT (módulo nixpkgs: unit com restart + sandbox em vez de ExecStart manual)
+  services.lact.enable = true;
 
   ## Fontes
   fonts.fontDir.enable = true;
