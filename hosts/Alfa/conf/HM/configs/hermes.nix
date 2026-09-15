@@ -6,7 +6,6 @@
 
   programs.hermes-agent = {
     enable = true;
-    desktop.enable = true;
   };
 
   services.hermes-agent = {
