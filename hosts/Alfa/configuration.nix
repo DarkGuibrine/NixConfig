@@ -41,6 +41,7 @@
   users.users.gui = {
     isNormalUser = true;
     description = "Gui";
+    linger = true; # mantém user units (ex.: hermes-agent) ativos após logout
     shell = pkgs.fish;
     extraGroups = [
       "networkmanager"
