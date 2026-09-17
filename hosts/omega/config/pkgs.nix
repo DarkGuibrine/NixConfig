@@ -16,7 +16,6 @@
     fastfetch
     unzip
     unrar
-    zerotier
     just
     netbird
     openssl
