@@ -138,13 +138,13 @@
       layout = {
         mode = "scrolling";
         gap = 3;
-        width_presets = [
+        extent_presets = [
           0.333
           0.5
           0.667
         ];
         scrolling = {
-          default_width_fraction = 0.5;
+          default_extent_fraction = 0.5;
           center_underfull_strip = true;
         };
       };
@@ -280,13 +280,13 @@
         "Mod+Shift+E" = "config-reload";
 
         # Largura de coluna
-        "Mod+Minus" = "window-set-width:0.5";
-        "Mod+Plus" = "window-set-width:1.0";
-        "Mod+BracketRight" = "window-set-width:0.75";
-        "Mod+BracketLeft" = "window-set-width:0.25";
-        "Mod+Shift+R" = "window-cycle-width";
-        "Mod+Alt+R" = "window-cycle-height";
-        "Mod+Alt+Shift+R" = "window-cycle-height-back";
+        "Mod+Minus" = "window-set-primary-extent:0.5";
+        "Mod+Plus" = "window-set-primary-extent:1.0";
+        "Mod+BracketRight" = "window-set-primary-extent:0.75";
+        "Mod+BracketLeft" = "window-set-primary-extent:0.25";
+        "Mod+Shift+R" = "window-cycle-primary-extent";
+        "Mod+Alt+R" = "window-cycle-secondary-extent";
+        "Mod+Alt+Shift+R" = "window-cycle-secondary-extent-back";
 
         # Foco
         "Mod+Left" = "window-focus-left";
@@ -387,20 +387,20 @@
         {
           match.app_id = "^dev.noctalia.Noctalia$";
           default_floating = true;
-          default_size = [
-            1020
-            900
-          ];
+          default_floating_size_px = {
+            width = 1020;
+            height = 900;
+          };
           blur_popups = false;
         }
         # Noctalia share picker
         {
           match.app_id = "^dev.noctalia.UmbrielSharePicker$";
           default_floating = true;
-          default_size = [
-            800
-            600
-          ];
+          default_floating_size_px = {
+            width = 800;
+            height = 600;
+          };
           default_position = {
             x = 32;
             y = 32;
@@ -411,10 +411,10 @@
         {
           match.app_id = "^dev.lemmy.swash$";
           default_floating = true;
-          default_size = [
-            1000
-            900
-          ];
+          default_floating_size_px = {
+            width = 1000;
+            height = 900;
+          };
         }
         # Tearing for fullscreen games (output must have tearing = true)
         {

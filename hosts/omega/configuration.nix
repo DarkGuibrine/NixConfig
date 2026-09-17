@@ -43,36 +43,14 @@
     users.${vars.username} = {
       isNormalUser = true;
       extraGroups = [
-        "networkmanager"
-        "wheel"
-        "docker"
+        "networkmanager" # gerir rede sem root
+        "wheel" # permite sudo
+        "docker" # gerir containers (equivale a root: tradeoff consciente)
       ];
       openssh.authorizedKeys.keys = vars.sshKey;
     };
   };
 
-  # Sudo exige senha (sem NOPASSWD). NetBird substitui Tailscale SSH.
-  security.sudo = {
-    enable = true;
-    execWheelOnly = true;
-    wheelNeedsPassword = true;
-  };
-
-  ## Fish como shell de login
-  programs.fish.enable = true;
-  programs.bash.interactiveShellInit = ''
-    if [[ $(${pkgs.procps}/bin/ps --no-header --pid=$PPID --format=comm) != "fish" && -z ''${BASH_EXECUTION_STRING} ]]; then shopt -q login_shell && LOGIN_OPTION='--login' || LOGIN_OPTION=""; exec ${pkgs.fish}/bin/fish $LOGIN_OPTION; fi
-  '';
-
-  programs.starship = {
-    enable = true;
-    presets = [ "nerd-font-symbols" ];
-  };
-
   services.getty.autologinUser = null;
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
   system.stateVersion = "25.11"; # Did you read the comment?
 }

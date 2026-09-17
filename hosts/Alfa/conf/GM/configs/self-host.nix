@@ -7,16 +7,9 @@
 }:
 {
 
-  services.netbird = {
-    enable = true;
-    ui.enable = true;
-  };
-
-  networking.nftables.enable = true;
-  networking.firewall = {
-    enable = true;
-    trustedInterfaces = [ "wt0" ];
-  };
+  # Base (netbird, nftables, firewall.enable, docker.enable,
+  # openssh hardened, fail2ban) em modules/common. Aqui só deltas do Alfa.
+  networking.firewall.trustedInterfaces = [ "wt0" ];
 
   ## Configurações de Docker
 
@@ -32,7 +25,6 @@
   users.groups.docker.gid = 131;
 
   virtualisation.docker = {
-    enable = true;
     storageDriver = "zfs";
     daemon.settings = {
       storage-opts = [ "zfs.fsname=zpool/docker" ];
@@ -45,17 +37,7 @@
     bindsTo = [ "zfs-mount.service" ];
   };
 
-  services.openssh = {
-    enable = true;
-    settings = {
-      PermitRootLogin = "no";
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      MaxAuthTries = 3;
-    };
-  };
-
-  services.fail2ban.enable = true;
+  # openssh/fail2ban vêm de modules/common (PermitRootLogin="no").
 
   services.sunshine = {
     enable = true;

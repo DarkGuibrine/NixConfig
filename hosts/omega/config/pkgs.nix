@@ -15,8 +15,8 @@
     btop
     fastfetch
     unzip
-    unrar # unfree: necessário p/ descompactar rar
-    # zerotier removido: overlay padrão é NetBird (100.104.0.0/16)
+    unrar
+    zerotier
     just
     netbird
     openssl

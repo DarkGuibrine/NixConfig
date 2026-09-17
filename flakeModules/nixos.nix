@@ -1,3 +1,5 @@
+# Helper mkNixosHost: fabrica nixosSystem com inputs injetados por padrao.
+# Evita repetir specialArgs em cada host; extras entram via specialArgs opcional.
 { inputs, ... }:
 {
   _file = ./nixos.nix;

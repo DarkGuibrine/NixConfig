@@ -6,10 +6,9 @@
   ...
 }:
 {
-  ## Nix / nh
+  ## Nix — base (package, nh, nix-ld, allowUnfree) em modules/common.
+  ## Aqui só deltas do Alfa.
   nix = {
-    package = pkgs.lixPackageSets.latest.lix;
-    optimise.automatic = true;
     optimise.dates = [ "03:45" ];
 
     settings = {
@@ -29,26 +28,13 @@
     };
 
     nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
-    registry = lib.mapAttrs (_: value: { flake = value; }) (
-      lib.filterAttrs (_: value: lib.isType "flake" value) inputs
-    );
-  };
-
-  nixpkgs.config.allowUnfree = true;
-
-  programs.nh = {
-    enable = true;
-    clean.enable = true;
-    clean.extraArgs = "--keep-since 8d --keep 7";
-    flake = "/etc/nixos";
-  };
-
-  programs = {
-    ## nix-ld
-    nix-ld = {
-      enable = true;
-      libraries = with pkgs; [ ];
+    # Só nixpkgs/home-manager no registry (evita expor aagl/millennium/etc).
+    registry = {
+      nixpkgs.flake = inputs.nixpkgs;
+      home-manager.flake = inputs.home-manager;
     };
+  };
+  programs = {
     ## appimage
     appimage = {
       enable = true;

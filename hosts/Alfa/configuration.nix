@@ -9,6 +9,7 @@
   imports = [
     # Importa a configuração de hardware detectada
     ./hardware-configuration.nix
+    ../../modules/common
     ./conf/GM/imp.nix
     inputs.chaotic.nixosModules.default
   ];
@@ -59,22 +60,10 @@
   users.groups.i2c = { };
   hardware.i2c.enable = true;
 
-  ## sudo-rs
-  security = {
-    sudo.enable = false;
-    sudo-rs = {
-      enable = true;
-      execWheelOnly = true;
-      wheelNeedsPassword = true;
-    };
-  };
-
   system.stateVersion = "25.11"; # versao do ni
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  # Comum (nix.settings, nh, fish, ssh, netbird, docker-base):
+  # ../../modules/common
 
   home-manager = {
     useGlobalPkgs = true;

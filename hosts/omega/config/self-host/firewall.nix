@@ -16,22 +16,22 @@
       443
     ];
     interfaces.wt0.allowedTCPPorts = [
-      22
-      3000
+      22 # ssh tambem via VPN (alternativa a internet)
+      3000 # dashboards/servicos internos (só VPN)
       8000
       8443
       9000
     ];
     trustedInterfaces = [
       "wt0" # netbird 100.104.0.0/16
-      "docker0"
+      "docker0" # rede bridge padrao do docker (tradeoff: ampla, mas necessaria)
     ];
-    allowedUDPPorts = [ ];
+    allowedUDPPorts = [ ]; # nenhum UDP publico (WireGuard/NetBird sai sem abrir entrada)
     interfaces.wt0.allowedUDPPorts = [
-      53
+      53 # DNS local (ex.: adguard/pihole) so via VPN
       5300
     ];
-    allowPing = false;
+    allowPing = false; # esconde o host de varreduras (menos ruido, mais privacidade)
   };
 
   # Sem NAT 80->8000: o Traefik (Docker) escuta 80/443 direto e faz o roteamento.

@@ -19,9 +19,25 @@ Desde 22/07/2025
 | Host | Arquitetura | Função | Kernel |
 |------|------------|--------|--------|
 | **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming | CachyOS (genérico) |
-| **omega** | `aarch64-linux` | VPS Headless (serviços + exit node) | padrão |
+| **omega** | `aarch64-linux` | VPS Headless (serviços via Docker + NetBird) | padrão |
 
 > 💡 O kernel do Alfa é o `linuxPackages_cachyos` (genérico, com patches BORE). Para a variante LTO basta trocar para `linuxPackages_cachyos-lto` em `hosts/Alfa/configuration.nix`.
+
+---
+
+## 🧩 Módulos compartilhados — `modules/common/`
+
+Base importada pelos **2 hosts** (cada host mantém só o delta):
+
+| Módulo | O que centraliza |
+|--------|------------------|
+| `nix.nix` | Lix, `experimental-features`, `trusted-users=root,@wheel`, `optimise.automatic`, `nh` (clean 8d/7), `nix-ld`, `allowUnfree` (`gc.automatic=false` — o `nh clean` já faz o trabalho) |
+| `shell.nix` | fish (só em shell interativo, sem quebrar `scp`/`rsync`), starship, alias `upd` |
+| `security.nix` | OpenSSH hardenado (`PermitRootLogin="no"`, sem senha, `MaxAuthTries=3`), fail2ban, **sudo-rs** (`execWheelOnly`, com senha) |
+| `services.nix` | NetBird (+UI), nftables + firewall ligado, Docker (`enable` + `autoPrune`) |
+| `base.nix` | Timezone `America/Bahia` + locale `pt_BR` (defaults), `curl/wget/htop/vim/git`, journald 500M, `cleanOnBoot`, timesyncd, oomd, `EDITOR=vim` |
+
+> Regra: o que é igual nos 2 vai pro `common`; o que difere fica no host com `mkDefault`/`mkForce` explícito.
 
 ---
 
@@ -32,12 +48,13 @@ Desde 22/07/2025
 | Interface | Status |
 |-----------|--------|
 | **Umbriel (WM)** | ✅ Ativo |
-| Niri (WM) | ⏸️ Disponível |
+| Niri (WM) | ⏸️ Disponível (descomentar `niri` no flake) |
 | KDE Plasma 6 | ⏸️ Disponível |
 | GNOME | ⏸️ Disponível |
 | Cosmic | ⏸️ Disponível |
-| Sinty | ⏸️ Disponível |
-| Mango (WM) | ⏸️ Disponível |
+| Sinty | ⏸️ Disponível (descomentar `singularity-desktop` no flake) |
+| Mango (WM) | ⏸️ Disponível (descomentar `mangowm` no flake) |
+| dms | ⏸️ Disponível (adicionar inputs `dms`/`quickshell` no flake) |
 | Noctalia (Shell) | ✅ Ativo (shell do Umbriel) |
 | Noctalia Greeter (DM) | ✅ Ativo |
 
@@ -46,9 +63,9 @@ Desde 22/07/2025
 > módulos fica em `desktops.nix` e as opções em `options.nix`. Apenas a
 > selecionada é importada (sem dependências extras). **Ativo atualmente: `umbriel`.**
 >
-> ⚠️ `dms` e `sinty` são **dormantes e atualmente incompletos** (os módulos
-> referenciam inputs `dms`/`quickshell`/`singularity-desktop` que estão
-> comentados ou ausentes no `flake.nix`). Não selecione-os até declarar os inputs.
+> ⚠️ `niri`/`mangowm`/`singularity-desktop` ficam **comentados no `flake.nix`**
+> quando não estão em uso (descomente o input correspondente antes de selecionar
+> a DE). `dms` exige adicionar os inputs `dms`/`quickshell`.
 
 ### 🛠️ Otimizações
 - Kernel CachyOS (compatível com ZFS via `zfs_cachyos`)
@@ -66,11 +83,13 @@ Desde 22/07/2025
 
 ### Serviços
 - Docker com IPv6 (`fd00:db8:1::/64`) — storage padrão (overlay2); o ZFS fica só no Alfa
-- Tailscale (exit node) + Netbird
-- Self-hosted via Docker (portas 80→8000, 53→5300 via NAT)
-- Firewall com regras customizadas (nftables/iptables)
+- NetBird (overlay `100.104.0.0/16`, UI ligada) — Tailscale removido
+- Traefik via Docker escuta 80/443 direto (sem NAT 80→8000); dashboard só via NetBird (`wt0`)
+- Firewall nftables: `22/80/443` públicos + gerência (`22,3000,8000,8443,9000`, `53/5300` UDP) só em `wt0`
 - Rede com **NetworkManager** (as variáveis ficam em `vars.nix`)
-- Nix (Lix) e `nh` compartilhados com o Alfa
+- Base (Lix, `nh`, fish, sudo-rs, SSH, NetBird, Docker) herdada de `modules/common/` — `config/` tem só os deltas
+
+> ⚠️ Pendências conhecidas: `22` ainda público em `allowedTCPPorts` (mover só p/ `wt0`), `docker0` em `trustedInterfaces` (bypassa o firewall), disco sem LUKS (`disk-config.nix` fixa `/dev/sda`).
 
 ---
 
@@ -82,6 +101,14 @@ Desde 22/07/2025
 ├── flake.nix                       # Entrada principal do flake
 ├── flakeModules/
 │   └── nixos.nix                   # Helper p/ criar hosts (mkNixosHost)
+├── modules/
+│   └── common/                     # 🧩 Base compartilhada (Alfa + omega)
+│       ├── default.nix             # Importa tudo abaixo
+│       ├── nix.nix                 # Lix, nh, nix-ld, allowUnfree
+│       ├── shell.nix               # fish, starship, alias upd
+│       ├── security.nix            # SSH, fail2ban, sudo-rs
+│       ├── services.nix            # NetBird, nftables, Docker base
+│       └── base.nix                # Locale, pacotes, journald, oomd
 ├── hosts/
 │   ├── Alfa/                       # 🖥️ Desktop
 │   │   ├── flake-module.nix        # Registro do host no flake
@@ -155,12 +182,12 @@ Desde 22/07/2025
 │       ├── hardware-configuration.nix # Gerado automaticamente
 │       ├── vars.nix                # Hostname, username, SSH keys
 │       └── config/
-│           ├── imp.nix             # Import geral
-│           ├── nix-helper.nix      # Ajustes e patches pro nix
+│           ├── imp.nix             # Import geral (+ modules/common)
+│           ├── nix-helper.nix      # Deltas do omega (base está no common)
 │           ├── pkgs.nix
 │           └── self-host/
-│               ├── firewall.nix    # Config do firewall
-│               └── self-host.nix   # Docker, Tailscale, SSH
+│               ├── firewall.nix    # Portas públicas + regras wt0
+│               └── self-host.nix   # Deltas Docker (IPv6), sysctl forward
 ```
 
 ---
@@ -168,10 +195,13 @@ Desde 22/07/2025
 ## 🚀 Comandos Rápidos
 
 ```bash
+# Validar antes de todo switch (padrão do repo)
+nix flake check --no-build
+
 # Rebuild (Alfa) — nh gerencia sudo automaticamente
 nh os switch
 
-# Rebuild (omega)
+# Rebuild (omega) — a partir do Alfa via NetBird/SSH, ou local na VPS
 nh os switch . -H omega
 
 # Atualizar inputs
@@ -203,8 +233,7 @@ umbriel validate -c ~/.config/umbriel/config.toml
 | `aagl` | Launcher de jogos anime |
 | `zen-browser` | Navegador web |
 | `millennium` | Customização Steam (overlay) |
-| `mocktail` | Pacote extra via Home-Manager |
-| `noctalia` | Shell/panel/bar (roda como shell do Umbriel) |
+| `noctalia` (`cachix`) | Shell/panel/bar (roda como shell do Umbriel) |
 | `noctalia-greeter` | Display manager (greetd) |
 | `umbriel` | Compositor ativo |
 | `niri` | Compositor Niri — ⚠️ **comentado** |
