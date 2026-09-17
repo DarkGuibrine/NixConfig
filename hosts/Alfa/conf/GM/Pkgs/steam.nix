@@ -16,6 +16,10 @@
       extraPackages = with pkgs; [
         mangohud_git
       ];
+      extraCompatPackages = with pkgs; [
+        proton-ge-bin
+        proton-cachyos
+      ];
     };
     gamemode.enable = true;
     gamescope = {

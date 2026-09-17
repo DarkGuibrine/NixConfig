@@ -16,7 +16,13 @@
   ## Configuraçoes de boot para otimzar o kernel
   boot = {
     modprobeConfig.enable = true;
-    kernelModules = [ "tcp_bbr" ];
+    kernelModules = [
+      "tcp_bbr"
+      "ntsync"
+    ];
+    # +5~10% em jogos CPU-bound; abre mão das mitigações Spectre/Meltdown.
+    # Reverter: apagar a linha abaixo e rebuildar.
+    kernelParams = [ "mitigations=off" ];
     kernel.sysctl = {
       "kernel.split_lock_mitigate" = 0;
       "kernel.unprivileged_userns_clone" = 1;
@@ -48,6 +54,20 @@
       '';
     };
 
+    # Scheduler sched_ext p/ menor latência de frame (kernel CachyOS suporta)
+    scx = {
+      enable = true;
+      scheduler = "scx_lavd";
+      package = pkgs.scx.full;
+    };
+
+    # Prioriza o jogo em CPU/IO automaticamente (regras CachyOS)
+    ananicy = {
+      enable = true;
+      package = pkgs.ananicy-cpp;
+      rulesProvider = pkgs.ananicy-rules-cachyos;
+    };
+
   };
 
   ## compressao e atime sao configurados nos datasets ZFS via zfs set
@@ -57,6 +77,12 @@
     enable = true;
     memoryPercent = 40;
     algorithm = "zstd";
+  };
+
+  ## Gamemode: garante governor performance + prioridade no jogo
+  programs.gamemode.settings = {
+    general.renice = 10;
+    cpu.governor = "performance";
   };
 
 }

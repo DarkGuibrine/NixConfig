@@ -9,7 +9,8 @@
   ## pacotes home-manager
   home.packages = with pkgs; [
     ## Comunicação / social
-    telegram-desktop_git
+    #telegram-desktop_git
+    telegram-desktop
     pear-desktop
     equibop
     jellyfin-desktop

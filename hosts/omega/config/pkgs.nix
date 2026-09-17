@@ -31,5 +31,6 @@
     ## Dev mínimo no servidor (toolchains completas vão no devShell)
     nixd
     dig
+    opencode
   ];
 }
