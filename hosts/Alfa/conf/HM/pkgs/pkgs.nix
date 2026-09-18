@@ -63,8 +63,6 @@
 
     ## Ecosistema Proton
     proton-vpn
-    protonmail-bridge
-    protonmail-bridge-gui
     protonmail-desktop
 
   ];
