@@ -14,7 +14,6 @@
     };
     millennium = {
       url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     aagl = {
       url = "github:ezKEa/aagl-gtk-on-nix";
