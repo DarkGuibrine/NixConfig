@@ -20,9 +20,6 @@
     enable = true;
     settings = {
       general = {
-        # Noctalia sobe pelo user service do módulo programs.noctalia
-        # (doc: running-the-shell recomenda autostart do compositor, mas
-        # com systemd.enable o serviço já cumpre esse papel — não duplicar).
         autostart = [ ];
         mod_key = "Alt";
         xwayland = true;
@@ -44,12 +41,6 @@
         empty_above = false;
       };
 
-      # Cores vêm do template oficial "umbriel" do Noctalia (theme.templates
-      # builtin_ids em noctalia.nix): ele gera ~/.config/umbriel/noctalia.toml
-      # e faz include automático. Doc: templates/official/umbriel.
-      # NÃO duplicar [colors] aqui — dois escribas brigam no reload.
-      # O bloco abaixo existia antes; mantido comentado como referência:
-      # colors.background = "#${config.lib.stylix.colors.base00}FF"; ...
 
       appearance = {
         prefer_no_csd = true;
@@ -446,6 +437,15 @@
         }
       ];
     };
+  };
+
+  services.gnome-keyring = {
+    enable = true;
+    components = [
+      "pkcs11"
+      "secrets"
+      "ssh"
+    ];
   };
 
   # Exposição do colorscheme/look-and-feel do Stylix em ~/.local/share e o

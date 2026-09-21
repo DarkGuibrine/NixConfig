@@ -6,6 +6,28 @@
   ...
 }:
 {
+  ## CachyOS settings (modo seletivo: mantem teus sysctl/zram, pega o resto)
+  ## CONFLITOS MAPEADOS (teu valor vence por prioridade, mas desativei p/ evitar drift):
+  ## - vm.swappiness: teu 10 x upstream 100 (sysctl@990) / 150 (zram@980)
+  ## - vm.vfs_cache_pressure: teu 200 x upstream 50
+  ## - zramSwap.memoryPercent: teu 40 x upstream 100
+  ## - ntsync em kernelModules: duplicado com modprobe.gaming (merge, ok)
+  ## - udev extraRules: merge, ok (hidraw mantido)
+  cachyos.settings = {
+    enable = true;
+    enableAll = false;
+    enableGaming = true;
+    systemd.enable = true;
+    tmpfiles.enable = true;
+    modprobe.enable = true;
+    udev.enable = true;
+    audioPamLimits.enable = true;
+    tools.enable = true;
+    # Desligados de proposito: sysctl e zram usam teus valores abaixo
+    sysctl.enable = false;
+    zram.enable = false;
+  };
+
   ## Variaveis de ambiente
   environment.variables = {
     MESA_SHADER_CACHE_MAX_SIZE = "12G";

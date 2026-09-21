@@ -12,6 +12,7 @@
     ../../modules/common
     ./conf/GM/imp.nix
     inputs.chaotic.nixosModules.default
+    inputs.ksv-cachyos-settings-nixos.nixosModules.default
   ];
 
   ## Configuraçãao do bootloader

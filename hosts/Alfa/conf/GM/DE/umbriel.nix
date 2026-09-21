@@ -23,6 +23,8 @@
   programs.kdeconnect.enable = true;
 
   services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+  programs.seahorse.enable = true;
 
   environment.systemPackages = with pkgs; [
     dgop
@@ -30,7 +32,6 @@
 
   services.displayManager.noctalia-greeter = {
     enable = true;
-    passwordless-sync-users = [ "gui" ];
     settings = {
       session.default = "umbriel";
       user.default = "gui";
