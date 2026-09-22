@@ -38,6 +38,10 @@ let
       system = ./dms.nix;
       home = ../../HM/DE/dms.nix;
     };
+    ryoku = {
+      system = ./ryoku.nix;
+      home = ../../HM/DE/ryoku.nix;
+    };
   };
 in
 {

@@ -51,6 +51,10 @@
       url = "git+https://github.com/noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    ryoku = {
+      url = "github:aethctl/Ryoku-on-NixOS/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     #niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     #mangowm.url = "github:mangowm/mango";
     #singularity-desktop.url = "github:mateoalfaro/singularity-flake";
