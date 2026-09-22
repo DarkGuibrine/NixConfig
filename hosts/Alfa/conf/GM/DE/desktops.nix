@@ -38,9 +38,13 @@ let
       system = ./dms.nix;
       home = ../../HM/DE/dms.nix;
     };
-    ryoku = {
-      system = ./ryoku.nix;
-      home = ../../HM/DE/ryoku.nix;
+    caelestia = {
+      system = ./caelestia.nix;
+      home = ../../HM/DE/caelestia.nix;
+    };
+    hyprland = {
+      system = ./hyprland.nix;
+      home = ../../HM/DE/hyprland.nix;
     };
   };
 in

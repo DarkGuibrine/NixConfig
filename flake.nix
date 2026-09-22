@@ -51,8 +51,12 @@
       url = "git+https://github.com/noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ryoku = {
-      url = "github:aethctl/Ryoku-on-NixOS/main";
+    caelestia-shell = {
+      url = "github:caelestia-dots/shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    hyprland = {
+      url = "github:hyprwm/Hyprland";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     #niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
