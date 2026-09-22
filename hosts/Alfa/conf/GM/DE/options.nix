@@ -12,8 +12,6 @@
         "noctalia"
         "umbriel"
         "dms"
-        "caelestia"
-        "hyprland"
       ];
       default = "umbriel";
       description = "Desktop environment / window manager ativo no sistema";

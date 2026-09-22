@@ -38,14 +38,6 @@ let
       system = ./dms.nix;
       home = ../../HM/DE/dms.nix;
     };
-    caelestia = {
-      system = ./caelestia.nix;
-      home = ../../HM/DE/caelestia.nix;
-    };
-    hyprland = {
-      system = ./hyprland.nix;
-      home = ../../HM/DE/hyprland.nix;
-    };
   };
 in
 {
