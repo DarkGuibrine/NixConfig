@@ -1,4 +1,7 @@
 { config, lib, inputs, pkgs, ... }:
+let
+  desktop = (import ../DE/active.nix).desktop;
+in
 {
   imports = [ inputs.stylix.nixosModules.stylix ];
 
@@ -16,9 +19,7 @@
 
     # FONTE ÚNICA DE VERDADE: HM herda tudo (followSystem é padrão).
     # Não redeclare image/base16Scheme no Home Manager.
-    # Coloque seu wallpaper em hosts/Alfa/conf/GM/wallpaper.jpg e troque
-    # a linha abaixo por: image = ./wallpaper.jpg;
-    image = config.lib.stylix.pixel "base00";
+    image = ../wallpaper.jpg;
     imageScalingMode = "fill";
     base16Scheme = ./../../stylix/tokyo-night-moon.yaml;
 
@@ -48,11 +49,19 @@
       # outro tema de grub/plymouth manualmente).
       grub.enable = true;
       plymouth.enable = true;
+      # Consola VT / boot silencioso combina com o resto do tema.
+      console.enable = true;
+      # Ícones de pasta/logo NixOS (painel de lugares do Dolphin)
+      # acompanham a paleta.
+      nixos-icons.enable = true;
       # Desligado: qtct/kvantum sobrescreveria QT_QPA_PLATFORMTHEME=kde
       # e não tematiza KColorScheme (Dolphin). KDE/Qt vem do targets.kde.
       qt.enable = lib.mkForce false;
-      # GNOME tem módulo próprio; só ativa se o GDM/GNOME estiver instalado.
-      gnome.enable = true;
+      # GNOME tem módulo próprio; só ativa no desktop gnome (no KDE o
+      # login é plasma-login-manager e o target só sujaria o gdm/gnome).
+      gnome.enable = desktop == "gnome";
+      # GTK fica ligado mesmo no KDE: apps GTK/CSD (Zen, Telegram, etc.)
+      # precisam dele para não caírem no tema claro.
       gtk.enable = true;
     };
 

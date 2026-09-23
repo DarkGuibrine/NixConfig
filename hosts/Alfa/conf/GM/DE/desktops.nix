@@ -34,6 +34,10 @@ let
       system = ./umbriel.nix;
       home = ../../HM/DE/umbriel.nix;
     };
+    hyprland = {
+      system = ./hyprland.nix;
+      home = ../../HM/DE/hyprland.nix;
+    };
     dms = {
       system = ./dms.nix;
       home = ../../HM/DE/dms.nix;

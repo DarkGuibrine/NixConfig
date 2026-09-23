@@ -4,6 +4,12 @@
 # ajustes por-usuário/targets HM.
 { config, lib, pkgs, ... }:
 let
+  # Fonte única de verdade (mesmo arquivo do system + HM/DE/impde.nix).
+  desktop = (import ../../GM/DE/active.nix).desktop;
+  # No Plasma real o System Settings / plasma-apply-lookandfeel gerencia
+  # ~/.config/kdeglobals — o workaround abaixo (pensado pro Umbriel, sem
+  # Plasma) mascararia essas chaves e seria sobrescrito a cada switch.
+  isPlasma = desktop == "kde";
   c = config.lib.stylix.colors;
   # Mesmo slug do módulo KDE do Stylix: <slug>.colors.
   slug = lib.concatStrings (lib.filter lib.isString (builtins.split "[^a-zA-Z]" c.scheme));
@@ -50,21 +56,48 @@ let
 in
 {
   stylix.targets = {
+    # Plasma: o target oficial aplica color-scheme + look-and-feel via
+    # plasma-apply-lookandfeel. Não mexer em kwinrc/buttons por aqui —
+    # isso é papel do plasma-manager ou do System Settings.
     kde = {
-      enable = true;
+      enable = isPlasma;
+      useWallpaper = true;
       plasmaWorkspacePackage = pkgs.kdePackages.plasma-workspace;
     };
-    qt.enable = lib.mkForce false; # espelha o lado NixOS (platformTheme kde)
-    noctalia.enable = true;
+    # Qt nativo do KDE (Dolphin/Qt leem kdeglobals via plasma-integration).
+    # Nunca ligar qt5ct/kvantum no Plasma — sobrescreve QT_QPA_PLATFORMTHEME
+    # e quebra o KColorScheme.
+    qt.enable = lib.mkForce false;
+    # Apps GTK/CSD (Firefox/Zen, Telegram, etc.) precisam do tema GTK do
+    # Stylix mesmo no Plasma, senão ficam claros/quebrados.
+    gtk.enable = true;
+    noctalia.enable = desktop == "noctalia" || desktop == "umbriel";
     kitty.enable = true;
-    waybar.enable = true;
+    # Waybar só existe fora do Plasma (niri/umbriel/hyprland). No KDE,
+    # tematizar à toa gera ~/.config/waybar morto e confunde.
+    waybar.enable = !isPlasma;
+    # CLI / TUI instalados (autoEnable já pegaria, explícito garante):
+    fish.enable = true;
+    starship.enable = true;
+    fzf.enable = true;
     btop.enable = true;
-    yazi.enable = true;
+    mpv.enable = true;
+    mangohud.enable = true;
     lazygit.enable = true;
+    # Editores/ferramentas instalados:
+    zed.enable = true;
+    opencode.enable = true;
+    # enableCss/profileNames ficam em configs/zen.nix (não duplicar aqui —
+    # duas definições de enableCss dariam erro de merge). Se os botões
+    # minimizar/maximizar do Zen sumirem, ponha enableCss=false lá.
     zen-browser.enable = true;
   };
 
-  xdg.dataFile."color-schemes/${slug}.colors".text = fmtTop {
+  # Workaround SÓ fora do Plasma: duplica o .colors e o mínimo do
+  # kdeglobals nos paths que o KColorScheme/KConfig sempre leem
+  # (~/.local/share e ~/.config). No KDE o target oficial já resolve.
+  xdg.dataFile = lib.mkIf (!isPlasma) {
+    "color-schemes/${slug}.colors".text = fmtTop {
     General = {
       ColorScheme = slug;
       Name = c.scheme;
@@ -85,11 +118,13 @@ in
         ForegroundLink = base00;
         ForegroundVisited = base00;
       });
+    };
   };
 
   # Só as chaves que selecionam o scheme + ícones. Fontes, widgetStyle e
   # LookAndFeelPackage continuam vindo do XDG_CONFIG_DIRS do Stylix.
-  xdg.configFile."kdeglobals".text = ''
+  xdg.configFile = lib.mkIf (!isPlasma) {
+    "kdeglobals".text = ''
     [General]
     ColorScheme=${slug}
     [UiSettings]
@@ -97,8 +132,12 @@ in
     [Icons]
     Theme=Papirus-Dark
   '';
+  };
 
   # Garante QT_QPA_PLATFORMTHEME=kde mesmo se o módulo NixOS `qt` não
   # exportar na sessão do Umbriel (greetd -> start-umbriel).
-  home.sessionVariables.QT_QPA_PLATFORMTHEME = lib.mkDefault "kde";
+  # No KDE o módulo NixOS já exporta — não forçar aqui.
+  home.sessionVariables = lib.mkIf (!isPlasma) {
+    QT_QPA_PLATFORMTHEME = lib.mkDefault "kde";
+  };
 }

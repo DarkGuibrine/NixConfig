@@ -7,7 +7,7 @@
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    punktfunk.url = "git+https://git.unom.io/unom/punktfunk";
+    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=refs/tags/v0.39.0";
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,6 +51,11 @@
     umbriel = {
       url = "git+https://github.com/noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nixcord = {
+      url = "github:4evy/nixcord";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-nixcord.follows = "nixpkgs";
     };
     #niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     #mangowm.url = "github:mangowm/mango";

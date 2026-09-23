@@ -12,7 +12,7 @@
     #telegram-desktop_git
     telegram-desktop
     pear-desktop
-    equibop
+    # equibop vem do nixcord (configs/nixcord.nix) para o Stylix tematizar
     jellyfin-desktop
 
     ## Jogos

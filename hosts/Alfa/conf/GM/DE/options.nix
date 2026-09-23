@@ -11,6 +11,7 @@
         "mango"
         "noctalia"
         "umbriel"
+        "hyprland"
         "dms"
       ];
       default = "umbriel";
