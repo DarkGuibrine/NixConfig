@@ -42,6 +42,7 @@
   services.punktfunk.host = {
     enable = true;
     users = [ "gui" ];
+    autoStart = true;
     openFirewall = true;
     desktopSession = true;
     settings = { RUST_LOG = "info"; }; # vira host.env
