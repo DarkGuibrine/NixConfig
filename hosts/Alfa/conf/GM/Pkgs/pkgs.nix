@@ -16,7 +16,6 @@
 
     ## Segurança / rede (NetBird é o overlay padrão; tailscale removido)
     netbird
-    sunshine
     ookla-speedtest
     xapp
     php
