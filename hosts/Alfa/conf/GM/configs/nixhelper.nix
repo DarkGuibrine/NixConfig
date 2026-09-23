@@ -21,9 +21,11 @@
       substituters = [
         "https://cache.nixos.org/"
         "https://niri-nix.cachix.org"
+        "https://nix.unom.io"
       ];
       trusted-public-keys = [
         "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0="
+        "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o="
       ];
     };
 

@@ -6,13 +6,11 @@
   ...
 }:
 {
-  ## CachyOS settings (modo seletivo: mantem teus sysctl/zram, pega o resto)
-  ## CONFLITOS MAPEADOS (teu valor vence por prioridade, mas desativei p/ evitar drift):
-  ## - vm.swappiness: teu 10 x upstream 100 (sysctl@990) / 150 (zram@980)
-  ## - vm.vfs_cache_pressure: teu 200 x upstream 50
-  ## - zramSwap.memoryPercent: teu 40 x upstream 100
-  ## - ntsync em kernelModules: duplicado com modprobe.gaming (merge, ok)
-  ## - udev extraRules: merge, ok (hidraw mantido)
+
+  imports = [
+    inputs.ksv-cachyos-settings-nixos.nixosModules.default
+  ];
+
   cachyos.settings = {
     enable = true;
     enableAll = false;

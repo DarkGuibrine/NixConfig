@@ -7,8 +7,10 @@
 }:
 {
 
-  # Base (netbird, nftables, firewall.enable, docker.enable,
-  # openssh hardened, fail2ban) em modules/common. Aqui só deltas do Alfa.
+  imports = [
+    inputs.punktfunk.nixosModules.default
+  ];
+
   networking.firewall.trustedInterfaces = [ "wt0" ];
 
   ## Configurações de Docker
@@ -37,14 +39,20 @@
     bindsTo = [ "zfs-mount.service" ];
   };
 
-  # openssh/fail2ban vêm de modules/common (PermitRootLogin="no").
+  services.punktfunk.host = {
+    enable = true;
+    users = [ "gui" ];
+    openFirewall = true;
+    desktopSession = true;
+    settings = { RUST_LOG = "info"; }; # vira host.env
+  };
+
 
   services.sunshine = {
-    enable = true;
-    autoStart = true;
-    capSysAdmin = true;
-    openFirewall = true;
-
+    enable = false;
+    autoStart = false;
+    capSysAdmin = false;
+    openFirewall = false;
   };
 
 }
