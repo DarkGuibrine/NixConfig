@@ -36,9 +36,7 @@
       # Temas instalados mas DESLIGADOS (como antes).
       # enabledThemes NÃO é declarado aqui: o Stylix o gerencia (stylix.theme.css).
       themes = {
-        "discord-system24.css" = ./equibop-themes/discord-system24.css;
-        "noctalia-material.theme.css" = ./equibop-themes/noctalia-material.theme.css;
-        "noctalia.theme.css" = ./equibop-themes/noctalia.theme.css;
+
       };
 
       plugins = {
