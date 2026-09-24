@@ -85,7 +85,7 @@
         # --- Leitura/organização ---
         imageZoom.enable = true; # zoom em imagens com scroll
         pinDms.enable = true; # fixar e agrupar DMs
-        betterFolders.enable = true; # pastas de servidores melhoradas
+        betterFolders.enable = false; # pastas de servidores melhoradas
         messageLinkEmbeds.enable = true; # preview de links de mensagem
         fixYoutubeEmbeds.enable = true; # embeds de YouTube melhores
         reverseImageSearch.enable = true; # busca reversa por botão direito
