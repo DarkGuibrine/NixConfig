@@ -11,6 +11,7 @@
     htop
     vim
     git
+    speedtest-cli
   ];
   programs.git.enable = true;
 
