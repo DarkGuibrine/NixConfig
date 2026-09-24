@@ -11,7 +11,7 @@
     htop
     vim
     git
-    speedtest-cli
+    ookla-speedtest
   ];
   programs.git.enable = true;
 
