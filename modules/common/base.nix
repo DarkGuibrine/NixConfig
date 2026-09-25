@@ -12,6 +12,7 @@
     vim
     git
     ookla-speedtest
+    mcp-nixos
   ];
   programs.git.enable = true;
 

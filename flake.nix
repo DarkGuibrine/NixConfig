@@ -33,6 +33,7 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    mcp-nixos.url = "github:utensils/mcp-nixos";
     ksv-cachyos-settings-nixos = {
        url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";
        inputs.nixpkgs.follows = "nixpkgs";
@@ -83,6 +84,8 @@
         {
           pkgs,
           config,
+          inputs',
+          system,
           ...
         }:
         {
@@ -101,6 +104,7 @@
               nil
               nixfmt
               config.treefmt.build.wrapper
+              inputs'.mcp-nixos.packages.default
             ];
           };
         };
