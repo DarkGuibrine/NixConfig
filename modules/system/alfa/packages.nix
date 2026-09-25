@@ -62,7 +62,10 @@
         openrgb_git
         gpu-screen-recorder
       ];
-      programs.gpu-screen-recorder.enable = true;
+      programs.gpu-screen-recorder = {
+    enable = true;
+    ui.enable = true;
+  };
 
       imports = [
         inputs.aagl.nixosModules.default
