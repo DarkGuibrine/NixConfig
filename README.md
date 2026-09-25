@@ -49,12 +49,10 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 |-----------|--------|
 | **KDE Plasma 6** | ✅ Ativo |
 | Umbriel (WM) | ⏸️ Disponível |
-| Niri (WM) | ⏸️ Disponível (descomentar `niri` no flake) |
+| Niri (WM) | ⏸️ Disponível |
 | GNOME | ⏸️ Disponível |
 | Cosmic | ⏸️ Disponível |
-| Sinty | ⏸️ Disponível (descomentar `singularity-desktop` no flake) |
-| Mango (WM) | ⏸️ Disponível (descomentar `mangowm` no flake) |
-| dms | ⏸️ Disponível (adicionar inputs `dms`/`quickshell` no flake) |
+| Mango (WM) | ⏸️ Disponível |
 | Noctalia (Shell) | ⏸️ Disponível (shell do Umbriel) |
 | Noctalia Greeter (DM) | ✅ Ativo |
 
@@ -62,10 +60,6 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 > (fonte única de verdade para **system** e **home-manager**; cada DE lê via
 > `config.desktop`). Apenas a selecionada é importada (sem dependências extras).
 > **Ativo atualmente: `kde`.**
->
-> ⚠️ `niri`/`mangowm`/`singularity-desktop` ficam **comentados no `flake.nix`**
-> quando não estão em uso (descomente o input correspondente antes de selecionar
-> a DE). `dms` exige adicionar os inputs `dms`/`quickshell`.
 
 ### 🛠️ Otimizações
 - Kernel CachyOS (compatível com ZFS via `zfs_cachyos`)
@@ -122,8 +116,8 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
     │   │   ├── self-host.nix / virtualization.nix
     │   │   ├── packages.nix / steam.nix / dolphin.nix / workstation.nix
     │   │   ├── desktop/            # Uma DE por arquivo: system + HM juntos, com mkIf no desktop
-    │   │   │   └── kde.nix gnome.nix cosmic.nix sinty.nix niri.nix
-    │   │   │       mango.nix noctalia.nix umbriel.nix hyprland.nix dms.nix
+    │   │   │   └── kde.nix gnome.nix cosmic.nix niri.nix
+    │   │   │       mango.nix noctalia.nix umbriel.nix hyprland.nix
     │   │   ├── apps/               # zen.nix / nixcord.nix
     │   │   └── home/               # home.nix / packages.nix / kitty.nix + kitty/kitty.conf
     │   └── omega/                  # ☁️ Tudo do omega (hosts.omega.nixos)
@@ -141,6 +135,7 @@ nix flake check --no-build
 
 # Após mexer em flake-file.inputs de qualquer módulo, regenerar o flake
 nix run .#write-flake
+# Atalho fish (faz o acima + trava o lock): flakeadd
 
 # Rebuild (Alfa) — nh gerencia sudo automaticamente
 nh os switch
@@ -189,11 +184,9 @@ umbriel validate -c ~/.config/umbriel/config.toml
 | `nixcord` | `modules/system/alfa/apps/nixcord.nix` | Equibop/Discord |
 | `noctalia` (`cachix`) | `modules/system/alfa/desktop/noctalia.nix` | Shell/panel/bar |
 | `noctalia-greeter` | `modules/system/alfa/desktop/noctalia.nix` | Display manager (greetd) |
-| `umbriel` | `modules/system/alfa/desktop/umbriel.nix` | Compositor ativo |
-
-> ⚠️ `niri`/`mangowm`/`singularity-desktop`/`dms`/`quickshell` **não estão
-> declarados** (módulos `desktop/{niri,mango,sinty,dms}.nix` sem `flake-file.inputs`).
-> Selecionar a DE correspondente falha com erro orientando onde declarar.
+| `umbriel` | `modules/system/alfa/desktop/umbriel.nix` | Compositor |
+| `niri` | `modules/system/alfa/desktop/niri.nix` | Compositor Niri |
+| `mangowm` | `modules/system/alfa/desktop/mango.nix` | Compositor Mango |
 
 ---
 

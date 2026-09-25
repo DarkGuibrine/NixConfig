@@ -1,5 +1,7 @@
 { config, lib, ... }:
 {
+  flake-file.inputs.mangowm.url = "github:mangowm/mango";
+
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "mango") (
     {
       inputs,

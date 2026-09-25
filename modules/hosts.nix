@@ -46,14 +46,10 @@
       requiredInput = {
         niri = "niri";
         mango = "mangowm";
-        sinty = "singularity-desktop";
-        dms = "dms";
       };
       inputHint = {
         niri = "declare `niri` em flake-file.inputs no módulo desktop/niri.nix";
         mango = "declare `mangowm` em flake-file.inputs no módulo desktop/mango.nix";
-        sinty = "declare `singularity-desktop` em flake-file.inputs no módulo desktop/sinty.nix";
-        dms = "declare `dms`/`quickshell` em flake-file.inputs no módulo desktop/dms.nix";
       };
     in
     if

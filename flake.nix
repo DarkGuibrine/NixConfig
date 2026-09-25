@@ -32,8 +32,10 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    mangowm.url = "github:mangowm/mango";
     mcp-nixos.url = "github:utensils/mcp-nixos";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
+    niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     nixcord = {
       url = "github:4evy/nixcord";
       inputs = {

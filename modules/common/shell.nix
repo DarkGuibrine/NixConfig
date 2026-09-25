@@ -16,6 +16,7 @@ let
       };
       programs.fish.shellAliases = {
         upd = "nh os switch -a";
+        flakeadd = "pushd /etc/nixos && nix run .#write-flake && nix flake lock && popd";
       };
     };
 in
