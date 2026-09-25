@@ -1,46 +1,50 @@
+# DO-NOT-EDIT. This file was auto-generated using github:denful/flake-file.
+# Use `nix run .#write-flake` to regenerate it.
 {
   description = "NixConfig - Desktop Alfa + VPS omega";
+
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
+
   inputs = {
-    # Repositorios importantes/em uso
-    nixpkgs.follows = "chaotic/nixpkgs";
-    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-    disko.url = "github:nix-community/disko";
-    disko.inputs.nixpkgs.follows = "nixpkgs";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=refs/tags/v0.39.0";
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
-    millennium = {
-      url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-    };
     aagl = {
       url = "github:ezKEa/aagl-gtk-on-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    stylix = {
-      url = "github:nix-community/stylix";
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+    disko = {
+      url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
+    };
+    flake-file.url = "github:denful/flake-file";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     home-manager = {
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+    import-tree.url = "github:denful/import-tree";
+    ksv-cachyos-settings-nixos = {
+      url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
     mcp-nixos.url = "github:utensils/mcp-nixos";
-    ksv-cachyos-settings-nixos = {
-       url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";
-       inputs.nixpkgs.follows = "nixpkgs";
-       inputs.treefmt-nix.follows = "treefmt-nix";
-     };
-
-    # Repositorios de intefaces / desativo quando nao estao sendo utilizadas
+    millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
+    nixcord = {
+      url = "github:4evy/nixcord";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-nixcord.follows = "nixpkgs";
+      };
+    };
+    nixpkgs = {
+      url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+      follows = "chaotic/nixpkgs";
+    };
     noctalia = {
       url = "github:noctalia-dev/noctalia/cachix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -49,64 +53,28 @@
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=refs/tags/v0.39.0";
+    stylix = {
+      url = "github:nix-community/stylix";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     umbriel = {
       url = "git+https://github.com/noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixcord = {
-      url = "github:4evy/nixcord";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs-nixcord.follows = "nixpkgs";
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs = {
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
     };
-    #niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
-    #mangowm.url = "github:mangowm/mango";
-    #singularity-desktop.url = "github:mateoalfaro/singularity-flake";
   };
-  outputs =
-    inputs@{
-      flake-parts,
-      ...
-    }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
-
-      imports = [
-        ./flakeModules/nixos.nix
-        ./hosts/Alfa/flake-module.nix
-        ./hosts/omega/flake-module.nix
-        inputs.treefmt-nix.flakeModule
-      ];
-
-      perSystem =
-        {
-          pkgs,
-          config,
-          inputs',
-          system,
-          ...
-        }:
-        {
-          treefmt = {
-            projectRootFile = "flake.nix";
-            programs.nixfmt.enable = true;
-            settings.formatter.nixfmt.excludes = [
-              # Auto-gerado pelo nixos-generate-config, não deve ser formatado
-              "**/hardware-configuration.nix"
-            ];
-          };
-          devShells.default = pkgs.mkShell {
-            packages = with pkgs; [
-              nh
-              git-crypt
-              nil
-              nixfmt
-              config.treefmt.build.wrapper
-              inputs'.mcp-nixos.packages.default
-            ];
-          };
-        };
-    };
 }
