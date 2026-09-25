@@ -22,7 +22,6 @@
         gnomeExtensions.forge
         gnomeExtensions.clipboard-indicator
         gnomeExtensions.media-controls
-        gnomeExtensions.sound-output-device-chooser
         gnomeExtensions.quick-settings-audio-panel
         xdg-desktop-portal-gnome
         valent

@@ -34,7 +34,7 @@ in
 
       qt = {
         enable = true;
-        platformTheme = "kde";
+        platformTheme = lib.mkDefault "kde";
       };
 
       stylix = {
@@ -45,8 +45,6 @@ in
         image = ./theme/wallpaper.jpg;
         imageScalingMode = "fill";
         base16Scheme = ./theme/tokyo-night-moon.yaml;
-
-        override = { };
 
         opacity = {
           applications = 0.95;
