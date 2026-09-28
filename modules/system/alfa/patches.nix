@@ -7,7 +7,12 @@
   };
 
   hosts.Alfa.nixos =
-    { inputs, pkgs, ... }:
+    {
+      inputs,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [
         inputs.ksv-cachyos-settings-nixos.nixosModules.default
@@ -48,8 +53,8 @@
           "net.core.default_qdisc" = "fq";
           "fs.file-max" = 2097152;
           "net.ipv4.tcp_congestion_control" = "bbr";
-          "vm.swappiness" = 10;
-          "vm.vfs_cache_pressure" = 200;
+          "vm.swappiness" = 100;
+          "vm.vfs_cache_pressure" = 50;
           "vm.min_free_kbytes" = 1048576;
         };
       };
@@ -83,15 +88,15 @@
         };
       };
 
+      # Default do plasma6.nix (nixpkgs). Disputa o governor do gamemode.
+      services.power-profiles-daemon.enable = lib.mkForce false;
+
       zramSwap = {
         enable = true;
         memoryPercent = 40;
         algorithm = "zstd";
       };
 
-      programs.gamemode.settings = {
-        general.renice = 10;
-        cpu.governor = "performance";
-      };
+      # programs.gamemode fica em steam.nix (mesmo domínio de jogo).
     };
 }

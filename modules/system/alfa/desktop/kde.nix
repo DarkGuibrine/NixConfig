@@ -48,6 +48,14 @@
   );
 
   hosts.Alfa.home = lib.mkIf (config.desktop == "kde") {
+    # O Plasma não tinha isto (só hyprland/umbriel tinham).
+    home.sessionVariables = {
+      PROTON_ENABLE_WAYLAND = "1";
+      DXVK_HDR = "1";
+      ELECTRON_OZONE_PLATFORM_HINT = "auto";
+      SDL_VIDEODRIVER = "wayland";
+    };
+
     dconf.enable = true;
     dconf.settings = {
       "org/gnome/desktop/wm/preferences" = {

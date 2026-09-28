@@ -174,10 +174,6 @@ in
         lib.concatStringsSep "\n\n" (lib.mapAttrsToList (group: kvs: "[${group}]\n${pairs kvs}") sections);
     in
     {
-      # `autoEnable` já liga todo target cujo módulo do home-manager esteja
-      # ativo, então aqui só vai o que é condicional ao desktop ou o que
-      # precisa ser desligado. Ligar o target não liga o programa: cada um
-      # continua exigindo `programs.<x>.enable`.
       stylix.targets = {
         kde = {
           enable = isPlasma || builtins.elem desktop kdeTargetDesktops;
@@ -185,14 +181,18 @@ in
           plasmaWorkspacePackage = pkgs.kdePackages.plasma-workspace;
         };
         noctalia.enable = builtins.elem desktop shellDesktops;
-        # O wallpaper é do Noctalia; deixar o Stylix ligar o hyprpaper faria os
-        # dois daemons brigarem pelo mesmo monitor.
+        zed.colors.override = {
+          __functor =
+            _self: args:
+            let
+              original = config.lib.stylix.colors.__functor config.lib.stylix.colors args;
+            in
+            builtins.replaceStrings [ ''"appearance": "unspecified"'' ] [ ''"appearance": "dark"'' ] (
+              builtins.readFile original
+            );
+        };
         hyprland.hyprpaper.enable = false;
-        # Equibop é um fork do Vencord com diretório de tema próprio, então o
-        # `Vencord/themes/` que o Stylix escreve não é lido por ninguém.
         vencord.enable = false;
-        # `kde` e `qt` do Stylix não aceitam override de cor, só decoração e
-        # wallpaper — o esquema de verdade é gerado à mão no fim do arquivo.
         qt.enable = lib.mkForce false;
       };
 
@@ -204,7 +204,6 @@ in
             shadeSortColumn = "true";
           };
           "Colors:Window" = surface;
-          # Views e cabeçalhos mais escuros que janelas, como no Breeze.
           "Colors:View" = surface // {
             BackgroundNormal = p.bgAlt;
           };

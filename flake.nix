@@ -54,7 +54,7 @@
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=refs/tags/v0.39.0";
+    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
     stylix = {
       url = "github:nix-community/stylix";
       inputs = {

@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake-file.inputs.punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=refs/tags/v0.39.0";
+  flake-file.inputs.punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
 
   hosts.Alfa.nixos =
     {
@@ -48,6 +48,12 @@
           RUST_LOG = "info";
         };
       };
+
+      systemd.user.services.punktfunk-scripting.environment.PUNKTFUNK_PLUGIN_SANDBOX = "off";
+
+      systemd.user.tmpfiles.rules = [
+        "d %h/.config/punktfunk/plugin-state 0700 %U %U -"
+      ];
 
       services.sunshine.enable = false;
     };

@@ -80,7 +80,8 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 - Kernel CachyOS (compatível com ZFS via `zfs_cachyos`)
 - BBR TCP, Zram (zstd, 40%), `vm.min_free_kbytes` dinâmico
 - PipeWire + WirePlumber (Bluetooth codecs, echo-pop fix)
-- GPU Intel Arc (mesa-git via Chaotic, Intel compute/media/VPL)
+- GPU Intel Arc B570 (Battlemage G21, driver `xe`): Mesa estável, VA-API
+  64-bit **e 32-bit** (Wine/Proton), Intel compute/media/VPL
 - Ollama Vulkan + Open WebUI (alcançável via NetBird: `wt0` é trusted interface)
 - LACT, OpenRGB, Ccache
 - nix-ld, AppImage, Flatpak
