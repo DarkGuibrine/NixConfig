@@ -14,11 +14,16 @@
         "hyprland"
         "niri"
         "mango"
-        "noctalia"
       ])
       (
-        { pkgs, ... }:
         {
+          inputs,
+          pkgs,
+          ...
+        }:
+        {
+          imports = [ inputs.noctalia.nixosModules.default ];
+
           programs.noctalia = {
             enable = true;
             recommendedServices.enable = true;
@@ -34,9 +39,9 @@
           services = {
             power-profiles-daemon.enable = true;
             upower.enable = true;
+            udev.packages = [ pkgs.ddcutil ];
           };
 
-          services.udev.packages = [ pkgs.ddcutil ];
           environment.systemPackages = [ pkgs.ddcutil ];
         }
       );
@@ -46,12 +51,18 @@
       (builtins.elem config.desktop [
         "umbriel"
         "hyprland"
+        "niri"
         "mango"
-        "noctalia"
       ])
       (
-        { config, pkgs, ... }:
         {
+          config,
+          inputs,
+          ...
+        }:
+        {
+          imports = [ inputs.noctalia.homeModules.default ];
+
           home.sessionVariables = {
             TERMINAL = "kitty";
           };
@@ -286,7 +297,7 @@
                 audio_codec = "aac";
                 audio_source = "both";
                 color_range = "full";
-                directory = "/home/gui/Vídeos";
+                directory = "${config.home.homeDirectory}/Vídeos";
                 hide_inactive = true;
                 video_source = "focused";
               };

@@ -43,20 +43,39 @@
 
   config.flake.nixosConfigurations =
     let
-      requiredInput = {
-        niri = "niri";
-        mango = "mangowm";
+      # Desktop -> inputs externos que ele exige.
+      desktopInputs = {
+        niri = [
+          "niri"
+          "noctalia-greeter"
+        ];
+        umbriel = [
+          "umbriel"
+          "noctalia-greeter"
+        ];
+        hyprland = [ "noctalia-greeter" ];
+        mango = [
+          "mangowm"
+          "noctalia-greeter"
+        ];
       };
       inputHint = {
-        niri = "declare `niri` em flake-file.inputs no módulo desktop/niri.nix";
-        mango = "declare `mangowm` em flake-file.inputs no módulo desktop/mango.nix";
+        niri = "modules/system/alfa/desktop/niri.nix";
+        umbriel = "modules/system/alfa/desktop/umbriel.nix";
+        mangowm = "modules/system/alfa/desktop/mango.nix";
+        "noctalia-greeter" = "modules/system/alfa/desktop/noctalia.nix";
       };
+      required = desktopInputs.${config.desktop} or [ ];
+      missing = builtins.filter (name: !(builtins.hasAttr name inputs)) required;
+      describe = name: "  - ${name} (declare em ${inputHint.${name} or "flake-file.inputs"})";
     in
-    if
-      builtins.hasAttr config.desktop requiredInput
-      && !(builtins.hasAttr requiredInput.${config.desktop} inputs)
-    then
-      throw "Desktop '${config.desktop}' selecionado mas o input correspondente está ausente: ${inputHint.${config.desktop}} antes do rebuild."
+    if missing != [ ] then
+      throw ''
+        Desktop '${config.desktop}' selecionado, mas falta(m) input(s) externo(s):
+        ${lib.concatStringsSep "\n" (map describe missing)}
+
+        Rode `nix run .#write-flake` antes do rebuild.
+      ''
     else
       lib.mapAttrs (
         _name: host:
@@ -68,6 +87,9 @@
             inputs.home-manager.nixosModules.home-manager
           ]
           ++ lib.optional (host.homeUser != null) {
+            # useUserPackages deixa o `nix profile install` do usuário escrever
+            # fora do home-manager; o switch seguinte pode remover o que foi
+            # instalado à mão.
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.extraSpecialArgs = { inherit inputs; };

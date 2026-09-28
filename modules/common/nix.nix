@@ -2,7 +2,6 @@
 let
   common =
     {
-      config,
       lib,
       pkgs,
       ...
@@ -10,18 +9,19 @@ let
     {
       nix = {
         package = pkgs.lixPackageSets.latest.lix;
-        optimise.automatic = lib.mkDefault true;
-        gc.automatic = lib.mkForce false;
         settings = {
           experimental-features = [
             "nix-command"
             "flakes"
           ];
           extra-experimental-features = lib.mkDefault "flake-self-attrs";
+          accept-flake-config = true;
           trusted-users = [
             "root"
             "@wheel"
           ];
+          # 0/auto = detecta. Remover qualquer um dos dois regrESSIONa para 1
+          # (builds serializados), porque esse é o default do Nix.
           cores = lib.mkDefault 0;
           max-jobs = lib.mkDefault "auto";
         };
@@ -34,10 +34,7 @@ let
         clean.extraArgs = "--keep-since 8d --keep 7";
         flake = "/etc/nixos";
       };
-      programs.nix-ld = {
-        enable = true;
-        libraries = with pkgs; [ ];
-      };
+      programs.nix-ld.enable = true;
     };
 in
 {

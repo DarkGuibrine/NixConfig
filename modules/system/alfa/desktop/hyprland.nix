@@ -3,15 +3,10 @@
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "hyprland") (
     {
       config,
-      inputs,
       pkgs,
       ...
     }:
     {
-      imports = [
-        inputs.noctalia-greeter.nixosModules.default
-      ];
-
       programs.hyprland = {
         enable = true;
         package = pkgs.hyprland;
@@ -24,32 +19,18 @@
       xdg.portal.config.common."org.freedesktop.impl.portal.FileChooser" = "gtk";
       xdg.portal.config.hyprland."org.freedesktop.impl.portal.ScreenCast" = "hyprland";
 
-      services.dbus.enable = true;
-      security.polkit.enable = true;
-      programs.xwayland.enable = true;
-      programs.kdeconnect.enable = true;
-
       services.gnome.gnome-keyring.enable = true;
       security.pam.services.greetd.enableGnomeKeyring = true;
       programs.seahorse.enable = true;
 
-      environment.systemPackages = with pkgs; [
-        dgop
-      ];
-
-      services.displayManager.noctalia-greeter = {
-        enable = true;
-        settings = {
-          session.default = "hyprland";
-          user.default = "gui";
-          keyboard.layout = "us";
-          appearance = {
-            theme_mode = "dark";
-            font_family = config.stylix.fonts.sansSerif.name;
-            wallpaper = {
-              path = "${config.stylix.image}";
-              fill_mode = "crop";
-            };
+      services.displayManager.noctalia-greeter.settings = {
+        session.default = "hyprland";
+        appearance = {
+          theme_mode = "dark";
+          font_family = config.stylix.fonts.sansSerif.name;
+          wallpaper = {
+            path = "${config.stylix.image}";
+            fill_mode = "crop";
           };
         };
       };

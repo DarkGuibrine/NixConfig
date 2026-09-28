@@ -1,14 +1,11 @@
 { ... }:
 {
-  flake-file.inputs.millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-
   hosts.Alfa.nixos =
-    { inputs, pkgs, ... }:
+    { pkgs, ... }:
     {
       programs = {
         steam = {
           enable = true;
-          package = pkgs.millennium-steam;
           remotePlay.openFirewall = true;
           dedicatedServer.openFirewall = true;
           localNetworkGameTransfers.openFirewall = true;
@@ -27,7 +24,5 @@
           capSysNice = true;
         };
       };
-
-      nixpkgs.overlays = [ inputs.millennium.overlays.default ];
     };
 }

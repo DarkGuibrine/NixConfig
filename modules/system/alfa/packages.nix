@@ -8,7 +8,11 @@
   hosts.Alfa.nixos =
     { inputs, pkgs, ... }:
     {
+      # Não instalar `xwayland-satellite`: quem fornece o Xwayland é
+      # `programs.xwayland.enable` em desktop/*.
       environment.systemPackages = with pkgs; [
+        mcp-nixos
+
         shiru
 
         xapp
@@ -24,10 +28,8 @@
         gnumake
         gitFull
         home-manager
-        lazygit
         libva-utils
         vinegar
-        opencode
         opencode-desktop
         antigravity-ide-fhs
         antigravity-cli
@@ -46,7 +48,6 @@
         dmidecode
         i2c-tools
         usbutils
-        xwayland-satellite
         android-tools
         scrcpy
         sshfs
@@ -63,9 +64,9 @@
         gpu-screen-recorder
       ];
       programs.gpu-screen-recorder = {
-    enable = true;
-    ui.enable = true;
-  };
+        enable = true;
+        ui.enable = true;
+      };
 
       imports = [
         inputs.aagl.nixosModules.default
@@ -75,11 +76,7 @@
         extra-substituters = inputs.aagl.nixConfig.extra-substituters or [ ];
         extra-trusted-public-keys = inputs.aagl.nixConfig.extra-trusted-public-keys or [ ];
       };
-      programs.anime-game-launcher.enable = true;
 
-      nixpkgs.config = {
-        permittedInsecurePackages = [
-        ];
-      };
+      programs.anime-game-launcher.enable = true;
     };
 }

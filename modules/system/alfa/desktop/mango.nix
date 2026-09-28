@@ -5,7 +5,6 @@
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "mango") (
     {
       inputs,
-      lib,
       pkgs,
       ...
     }:
@@ -18,21 +17,23 @@
         slurp
       ];
 
-      services.displayManager.noctalia-greeter = {
-        enable = true;
-        settings = {
-          session.default = "mango";
-          keyboard.layout = "us";
-        };
-      };
-
       xdg.portal = {
+        enable = true;
         config.mango = {
-          "org.freedesktop.impl.portal.Secret" = lib.mkForce [ "gnome-keyring" ];
-          "org.freedesktop.impl.portal.ScreenCast" = lib.mkForce [ "wlr" ];
-          "org.freedesktop.impl.portal.Screenshot" = lib.mkForce [ "wlr" ];
-          "org.freedesktop.impl.portal.Inhibit" = lib.mkForce [ ];
+          default = [
+            "gtk"
+            "kde"
+          ];
+          "org.freedesktop.impl.portal.FileChooser" = "kde";
+          "org.freedesktop.impl.portal.Inhibit" = "none";
+          "org.freedesktop.impl.portal.ScreenCast" = "wlr";
+          "org.freedesktop.impl.portal.Screenshot" = "wlr";
         };
+        extraPortals = with pkgs; [
+          kdePackages.xdg-desktop-portal-kde
+          xdg-desktop-portal-gtk
+          xdg-desktop-portal-wlr
+        ];
       };
 
       xdg.portal.wlr = {
@@ -40,6 +41,15 @@
         settings.screencast = {
           chooser_type = "none";
           output_name = "DP-1";
+        };
+      };
+
+      services.displayManager.noctalia-greeter = {
+        enable = true;
+        settings = {
+          session.default = "mango";
+          user.default = "gui";
+          keyboard.layout = "us";
         };
       };
 
@@ -78,7 +88,6 @@
         autostart_sh = ''
           zen-beta &
           equibop &
-          sunshine &
           steam -silent &
         '';
 
@@ -345,25 +354,6 @@
           "pkcs11"
           "secrets"
           "ssh"
-        ];
-      };
-
-      xdg.portal = {
-        enable = true;
-        config.mango = {
-          "default" = [
-            "gtk"
-            "kde"
-          ];
-          "org.freedesktop.impl.portal.FileChooser" = "kde";
-          "org.freedesktop.impl.portal.Inhibit" = "none";
-          "org.freedesktop.impl.portal.ScreenCast" = "wlr";
-          "org.freedesktop.impl.portal.Screenshot" = "wlr";
-        };
-        extraPortals = with pkgs; [
-          kdePackages.xdg-desktop-portal-kde
-          xdg-desktop-portal-gtk
-          xdg-desktop-portal-wlr
         ];
       };
 

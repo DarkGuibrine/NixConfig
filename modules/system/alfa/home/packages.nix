@@ -18,7 +18,6 @@
         goverlay
         protonplus
 
-        zed-editor
         lmstudio
         nil
         nixd
@@ -30,7 +29,6 @@
 
         kitty
         fastfetch
-        btop
         nvtopPackages.intel
         tree
         wget
@@ -50,6 +48,11 @@
         proton-vpn
         protonmail-desktop
       ];
+
+      programs.btop.enable = true;
+      programs.zed-editor.enable = true;
+      programs.lazygit.enable = true;
+      programs.opencode.enable = true;
 
       programs.mpv = {
         enable = true;

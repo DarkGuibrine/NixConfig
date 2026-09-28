@@ -58,9 +58,9 @@
         udev = {
           enable = true;
           extraRules = ''
-            # atack shark
-            KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"
-            KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa55", SYMLINK+="xenta-mouse-hidraw", TAG+="uaccess"
+            # atack shark — um symlink por device, senão o segundo HIDRAW falha.
+            KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", SYMLINK+="xenta-mouse", TAG+="uaccess"
+            KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa55", SYMLINK+="xenta-mouse-aux", TAG+="uaccess"
 
             # Akko Keyboard (WebHID)
             KERNEL=="hidraw*", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="502d", TAG+="uaccess"
@@ -68,6 +68,8 @@
           '';
         };
 
+        # LACT (workstation.nix) deve ficar em modo somente monitoramento: se
+        # gerenciar o governor, briga com o gamemode abaixo.
         scx = {
           enable = true;
           scheduler = "scx_lavd";

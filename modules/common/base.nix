@@ -13,9 +13,7 @@ let
         vim
         git
         ookla-speedtest
-        mcp-nixos
       ];
-      programs.git.enable = true;
 
       services.journald.settings.Journal = {
         SystemMaxUse = "500M";

@@ -12,8 +12,7 @@
       };
 
       environment.sessionVariables.COSMIC_DATA_CONTROL_ENABLED = 1;
-      environment.systemPackages = with pkgs; [ ];
-      environment.cosmic.excludePackages = with pkgs; [ ];
+
       programs.kdeconnect = {
         enable = true;
       };
@@ -23,12 +22,6 @@
         extraPortals = [ pkgs.xdg-desktop-portal-cosmic ];
         config.common.default = "*";
       };
-
-      programs.firefox.preferences = {
-        "widget.gtk.libadwaita-colors.enabled" = false;
-      };
-
-      imports = [ ];
     }
   );
 

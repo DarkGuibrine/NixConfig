@@ -10,6 +10,7 @@ let
           if [[ $parent != "fish" ]]; then exec ${pkgs.fish}/bin/fish --login; fi
         fi
       '';
+      # Dono único do starship (o HM também configurava, em conflito).
       programs.starship = {
         enable = true;
         presets = [ "nerd-font-symbols" ];

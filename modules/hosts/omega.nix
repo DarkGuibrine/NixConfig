@@ -26,6 +26,13 @@
         tmp.useTmpfs = true;
       };
 
+      # Só no omega: store em ext4, onde o hardlink optimization economiza
+      # espaço. No Alfa o store é CoW.
+      nix.optimise = {
+        automatic = true;
+        dates = [ "03:45" ];
+      };
+
       zramSwap = {
         enable = true;
         memoryPercent = 50;

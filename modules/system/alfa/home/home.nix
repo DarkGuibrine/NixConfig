@@ -1,12 +1,7 @@
 { ... }:
 {
   hosts.Alfa.home =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { pkgs, ... }:
     {
       home = {
         stateVersion = "25.11";
@@ -15,12 +10,7 @@
       };
 
       programs.fish.enable = true;
-
-      programs.starship = {
-        enable = true;
-        settings = lib.importTOML "${config.programs.starship.package}/share/starship/presets/nerd-font-symbols.toml";
-        enableFishIntegration = true;
-      };
+      programs.fzf.enable = true; # sem isto o Stylix não gera FZF_DEFAULT_OPTS
 
       programs.git = {
         enable = true;
@@ -36,7 +26,6 @@
         fishPlugins.fzf-fish
         fishPlugins.forgit
         fishPlugins.hydro
-        fzf
         fishPlugins.grc
         grc
       ];

@@ -7,7 +7,11 @@
   };
 
   hosts.Alfa.home =
-    { inputs, ... }:
+    {
+      config,
+      inputs,
+      ...
+    }:
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
 
@@ -32,7 +36,10 @@
         };
 
         config = {
-          autoUpdate = true;
+          # Desligado de propósito: com Nix o binário é selado no build, e o
+          # autoUpdate do Nixcord busca do git, quebrando reprodutibilidade e
+          # o cache. Atualize bumping a versão no flake.
+          autoUpdate = false;
           autoUpdateNotification = true;
           useQuickCss = true;
 
@@ -58,8 +65,8 @@
             messageLogger.enable = true;
             messageLogger.ignoreBots = false;
             messageLoggerEnhanced.enable = true;
-            messageLoggerEnhanced.imageCacheDir = "/home/gui/.config/equibop/MessageLoggerData/savedImages";
-            messageLoggerEnhanced.logsDir = "/home/gui/.config/equibop/MessageLoggerData";
+            messageLoggerEnhanced.imageCacheDir = "${config.home.homeDirectory}/.config/equibop/MessageLoggerData/savedImages";
+            messageLoggerEnhanced.logsDir = "${config.home.homeDirectory}/.config/equibop/MessageLoggerData";
             noTrack.enable = true;
             settings.enable = true;
             showHiddenChannels.enable = true;
@@ -144,7 +151,5 @@
           };
         };
       };
-
-      stylix.targets.nixcord.enable = true;
     };
 }

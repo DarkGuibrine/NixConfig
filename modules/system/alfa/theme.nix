@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   inputs,
   ...
 }:
@@ -8,7 +7,6 @@ let
   desktop = config.desktop;
   isPlasma = desktop == "kde";
   shellDesktops = [
-    "noctalia"
     "umbriel"
     "hyprland"
     "niri"
@@ -54,7 +52,6 @@ in
         };
 
         targets = {
-          grub.enable = true;
           plymouth.enable = true;
           console.enable = true;
           nixos-icons.enable = true;
@@ -114,85 +111,145 @@ in
     }:
     let
       c = config.lib.stylix.colors;
-      slug = lib.concatStrings (lib.filter lib.isString (builtins.split "[^a-zA-Z]" c.scheme));
+      slug = c.scheme-slug; # base16.nix já normaliza o nome do esquema
 
-      triple =
-        name:
+      # O .colors do KDE quer "r,g,b"; o Stylix expõe isso em baseXX-rgb-{r,g,b}.
+      rgb =
+        base:
         lib.concatStringsSep "," (
-          map (v: c."${name}-rgb-${v}") [
+          map (ch: c."${base}-rgb-${ch}") [
             "r"
             "g"
             "b"
           ]
         );
-      colors' = builtins.listToAttrs (
-        map (num: {
-          name = "base0${lib.toHexString num}";
-          value = triple "base0${lib.toHexString num}";
-        }) (lib.range 0 15)
-      );
-      kdecolors = with colors'; {
-        BackgroundNormal = base00;
-        BackgroundAlternate = base01;
-        DecorationFocus = base0D;
-        DecorationHover = base0D;
-        ForegroundNormal = base05;
-        ForegroundActive = base05;
-        ForegroundInactive = base05;
-        ForegroundLink = base05;
-        ForegroundVisited = base05;
-        ForegroundNegative = base08;
-        ForegroundNeutral = base0D;
-        ForegroundPositive = base0B;
+
+      # Paleta semântica única — todos os grupos do KDE saem daqui.
+      p = {
+        bg = rgb "base00";
+        bgAlt = rgb "base01";
+        fg = rgb "base05";
+        fgDim = rgb "base04";
+        accent = rgb "base0D";
+        link = rgb "base0D";
+        visited = rgb "base0E";
+        error = rgb "base08";
+        warn = rgb "base09";
+        ok = rgb "base0B";
       };
-      fmtTop = lib.generators.toINI { };
+
+      surface = {
+        BackgroundNormal = p.bg;
+        BackgroundAlternate = p.bgAlt;
+        DecorationFocus = p.accent;
+        DecorationHover = p.accent;
+        ForegroundActive = p.accent;
+        ForegroundInactive = p.fgDim;
+        ForegroundLink = p.link;
+        ForegroundVisited = p.visited;
+        ForegroundNegative = p.error;
+        ForegroundNeutral = p.warn;
+        ForegroundNormal = p.fg;
+        ForegroundPositive = p.ok;
+      };
+
+      # Sobre o fundo de destaque nenhum tom semântico da base16 tem contraste
+      # (todos são claros), então a seleção escreve tudo em base00.
+      onAccent = {
+        ForegroundActive = p.bg;
+        ForegroundInactive = p.bg;
+        ForegroundLink = p.bg;
+        ForegroundNegative = p.bg;
+        ForegroundNeutral = p.bg;
+        ForegroundNormal = p.bg;
+        ForegroundPositive = p.bg;
+        ForegroundVisited = p.bg;
+      };
+
+      # Renderizador próprio: o `toINI` do nixpkgs descarta seções com `]` no
+      # nome, que é o caso do `Colors:Header][Inactive` do Breeze.
+      pairs = kvs: lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k}=${v}") kvs);
+      ini =
+        sections:
+        lib.concatStringsSep "\n\n" (lib.mapAttrsToList (group: kvs: "[${group}]\n${pairs kvs}") sections);
     in
     {
+      # `autoEnable` já liga todo target cujo módulo do home-manager esteja
+      # ativo, então aqui só vai o que é condicional ao desktop ou o que
+      # precisa ser desligado. Ligar o target não liga o programa: cada um
+      # continua exigindo `programs.<x>.enable`.
       stylix.targets = {
         kde = {
           enable = isPlasma || builtins.elem desktop kdeTargetDesktops;
           useWallpaper = true;
           plasmaWorkspacePackage = pkgs.kdePackages.plasma-workspace;
         };
-        qt.enable = lib.mkForce false;
-        gtk.enable = true;
         noctalia.enable = builtins.elem desktop shellDesktops;
-        kitty.enable = true;
-        waybar.enable = !isPlasma;
-        fish.enable = true;
-        starship.enable = true;
-        fzf.enable = true;
-        btop.enable = true;
-        mpv.enable = true;
-        mangohud.enable = true;
-        lazygit.enable = true;
-        zed.enable = true;
-        opencode.enable = true;
-        zen-browser.enable = true;
+        # O wallpaper é do Noctalia; deixar o Stylix ligar o hyprpaper faria os
+        # dois daemons brigarem pelo mesmo monitor.
+        hyprland.hyprpaper.enable = false;
+        # Equibop é um fork do Vencord com diretório de tema próprio, então o
+        # `Vencord/themes/` que o Stylix escreve não é lido por ninguém.
+        vencord.enable = false;
+        # `kde` e `qt` do Stylix não aceitam override de cor, só decoração e
+        # wallpaper — o esquema de verdade é gerado à mão no fim do arquivo.
+        qt.enable = lib.mkForce false;
       };
 
       xdg.dataFile = lib.mkIf (!isPlasma) {
-        "color-schemes/${slug}.colors".text = fmtTop {
+        "color-schemes/${slug}.colors".text = ini {
           General = {
             ColorScheme = slug;
-            Name = c.scheme;
+            Name = c.scheme-name;
+            shadeSortColumn = "true";
           };
-          "Colors:Window" = kdecolors;
-          "Colors:View" = kdecolors;
-          "Colors:Button" = kdecolors;
-          "Colors:Tooltip" = kdecolors;
-          "Colors:Complementary" = kdecolors;
+          "Colors:Window" = surface;
+          # Views e cabeçalhos mais escuros que janelas, como no Breeze.
+          "Colors:View" = surface // {
+            BackgroundNormal = p.bgAlt;
+          };
+          "Colors:Button" = surface;
+          "Colors:Tooltip" = surface;
+          "Colors:Complementary" = surface;
+          "Colors:Header" = surface // {
+            BackgroundNormal = p.bgAlt;
+          };
+          "Colors:Header][Inactive" = surface;
           "Colors:Selection" =
-            kdecolors
-            // (with colors'; {
-              BackgroundNormal = base0D;
-              BackgroundAlternate = base0D;
-              ForegroundNormal = base00;
-              ForegroundActive = base00;
-              ForegroundInactive = base00;
-              ForegroundLink = base00;
-              ForegroundVisited = base00;
-            });
+            surface
+            // onAccent
+            // {
+              BackgroundNormal = p.accent;
+              BackgroundAlternate = p.accent;
+            };
+          WM = {
+            activeBackground = p.bgAlt;
+            activeBlend = p.fg;
+            activeForeground = p.fg;
+            inactiveBackground = p.bg;
+            inactiveBlend = p.fgDim;
+            inactiveForeground = p.fgDim;
+          };
+          "ColorEffects:Disabled" = {
+            Color = p.fgDim;
+            ColorAmount = "0";
+            ColorEffect = "0";
+            ContrastAmount = "0.65";
+            ContrastEffect = "1";
+            IntensityAmount = "0.1";
+            IntensityEffect = "2";
+          };
+          "ColorEffects:Inactive" = {
+            ChangeSelectionColor = "true";
+            Color = p.fgDim;
+            ColorAmount = "0.025";
+            ColorEffect = "2";
+            ContrastAmount = "0.1";
+            ContrastEffect = "2";
+            Enable = "false";
+            IntensityAmount = "0";
+            IntensityEffect = "0";
+          };
         };
       };
 

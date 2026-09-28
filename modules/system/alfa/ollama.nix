@@ -25,7 +25,9 @@
           "qwen3.5:9b"
           "gemma3:4b"
         ];
-        syncModels = true;
+        # syncModels removeria os derivados (não estão em loadModels) enquanto
+        # o ollama-custom-models os recria.
+        syncModels = false;
         user = "ollama";
         group = "agents";
         environmentVariables = {
@@ -38,6 +40,7 @@
         };
       };
 
+      # Sem regra de firewall: `wt0` já é trustedInterface (self-host.nix).
       services.open-webui = {
         enable = true;
         host = "127.0.0.1";
@@ -81,11 +84,13 @@
         '';
       };
 
+      # DynamicUser/PrivateUsers desligados: com PrivateUsers=true o namespace
+      # privado esconderia /dev/dri. Se ollama falhar ao iniciar, restaure
+      # `RestrictNamespaces = lib.mkForce false;`.
       systemd.services.ollama = {
         serviceConfig = {
           DynamicUser = lib.mkForce false;
           PrivateUsers = lib.mkForce false;
-          RestrictNamespaces = lib.mkForce false;
           DeviceAllow = [ "/dev/dri rw" ];
         };
       };

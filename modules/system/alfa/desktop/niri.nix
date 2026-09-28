@@ -5,10 +5,7 @@
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "niri") (
     { inputs, pkgs, ... }:
     {
-      imports = [
-        inputs.niri.nixosModules.niri-nix
-        inputs.noctalia-greeter.nixosModules.default
-      ];
+      imports = [ inputs.niri.nixosModules.niri-nix ];
 
       nixpkgs.overlays = [ inputs.niri.overlays.niri-nix ];
       programs.niri = {
@@ -18,15 +15,6 @@
         withUWSM = false;
         withXDG = true;
       };
-
-      services.dbus.enable = true;
-      security.polkit.enable = true;
-      programs.xwayland.enable = true;
-      programs.kdeconnect.enable = true;
-
-      environment.systemPackages = with pkgs; [
-        dgop
-      ];
 
       xdg.portal = {
         extraPortals = [
@@ -38,13 +26,7 @@
         };
       };
 
-      services.displayManager.noctalia-greeter = {
-        enable = true;
-        settings = {
-          session.default = "niri";
-          keyboard.layout = "us";
-        };
-      };
+      services.displayManager.noctalia-greeter.settings.session.default = "niri";
 
       services.greetd = {
         settings = {
@@ -65,8 +47,6 @@
       ...
     }:
     {
-      programs.noctalia.enable = true;
-
       wayland.windowManager.niri = {
         enable = true;
         package = pkgs.niri-unstable;
@@ -94,10 +74,16 @@
             background-color = "#${config.lib.stylix.colors.base00}";
             border = {
               off = [ ];
+              # o addon `inputs.niri.homeModules.stylix` pinta isto com
+              # `mkDefault`; repetir aqui alinha border e focus-ring
+              active-color = "#${config.lib.stylix.colors.base0D}";
+              urgent-color = "#${config.lib.stylix.colors.base08}";
+              inactive-color = "#${config.lib.stylix.colors.base02}";
             };
             focus-ring = {
               width = 1;
               active-color = "#${config.lib.stylix.colors.base0D}";
+              urgent-color = "#${config.lib.stylix.colors.base08}";
               inactive-color = "#${config.lib.stylix.colors.base02}";
             };
             preset-column-widths._children = [

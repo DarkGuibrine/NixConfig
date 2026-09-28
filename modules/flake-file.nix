@@ -30,13 +30,16 @@
       pkgs,
       config,
       inputs',
-      system,
       ...
     }:
     {
+      # statix fica no devShell porque o caminho da config de lint no treefmt-nix
+      # muda entre versões. Rodar sob demanda: `nix develop -c statix check .`
       treefmt = {
         projectRootFile = "flake.nix";
         programs.nixfmt.enable = true;
+        # Pega o que a revisão manual não pega: argumentos de função não usados.
+        programs.deadnix.enable = true;
         settings.formatter.nixfmt.excludes = [
           "**/hardware-configuration.nix"
         ];
@@ -44,9 +47,10 @@
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
           nh
-          git-crypt
           nil
           nixfmt
+          deadnix
+          statix
           config.treefmt.build.wrapper
           inputs'.mcp-nixos.packages.default
         ];

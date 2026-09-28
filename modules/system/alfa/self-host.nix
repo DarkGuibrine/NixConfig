@@ -3,7 +3,10 @@
   flake-file.inputs.punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=refs/tags/v0.39.0";
 
   hosts.Alfa.nixos =
-    { inputs, ... }:
+    {
+      inputs,
+      ...
+    }:
     {
       imports = [
         inputs.punktfunk.nixosModules.default
@@ -28,9 +31,11 @@
         };
       };
 
+      # `bindsTo` (e não `requires`) para o docker não escrever no diretório de
+      # fallback do zpool enquanto o pool está fora.
       systemd.services.docker = {
-        after = [ "zfs-mount.service" ];
         bindsTo = [ "zfs-mount.service" ];
+        after = [ "zfs-mount.service" ];
       };
 
       services.punktfunk.host = {
@@ -44,11 +49,6 @@
         };
       };
 
-      services.sunshine = {
-        enable = false;
-        autoStart = false;
-        capSysAdmin = false;
-        openFirewall = false;
-      };
+      services.sunshine.enable = false;
     };
 }

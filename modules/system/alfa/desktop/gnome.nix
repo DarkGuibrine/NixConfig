@@ -26,11 +26,8 @@
         xdg-desktop-portal-gnome
         valent
         gnome-tweaks
-        gnome-shell
         gnome-extension-manager
         refine
-        alacarte
-        dconf
       ];
       environment.gnome.excludePackages = with pkgs; [
         gnome-tour
