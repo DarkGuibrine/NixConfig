@@ -48,7 +48,10 @@ in
         # app.ini — que o módulo deixa read-only de propósito (`chmod u-w`) —
         # e morre com permission denied. Apontamos para o mesmo arquivo que
         # a migração copiou, preservando os tokens já emitidos.
-        secrets.security.JWT_SECRET = "${cfg.dataDir}/forgejo/custom/conf/oauth2_jwt_secret";
+        # Caminho do stateDir padrao do modulo (/var/lib/forgejo) — NAO e
+        # ${selfHost.dataDir}/forgejo, que seria /var/lib/omega/forgejo e
+        # nao existe (da "No such file or directory" no passo CREDENTIALS).
+        secrets.security.JWT_SECRET = "/var/lib/forgejo/custom/conf/oauth2_jwt_secret";
 
         settings = {
           server = {

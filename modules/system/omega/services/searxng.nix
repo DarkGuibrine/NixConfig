@@ -59,7 +59,9 @@ in
             block_ip = [ ];
             pass_ip = [ ];
           };
-          pass_searxng_org = true;
+          # `pass_searxng_org` existia no limiter.toml do container (SearXNG
+          # mais antigo) e foi REMOVIDO neste schema — deixar ele aqui faz o
+          # servico morrer com "key unknown in schema_dict".
         };
       };
 

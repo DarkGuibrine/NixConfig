@@ -101,18 +101,16 @@ in
       dir "plurrchat"
       // {
         virtualisation.oci-containers.containers.PlurrChat = {
-          # Substitui o `build: .` do compose: a imagem é construída com
-          # buildah a partir do Dockerfile versionado no repositório.
-          image = "localhost/plurrchat:latest";
+          # O `build: .` do compose antigo produziu a imagem `plurrchat-game`.
+          # Reaproveitar ela evita ter que reconstruir o jogo no Nix.
+          image = "plurrchat-game";
+          pull = "never";
           autoStart = true;
           ports = [
             "7777:7777/udp"
             "7777:7777/tcp"
           ];
           volumes = [ "${data "plurrchat"}:/app/data" ];
-          preRunExtraOptions = [
-            "--pull=never"
-          ];
         };
       }
     ))
@@ -122,16 +120,15 @@ in
       dir "fp-dash"
       // {
         virtualisation.oci-containers.containers.fp-dash = {
-          image = "localhost/fp-no-dash:latest";
+          # Idem: imagem já construída pelo compose (`fp-no-dash:latest`).
+          image = "fp-no-dash:latest";
+          pull = "never";
           autoStart = true;
           ports = [
             "8089:8089/udp"
             "8089:8089/tcp"
           ];
           volumes = [ "${data "fp-dash"}:/app/data" ];
-          preRunExtraOptions = [
-            "--pull=never"
-          ];
         };
       }
     ))
