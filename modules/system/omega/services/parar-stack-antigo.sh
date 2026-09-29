@@ -58,16 +58,11 @@ parar() {
   cat <<'EOF'
 
 ------------------------------------------------------------------------
- Se o seu acesso a esta maquina passa pelo tunel do NetBird que sai por
- aqui (exit node), o proximo comando te desconecta. Sete que voce tem um
- caminho alternativo antes de continuar.
+ O gluetun e o exit node da sua malha. Se voce chega nesta maquina pelo
+ tunel do NetBird que sai por aqui, o comando abaixo te desconecta.
+ Certifique-se de ter um acesso alternativo (SSH publico) antes.
 ------------------------------------------------------------------------
 EOF
-  read -r -p '  continuar? [s/N] ' r
-  case "${r:-n}" in
-    s|S|y|Y) ;;
-    *) echo "cancelado."; exit 1 ;;
-  esac
 
   # Traefik primeiro: e o que segura 80/443 e o seu TLS hoje.
   docker stop -t 15 netbird-traefik >/dev/null 2>&1 || true
@@ -79,7 +74,7 @@ EOF
 
   echo
   printf '%sstack antigo parado.%s\n' "$VERDE" "$FIM"
-  printf '  rollback: %s\n' "$0 voltar"
+  printf '  rollback: %s voltar\n' "$0"
 }
 
 voltar() {

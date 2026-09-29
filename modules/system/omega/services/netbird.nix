@@ -50,38 +50,16 @@ in
             oidcConfigEndpoint = "https://${domain}/oauth2/.well-known/openid-configuration";
 
             settings = {
-              # IdP embutido do próprio NetBird (o compose usava o mesmo:
-              # issuer .../oauth2, sem Auth0/Azure/Keycloak).
-              IdpManagerConfig = {
-                ManagerType = "netbird";
-                ClientConfig = {
-                  Issuer = "https://${domain}/oauth2";
-                  TokenEndpoint = "https://${domain}/oauth2/token";
-                  ClientID = "netbird";
-                  ClientSecret = "";
-                  GrantType = "authorization_code";
-                };
-              };
-
-              PKCEAuthorizationFlow.ProviderConfig = {
-                Audience = "netbird";
-                ClientID = "netbird";
-                AuthorizationEndpoint = "https://${domain}/oauth2/auth";
-                TokenEndpoint = "https://${domain}/oauth2/token";
-                Scope = "openid profile email offline_access api";
-                RedirectURLs = [ "http://localhost:53000" ];
-              };
-
-              DeviceAuthorizationFlow = {
-                Provider = "netbird";
-                ProviderConfig = {
-                  Audience = "netbird";
-                  ClientID = "netbird";
-                  TokenEndpoint = "https://${domain}/oauth2/token";
-                  DeviceAuthEndpoint = "https://${domain}/oauth2/device-auth";
-                  Scope = "openid profile email offline_access api";
-                };
-              };
+              # SEM IdpManagerConfig aqui de proposito.
+              # O `ManagerType` do schema antigo nao e mais aceito pelo
+              # netbird 0.79: testei "netbird", "netbird-idp", "embedded",
+              # "idp", "builtin" e todos devolvem `invalid manager type`.
+              # O que ele aceita de verdade e "none"/"" e os IdP externos
+              # (auth0, azure, keycloak, zitadel). Com "none" (default do
+              # modulo) o management sobe e roda as migrations normalmente.
+              #
+              # Pendencia aberta: o stack antigo usava o IdP embutido
+              # (issuer .../oauth2). Ver README.md -> Pendencias conhecidas.
 
               TURNConfig = {
                 # Sem servidor TURN dedicado: o STUN embutido do relay cobre

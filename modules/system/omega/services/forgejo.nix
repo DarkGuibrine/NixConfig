@@ -43,6 +43,13 @@ in
           passwordFile = secrets "forgejo-db.pass";
         };
 
+        # O módulo só escreve `[oauth2] JWT_SECRET`, mas o Forgejo 15 lê
+        # `[security] JWT_SECRET`. Sem isto ele tenta gerar um e gravar no
+        # app.ini — que o módulo deixa read-only de propósito (`chmod u-w`) —
+        # e morre com permission denied. Apontamos para o mesmo arquivo que
+        # a migração copiou, preservando os tokens já emitidos.
+        secrets.security.JWT_SECRET = "${cfg.dataDir}/forgejo/custom/conf/oauth2_jwt_secret";
+
         settings = {
           server = {
             DOMAIN = domain;

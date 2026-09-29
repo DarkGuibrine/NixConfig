@@ -24,6 +24,11 @@ in
       firewall = {
         enable = true;
 
+        # TEMPORARIO: durante a migracao o stack novo precisa derrubar o
+        # gluetun (exit node da malha). Se voce entra por ele, `./parar-stack-
+        # antigo.sh parar` te desconecta e nao ha como reverter sem outro
+        # caminho. O 22 publico e a rede de seguranca enquanto isso dura.
+        # Volte para [ 80 443 ] depois que tudo estiver de pe.
         allowedTCPPorts = [
           22
           80

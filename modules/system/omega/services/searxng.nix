@@ -7,8 +7,10 @@
 #     8888 é a porta que o gluetun publica para o proxy HTTP — deixar o SearXNG
 #     em 127.0.0.1:8888 e o gluetun em 0.0.0.0:8888 é conflito de bind. Ajuste
 #     os dois juntos se mudar.
-#   * segredos via $SEARX_SECRET_KEY, lidos do environmentFile, em vez de
-#     literais no YAML.
+#   * segredos via $SEARX_SECRET, lidos do environmentFile, em vez de
+#     literais no YAML. O nome tem que bater com o do arquivo em
+#     /var/lib/omega/secrets/searxng.env, senão o envsubst troca por vazio e
+#     o schema do SearXNG rejeita (`secret_key` vira null).
 #
 # O `redisCreateLocally` sobe um Valkey/Redis local, que é o que o `limiter`
 # (anti-bot) exige — no compose isso era o container `searxng-valkey`.
@@ -114,7 +116,7 @@ in
           base_url = "https://searxng.darkgui.com.br/";
           limiter = true;
           public_instance = false;
-          secret_key = "$SEARX_SECRET_KEY";
+          secret_key = "$SEARX_SECRET";
           image_proxy = true;
           http_protocol_version = "1.1";
           method = "GET";
