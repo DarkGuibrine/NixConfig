@@ -1,9 +1,9 @@
-# Firewall do omega (nftables).
+# Firewall do omega (nftables) — postura do stack DOCKER.
 #
-# Postura: a única coisa aberta para a internet é 80/443 (nginx) e 51820/udp
-# (túnel WireGuard dos peers NetBird até o exit node). Todo o resto — Forgejo,
-# MinePanel, Wiki.js, console do Technitium, gluetun — responde apenas pela
-# interface wt0, que é a malha NetBird.
+# REVERTIDO a 2026-09-30: os serviços voltaram aos composes de
+# /home/nixos/self-host. As portas aqui são as que o compose do netbird
+# publica (Traefik em 80/443, Technitium em 53, o server em 3478 e o
+# reverse-proxy em 51820), e não as dos módulos NixOS.
 #
 # Os sysctl de forwarding e a config do daemon docker ficam em self-host.nix.
 {
@@ -17,52 +17,46 @@ let
 in
 {
   config.hosts.omega.nixos = {
-    # ATENÇÃO: garanta acesso via NetBird antes do rebuild — SSH público foi fechado.
     networking = {
       nftables.enable = true;
 
       firewall = {
         enable = true;
 
-        # TEMPORARIO: durante a migracao o stack novo precisa derrubar o
-        # gluetun (exit node da malha). Se voce entra por ele, `./parar-stack-
-        # antigo.sh parar` te desconecta e nao ha como reverter sem outro
-        # caminho. O 22 publico e a rede de seguranca enquanto isso dura.
-        # Volte para [ 80 443 ] depois que tudo estiver de pe.
+        # O 22 público é a rede de segurança deste ficheiro: com a NetBird
+        # gerida pelo compose, qualquer erro de corte pode deixar-te sem
+        # wt0. O 22 fica sempre aberto para nunca haver esse cenário.
         allowedTCPPorts = [
           22
-          80
-          443
+          80 # Traefik (HTTP -> redirect para HTTPS)
+          443 # Traefik (TLS, incluindo o ACME do Let's Encrypt)
         ];
 
-        # 51820/udp é o túnel WireGuard dos peers até o exit node.
-        allowedUDPPorts = [
-          51820
-        ];
-
+        # Traefik e DNS são geridos pelo compose, não pelo Nix, por isso
+        # abrem as suas próprias portas no socket do docker.
         trustedInterfaces = [
           "wt0"
         ];
 
+        # Só na malha: painéis e portas directas que os composes publicam em
+        # localhost ou que não têm proxy no Traefik.
         interfaces.wt0.allowedTCPPorts = [
           22 # SSH
-          53 # Technitium DNS
-          83 # Technitium DoH
+          83 # Technitium DoH / HTTP
           222 # Forgejo (git@)
           444 # Technitium DoH
-          3000 # Forgejo (acesso direto, sem passar pelo nginx)
-          3002 # MinePanel
+          3000 # Forgejo (acesso directo)
+          3002 # MinePanel frontend
+          3008 # Wiki.js
           5380 # console do Technitium
-          8000 # Gluetun control server
-          8001 # Gluetun webui
+          8080 # Vaultwarden (o compose publica 8080:80)
           8123 # Home Assistant
-          8388 # Gluetun shadowsocks
           8443 # code-server
-          8888 # Gluetun HTTP proxy
-          9000 # NetBird
+          8086 # Nextcloud AIO
         ];
 
-        # DNS e DoH do Technitium só na malha, como antes do porte.
+        # DNS e DoH do Technitium: o container publica-os no host, por isso
+        # vêm aqui em vez de irem para allowedUDPPorts global.
         interfaces.wt0.allowedUDPPorts = [
           53
           444

@@ -98,13 +98,18 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 ### Serviços
 - Docker com IPv6 (`fd00:db8:1::/64`) — storage padrão (overlay2); o ZFS fica só no Alfa
 - NetBird (overlay `100.104.0.0/16`, UI ligada) — Tailscale removido
-- Traefik via Docker escuta 80/443 direto (sem NAT 80→8000); dashboard só via NetBird (`wt0`)
-- Firewall nftables: `22/80/443` públicos + gerência (`22,3000,8000,8443,9000`, `53/5300` UDP) só em `wt0`
+- **Serviços via Docker**: os `docker-compose.yml` de `/home/nixos/self-host`,
+  subidos por `modules/system/omega/subir-containers.sh`. O compose do netbird
+  traz o Traefik (80/443) e o Technitium (53); a NetBird **servidor** é o
+  container `netbirdio/netbird-server`
+- Firewall nftables: `22/80/443` públicos + gerência (`22,3000,5380,8080,8443`)
+  e `53/444` UDP só em `wt0`
 - Rede com **NetworkManager** (hostname/usuário/chaves inline em `modules/hosts/omega.nix`)
 - Base (Lix, `nh`, fish, sudo-rs, SSH, NetBird, Docker) herdada de `modules/common/` — `config/` tem só os deltas
 
 > ⚠️ Pendências conhecidas: disco sem LUKS (`disk-config.nix` fixa `/dev/sda`).
-> SSH (22) e gerência só via NetBird (`wt0`); `docker0` fora do `trustedInterfaces`.
+> `22` público é a rede de segurança: o acesso pela malha depende do Traefik do
+> compose netbird subir.
 
 ---
 
@@ -141,9 +146,11 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
     │   │   │   │       mango.nix noctalia.nix umbriel.nix hyprland.nix
     │   │   │   ├── apps/               # zen.nix / nixcord.nix
     │   │   │   └── home/               # home.nix / packages.nix / kitty.nix + kitty/kitty.conf
-    │   │   └── omega/                  # ☁️ Tudo do omega (hosts.omega.nixos)
-    │   │       ├── _hardware-configuration.nix # Gerado; `_disk-config.nix` é o Disko
-    │   │       └── packages.nix / self-host.nix / firewall.nix
+    │   │   │   └── omega/                  # ☁️ Tudo do omega (hosts.omega.nixos)
+    │   │   │       ├── _hardware-configuration.nix # Gerado; `_disk-config.nix` é o Disko
+    │   │   │       ├── packages.nix / self-host.nix / firewall.nix
+    │   │   │       └── subir-containers.sh # Sobe os composes de /home/nixos/self-host
+    │   │   └── services/                   # (removido 2026-09-30 — ver README)
 ```
 
 ---
