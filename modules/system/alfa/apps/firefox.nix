@@ -16,6 +16,55 @@ let
     "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt"
     "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling-porn/hosts"
   ];
+
+  # Firefox lê $XREAppDist/policies.json na raiz. /etc não serve (MOZ_SYSTEM_DIR
+  # aponta pro store) e programs.firefox.policies aninha sob "policies".
+  policies = {
+    DontCheckDefaultBrowser = true;
+    DisableFormHistory = true;
+    DisableMasterPasswordCreation = true;
+    DisableScreenshots = true;
+    DisablePocket = true;
+    DisableTelemetry = true;
+    DisableFirefoxStudies = true;
+    DisableProfileImport = true;
+    DisableProfileRefresh = true;
+    DisableForgetButton = true;
+    DisableSetDesktopBackground = true;
+    DisplayMenuBar = "never";
+    DisplayOnMenu = 0;
+    # Gerenciador integrado desligado; o Bitwarden assume.
+    PasswordManagerEnabled = false;
+
+    "3rdparty" = {
+      Extensions."uBlock0@raymondhill.net".adminSettings = {
+        userSettings = {
+          uiTheme = "dark";
+          uiAccentCustom = true;
+          uiAccentCustom0 = "#7aa2f7";
+          cloudStorageEnabled = false;
+          externalLists = concatStringsSep "\n" ublockExtraLists;
+        };
+
+        selectedFilterLists = [
+          "CZE-0"
+          "adguard-generic"
+          "adguard-annoyance"
+          "adguard-social"
+          "adguard-spyware-url"
+          "easylist"
+          "easyprivacy"
+          "ublock-abuse"
+          "ublock-badware"
+          "ublock-filters"
+          "ublock-privacy"
+          "ublock-quick-fixes"
+          "ublock-unbreak"
+          "urlhaus-1"
+        ];
+      };
+    };
+  };
 in
 {
   hosts.Alfa.home =
@@ -24,10 +73,98 @@ in
       pkgs,
       ...
     }:
+    let
+      # Empacota um .xpi do AMO como pacote Nix. O Home Manager exige o
+      # atributo `addonId` no passthru para instalar em globalExtensions.
+      addon =
+        {
+          short,
+          extid,
+          sha256,
+          addonId ? extid,
+        }:
+        pkgs.runCommand "firefox-addon-${short}"
+          {
+            nativeBuildInputs = [
+              pkgs.unzip
+              pkgs.zip
+            ];
+          }
+          ''
+            # O Home Manager referencia o xpi por
+            # share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/,
+            # um GUID fixo definido em mkFirefoxModule.nix (extensionPath).
+            dir="$out/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}"
+            mkdir -p "$dir"
+            unzip -q ${
+              pkgs.fetchurl {
+                inherit sha256;
+                url = amo short;
+              }
+            } -d unpacked
+            # O AMO entrega o .xpi ja descompactado (manifest.json na raiz);
+            # o Home Manager espera um zip, entao remontamos.
+            cd unpacked
+            zip -q -r -0 "$dir/${extid}.xpi" .
+          ''
+        // {
+          inherit addonId;
+          passthru.addonId = extid;
+        };
+
+      # IDs extraidos do manifest.json de cada .xpi. O do Stylus vem do
+      # slug `styl-us` — `stylus` no AMO e um tema, nao a extensao.
+      addons = {
+        ublock = addon {
+          short = "ublock-origin";
+          extid = "uBlock0@raymondhill.net";
+          sha256 = "11sjm9z9csa0p37xzdbb6mn0wnw6bq91c3yq9dj70qs5c1c42x2v";
+        };
+        bitwarden = addon {
+          short = "bitwarden-password-manager";
+          extid = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
+          sha256 = "05ws6fzinz17ldhq71i3hn2kbja8qzj6j00gvgljy2b5wfbjsjij";
+        };
+        containers = addon {
+          short = "multi-account-containers";
+          extid = "@testpilot-containers";
+          sha256 = "0is4q4bgzgr74f7809w711higsli7ys215lf8ykiagrn8m42jsih";
+        };
+        darkreader = addon {
+          short = "darkreader";
+          extid = "addon@darkreader.org";
+          sha256 = "1ask1268la6f3zf49412wx7zyjya4haw2m6ry73ic5kndl4wa1pb";
+        };
+        stylus = addon {
+          short = "styl-us";
+          extid = "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}";
+          sha256 = "10bhb6hbdv20vwxa3f8nxnczcbxygcpj4dkyp54sg134mbbfzm2i";
+        };
+      };
+    in
+    let
+      # globalExtensions aninha as extensões sob "policies", inerte. Aqui sobem
+      # para a raiz, no mesmo arquivo das demais policies.
+      extPolicies = lib.mapAttrs' (
+        _name: pkg:
+        lib.nameValuePair pkg.addonId {
+          installation_mode = "force_installed";
+          install_url = "file://${pkg.outPath}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${pkg.addonId}.xpi";
+        }
+      ) addons;
+
+      firefoxPkg = pkgs.firefox.override {
+        extraPoliciesFiles = [
+          (pkgs.writeText "ff-policies.json" (
+            builtins.toJSON (policies // { ExtensionSettings = extPolicies; })
+          ))
+        ];
+      };
+    in
     {
       programs.firefox = {
         enable = true;
-        package = pkgs.firefox;
+        package = firefoxPkg;
 
         languagePacks = [
           "pt-BR"
@@ -36,87 +173,8 @@ in
 
         # pkcs11Modules = [ pkgs.opensc ];
 
-        policies = {
-          DontCheckDefaultBrowser = true;
-          DisableFormHistory = true;
-          DisableMasterPasswordCreation = true;
-          DisableScreenshots = true;
-          DisablePocket = true;
-          DisableTelemetry = true;
-          DisableFirefoxStudies = true;
-          DisableProfileImport = true;
-          DisableProfileRefresh = true;
-          DisableForgetButton = true;
-          DisableSetDesktopBackground = true;
-          DisplayMenuBar = "never";
-          DisplayOnMenu = 0;
-          PasswordManagerEnabled = true;
-
-          # Sem DisableFirefoxAccounts: é o que bloqueia o login e o Sync.
-          ExtensionSettings = {
-            "*".installation_mode = "normal_installed";
-
-            "uBlock0@raymondhill.net" = {
-              install_url = amo "ublock-origin";
-              installation_mode = "force_installed";
-              updates_disabled = true;
-            };
-
-            # GUID extraído do manifest.json do .xpi.
-            "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
-              install_url = amo "bitwarden-password-manager";
-              installation_mode = "force_installed";
-              updates_disabled = true;
-            };
-
-            "@testpilot-containers" = {
-              install_url = amo "multi-account-containers";
-              installation_mode = "force_installed";
-              updates_disabled = true;
-            };
-
-            "addon@darkreader.org" = {
-              install_url = amo "darkreader";
-              installation_mode = "force_installed";
-              updates_disabled = true;
-            };
-
-            "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}" = {
-              install_url = amo "stylus";
-              installation_mode = "force_installed";
-              updates_disabled = true;
-            };
-          };
-
-          "3rdparty" = {
-            Extensions."uBlock0@raymondhill.net".adminSettings = {
-              userSettings = {
-                uiTheme = "dark";
-                uiAccentCustom = true;
-                uiAccentCustom0 = "#7aa2f7";
-                cloudStorageEnabled = false;
-                externalLists = concatStringsSep "\n" ublockExtraLists;
-              };
-
-              selectedFilterLists = [
-                "CZE-0"
-                "adguard-generic"
-                "adguard-annoyance"
-                "adguard-social"
-                "adguard-spyware-url"
-                "easylist"
-                "easyprivacy"
-                "ublock-abuse"
-                "ublock-badware"
-                "ublock-filters"
-                "ublock-privacy"
-                "ublock-quick-fixes"
-                "ublock-unbreak"
-                "urlhaus-1"
-              ];
-            };
-          };
-        };
+        # Mantém os .xpi no build (é daqui que vem o caminho acima).
+        globalExtensions = builtins.attrValues addons;
 
         nativeMessagingHosts = mkIf (desktop == "kde") [
           pkgs.kdePackages.plasma-browser-integration
@@ -161,16 +219,33 @@ in
             "services.sync.engine.addons" = true;
             "services.sync.engine.bookmarks" = true;
             "services.sync.engine.history" = true;
-            "services.sync.engine.passwords" = true;
             "services.sync.engine.prefs" = true;
             "services.sync.engine.tabs" = true;
             "services.sync.engine.urlbar" = true;
             "services.sync.engine.formhistory" = true;
             "services.sync.engine.extsettings" = true;
 
-            "signon.rememberSignons" = true;
-            "signon.autofillForms" = true;
-            "signon.generation.enabled" = true;
+            # Senhas nao vao pelo Sync do Firefox: o Bitwarden sincroniza.
+            "services.sync.engine.passwords" = false;
+
+            # Gerenciador do Firefox desligado: quem guarda senha e o
+            # Bitwarden. Some com o prompt de captura, o autofill e o
+            # gerador, para nao conflitar com a extensao.
+            "signon.rememberSignons" = false;
+            "signon.autofillForms" = false;
+            "signon.generation.enabled" = false;
+            "signon.formlessCapture.enabled" = false;
+            "signon.passwordEditCapture.enabled" = false;
+            "signon.privateBrowsingCapture.enabled" = false;
+            "signon.userInputRequiredToCapture.enabled" = false;
+            "signon.showAutoCompleteFooter" = false;
+            "signon.autofillForms.autocompleteOff" = true;
+            "signon.autofillForms.http" = false;
+            "signon.storeWhenAutocompleteOff" = false;
+            "signon.recipes.remoteRecipes.enabled" = false;
+            "signon.firefoxRelay.feature" = false;
+            "signon.backup.enabled" = false;
+            "browser.formfill.enable" = false;
 
             # Barra lateral com abas verticais.
             "sidebar.revamp" = true;
@@ -178,37 +253,71 @@ in
             "sidebar.position_start" = true;
             "sidebar.visibility" = "always-show";
 
+            # O tema GNOME do Stylix arredonda a area de conteudo quando
+            # sidebar.revamp.round-content-area esta ligado, o que cria a
+            # borda colorida em volta dos sites. Desligado: a pagina ocupa
+            # a janela inteira.
+            "sidebar.revamp.round-content-area" = false;
+
+            # Idioma. general.useragent.locale é legada: o Firefox só a
+            # espelha para intl.locale.requested.
             "intl.locale.requested" = "pt-BR";
+            "intl.multilingual.enabled" = true;
+            "intl.accept_languages" = "pt-BR,pt,en-US,en";
+            "accept_languages" = "pt-BR,pt,en-US,en";
+            "general.useragent.locale" = "pt-BR";
             "browser.search.region" = "BR";
             "browser.search.isUS" = false;
             "distribution.searchplugins.defaultLocale" = "pt-BR";
-            "general.useragent.locale" = "pt-BR";
-            "accept_languages" = "pt-BR,pt,en-US,en";
 
             "privacy.trackingprotection.enabled" = true;
             "privacy.trackingprotection.pbmode.enabled" = true;
             "privacy.trackingprotection.socialtracking.enabled" = true;
             "privacy.trackingprotection.cryptomining.enabled" = true;
             "privacy.trackingprotection.fingerprinting.enabled" = true;
+            "privacy.trackingprotection.allow_list.baseline.enabled" = false;
             "privacy.donottrackheader.enabled" = true;
-            "privacy.resistFingerprinting" = true;
-            "privacy.resistFingerprinting.pbmode" = true;
+            "privacy.globalprivacycontrol.enabled" = true;
+            "privacy.resistFingerprinting" = false;
+            "privacy.resistFingerprinting.pbmode" = false;
+            "privacy.resistFingerprinting.letterboxing" = false;
             "privacy.firstparty.isolate" = true;
             "privacy.partition.network_state" = true;
-            "privacy.clearOnShutdown.history" = true;
-            "privacy.clearOnShutdown.downloads" = true;
-            "privacy.clearOnShutdown.formdata" = true;
-            "privacy.clearOnShutdown.sessions" = true;
-            "privacy.sanitize.sanitizeOnShutdown" = true;
+            "privacy.partition.serviceWorkers" = true;
+            "privacy.partition.blob" = true;
+            "privacy.sanitize.sanitizeOnShutdown" = false;
+
+            # O Firefox 156 migrou a limpeza para o sufixo _v2; as prefs v1
+            # ainda existem no default mas não são mais o que a UI usa.
+            # Nada e apagado ao fechar. A limpeza manual fica no
+            # about:preferences#privacy ("Limpar dados ao fechar").
+            "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads" = false;
+            "privacy.clearOnShutdown_v2.cache" = false;
+            "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
+            "privacy.clearOnShutdown_v2.downloads" = false;
+            "privacy.clearOnShutdown_v2.formdata" = false;
+            "privacy.clearOnShutdown_v2.historyFormDataAndDownloads" = false;
+            "privacy.clearOnShutdown_v2.siteSettings" = false;
+
             "network.cookie.cookieBehavior" = 5;
             "network.http.referer.XOriginPolicy" = 0;
             "network.http.referer.XOriginTrimmingPolicy" = 2;
             "network.http.referer.defaultPolicy" = 2;
             "network.proxy.allow_hijacking_localhost" = false;
 
+            # DoH em modo "max": sem fallback para o DNS do sistema, que
+            # vazaria as queries. O resolvedor do sistema continua
+            # responsavel pelos dominios internos.
+            "network.trr.mode" = 3;
+            "network.trr.uri" = "https://dns.quad9.net/dns-query";
+            "network.trr.custom_uri" = "https://dns.quad9.net/dns-query";
+            "network.trr.bootstrapAddr" = "9.9.9.9";
+            "network.trr.exclude-etc-hosts" = true;
+
             "network.prefetch-next" = true;
             "network.predictor.enabled" = true;
-            "network.dns.disablePrefetch" = false;
+            "network.dns.disablePrefetch" = true;
+            "network.dns.disablePrefetchFromHTTPS" = true;
             "network.http.speculative-parallel-limit" = 0;
             "network.http.max-pipelining-requests" = 0;
             "network.http.http-pipelining" = false;
@@ -242,8 +351,12 @@ in
             "widget.gtk4.filechooser" = true;
             "dom.w3c_touch_events.enabled" = 1;
             "ui.prefersReducedMotion" = 0;
-            "layout.css.prefers-color-scheme.content-override" = 0;
-            "layout.css.prefers-color-scheme.content-override.mac" = 0;
+            # Tema escuro. O valor é uma string: "0" = dark, "1" = light,
+            # "2" = seguir o sistema. Forçar dark faz o Firefox também
+            # declarar prefers-color-scheme: dark para os sites.
+            "layout.css.prefers-color-scheme.content-override" = "0";
+            "layout.css.prefers-color-scheme.content-override.mac" = "0";
+            "extensions.activeThemeID" = "firefox-compact-dark@mozilla.org";
 
             "browser.compactmode.show" = true;
             "browser.uidensity" = 1;
@@ -415,82 +528,9 @@ in
           # Necessário para o Stylix injetar o tema do Firefox Color.
           extensions.force = true;
 
-          bookmarks = {
-            enable = true;
-            force = true;
-            settings = [
-              {
-                name = "Nix";
-                toolbar = true;
-                bookmarks = [
-                  {
-                    name = "NixOS";
-                    url = "https://nixos.org";
-                  }
-                  {
-                    name = "NixOS Wiki";
-                    url = "https://wiki.nixos.org";
-                  }
-                  {
-                    name = "Search NixOS";
-                    url = "https://search.nixos.org";
-                  }
-                  {
-                    name = "Nixhub";
-                    url = "https://nixhub.dev";
-                  }
-                  {
-                    name = "NixOS Discourse";
-                    url = "https://discourse.nixos.org";
-                  }
-                ];
-              }
-              {
-                name = "Dev";
-                toolbar = false;
-                bookmarks = [
-                  {
-                    name = "GitHub";
-                    url = "https://github.com";
-                  }
-                  {
-                    name = "GitLab";
-                    url = "https://gitlab.com";
-                  }
-                  {
-                    name = "Codeberg";
-                    url = "https://codeberg.org";
-                  }
-                  {
-                    name = "MDN";
-                    url = "https://developer.mozilla.org";
-                  }
-                  {
-                    name = "MozillaZine";
-                    url = "https://wiki.mozilla.org";
-                  }
-                ];
-              }
-              {
-                name = "Daily";
-                toolbar = false;
-                bookmarks = [
-                  {
-                    name = "Hacker News";
-                    url = "https://news.ycombinator.com";
-                  }
-                  {
-                    name = "Lobsters";
-                    url = "https://lobste.rs";
-                  }
-                  {
-                    name = "Reddit";
-                    url = "https://reddit.com";
-                  }
-                ];
-              }
-            ];
-          };
+          # Os favoritos vêm da conta Firefox via Sync. Não se declara nada
+          # aqui: `bookmarks.enable` já é false por default, e o tipo tem
+          # coerção que trataria qualquer attrsets como lista de favoritos.
 
           handlers = {
             force = true;
@@ -568,4 +608,8 @@ in
         firefoxGnomeTheme.enable = true;
       };
     };
+
+  hosts.Alfa.nixos = { ... }: {
+    environment.etc."policies.json".source = builtins.toFile "policies.json" (builtins.toJSON policies);
+  };
 }

@@ -14,7 +14,9 @@
       ];
 
       programs.zen-browser = {
-        enable = true;
+        # Desativado: o Firefox assumiu. A config e o input continuam
+        # aqui, so nao e instalado.
+        enable = false;
         profiles = {
           "Default Profile" = {
             id = 0;
