@@ -38,15 +38,20 @@ portas() {
   local p dono
   for p in 80 443 53 8000 8001 8388 8888 8091 3002 8089 8080; do
     dono=$(docker ps --format '{{.Names}}|{{.Ports}}' |
-      grep -E "0\.0\.0\.0:$p->" | cut -d'|' -f1 | paste -sd, -)
-    [ -n "$dono" ] && printf '  %-6s %s\n' "$p" "$dono"
+      grep -E "0\.0\.0\.0:$p->" | cut -d'|' -f1 | paste -sd, - || true)
+    # `if` e nao `[ ... ] && printf`: com `set -e` um && que falha no lado
+    # esquerdo aborta o script inteiro — era o que fazia `parar` morrer antes
+    # do primeiro `docker stop`.
+    if [ -n "$dono" ]; then
+      printf '  %-6s %s\n' "$p" "$dono"
+    fi
   done
-  return 0
 }
 
 mostrar() {
-  printf 'containers do stack antigo (%s no ar):\n' \
-    "$(compose | wc -l)"
+  local n
+  n=$(compose | wc -l)
+  printf 'containers do stack antigo (%s no ar):\n' "$n"
   compose | sed 's/^/  /'
   echo
   printf 'portas que o stack novo precisa:\n'

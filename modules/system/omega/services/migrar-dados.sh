@@ -1,69 +1,47 @@
 #!/bin/sh
-# Copia os dados do stack em /home/nixos/self-host (e dos volumes docker) para
-# os StateDirectory que o NixOS usa. Roda DENTRO de um container:
+# Copia o que faltou na migracao: dados do MinePanel (servers + banco) e o
+# routes.json do mc-router. Roda DENTRO de um container:
 #
-#   netbird_netbird_data  -> /nb        (leitura)
-#   netbird_dns_config    -> /dns       (leitura)
-#   /home/nixos/self-host -> /src       (leitura)
-#   /var/lib              -> /host      (escrita)
+#   /home/nixos/self-host -> /src  (leitura)
+#   /var/lib               -> /host (escrita)
 #
-# Os containers de origem precisam estar PARADOS no momento da copia — o
-# script nao para ninguem. Use migrar.sh, que faz isso na ordem certa.
+#   docker run --rm -v /home/nixos/self-host:/src:ro -v /var/lib:/host \
+#     -v "$PWD/migrar-dados.sh:/migrar.sh:ro" alpine sh /migrar.sh
 #
-# Idempotente no sentido de "pode rodar de novo": arquivo destino existente e
-# nao vazio e preservado, e o script avisa em vez de sobrescrever.
+# Tambem corrige a ownership do /var/lib/forgejo: o `docker cp` preservou o
+# uid/gid do container (git=1000), e o Forgejo roda como o usuario `forgejo`.
 
 set -eu
 
-NB=/nb
-DNS=/dns
 SRC=/src
 H=/host
 
-copiar() { # copiar <src> <dest> <rotulo>
-  if [ -e "$2" ] && [ -s "$2" ]; then
-    printf '  %-34s JA EXISTE (preservado)\n' "$3"
-    return 0
-  fi
-  mkdir -p "$(dirname "$2")"
-  cp -a "$1" "$2"
-  printf '  %-34s ok\n' "$3"
-}
-
-echo "dados -> $H"
-
-# --- NetBird ---------------------------------------------------------------
-# O management usa --datadir /var/lib/netbird-mgmt/data. store.db e o banco
-# (criptografado com a chave que ja esta em secrets/netbird-datastore.key);
-# idp.db tem as chaves do IdP embutido — sem ele o login cai.
-mkdir -p "$H/netbird-mgmt/data"
-for f in store.db idp.db events.db; do
-  copiar "$NB/$f" "$H/netbird-mgmt/data/$f" "netbird-mgmt/data/$f"
+echo "MinePanel"
+mkdir -p "$H/omega/minepanel/servers" "$H/omega/minepanel/data" "$H/omega/mc-router"
+# `cp -a /src/x/. dest/` (e nao `cp -a /src/x dest/`) para nao criar
+# servers/servers quando o destino ja existe.
+for item in servers data; do
+  [ -d "$SRC/minepanel/$item" ] || continue
+  cp -a "$SRC/minepanel/$item/." "$H/omega/minepanel/$item/"
+  printf '  %-10s %s arquivos\n' "$item" "$(find "$H/omega/minepanel/$item" -type f | wc -l)"
 done
 
-# --- Technitium ------------------------------------------------------------
-# dns.config tem a senha do console e a config; zones/ tem as zonas.
-mkdir -p "$H/technitium-dns-server"
-for item in dns.config webservice.config log.config apps scopes zones; do
-  [ -e "$DNS/$item" ] || continue
-  copiar "$DNS/$item" "$H/technitium-dns-server/$item" "technitium-dns-server/$item"
-done
+echo "mc-router"
+# Sem este arquivo o container morre: o mc-router aborta se nao conseguir
+# observar o routes.json, mesmo vazio.
+if [ -f "$SRC/minepanel/data/proxy/routes.json" ]; then
+  cp "$SRC/minepanel/data/proxy/routes.json" "$H/omega/mc-router/routes.json"
+  printf '  routes.json copiado (%s mapeamentos)\n' \
+    "$(grep -c ':25565' "$H/omega/mc-router/routes.json" || echo 0)"
+else
+  printf '{}\n' > "$H/omega/mc-router/routes.json"
+  echo "  routes.json vazio (nao achei o original)"
+fi
 
-# --- Vaultwarden -----------------------------------------------------------
-# sqlite3 + anexos + chaves.
-mkdir -p "$H/vaultwarden"
-for item in db.sqlite3 db.sqlite3-shm db.sqlite3-wal rsa_key.pem rsa_key.pub.pem; do
-  [ -e "$SRC/vaultwarden/vw-data/$item" ] || continue
-  copiar "$SRC/vaultwarden/vw-data/$item" "$H/vaultwarden/$item" "vaultwarden/$item"
-done
-[ -d "$SRC/vaultwarden/vw-data/attachments" ] &&
-  copiar "$SRC/vaultwarden/vw-data/attachments" "$H/vaultwarden/attachments" "vaultwarden/attachments"
-
-# --- Forgejo Actions runner -------------------------------------------------
-mkdir -p "$H/forgejo-runner/default"
-for item in cache; do
-  [ -e "$SRC/forgejo-runner/data/$item" ] || continue
-  copiar "$SRC/forgejo-runner/data/$item" "$H/forgejo-runner/default/$item" "forgejo-runner/default/$item"
-done
+echo "ownership do Forgejo"
+# O tmpfiles do modulo roda `z` em /var/lib/forgejo, mas nao recursou dentro
+# de data/ — os subdiretorios vieram do docker cp com o uid do container.
+chown -R 990:987 "$H/forgejo" 2>/dev/null || echo "  (uid 990:987 indisponivel aqui; veja o README)"
+printf '  forgejo: %s\n' "$(stat -c '%U:%G' "$H/forgejo" 2>/dev/null)"
 
 echo "pronto."

@@ -33,6 +33,13 @@ in
         enable = true;
         useWizard = false;
 
+        # Habilita o suporte a git-lfs do módulo: sem isto o
+        # `secrets.server.LFS_JWT_SECRET` não é ligado e o binário tenta
+        # gerar+salvar o segredo no app.ini (read-only) e morre em loop com
+        # "permission denied". O módulo também define LFS_START_SERVER
+        # sozinho quando isto está ligado.
+        lfs.enable = true;
+
         database = {
           type = "postgres";
           host = "127.0.0.1";
@@ -63,7 +70,8 @@ in
             SSH_DOMAIN = domain;
             SSH_PORT = 222;
             SSH_LISTEN_PORT = 222;
-            LFS_START_SERVER = true;
+            # LFS_START_SERVER vem do `lfs.enable = true` acima (o módulo
+            # define sozinho); não repetir aqui.
           };
 
           # Mantém o comportamento atual: o compose não desligava o registro,
@@ -115,7 +123,16 @@ in
           uuid = "efb8e2b3-a6c2-45c2-9faf-eff4137f4ebb";
         };
 
-        secrets.server.connections.forgejo.token = secrets "forgejo-runner.token";
+        # `token_url`, e nao `token`. O runner 13.2.0 so entende o valor na
+        # forma `token_url: file:$CREDENTIALS_DIRECTORY/...`; com `token` o
+        # modulo gera `token: file:...` e o runner trata a string LITERAL
+        # "file:$CREDENTIALS_DIRECTORY/server__connections__forgejo__token"
+        # como se fosse o token, daí:
+        #   invalid `server` settings: connection "forgejo" is invalid:
+        #   token contains invalid characters
+        # (o binario nao tem nenhuma referencia a CREDENTIALS_DIRECTORY, o
+        # que confirma que ele nunca expande esse prefixo).
+        secrets.server.connections.forgejo.token_url = secrets "forgejo-runner.token";
       };
     })
   ];

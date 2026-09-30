@@ -66,16 +66,15 @@ in
       services.nginx = {
         enable = true;
 
-        # `commonHttpConfig` (e não `extraConfig`, nem `httpConfig`):
-        #  * `extraConfig` vai para o fim do vhost, e `map` só é válido no
-        #    contexto http;
-        #  * `httpConfig` troca o bloco http inteiro gerado pelo módulo e
-        #    nesse caminho os `virtualHosts` deixam de ser renderizados.
+        # HTTP/2 é OBRIGATÓRIO aqui, e não é mais implícito:
+        #
+        # Desde o nginx 1.25.1, `listen 443 ssl` NÃO liga HTTP/2 — o parâmetro
+        # `http2` do listen foi removido e virou a diretiva `http2 on;`. Sem
+        # isso o ALPN não oferece h2, e o cliente NetBird, que fala gRPC
+        # (h2) com o signal, morre no handshake com
+        # "authentication handshake failed: EOF" e a malha inteira cai.
         commonHttpConfig = ''
-          map $http_upgrade $connection_upgrade {
-            default upgrade;
-            "~^$"   close;
-          }
+          http2 on;
         '';
 
         virtualHosts = {

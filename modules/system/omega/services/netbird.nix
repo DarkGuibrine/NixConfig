@@ -47,7 +47,22 @@ in
             # O TURN é o STUN embutido no relay (mesma máquina, 127.0.0.1).
             turnDomain = domain;
             turnPort = 3478;
-            oidcConfigEndpoint = "https://${domain}/oauth2/.well-known/openid-configuration";
+
+            # Vazia de proposito. Esta opcao nao tem default no nixpkgs
+            # (e o modulo a acessa incondicionalmente), mas apontar para
+            # https://${domain}/oauth2/... cria um deadlock de bootstrap: o
+            # nginx roteia esse path de volta para 127.0.0.1:8011, ou seja, o
+            # management tentando baixar a config OIDC de si mesmo ANTES de
+            # subir. O nginx respondia 502 (backend fora do ar), o management
+            # tratava como erro fatal e saia com status 1, cinco vezes, ate o
+            # start-limit. O servico sobe se e somente se o IdP responder, e o
+            # IdP sobe se e somente se o servico responder.
+            #
+            # Com string vazia o management nao tenta discovery nenhum: sobe e
+            # roda as migrations normalmente, com ManagerType "none". O preco
+            # e o login do dashboard, que precisa de um IdP real — ver
+            # README.md -> Pendencias conhecidas.
+            oidcConfigEndpoint = "";
 
             settings = {
               # SEM IdpManagerConfig aqui de proposito.
@@ -144,8 +159,10 @@ in
       };
 
       # Rotas que o módulo do NetBird não gera sozinho. Todas entram no mesmo
-      # vhost `netbird.darkgui.com.br` que o módulo já criou — o nginx escolhe
-      # pelo prefixo mais longo, então /api continua ganhando de /.
+      # vhost `netbird.darkgui.com.br` que o módulo já criou. Entre dois
+      # prefixos o nginx escolhe o mais longo, MAS location regex ganha de
+      # qualquer prefixo — por isso o fallback da SPA abaixo exclui os
+      # prefixos de API no lookahead.
       services.nginx.virtualHosts.${domain} = {
         enableACME = true;
         forceSSL = true;
@@ -188,16 +205,20 @@ in
         # Dashboard SPA com history routing: rotas como /peers, /network,
         # /login não existem como arquivo. O módulo do NetBird só faz
         # try_files ... =404, então sem isto o dashboard quebra ao dar F5
-        # numa página interna. O lookahead deixa de fora tudo que é API
-        # (esses prefixes são locattions próprias, e regex tem precedência
-        # sobre prefixo no nginx).
-        "~ ^/(?!api|oauth2|relay|ws-proxy/|signalexchange|management|nb-)" = {
+        # numa página interna. ATENÇÃO: location regex tem precedência sobre
+        # prefixo no nginx, então o lookahead precisa excluir TUDO que é
+        # API — inclusive `.well-known`, senão o discovery OIDC cai na SPA
+        # (HTML 200) em vez de chegar ao management.
+        "~ ^/(?!.well-known|api|oauth2|relay|ws-proxy/|signalexchange|management|nb-)" = {
           extraConfig = ''
             try_files $uri $uri.html $uri/ /index.html;
           '';
         };
 
-        # Relay: /relay (HTTP) e /ws-proxy/ (WebSocket) vão para o relay local.
+        # Relay: /relay (HTTP+WS) e /ws-proxy/ (WebSocket) vão para o
+        # relay local. O /relay também fala WebSocket — sem repassar
+        # Upgrade/Connection o relay derruba com "Connection header does
+        # not contain Upgrade".
         "/relay" = {
           proxyPass = "http://127.0.0.1:8444";
           extraConfig = ''
@@ -207,6 +228,8 @@ in
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header X-Real-Port $server_port;
             proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
             proxy_buffering off;
             proxy_read_timeout 1d;
             proxy_send_timeout 1d;

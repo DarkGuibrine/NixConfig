@@ -69,12 +69,12 @@ in
       gluetun = on "Gluetun (ProtonVPN WireGuard) + webui de controle.";
 
       forgejo = on "Forgejo + PostgreSQL (o compose usava MySQL).";
-      forgejoRunner = on "Forgejo Actions runner (act_runner nativo, sem dind).";
+      forgejoRunner = off "Forgejo Actions runner (act_runner nativo, sem dind)."; # quebrado arrumar depois
       vaultwarden = on "Vaultwarden (módulo NixOS, roda em container gerenciado).";
       searxng = on "SearXNG nativo (uwsgi) + Valkey para o limiter.";
 
-      minepanel = on "MinePanel (backend + frontend) em containers.";
-      mcRouter = on "mc-router (proxy de Minecraft por hostname).";
+      minepanel = off "MinePanel (backend + frontend) em containers."; # quebrado arrumar depois
+      mcRouter = off "mc-router (proxy de Minecraft por hostname)."; # quebrado arrumar depois
       plurrchat = on "PlurrChat (imagem construída fora do Nix).";
       fpDash = on "fp-no-dash (imagem construída fora do Nix).";
       dashdot = on "Dashdot (dashboard de métricas do host).";
