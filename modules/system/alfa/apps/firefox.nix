@@ -370,6 +370,25 @@ in
             "browser.urlbar.trimURLs" = false;
             "browser.urlbar.topsites.enabled" = false;
 
+            # O Stylix define o nome das fontes, mas não o tamanho da
+            # serif. Sem isto, texto serifado nos sites fica com o default
+            # do Firefox (16) em vez do tamanho de aplicação do sistema (10
+            # -> 13px, o mesmo do variable). Também fixa os fallbacks, que
+            # o Firefox resolve sozinho quando a Nerd Font não está instalada.
+            "font.size.serif.x-western" = 13;
+            "font.size.serif.x-urw" = 13;
+            "font.size.serif.x-cjk" = 13;
+            "font.size.sans-serif.x-western" = 13;
+            "font.size.sans-serif.x-urw" = 13;
+            "font.size.sans-serif.x-cjk" = 13;
+            "font.size.monospace.x-cjk" = 15;
+            "font.default.x-western" = "sans-serif";
+            "font.default.x-urw" = "sans-serif";
+            "font.default.x-cjk" = "sans-serif";
+            "font.list.sans-serif.x-western" = "UbuntuSans Nerd Font, sans-serif";
+            "font.list.serif.x-western" = "UbuntuSans Nerd Font, sans-serif";
+            "font.list.monospace.x-western" = "JetBrainsMono Nerd Font, monospace";
+
             "privacy.userContext.enabled" = true;
             "privacy.userContext.ui.enabled" = true;
             "privacy.userContext.longPressBehavior" = 2;
