@@ -54,13 +54,6 @@
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    plasma-manager = {
-      url = "github:nix-community/plasma-manager";
-      inputs = {
-        home-manager.follows = "home-manager";
-        nixpkgs.follows = "nixpkgs";
-      };
-    };
     punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
     stylix = {
       url = "github:nix-community/stylix";

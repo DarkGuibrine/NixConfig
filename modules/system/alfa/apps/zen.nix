@@ -1,4 +1,11 @@
-{ ... }:
+{
+  config,
+  lib,
+  ...
+}:
+let
+  desktop = config.desktop;
+in
 {
   flake-file.inputs = {
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
@@ -7,16 +14,18 @@
   };
 
   hosts.Alfa.home =
-    { inputs, ... }:
+    { inputs, pkgs, ... }:
     {
       imports = [
         inputs.zen-browser.homeModules.default
       ];
 
       programs.zen-browser = {
-        # Desativado: o Firefox assumiu. A config e o input continuam
-        # aqui, so nao e instalado.
-        enable = false;
+        enable = true;
+        nativeMessagingHosts = lib.mkIf (desktop == "kde") [
+          pkgs.kdePackages.plasma-browser-integration
+        ];
+
         profiles = {
           "Default Profile" = {
             id = 0;

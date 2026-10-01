@@ -48,7 +48,6 @@
   );
 
   hosts.Alfa.home = lib.mkIf (config.desktop == "kde") {
-    # O Plasma não tinha isto (só hyprland/umbriel tinham).
     home.sessionVariables = {
       PROTON_ENABLE_WAYLAND = "1";
       DXVK_HDR = "1";
