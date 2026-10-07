@@ -1,7 +1,7 @@
 { config, lib, ... }:
 {
   flake-file.inputs = {
-    umbriel.url = "git+https://github.com/noctalia-dev/umbriel";
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
     umbriel.inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -64,6 +64,34 @@
             honor_restored_maximize = true;
           };
 
+          events = {
+            lid_close = "umbriel msg output-disable:eDP-1";
+            lid_open = "umbriel msg output-enable:eDP-1";
+          };
+
+          scratchpad = [
+            { name = "terminal"; }
+            { name = "music"; }
+            { name = "calculator"; }
+          ];
+
+          include = [
+            "/usr/share/umbriel/effects/border/pulse/effect.toml"
+            "/usr/share/umbriel/effects/animation/reveal/effect.toml"
+            "/usr/share/umbriel/effects/window/scanlines/effect.toml"
+            "/usr/share/umbriel/effects/screen/vignette/effect.toml"
+            "/usr/share/umbriel/effects/cursor/trail/effect.toml"
+          ];
+
+          effects = {
+            border = "pulse";
+            window = "scanlines";
+            screen = "vignette";
+            cursor = "trail";
+            max_fps = 144;
+            in_capture = false;
+          };
+
           environment = {
             PROTON_ENABLE_WAYLAND = "1";
             DXVK_HDR = "1";
@@ -119,16 +147,27 @@
               duration_ms = 200;
               style = "popin";
               scale = 0.9;
+              effect = "reveal";
             };
             windows_out = {
               duration_ms = 150;
               style = "fade";
+              effect = "reveal";
             };
             windows_move = {
               curve = "snappy";
+              effect = "squash";
             };
-            workspaces = { };
-            overview = { };
+            workspaces = {
+              enabled = true;
+              duration_ms = 250;
+              curve = "easeout";
+            };
+            overview = {
+              enabled = true;
+              duration_ms = 300;
+              curve = "easeout";
+            };
             scratchpad = {
               enabled = true;
               dim = 0.5;
@@ -140,7 +179,8 @@
               duration_ms = 200;
             };
             dim_unfocused = {
-              enabled = false;
+              enabled = true;
+              opacity = 0.7;
             };
             layers = {
               enabled = true;
@@ -182,6 +222,8 @@
               tearing = true;
               hdr = "auto";
               direct_scanout = true;
+              bit_depth = 10;
+              sdr_white = 203;
               workspaces = "dynamic";
               min_workspaces = 5;
             };
@@ -192,8 +234,8 @@
             keyboard = {
               layout = "us";
               variant = "altgr-intl";
-              repeat_rate = 25;
-              repeat_delay = 600;
+              repeat_rate = 30;
+              repeat_delay = 500;
               numlock_toggle = true;
             };
             touchpad = {
@@ -214,6 +256,42 @@
             focus = {
               follows_mouse = false;
             };
+            drag_edge_scroll = {
+              enabled = true;
+              trigger_zone = 40;
+              delay_ms = 100;
+              max_speed = 2000.0;
+            };
+            device = [
+              {
+                name = "Attack Shark X11";
+                mouse = {
+                  accel_profile = "flat";
+                  sensitivity = 0.0;
+                  scroll_wheel_step = 60;
+                  natural_scroll = false;
+                };
+              }
+              {
+                name = "Akko F75";
+                keyboard = {
+                  layout = "us";
+                  variant = "altgr-intl";
+                  repeat_rate = 35;
+                  repeat_delay = 450;
+                  numlock_toggle = true;
+                };
+              }
+              {
+                name = "AT Translated Set 2 keyboard";
+                keyboard = {
+                  layout = "us";
+                  variant = "altgr-intl";
+                  repeat_rate = 30;
+                  repeat_delay = 500;
+                };
+              }
+            ];
           };
 
           keybinds = {
@@ -226,6 +304,11 @@
             "Mod+Comma" = "spawn:noctalia msg settings-toggle";
             "Mod+Tab" = "spawn:noctalia msg window-switcher";
             "Mod+V" = "spawn:noctalia msg panel-toggle clipboard";
+            "Mod+Shift+V" = "spawn:noctalia msg panel-toggle clipboard";
+            "Mod+Shift+W" = "spawn:noctalia msg panel-toggle wallpaper";
+            "Mod+Shift+I" = "spawn:noctalia msg panel-toggle emoji";
+            "Mod+Shift+C" = "spawn:noctalia msg panel-toggle calculator";
+            "Mod+Shift+R" = "spawn:noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
 
             "XF86AudioRaiseVolume" = "spawn:noctalia msg volume-up";
             "XF86AudioLowerVolume" = "spawn:noctalia msg volume-down";
@@ -267,8 +350,8 @@
             "Mod+N" = "spawn:noctalia msg notification-dnd-toggle";
             "Mod+Shift+T" = "spawn:noctalia msg theme-mode-toggle";
 
-            "Mod+Shift+C" = "spawn:noctalia msg caffeine-toggle";
             "Mod+Shift+N" = "spawn:noctalia msg nightlight-toggle";
+            "Mod+Shift+X" = "spawn:noctalia msg caffeine-toggle";
             "Mod+P" = "spawn:noctalia msg power-cycle";
             "Mod+Shift+O" = "dpms-off";
 
@@ -282,8 +365,10 @@
             "Mod+Shift+P" = "window-toggle-pinned";
             "Mod+Ctrl+Right" = "window-swap-next";
             "Mod+Ctrl+Left" = "window-swap-previous";
-            "Mod+Shift+Space" = "window-move-to-scratchpad";
-            "Mod+Space" = "scratchpad-toggle";
+            "Mod+Shift+Space" = "window-move-to-scratchpad:terminal";
+            "Mod+Space" = "scratchpad-toggle:terminal";
+            "Mod+Shift+M" = "scratchpad-toggle:music";
+            "Mod+Ctrl+C" = "scratchpad-toggle:calculator";
             "Mod+Ctrl+Space" = "window-restore-from-scratchpad";
             "Mod+Ctrl+Tab" = "scratchpad-focus-next";
             "Mod+C" = "window-center";
@@ -297,7 +382,7 @@
             "Mod+Plus" = "window-set-primary-extent:1.0";
             "Mod+BracketRight" = "window-set-primary-extent:0.75";
             "Mod+BracketLeft" = "window-set-primary-extent:0.25";
-            "Mod+Shift+R" = "window-cycle-primary-extent";
+            "Mod+Shift+Y" = "window-cycle-primary-extent";
             "Mod+Alt+R" = "window-cycle-secondary-extent";
             "Mod+Alt+Shift+R" = "window-cycle-secondary-extent-back";
 
@@ -434,6 +519,16 @@
               blur = true;
               blur_ignore_alpha = 0.5;
               blur_optimized = false;
+            }
+            {
+              match.namespace = "^wob$";
+              blur = true;
+              blur_optimized = true;
+            }
+            {
+              match.namespace = "^waybar$";
+              blur = true;
+              blur_ignore_alpha = 0.3;
             }
           ];
         };

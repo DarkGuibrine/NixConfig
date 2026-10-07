@@ -15,8 +15,9 @@
         ryubing
         mangohud_git
         mangojuice
-        goverlay
+        #goverlay
         protonplus
+        aseprite
 
         lmstudio
         nil
@@ -47,6 +48,18 @@
 
         proton-vpn
         protonmail-desktop
+
+        # Stylix integration tools
+        bat
+        delta
+        eza
+        fd
+        ripgrep
+        zoxide
+        starship
+        lazygit
+        btop
+        cava
       ];
 
       programs.btop.enable = true;

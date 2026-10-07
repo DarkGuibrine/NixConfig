@@ -23,6 +23,7 @@
         docker-compose
         distrobox_git
         distroshelf
+        kdePackages.kdenlive
 
         gcc
         gnumake

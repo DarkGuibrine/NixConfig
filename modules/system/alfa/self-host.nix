@@ -39,11 +39,11 @@
       };
 
       services.punktfunk.host = {
-        enable = true;
+        enable = false;
         users = [ "gui" ];
-        autoStart = true;
-        openFirewall = true;
-        desktopSession = true;
+        autoStart = false;
+        openFirewall = false;
+        desktopSession = false;
         settings = {
           RUST_LOG = "info";
         };
@@ -55,6 +55,11 @@
         "d %h/.config/punktfunk/plugin-state 0700 %U %U -"
       ];
 
-      services.sunshine.enable = false;
+      services.sunshine = {
+        enable = true;
+        autoStart = true;
+        capSysAdmin = true; # only needed for Wayland -- omit this when using with Xorg
+        openFirewall = true;
+      };
     };
 }

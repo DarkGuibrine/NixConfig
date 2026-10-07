@@ -67,7 +67,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     umbriel = {
-      url = "git+https://github.com/noctalia-dev/umbriel";
+      url = "github:noctalia-dev/umbriel/cachix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     zen-browser = {

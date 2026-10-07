@@ -30,9 +30,13 @@
           };
 
           nix.settings = {
-            extra-substituters = [ "https://noctalia.cachix.org" ];
+            extra-substituters = [
+              "https://noctalia.cachix.org"
+              "https://umbriel.cachix.org"
+            ];
             extra-trusted-public-keys = [
               "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+              "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
             ];
           };
 
@@ -100,6 +104,10 @@
                   providers.emoji.prefix = "emo";
                   providers.wallpaper.prefix = "wall";
                   providers.windows.prefix = "win";
+                  providers.clipboard = { prefix = "clip"; enabled = true; };
+                  providers.web_search = { prefix = "web"; enabled = true; engine = "custom"; custom_engine = { name = "SearXNG"; url = "https://searxng.darkgui.com.br/search?q={query}"; icon = "search"; }; };
+                  providers.commands = { prefix = "cmd"; enabled = true; };
+                  providers.symbols = { prefix = "sym"; enabled = true; };
                 };
                 screenshot = {
                   confirm_region = true;
@@ -146,6 +154,19 @@
               brightness = {
                 enable_ddcutil = true;
                 sync_all_monitors = true;
+                transition_duration = 200;
+              };
+
+              audio = {
+                enable = true;
+                default_sink = "auto";
+                default_source = "auto";
+              };
+
+              notifications = {
+                enabled = true;
+                history_enabled = true;
+                group_by_app = true;
               };
 
               calendar = {
@@ -222,6 +243,28 @@
                 unit = "metric";
               };
 
+              control_center = {
+                enabled = true;
+                home_tab = {
+                  enabled = true;
+                  show_shortcuts = true;
+                  show_screen_time = true;
+                };
+                sidebar = {
+                  enabled = true;
+                  sections = [ "network" "bluetooth" "audio" "display" "power" "notifications" ];
+                };
+              };
+
+              desktop_widgets = {
+                enabled = true;
+                edit_mode_keybind = "Mod+Shift+W";
+              };
+
+              palette = {
+                source = "wallpaper";
+              };
+
               system.monitor = {
                 enabled = true;
               };
@@ -229,6 +272,9 @@
               hooks = {
                 session_locked = "playerctl pause";
                 session_unlocked = "playerctl play";
+                startup = "noctalia msg panel-toggle launcher";
+                output_added = "notify-send 'Monitor conectado'";
+                output_removed = "notify-send 'Monitor desconectado'";
               };
 
               lockscreen_widgets = {
@@ -373,7 +419,7 @@
 
               wallpaper = {
                 enabled = true;
-                directory = "";
+                directory = "${config.home.homeDirectory}/Imagens/Wallpapers";
                 fill_mode = "fit";
                 fill_color = "surface";
                 transition = [
@@ -384,10 +430,10 @@
                 transition_duration = 1500;
                 transition_on_startup = false;
                 automation = {
-                  enabled = false;
+                  enabled = true;
                   interval_seconds = 1800;
                   order = "random";
-                  recursive = false;
+                  recursive = true;
                 };
                 default.path = "${config.stylix.image}";
               };

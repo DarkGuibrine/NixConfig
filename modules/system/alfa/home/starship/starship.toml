@@ -1,0 +1,196 @@
+# Starship configuration optimized for Stylix theming
+# This file is managed by NixOS - edit via configuration.nix
+
+# Disable the newline at the start of the prompt
+add_newline = false
+
+# Default format
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$cmd_duration\
+$line_break\
+$character"""
+
+# Username module
+[username]
+style_user = "bold base0E"
+style_root = "bold base08"
+format = "[$user]($style) "
+show_always = false
+disabled = false
+
+# Hostname module
+[hostname]
+ssh_only = true
+format = "@[$hostname](bold base0D) "
+disabled = false
+
+# Directory module
+[directory]
+style = "bold base0D"
+format = "[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncation_symbol = "…/"
+
+# Git branch
+[git_branch]
+symbol = " "
+format = "on [$symbol$branch]($style) "
+style = "base0A"
+
+# Git status
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+style = "base08"
+conflicted = "="
+ahead = "↑"
+behind = "↓"
+diverged = "↕"
+untracked = "?"
+stashed = "$"
+modified = "!"
+deleted = "×"
+renamed = "»"
+typechanged = ""
+
+# Command duration
+[cmd_duration]
+min_time = 2000
+format = "took [$duration]($style) "
+style = "base0B"
+disabled = false
+
+# Line break
+[line_break]
+disabled = false
+
+# Character (prompt symbol)
+[character]
+success_symbol = "[❯](bold base0B)"
+error_symbol = "[❯](bold base08)"
+vicmd_symbol = "[❮](bold base0E)"
+
+# Language modules - only show when relevant
+[rust]
+format = "via [$symbol$version]($style) "
+style = "base09"
+
+[python]
+format = "via [$symbol$version]($style) "
+style = "base0A"
+
+[nodejs]
+format = "via [$symbol$version]($style) "
+style = "base0B"
+
+[golang]
+format = "via [$symbol$version]($style) "
+style = "base0D"
+
+[docker_context]
+format = "via [$symbol$context]($style) "
+style = "base0D"
+
+[kubernetes]
+format = "via [$symbol$context]($style) "
+style = "base0E"
+disabled = false
+
+# Package version
+[package]
+format = "via [$symbol$version]($style) "
+style = "base0C"
+
+# Battery
+[battery]
+full_symbol = "🔋"
+charging_symbol = "⚡"
+discharging_symbol = "🔋"
+format = "[$symbol$percentage]($style) "
+style = "base0B"
+
+# Memory usage
+[memory_usage]
+format = "[$symbol$ram]($style) "
+style = "base0E"
+threshold = 70
+
+# Custom commands for NixOS
+[custom.nixos_version]
+command = "nixos-version --json | jq -r .version"
+when = "true"
+format = "[$symbol$output]($style) "
+style = "base0C"
+symbol = "❄ "
+
+# Disable unused modules
+[aws]
+disabled = true
+[azure]
+disabled = true
+[gcloud]
+disabled = true
+[conda]
+disabled = true
+[dotnet]
+disabled = true
+[elixir]
+disabled = true
+[elm]
+disabled = true
+[erlang]
+disabled = true
+[fennel]
+disabled = true
+[guix_shell]
+disabled = true
+[haskell]
+disabled = true
+[haxe]
+disabled = true
+[helm]
+disabled = true
+[java]
+disabled = true
+[julia]
+disabled = true
+[lua]
+disabled = true
+[nim]
+disabled = true
+[nix_shell]
+disabled = true
+[ocaml]
+disabled = true
+[opa]
+disabled = true
+[perl]
+disabled = true
+[php]
+disabled = true
+[purescript]
+disabled = true
+[raku]
+disabled = true
+[red]
+disabled = true
+[rlang]
+disabled = true
+[scala]
+disabled = true
+[swift]
+disabled = true
+[terraform]
+disabled = true
+[v]
+disabled = true
+[vagrant]
+disabled = true
+[vlang]
+disabled = true
+[zig]
+disabled = true

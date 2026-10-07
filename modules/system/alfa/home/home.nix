@@ -21,13 +21,46 @@
         };
       };
 
-      home.packages = with pkgs; [
-        fishPlugins.done
-        fishPlugins.fzf-fish
-        fishPlugins.forgit
-        fishPlugins.hydro
-        fishPlugins.grc
-        grc
-      ];
+      # Starship configuration via Stylix
+      programs.starship = {
+        enable = true;
+        configFile = ./starship/starship.toml;
+      };
+
+      # btop configuration via Stylix
+      programs.btop = {
+        enable = true;
+        configFile = ./btop/btop.conf;
+      };
+
+      # Stylix: garantir que as variáveis de ambiente do tema estejam disponíveis
+      home.sessionVariables = {
+        BAT_THEME = "base16";
+        DELTA_FEATURES = "base16";
+        FZF_DEFAULT_OPTS = "--color=16";
+      };
+
+      # Configurações adicionais para ferramentas que usam Stylix
+      programs.bat = {
+        enable = true;
+        theme = "base16";
+      };
+
+      programs.delta = {
+        enable = true;
+        features = [ "base16" ];
+      };
+
+      programs.lazygit = {
+        enable = true;
+        config = {
+          gui = {
+            theme = {
+              selectedLineBgColor = [ "base01" "" ];
+              selectedRangeBgColor = [ "base01" "" ];
+            };
+          };
+        };
+      };
     };
 }
