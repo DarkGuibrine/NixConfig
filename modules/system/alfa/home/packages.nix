@@ -1,7 +1,7 @@
 { ... }:
 {
   hosts.Alfa.home =
-    { pkgs, ... }:
+    { inputs, pkgs, ... }:
     {
       home.packages = with pkgs; [
         telegram-desktop
