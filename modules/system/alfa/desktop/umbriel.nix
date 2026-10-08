@@ -75,19 +75,7 @@
             { name = "calculator"; }
           ];
 
-          include = [
-            "/usr/share/umbriel/effects/border/pulse/effect.toml"
-            "/usr/share/umbriel/effects/animation/reveal/effect.toml"
-            "/usr/share/umbriel/effects/window/scanlines/effect.toml"
-            "/usr/share/umbriel/effects/screen/vignette/effect.toml"
-            "/usr/share/umbriel/effects/cursor/trail/effect.toml"
-          ];
-
           effects = {
-            border = "pulse";
-            window = "scanlines";
-            screen = "vignette";
-            cursor = "trail";
             max_fps = 144;
             in_capture = false;
           };
@@ -147,16 +135,13 @@
               duration_ms = 200;
               style = "popin";
               scale = 0.9;
-              effect = "reveal";
             };
             windows_out = {
               duration_ms = 150;
               style = "fade";
-              effect = "reveal";
             };
             windows_move = {
               curve = "snappy";
-              effect = "squash";
             };
             workspaces = {
               enabled = true;
@@ -180,7 +165,6 @@
             };
             dim_unfocused = {
               enabled = true;
-              opacity = 0.7;
             };
             layers = {
               enabled = true;
@@ -262,34 +246,28 @@
               delay_ms = 100;
               max_speed = 2000.0;
             };
+            # `[[input.device]]` é plano: sem subtabelas mouse/keyboard, e sem
+            # numlock_toggle (só existe em input.keyboard).
             device = [
               {
                 name = "Attack Shark X11";
-                mouse = {
-                  accel_profile = "flat";
-                  sensitivity = 0.0;
-                  scroll_wheel_step = 60;
-                  natural_scroll = false;
-                };
+                accel_profile = "flat";
+                sensitivity = 0.0;
+                natural_scroll = false;
               }
               {
                 name = "Akko F75";
-                keyboard = {
-                  layout = "us";
-                  variant = "altgr-intl";
-                  repeat_rate = 35;
-                  repeat_delay = 450;
-                  numlock_toggle = true;
-                };
+                layout = "us";
+                variant = "altgr-intl";
+                repeat_rate = 35;
+                repeat_delay = 450;
               }
               {
                 name = "AT Translated Set 2 keyboard";
-                keyboard = {
-                  layout = "us";
-                  variant = "altgr-intl";
-                  repeat_rate = 30;
-                  repeat_delay = 500;
-                };
+                layout = "us";
+                variant = "altgr-intl";
+                repeat_rate = 30;
+                repeat_delay = 500;
               }
             ];
           };
@@ -369,8 +347,9 @@
             "Mod+Space" = "scratchpad-toggle:terminal";
             "Mod+Shift+M" = "scratchpad-toggle:music";
             "Mod+Ctrl+C" = "scratchpad-toggle:calculator";
-            "Mod+Ctrl+Space" = "window-restore-from-scratchpad";
-            "Mod+Ctrl+Tab" = "scratchpad-focus-next";
+            # Com scratchpads nomeados, toda ação precisa do sufixo `:nome`.
+            "Mod+Ctrl+Space" = "window-restore-from-scratchpad:terminal";
+            "Mod+Ctrl+Tab" = "scratchpad-focus-next:terminal";
             "Mod+C" = "window-center";
             "Mod+R" = "workspace-set-layout:toggle";
             "Mod+Ctrl+1" = "workspace-set-layout:scrolling";

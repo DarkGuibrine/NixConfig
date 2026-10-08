@@ -103,28 +103,6 @@
                   providers.emoji.prefix = "emo";
                   providers.wallpaper.prefix = "wall";
                   providers.windows.prefix = "win";
-                  providers.clipboard = {
-                    prefix = "clip";
-                    enabled = true;
-                  };
-                  providers.web_search = {
-                    prefix = "web";
-                    enabled = true;
-                    engine = "custom";
-                    custom_engine = {
-                      name = "SearXNG";
-                      url = "https://searxng.darkgui.com.br/search?q={query}";
-                      icon = "search";
-                    };
-                  };
-                  providers.commands = {
-                    prefix = "cmd";
-                    enabled = true;
-                  };
-                  providers.symbols = {
-                    prefix = "sym";
-                    enabled = true;
-                  };
                 };
                 screenshot = {
                   confirm_region = true;
@@ -139,7 +117,6 @@
                 radius = 0;
                 shadow = false;
                 contact_shadow = false;
-                font_family = config.stylix.fonts.sansSerif.name;
                 layer = "top";
                 capsule = true;
                 capsule_fill = "surface_variant";
@@ -171,19 +148,6 @@
               brightness = {
                 enable_ddcutil = true;
                 sync_all_monitors = true;
-                transition_duration = 200;
-              };
-
-              audio = {
-                enable = true;
-                default_sink = "auto";
-                default_source = "auto";
-              };
-
-              notifications = {
-                enabled = true;
-                history_enabled = true;
-                group_by_app = true;
               };
 
               calendar = {
@@ -229,6 +193,8 @@
                 border = true;
                 collapse_on_dismiss = true;
                 max_visible = 6;
+                enable_daemon = true;
+                keep_dismissed_in_history = true;
               };
 
               idle = {
@@ -282,7 +248,6 @@
 
               desktop_widgets = {
                 enabled = true;
-                edit_mode_keybind = "Mod+Shift+W";
               };
 
               system.monitor = {
@@ -290,11 +255,9 @@
               };
 
               hooks = {
-                session_locked = "playerctl pause";
-                session_unlocked = "playerctl play";
-                startup = "noctalia msg panel-toggle launcher";
-                output_added = "notify-send 'Monitor conectado'";
-                output_removed = "notify-send 'Monitor desconectado'";
+                session_locked = [ "playerctl pause" ];
+                session_unlocked = [ "playerctl play" ];
+                started = [ "noctalia msg panel-toggle launcher" ];
               };
 
               lockscreen_widgets = {
@@ -390,29 +353,26 @@
                 templates = {
                   enable_builtin_templates = true;
                   enable_community_templates = true;
+                  # Alvos que o Stylix já tem (btop, cava, helix, zed,
+                  # neovim, yazi, ...) ficam de fora: tematizar nos dois
+                  # lados só briga. Os que só existem aqui continuam.
                   builtin_ids = [
                     "alacritty"
-                    "btop"
-                    "cava"
                     "foot"
                     "ghostty"
-                    "helix"
                     "wezterm"
                     "umbriel"
                   ];
                   community_ids = [
-                    "opencode"
                     "pear-desktop"
                     "discord"
                     "telegram"
-                    "zed"
                     "heroiclauncher"
                     "prismlauncher"
                     "steam"
                     "obs"
                     "papirus-icons"
                     "fastfetch"
-                    "blender"
                     "brave"
                     "claude-code"
                     "codex"
@@ -423,14 +383,8 @@
                     "inkscape"
                     "libreoffice"
                     "mailspring"
-                    "micro"
-                    "neovim"
-                    "obsidian"
-                    "rio"
                     "vscode"
                     "whitesur-icons"
-                    "yazi"
-                    "zathura"
                     "zellij"
                   ];
                 };

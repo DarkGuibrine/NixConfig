@@ -7,6 +7,10 @@
         stateVersion = "25.11";
         fileOverlapResolution = "override";
         pointerCursor.enable = true;
+        # Sem isto, um arquivo órfão de uma geração antiga (ex.:
+        # .config/fontconfig/conf.d/10-hm-fonts.conf) faz a ativação abortar em
+        # checkLinkTargets e nenhum arquivo é linkado.
+        backupFileExtension = "bak";
       };
 
       programs.fish.enable = true;

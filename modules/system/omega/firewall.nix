@@ -8,13 +8,9 @@
 # Os sysctl de forwarding e a config do daemon docker ficam em self-host.nix.
 {
   lib,
-  config,
   ...
 }:
 
-let
-  inherit (lib) mkMerge;
-in
 {
   config.hosts.omega.nixos = {
     networking = {
