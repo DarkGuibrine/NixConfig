@@ -23,6 +23,10 @@
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
     mcp-nixos.url = "github:utensils/mcp-nixos";
+    optiscaler-client = {
+      url = "github:Optiscaler-Client/Optiscaler-Client";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   perSystem =

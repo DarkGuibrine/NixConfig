@@ -5,8 +5,14 @@
   hosts.Alfa.nixos =
     {
       inputs,
+      lib,
+      pkgs,
       ...
     }:
+    # Pacote do flake (cacheado em umbriel.cachix.org) em vez de pkgs.umbriel
+    let
+      umbrielPkg = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    in
     {
       imports = [
         inputs.punktfunk.nixosModules.default
@@ -58,8 +64,54 @@
       services.sunshine = {
         enable = true;
         autoStart = true;
-        capSysAdmin = true; # only needed for Wayland -- omit this when using with Xorg
         openFirewall = true;
+        settings = {
+          capture = "wlr";
+          encoder = "vaapi";
+          adapter_name = "/dev/dri/renderD128";
+          hevc_mode = 3;
+          av1_mode = 3;
+          vaapi_rc = "vbr_latency";
+          vaapi_quality = "speed";
+          fec_percentage = 1;
+          system_tray = "disabled";
+        };
+        applications.env = {
+          PATH = lib.makeBinPath [
+            pkgs.gamescope
+            pkgs.steam
+            umbrielPkg
+          ];
+        };
+        applications.apps = [
+          {
+            name = "Desktop";
+            cmd = [ { detached = "${umbrielPkg}/bin/umbriel msg spawn:$SHELL -l"; } ];
+            auto-detach = "true";
+          }
+          {
+            name = "Steam Big Picture";
+            cmd = [
+              {
+                detached = "${pkgs.steam}/bin/steam -bigpicture";
+                environment = {
+                  "PROTON_ENABLE_WAYLAND" = "1";
+                  "SDL_VIDEODRIVER" = "wayland";
+                };
+              }
+            ];
+            auto-detach = "true";
+          }
+          {
+            name = "Game 0 (gamescope)";
+            cmd = [
+              {
+                detached = "${pkgs.gamescope}/bin/gamescope --mangoapp --expose-wayland --adaptive-sync ${pkgs.steam}/bin/steam -gameid 0";
+              }
+            ];
+            auto-detach = "true";
+          }
+        ];
       };
     };
 }

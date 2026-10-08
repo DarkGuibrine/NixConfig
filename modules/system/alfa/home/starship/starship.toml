@@ -186,8 +186,6 @@ disabled = true
 disabled = true
 [terraform]
 disabled = true
-[v]
-disabled = true
 [vagrant]
 disabled = true
 [vlang]

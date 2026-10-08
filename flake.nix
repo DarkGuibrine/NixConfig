@@ -46,14 +46,8 @@
       url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
       follows = "chaotic/nixpkgs";
     };
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/cachix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
     punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
     stylix = {
       url = "github:nix-community/stylix";
@@ -66,16 +60,17 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    umbriel = {
-      url = "github:noctalia-dev/umbriel/cachix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs = {
         home-manager.follows = "home-manager";
         nixpkgs.follows = "nixpkgs";
       };
+    };
+    optiscaler-client = {
+      url = "github:Optiscaler-Client/Optiscaler-Client";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 }

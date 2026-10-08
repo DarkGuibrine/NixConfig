@@ -60,6 +60,9 @@
         lazygit
         btop
         cava
+
+        # Optiscaler Client
+        inputs.optiscaler-client.packages.${pkgs.system}.default
       ];
 
       programs.btop.enable = true;
