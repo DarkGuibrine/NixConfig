@@ -1,7 +1,7 @@
-{ ... }:
+{ lib, ... }:
 {
   hosts.Alfa.home =
-    { pkgs, ... }:
+    { ... }:
     {
       home = {
         stateVersion = "25.11";
@@ -21,46 +21,18 @@
         };
       };
 
-      # Starship configuration via Stylix
+      # `settings` mescla com a paleta `base16` que o Stylix injeta.
       programs.starship = {
         enable = true;
-        configFile = ./starship/starship.toml;
+        settings = lib.fromTOML (builtins.readFile ./starship/starship.toml);
       };
 
-      # btop configuration via Stylix
       programs.btop = {
         enable = true;
-        configFile = ./btop/btop.conf;
+        extraConfig = builtins.readFile ./btop/btop.conf;
       };
 
-      # Stylix: garantir que as variáveis de ambiente do tema estejam disponíveis
-      home.sessionVariables = {
-        BAT_THEME = "base16";
-        DELTA_FEATURES = "base16";
-        FZF_DEFAULT_OPTS = "--color=16";
-      };
-
-      # Configurações adicionais para ferramentas que usam Stylix
-      programs.bat = {
-        enable = true;
-        theme = "base16";
-      };
-
-      programs.delta = {
-        enable = true;
-        features = [ "base16" ];
-      };
-
-      programs.lazygit = {
-        enable = true;
-        config = {
-          gui = {
-            theme = {
-              selectedLineBgColor = [ "base01" "" ];
-              selectedRangeBgColor = [ "base01" "" ];
-            };
-          };
-        };
-      };
+      programs.lazygit.enable = true; # tema vem do Stylix
+      programs.bat.enable = true;
     };
 }

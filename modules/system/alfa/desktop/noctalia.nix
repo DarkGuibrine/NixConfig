@@ -86,7 +86,6 @@
                 setup_wizard_enabled = false;
                 greeter_sync.auto_sync = true;
                 launch_apps_as_systemd_services = true;
-                font_family = config.stylix.fonts.sansSerif.name;
                 app_icon_colorize = false;
                 settings_show_advanced = true;
                 screen_time_enabled = true;
@@ -104,10 +103,28 @@
                   providers.emoji.prefix = "emo";
                   providers.wallpaper.prefix = "wall";
                   providers.windows.prefix = "win";
-                  providers.clipboard = { prefix = "clip"; enabled = true; };
-                  providers.web_search = { prefix = "web"; enabled = true; engine = "custom"; custom_engine = { name = "SearXNG"; url = "https://searxng.darkgui.com.br/search?q={query}"; icon = "search"; }; };
-                  providers.commands = { prefix = "cmd"; enabled = true; };
-                  providers.symbols = { prefix = "sym"; enabled = true; };
+                  providers.clipboard = {
+                    prefix = "clip";
+                    enabled = true;
+                  };
+                  providers.web_search = {
+                    prefix = "web";
+                    enabled = true;
+                    engine = "custom";
+                    custom_engine = {
+                      name = "SearXNG";
+                      url = "https://searxng.darkgui.com.br/search?q={query}";
+                      icon = "search";
+                    };
+                  };
+                  providers.commands = {
+                    prefix = "cmd";
+                    enabled = true;
+                  };
+                  providers.symbols = {
+                    prefix = "sym";
+                    enabled = true;
+                  };
                 };
                 screenshot = {
                   confirm_region = true;
@@ -252,17 +269,20 @@
                 };
                 sidebar = {
                   enabled = true;
-                  sections = [ "network" "bluetooth" "audio" "display" "power" "notifications" ];
+                  sections = [
+                    "network"
+                    "bluetooth"
+                    "audio"
+                    "display"
+                    "power"
+                    "notifications"
+                  ];
                 };
               };
 
               desktop_widgets = {
                 enabled = true;
                 edit_mode_keybind = "Mod+Shift+W";
-              };
-
-              palette = {
-                source = "wallpaper";
               };
 
               system.monitor = {
@@ -366,8 +386,7 @@
               };
 
               theme = {
-                mode = "dark";
-                shell_mode = "follow";
+                shell_mode = "follow"; # mode/source/custom_palette são do Stylix
                 templates = {
                   enable_builtin_templates = true;
                   enable_community_templates = true;
@@ -434,8 +453,7 @@
                   interval_seconds = 1800;
                   order = "random";
                   recursive = true;
-                };
-                default.path = "${config.stylix.image}";
+                }; # default.path vem do Stylix
               };
 
               widget = {

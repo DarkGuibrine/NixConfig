@@ -1,5 +1,7 @@
 scheme: "Tokyo Night Moon Light"
+slug: tokyo-night-moon-light
 author: "Michaël Ball, based on Tokyo Night by enkia"
+variant: light
 base00: "eef1f8"
 base01: "e3e7f1"
 base02: "d6dbe8"

@@ -1,9 +1,10 @@
-{ ... }:
+{ lib, ... }:
 {
   hosts.Alfa.home = {
     programs.kitty = {
       enable = true;
-      extraConfig = builtins.readFile ./kitty/kitty.conf;
+      # mkAfter: o `include` do tema do Stylix vem antes deste arquivo.
+      extraConfig = lib.mkAfter (builtins.readFile ./kitty/kitty.conf);
       settings.clear_all_shortcuts = "yes";
     };
   };
