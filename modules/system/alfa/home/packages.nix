@@ -27,6 +27,7 @@
         dig
         uv
         bun
+        godot
 
         kitty
         fastfetch

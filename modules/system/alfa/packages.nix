@@ -32,9 +32,6 @@
         libva-utils
         vinegar
         opencode-desktop
-        antigravity-ide-fhs
-        antigravity-cli
-        antigravity-acp
         cisco-packet-tracer_9
 
         vulkan-tools
