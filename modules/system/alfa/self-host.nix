@@ -9,7 +9,6 @@
       pkgs,
       ...
     }:
-    # Pacote do flake (cacheado em umbriel.cachix.org) em vez de pkgs.umbriel
     let
       umbrielPkg = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
     in

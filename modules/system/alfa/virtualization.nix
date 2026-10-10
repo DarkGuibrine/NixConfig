@@ -3,6 +3,7 @@
   hosts.Alfa.nixos =
     { pkgs, ... }:
     {
+      # Libvirt / QEMU-KVM
       virtualisation = {
         libvirtd = {
           enable = true;
@@ -16,8 +17,10 @@
         spiceUSBRedirection.enable = true;
       };
 
+      # Virt-Manager (GUI)
       programs.virt-manager.enable = true;
 
+      # Pacotes auxiliares
       environment.systemPackages = with pkgs; [
         virt-viewer
         spice-gtk

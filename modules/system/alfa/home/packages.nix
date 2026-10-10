@@ -4,22 +4,23 @@
     { inputs, pkgs, ... }:
     {
       home.packages = with pkgs; [
+        # --- Apps sociais ---
         telegram-desktop
-        pear-desktop
-        jellyfin-desktop
+        thunderbird
+        protonmail-desktop
 
+        # --- jogos e Games ---
         faugus-launcher
         hydralauncher
         heroic
         prismlauncher
         ryubing
+        protonplus
         mangohud_git
         mangojuice
-        #goverlay
-        protonplus
-        aseprite
+        # goverlay
 
-        lmstudio
+        # --- Area Dev ---
         nil
         nixd
         nodejs
@@ -27,8 +28,13 @@
         dig
         uv
         bun
+        lmstudio
         godot
+        aseprite
+        vinegar
+        opencode-desktop
 
+        # --- Utilizarios CLI ---
         kitty
         fastfetch
         nvtopPackages.intel
@@ -37,20 +43,22 @@
         unrar
         wlr-randr
         pmbootstrap
-        thunderbird
 
+        # --- Apps de video e torrent ---
         vlc
         qbittorrent
+        jellyfin-desktop
+        pear-desktop
+        shiru
 
+        # --- Monitoramento de Sistema ---
         cpu-x
         mission-center
 
-        satty
-
+        # --- VPN ---
         proton-vpn
-        protonmail-desktop
 
-        # Stylix integration tools
+        # ---Stylix---
         bat
         delta
         eza
@@ -62,7 +70,7 @@
         btop
         cava
 
-        # Optiscaler Client
+        # --- Inputs---
         inputs.optiscaler-client.packages.${pkgs.system}.default
       ];
 

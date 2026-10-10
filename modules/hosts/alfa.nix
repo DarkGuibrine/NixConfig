@@ -6,11 +6,13 @@
     nixos =
       { pkgs, ... }:
       {
+        # Imports - Hardware & Módulos externos
         imports = [
           ../system/alfa/_hardware-configuration.nix
           inputs.chaotic.nixosModules.default
         ];
 
+        # Boot & Kernel (CachyOS)
         boot = {
           kernelPackages = pkgs.linuxPackages_cachyos;
           zfs = {
@@ -23,16 +25,20 @@
           loader.systemd-boot.configurationLimit = 10;
         };
 
+        # Networking
         networking.hostId = "8425e349";
         networking.hostName = "Alfa";
 
+        # Hardware
         hardware.enableRedistributableFirmware = true;
 
+        # Services
         services = {
           xserver.enable = false;
           printing.enable = false;
         };
 
+        # Users & Groups
         users.users.gui = {
           isNormalUser = true;
           description = "Gui";
@@ -52,6 +58,7 @@
         users.groups.i2c = { };
         hardware.i2c.enable = true;
 
+        # System Version
         system.stateVersion = "25.11";
       };
   };

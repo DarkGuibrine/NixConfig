@@ -9,6 +9,7 @@
     system = "aarch64-linux";
     homeUser = null;
     nixos = {
+      # Imports - Hardware, Disco & Módulos externos
       imports = [
         ../system/omega/_hardware-configuration.nix
         ../system/omega/_disk-config.nix
@@ -16,6 +17,7 @@
         inputs.chaotic.nixosModules.default
       ];
 
+      # Boot & Initrd
       boot = {
         loader = {
           systemd-boot.enable = true;
@@ -26,26 +28,30 @@
         tmp.useTmpfs = true;
       };
 
-      # Só no omega: store em ext4, onde o hardlink optimization economiza
-      # espaço. No Alfa o store é CoW.
+      # Nix Store Optimisation (só no omega: store em ext4)
+      # No Alfa o store é CoW (ZFS), aqui hardlink economiza espaço.
       nix.optimise = {
         automatic = true;
         dates = [ "03:45" ];
       };
 
+      # ZRAM Swap
       zramSwap = {
         enable = true;
         memoryPercent = 50;
         algorithm = "zstd";
       };
 
+      # Networking
       networking.hostName = "omega";
       networking.networkmanager.enable = true;
       networking.enableIPv6 = true;
 
+      # Locale & Timezone
       time.timeZone = "America/Bahia";
       i18n.defaultLocale = "pt_BR.UTF-8";
 
+      # Users
       users = {
         mutableUsers = true;
         users.nixos = {
@@ -64,6 +70,7 @@
         };
       };
 
+      # Getty & System Version
       services.getty.autologinUser = null;
       system.stateVersion = "25.11";
     };

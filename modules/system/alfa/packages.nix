@@ -8,59 +8,59 @@
   hosts.Alfa.nixos =
     { inputs, pkgs, ... }:
     {
-      # Não instalar `xwayland-satellite`: quem fornece o Xwayland é
-      # `programs.xwayland.enable` em desktop/*.
       environment.systemPackages = with pkgs; [
-        mcp-nixos
-
-        shiru
-
-        xapp
-        php
-
-        freerdp
-
-        docker-compose
-        distrobox_git
-        distroshelf
-        kdePackages.kdenlive
-
+        # --- Ferramentas de Desenvolvimento e Build ---
         gcc
         gnumake
         gitFull
         home-manager
-        libva-utils
-        vinegar
-        opencode-desktop
-        cisco-packet-tracer_9
+        mcp-nixos
 
-        vulkan-tools
-        vulkan-utility-libraries
+        # --- Containers e Virtualização ---
+        docker-compose
+        distrobox_git
+        distroshelf
 
-        wine64Packages.staging
-        winetricks
-        winboat
-
+        # --- Utilitários de Sistema e Hardware ---
         efibootmgr
         ethtool
         dmidecode
         i2c-tools
         usbutils
+        pciutils
+        libva-utils
+        vulkan-tools
+        vulkan-utility-libraries
+
+        # --- Acesso Remoto e Rede ---
+        freerdp
+        sshfs
         android-tools
         scrcpy
-        sshfs
-        glib.bin
-        pciutils
-        kdePackages.partitionmanager
+        cisco-packet-tracer_9
 
+        # --- Wine ---
+        wine64Packages.staging
+        winetricks
+        winboat
+
+        # --- KDE ---
+        kdePackages.kdenlive
+        kdePackages.partitionmanager
         kdePackages.ark
         kdePackages.plasma-integration
+
+        # --- Mídia e Gráficos ---
         loupe
         onlyoffice-desktopeditors
 
+        # --- Diversos ---
+        xapp
+        php
+        glib.bin
         openrgb_git
-        gpu-screen-recorder
       ];
+
       programs.gpu-screen-recorder = {
         enable = true;
         ui.enable = false;

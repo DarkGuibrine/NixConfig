@@ -1,6 +1,7 @@
 { ... }:
 {
   hosts.Alfa.nixos = {
+    # NetworkManager & Firewall
     networking = {
       networkmanager.enable = true;
       interfaces.enp12s0.wakeOnLan.enable = true;
@@ -8,6 +9,7 @@
       firewall.allowedUDPPorts = [ ];
     };
 
+    # Bluetooth
     hardware.bluetooth = {
       enable = true;
       powerOnBoot = true;
@@ -19,6 +21,7 @@
       };
     };
 
+    # PipeWire / Áudio
     services.pipewire = {
       enable = true;
       alsa.enable = true;
@@ -53,8 +56,10 @@
       };
     };
 
+    # Real-time Kit (áudio baixa latência)
     security.rtkit.enable = true;
 
+    # Locale Settings (PT-BR)
     i18n = {
       extraLocaleSettings = {
         LC_ADDRESS = "pt_BR.UTF-8";
@@ -69,12 +74,14 @@
       };
     };
 
+    # Keyboard Layout
     services.xserver.xkb = {
       layout = "us";
       variant = "intl";
     };
     console.keyMap = "us";
 
+    # Fish Aliases (host-specific)
     programs.fish.shellAliases = {
       gitupdate = "git add -A && git commit -m";
     };

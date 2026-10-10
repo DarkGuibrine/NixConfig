@@ -73,8 +73,6 @@
           '';
         };
 
-        # LACT (workstation.nix) deve ficar em modo somente monitoramento: se
-        # gerenciar o governor, briga com o gamemode abaixo.
         scx = {
           enable = true;
           scheduler = "scx_lavd";
@@ -88,7 +86,6 @@
         };
       };
 
-      # Default do plasma6.nix (nixpkgs). Disputa o governor do gamemode.
       services.power-profiles-daemon.enable = lib.mkForce false;
 
       zramSwap = {
@@ -97,6 +94,5 @@
         algorithm = "zstd";
       };
 
-      # programs.gamemode fica em steam.nix (mesmo domínio de jogo).
     };
 }

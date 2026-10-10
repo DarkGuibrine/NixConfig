@@ -3,7 +3,6 @@
   hosts.Alfa.nixos =
     { pkgs, ... }:
     {
-      # Deixar em modo somente monitoramento na GUI (CPU governor = "Ignore").
       services.lact.enable = true;
 
       fonts.fontDir.enable = true;
