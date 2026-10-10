@@ -1,11 +1,5 @@
 { ... }:
 {
-  flake-file.inputs = {
-    ksv-cachyos-settings-nixos.url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";
-    ksv-cachyos-settings-nixos.inputs.nixpkgs.follows = "nixpkgs";
-    ksv-cachyos-settings-nixos.inputs.treefmt-nix.follows = "treefmt-nix";
-  };
-
   hosts.Alfa.nixos =
     {
       inputs,

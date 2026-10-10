@@ -1,10 +1,5 @@
 { inputs, ... }:
 {
-  flake-file.inputs = {
-    disko.url = "github:nix-community/disko";
-    disko.inputs.nixpkgs.follows = "nixpkgs";
-  };
-
   hosts.omega = {
     system = "aarch64-linux";
     homeUser = null;

@@ -44,6 +44,8 @@ let
     };
 in
 {
+  imports = [ ./caches.nix ];
+
   hosts.Alfa.nixos = common;
   hosts.omega.nixos = common;
 }

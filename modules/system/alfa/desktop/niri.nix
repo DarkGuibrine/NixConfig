@@ -1,7 +1,5 @@
 { config, lib, ... }:
 {
-  flake-file.inputs.niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
-
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "niri") (
     { inputs, pkgs, ... }:
     {

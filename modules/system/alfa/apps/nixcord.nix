@@ -1,11 +1,5 @@
 { ... }:
 {
-  flake-file.inputs = {
-    nixcord.url = "github:4evy/nixcord";
-    nixcord.inputs.nixpkgs.follows = "nixpkgs";
-    nixcord.inputs.nixpkgs-nixcord.follows = "nixpkgs";
-  };
-
   hosts.Alfa.home =
     {
       config,

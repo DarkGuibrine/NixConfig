@@ -1,7 +1,5 @@
 { ... }:
 {
-  flake-file.inputs.punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
-
   hosts.Alfa.nixos =
     {
       inputs,

@@ -34,13 +34,6 @@
     default = { };
   };
 
-  config.flake-file.inputs = {
-    nixpkgs.follows = "chaotic/nixpkgs";
-    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-    home-manager.url = "github:nix-community/home-manager/master";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
-  };
-
   config.flake.nixosConfigurations =
     let
       # Desktop -> inputs externos que ele exige.

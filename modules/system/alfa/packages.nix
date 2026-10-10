@@ -1,10 +1,5 @@
 { ... }:
 {
-  flake-file.inputs = {
-    aagl.url = "github:ezKEa/aagl-gtk-on-nix";
-    aagl.inputs.nixpkgs.follows = "nixpkgs";
-  };
-
   hosts.Alfa.nixos =
     { inputs, pkgs, ... }:
     {
@@ -69,11 +64,6 @@
       imports = [
         inputs.aagl.nixosModules.default
       ];
-
-      nix.settings = {
-        extra-substituters = inputs.aagl.nixConfig.extra-substituters or [ ];
-        extra-trusted-public-keys = inputs.aagl.nixConfig.extra-trusted-public-keys or [ ];
-      };
 
       programs.anime-game-launcher.enable = true;
     };

@@ -1,9 +1,5 @@
 { config, lib, ... }:
 {
-  flake-file.inputs = {
-    umbriel.url = "github:noctalia-dev/umbriel/cachix";
-  };
-
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "umbriel") (
     {
       config,
