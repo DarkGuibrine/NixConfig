@@ -24,6 +24,7 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hyprland.url = "github:hyprwm/Hyprland";
     import-tree.url = "github:denful/import-tree";
     ksv-cachyos-settings-nixos = {
       url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";
@@ -39,7 +40,8 @@
       url = "github:4evy/nixcord";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        nixpkgs-nixcord.follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs";
+        nixpkgs-ci.follows = "nixpkgs";
       };
     };
     nixpkgs = {
@@ -48,6 +50,10 @@
     };
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+    optiscaler-client = {
+      url = "github:Optiscaler-Client/Optiscaler-Client";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
     stylix = {
       url = "github:nix-community/stylix";
@@ -67,10 +73,6 @@
         home-manager.follows = "home-manager";
         nixpkgs.follows = "nixpkgs";
       };
-    };
-    optiscaler-client = {
-      url = "github:Optiscaler-Client/Optiscaler-Client";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 }

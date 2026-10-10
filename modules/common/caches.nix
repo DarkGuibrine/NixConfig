@@ -36,7 +36,11 @@ let
   };
 
   # Função para achatar listas (remove nulls e achata)
-  flatten = list: builtins.filter (x: x != null) (builtins.concatLists (map (x: if builtins.isList x then x else [ x ]) list));
+  flatten =
+    list:
+    builtins.filter (x: x != null) (
+      builtins.concatLists (map (x: if builtins.isList x then x else [ x ]) list)
+    );
 in
 {
   hosts.Alfa.nixos = {
