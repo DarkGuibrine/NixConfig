@@ -60,6 +60,7 @@
               shell = {
                 telemetry_enabled = false;
                 offline_mode = false;
+                font_family = "UbuntuSans Nerd Font";
                 panel.transparency_mode = "solid";
                 panel.floating_layer = "top";
                 panel.shadow = false;
@@ -177,6 +178,11 @@
                 max_visible = 6;
                 enable_daemon = true;
                 keep_dismissed_in_history = true;
+                background_opacity = 0.95;
+              };
+
+              osd = {
+                background_opacity = 0.95;
               };
 
               idle = {
@@ -331,7 +337,10 @@
               };
 
               theme = {
-                shell_mode = "follow"; # mode/source/custom_palette são do Stylix
+                shell_mode = "follow";
+                mode = "dark";
+                source = "custom";
+                custom_palette = "stylix";
                 templates = {
                   enable_builtin_templates = true;
                   enable_community_templates = true;
