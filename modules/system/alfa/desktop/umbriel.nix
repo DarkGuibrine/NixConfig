@@ -54,6 +54,7 @@
             autostart = [ ];
             mod_key = "Alt";
             xwayland = true;
+            xwayland_native_resolution = true;
             show_cheatsheet = false;
             focus_on_activate = false;
             honor_restored_maximize = true;
@@ -283,18 +284,18 @@
             "Mod+Shift+C" = "spawn:noctalia msg panel-toggle calculator";
             "Mod+Shift+R" = "spawn:noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
 
-            "XF86AudioRaiseVolume" = "spawn:noctalia msg volume-up";
-            "XF86AudioLowerVolume" = "spawn:noctalia msg volume-down";
-            "XF86AudioMute" = "spawn:noctalia msg volume-mute";
-            "XF86AudioMicMute" = "spawn:noctalia msg mic-mute";
+            "XF86AudioRaiseVolume" = { action = "spawn:noctalia msg volume-up"; allow_when_locked = true; };
+            "XF86AudioLowerVolume" = { action = "spawn:noctalia msg volume-down"; allow_when_locked = true; };
+            "XF86AudioMute" = { action = "spawn:noctalia msg volume-mute"; allow_when_locked = true; };
+            "XF86AudioMicMute" = { action = "spawn:noctalia msg mic-mute"; allow_when_locked = true; };
 
-            "XF86AudioPlay" = "spawn:noctalia msg media toggle";
-            "XF86AudioNext" = "spawn:noctalia msg media next";
-            "XF86AudioPrev" = "spawn:noctalia msg media previous";
-            "XF86AudioStop" = "spawn:noctalia msg media stop";
+            "XF86AudioPlay" = { action = "spawn:noctalia msg media toggle"; allow_when_locked = true; };
+            "XF86AudioNext" = { action = "spawn:noctalia msg media next"; allow_when_locked = true; };
+            "XF86AudioPrev" = { action = "spawn:noctalia msg media previous"; allow_when_locked = true; };
+            "XF86AudioStop" = { action = "spawn:noctalia msg media stop"; allow_when_locked = true; };
 
-            "XF86MonBrightnessUp" = "spawn:noctalia msg brightness-up";
-            "XF86MonBrightnessDown" = "spawn:noctalia msg brightness-down";
+            "XF86MonBrightnessUp" = { action = "spawn:noctalia msg brightness-up"; allow_when_locked = true; };
+            "XF86MonBrightnessDown" = { action = "spawn:noctalia msg brightness-down"; allow_when_locked = true; };
 
             "Mod+Shift+S" = {
               action = "submap:screenshot";
@@ -484,6 +485,14 @@
             {
               match.xdg_tag = "^proton-game$";
               default_fullscreen = true;
+            }
+            {
+              match.content_type = "game";
+              confine_pointer = true;
+            }
+            {
+              match.app_id = "^(steam_app_[0-9]+|gamescope)$";
+              confine_pointer = true;
             }
           ];
 

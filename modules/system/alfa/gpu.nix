@@ -4,20 +4,37 @@
     { pkgs, ... }:
     {
       # Intel Arc B570 (Battlemage G21) - Driver xe
-      hardware.graphics = {
+      chaotic.mesa-git = {
         enable = true;
-        enable32Bit = true;
+        package = pkgs.mesa-git;
+        package32 = pkgs.pkgsi686Linux.mesa-git;
         extraPackages = with pkgs; [
-          intel-media-driver
+          intel-media-driver-git
           vpl-gpu-rt
           intel-compute-runtime
-
-          mangohud
+          mangohud-git
         ];
         extraPackages32 = with pkgs.pkgsi686Linux; [
-          intel-media-driver
+          intel-media-driver-git
         ];
       };
+
+      ## Mesa Stable
+      #       hardware.graphics = {
+      #  enable = true;
+      #  enable32Bit = true;
+      #  package = pkgs.mesa;
+      #  package32 = pkgs.pkgsi686Linux.mesa;
+      #  extraPackages = with pkgs; [
+      #    intel-media-driver
+      #    vpl-gpu-rt
+      #    intel-compute-runtime
+      #    mangohud
+      #  ];
+      #  extraPackages32 = with pkgs.pkgsi686Linux; [
+      #    intel-media-driver-git
+      #  ];
+      #};
 
       # Variáveis de ambiente gráficas
       environment.sessionVariables = {
@@ -29,6 +46,8 @@
         intel-gpu-tools
         nvtopPackages.full
         mesa-demos
+        mesa-git
+        vulkan-tools-git
       ];
 
       # Kernel Parameters
