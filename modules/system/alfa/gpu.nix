@@ -4,11 +4,11 @@
     { pkgs, ... }:
     {
       # Intel Arc B570 (Battlemage G21) - Driver xe
-      hardware.graphics = {
+      chaotic.mesa-git = { # Subistituir por ```hardware.graphics``` caso o git de problemas
         enable = true;
-        enable32Bit = true;
-        package = pkgs.mesa;
-        package32 = pkgs.pkgsi686Linux.mesa;
+        #enable32Bit = true;
+        #package = pkgs.mesa;
+        #package32 = pkgs.pkgsi686Linux.mesa;
         extraPackages = with pkgs; [
           intel-media-driver
           vpl-gpu-rt
@@ -18,6 +18,7 @@
         extraPackages32 = with pkgs.pkgsi686Linux; [
           intel-media-driver
         ];
+        fallbackSpecialisation = false;
       };
 
       # Variáveis de ambiente gráficas

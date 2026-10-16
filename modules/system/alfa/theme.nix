@@ -81,6 +81,9 @@ in
 
         targets.gtk.enable = true;
         targets.gnome.enable = desktop == "gnome";
+        targets.plymouth.enable = config.boot.plymouth.enable or false;
+        targets.grub.enable = config.boot.loader.grub.enable or false;
+        targets.console.enable = true;
       };
 
       # Desligado de propósito: força `qt.style = "kvantum"`, que quebra
@@ -96,37 +99,61 @@ in
   hosts.Alfa.home =
     { pkgs, ... }:
     {
-      stylix.targets = {
-        qt.enable = false; # o alvo HM se auto-habilita; sem isto instala Kvantum
-
-        kde = {
-          enable = builtins.elem desktop kdeTargetDesktops;
-          useWallpaper = isPlasma;
-          plasmaWorkspacePackage = lib.mkIf isPlasma pkgs.kdePackages.plasma-workspace;
+      stylix = {
+        image = ./theme/wallpaper.jpg;
+        cursor = {
+          package = pkgs.bibata-cursors;
+          name = "Bibata-Modern-Classic";
+          size = 24;
         };
+        targets = {
+          qt.enable = false; # o alvo HM se auto-habilita; sem isto instala Kvantum
 
-        hyprpaper.enable = false; # o wallpaper é do Noctalia
+          kde = {
+            enable = builtins.elem desktop kdeTargetDesktops;
+            useWallpaper = isPlasma;
+            plasmaWorkspacePackage = lib.mkIf isPlasma pkgs.kdePackages.plasma-workspace;
+          };
 
-        firefox.enable = false;
-        librewolf.enable = false;
-        floorp.enable = false;
-        vscode.enable = false;
-        vscodium.enable = false;
-        qutebrowser.enable = false;
-        rofi.enable = false;
-        waybar.enable = false;
-        swaync.enable = false;
-        mako.enable = false;
-        dunst.enable = false;
-        fnott.enable = false;
-        swaylock.enable = false;
-        hyprlock.enable = false;
-        alacritty.enable = false;
-        foot.enable = false;
-        ghostty.enable = false;
-        wezterm.enable = false;
-        tmux.enable = false;
-        zellij.enable = false;
+          hyprpaper.enable = false; # o wallpaper é do Noctalia
+
+          # Targets que você usa (explícitos para garantir)
+          hyprland.enable = desktop == "hyprland";
+          kitty.enable = true;
+          zen-browser.enable = true;
+          starship.enable = true;
+          btop.enable = true;
+          bat.enable = true;
+          lazygit.enable = true;
+          fzf.enable = true;
+          fish.enable = true;
+          helix.enable = true;
+          neovim.enable = true;
+          yazi.enable = true;
+          zed.enable = true;
+
+          # Desabilitados (você usa Noctalia ou não usa)
+          firefox.enable = false;
+          librewolf.enable = false;
+          floorp.enable = false;
+          vscode.enable = false;
+          vscodium.enable = false;
+          qutebrowser.enable = false;
+          rofi.enable = false;
+          waybar.enable = false;
+          swaync.enable = false;
+          mako.enable = false;
+          dunst.enable = false;
+          fnott.enable = false;
+          swaylock.enable = false;
+          hyprlock.enable = false;
+          alacritty.enable = false;
+          foot.enable = false;
+          ghostty.enable = false;
+          wezterm.enable = false;
+          tmux.enable = false;
+          zellij.enable = false;
+        };
       };
     };
 }
