@@ -9,7 +9,9 @@ let
     {
       # Configuração do Nix (lix)
       nix = {
-        package = pkgs.lixPackageSets.latest.lix;
+        package = pkgs.lixPackageSets.latest.lix.overrideAttrs (old: {
+          mesonFlags = builtins.filter (flag: !(lib.hasPrefix "-Dmimalloc" flag)) old.mesonFlags;
+        }); # Retirar pro normal depois forma temporaria ate atualizar no main
         settings = {
           experimental-features = [
             "nix-command"

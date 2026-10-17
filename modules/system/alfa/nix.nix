@@ -4,6 +4,7 @@
     {
       config,
       lib,
+      pkgs,
       inputs,
       ...
     }:
@@ -24,9 +25,14 @@
           enable = true;
           binfmt = true;
         };
-        ccache.enable = true;
-        ccache.cacheDir = "/var/cache/ccache";
+        ccache = {
+          enable = true;
+          cacheDir = "/var/cache/ccache";
+        };
       };
+
+      security.wrappers.nix-ccache.source = lib.mkForce (lib.getExe pkgs.ccache);
+      environment.variables.CCACHE_DIR = "/var/cache/ccache";
 
       services.flatpak.enable = true;
 
