@@ -26,6 +26,7 @@
         libva-utils
         vulkan-tools
         vulkan-utility-libraries
+        sbctl
 
         # --- Acesso Remoto e Rede ---
         freerdp

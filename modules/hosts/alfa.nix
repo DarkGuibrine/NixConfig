@@ -4,7 +4,7 @@
     system = "x86_64-linux";
     homeUser = "gui";
     nixos =
-      { pkgs, ... }:
+      { lib, pkgs, ... }:
       {
         # Imports - Hardware & Módulos externos
         imports = [
@@ -20,9 +20,12 @@
             package = pkgs.zfs_cachyos;
             forceImportRoot = false;
           };
-          loader.systemd-boot.enable = true;
-          loader.efi.canTouchEfiVariables = true;
-          loader.systemd-boot.configurationLimit = 10;
+
+          loader = {
+            # Limine em modules/system/alfa/limine.nix
+            systemd-boot.enable = lib.mkForce false;
+            efi.canTouchEfiVariables = true;
+          };
         };
 
         # Networking
