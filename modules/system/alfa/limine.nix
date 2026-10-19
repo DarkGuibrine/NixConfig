@@ -31,7 +31,6 @@
         limine = {
           enable = true;
           efiSupport = true;
-          efiInstallAsRemovable = true;
           maxGenerations = 10;
           inherit resolution;
           validateChecksums = true;
