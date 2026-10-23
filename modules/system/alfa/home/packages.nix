@@ -30,7 +30,6 @@
         bun
         lmstudio
         godot
-        aseprite
         vinegar
         opencode-desktop
 

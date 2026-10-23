@@ -113,7 +113,7 @@
 
       # Web UI própria do llama.cpp em :8080 (root da API em /v1)
       services.open-webui = {
-        enable = true;
+        enable = false;
         host = proxyAddr;
         port = webuiPort;
         environment = {

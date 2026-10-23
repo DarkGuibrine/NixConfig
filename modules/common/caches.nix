@@ -11,9 +11,6 @@ let
     # Niri (Wayland compositor)
     "niri-nix.cachix.org" = "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=";
 
-    # Unom (Punktfunk)
-    "nix.unom.io" = "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o=";
-
     # Noctalia (tema/desktop)
     "noctalia.cachix.org" = "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=";
 
@@ -29,7 +26,6 @@ let
     "cache.nixos.org" = "https://cache.nixos.org/";
     "chaotic" = inputs.chaotic.nixConfig.substituters or [ ];
     "niri-nix.cachix.org" = "https://niri-nix.cachix.org";
-    "nix.unom.io" = "https://nix.unom.io";
     "noctalia.cachix.org" = "https://noctalia.cachix.org";
     "umbriel.cachix.org" = "https://umbriel.cachix.org";
     "aagl" = inputs.aagl.nixConfig."extra-substituters" or [ ];
@@ -50,7 +46,6 @@ in
         cacheSubstituters."cache.nixos.org"
         cacheSubstituters."chaotic"
         cacheSubstituters."niri-nix.cachix.org"
-        cacheSubstituters."nix.unom.io"
         cacheSubstituters."noctalia.cachix.org"
         cacheSubstituters."umbriel.cachix.org"
         cacheSubstituters."aagl"
@@ -61,7 +56,6 @@ in
         cacheKeys."cache.nixos.org"
         cacheKeys."chaotic"
         cacheKeys."niri-nix.cachix.org"
-        cacheKeys."nix.unom.io"
         cacheKeys."noctalia.cachix.org"
         cacheKeys."umbriel.cachix.org"
         cacheKeys."aagl"
