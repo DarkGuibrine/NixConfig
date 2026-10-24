@@ -12,6 +12,8 @@
 
       programs.fish.enable = true;
       programs.fzf.enable = true;
+      programs.eza.enable = true;
+      programs.zoxide.enable = true;
 
       programs.git = {
         enable = true;
@@ -20,6 +22,11 @@
           user.name = "DarkGui";
           credential.helper = "libsecret";
         };
+      };
+
+      programs.delta = {
+        enable = true;
+        enableGitIntegration = true;
       };
 
       # `settings` mescla com a paleta `base16` que o Stylix injeta.
@@ -35,5 +42,6 @@
 
       programs.lazygit.enable = true; # tema vem do Stylix
       programs.bat.enable = true;
+      programs.cava.enable = true;
     };
 }

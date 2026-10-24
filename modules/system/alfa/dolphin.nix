@@ -1,4 +1,4 @@
-{ ... }:
+{ config, lib, ... }:
 {
   hosts.Alfa.nixos =
     { pkgs, ... }:
@@ -13,7 +13,8 @@
         kdePackages.kio-gdrive
       ];
 
-      environment.etc."xdg/menus/applications.menu".source =
-        "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
+      environment.etc."xdg/menus/applications.menu" = lib.mkIf (config.desktop != "kde") {
+        source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
+      };
     };
 }

@@ -2,7 +2,6 @@
 {
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "hyprland") (
     {
-      config,
       pkgs,
       ...
     }:
@@ -19,21 +18,7 @@
       xdg.portal.config.common."org.freedesktop.impl.portal.FileChooser" = "gtk";
       xdg.portal.config.hyprland."org.freedesktop.impl.portal.ScreenCast" = "hyprland";
 
-      services.gnome.gnome-keyring.enable = true;
-      security.pam.services.greetd.enableGnomeKeyring = true;
-      programs.seahorse.enable = true;
-
-      services.displayManager.noctalia-greeter.settings = {
-        session.default = "hyprland";
-        appearance = {
-          theme_mode = "dark";
-          font_family = config.stylix.fonts.sansSerif.name;
-          wallpaper = {
-            path = "${config.stylix.image}";
-            fill_mode = "crop";
-          };
-        };
-      };
+      services.displayManager.noctalia-greeter.settings.session.default = "hyprland";
 
       services.greetd.settings.initial_session = {
         command = "uwsm start hyprland";
@@ -51,13 +36,7 @@
     }:
     {
       home.sessionVariables = {
-        NIXOS_OZONE_WL = "1";
-        TERMINAL = "kitty";
         HYPRCURSOR_SIZE = "24";
-        PROTON_ENABLE_WAYLAND = "1";
-        DXVK_HDR = "1";
-        ELECTRON_OZONE_PLATFORM_HINT = "auto";
-        SDL_VIDEODRIVER = "wayland";
       };
 
       xdg.configFile."uwsm/env".source =
@@ -347,15 +326,6 @@
               (lib.generators.mkLuaInline "hl.dsp.submap(\"reset\")")
             ];
           }
-        ];
-      };
-
-      services.gnome-keyring = {
-        enable = true;
-        components = [
-          "pkcs11"
-          "secrets"
-          "ssh"
         ];
       };
     }

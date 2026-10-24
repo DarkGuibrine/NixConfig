@@ -24,7 +24,6 @@
         usbutils
         pciutils
         libva-utils
-        vulkan-tools
         vulkan-utility-libraries
         sbctl
 
@@ -54,7 +53,6 @@
         xapp
         php
         glib.bin
-        openrgb_git
       ];
 
       programs.gpu-screen-recorder = {

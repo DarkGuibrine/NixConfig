@@ -127,12 +127,13 @@ in
           lazygit.enable = true;
           fzf.enable = true;
           fish.enable = true;
-          helix.enable = true;
-          neovim.enable = true;
-          yazi.enable = true;
           zed.enable = true;
 
-          # Desabilitados (você usa Noctalia ou não usa)
+          # Desabilitados (você usa Noctalia, não usa, ou quebram com versões novas)
+          opencode.enable = false; # Stylix ainda escreve em programs.opencode.tui (depreciado no OpenCode 2)
+          helix.enable = false;
+          neovim.enable = false;
+          yazi.enable = false;
           firefox.enable = false;
           librewolf.enable = false;
           floorp.enable = false;

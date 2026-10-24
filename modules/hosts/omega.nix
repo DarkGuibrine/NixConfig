@@ -42,10 +42,6 @@
       networking.networkmanager.enable = true;
       networking.enableIPv6 = true;
 
-      # Locale & Timezone
-      time.timeZone = "America/Bahia";
-      i18n.defaultLocale = "pt_BR.UTF-8";
-
       # Users
       users = {
         mutableUsers = true;

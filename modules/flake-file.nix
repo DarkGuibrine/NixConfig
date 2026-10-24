@@ -81,7 +81,8 @@
       url = "github:4evy/nixcord";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        "nixpkgs-nixcord".follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs";
+        nixpkgs-ci.follows = "nixpkgs";
       };
     };
     zen-browser = {
@@ -91,7 +92,14 @@
         home-manager.follows = "home-manager";
       };
     };
-    mcp-nixos.url = "github:utensils/mcp-nixos";
+    mcp-nixos = {
+      url = "github:utensils/mcp-nixos";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    antigravity-nix = {
+      url = "github:jacopone/antigravity-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     optiscaler-client = {
       url = "github:Optiscaler-Client/Optiscaler-Client";
       inputs.nixpkgs.follows = "nixpkgs";

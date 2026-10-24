@@ -16,7 +16,6 @@
         boot = {
           kernelPackages = pkgs.linuxPackages_cachyos;
           zfs = {
-            extraPools = [ "zpool" ];
             package = pkgs.zfs_cachyos;
             forceImportRoot = false;
           };
@@ -39,6 +38,10 @@
         services = {
           xserver.enable = false;
           printing.enable = false;
+          zfs = {
+            autoScrub.enable = true;
+            trim.enable = true;
+          };
         };
 
         # Users & Groups

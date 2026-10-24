@@ -42,14 +42,7 @@
         };
       };
 
-      services.displayManager.noctalia-greeter = {
-        enable = true;
-        settings = {
-          session.default = "mango";
-          user.default = "gui";
-          keyboard.layout = "us";
-        };
-      };
+      services.displayManager.noctalia-greeter.settings.session.default = "mango";
 
       services.greetd = {
         settings = {
@@ -62,7 +55,6 @@
 
       imports = [
         inputs.mangowm.nixosModules.mango
-        inputs.noctalia-greeter.nixosModules.default
       ];
     }
   );
@@ -344,15 +336,6 @@
             "vrr_only_fullscreen:1,title:.*"
           ];
         };
-      };
-
-      services.gnome-keyring = {
-        enable = true;
-        components = [
-          "pkcs11"
-          "secrets"
-          "ssh"
-        ];
       };
 
       home.sessionVariables = {

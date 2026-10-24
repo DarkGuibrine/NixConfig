@@ -10,6 +10,10 @@
       url = "github:ezKEa/aagl-gtk-on-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    antigravity-nix = {
+      url = "github:jacopone/antigravity-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     disko = {
       url = "github:nix-community/disko";
@@ -34,14 +38,17 @@
       };
     };
     mangowm.url = "github:mangowm/mango";
-    mcp-nixos.url = "github:utensils/mcp-nixos";
+    mcp-nixos = {
+      url = "github:utensils/mcp-nixos";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     nixcord = {
       url = "github:4evy/nixcord";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        nixpkgs-packages.follows = "nixpkgs";
         nixpkgs-ci.follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs";
       };
     };
     nixpkgs = {

@@ -1,12 +1,10 @@
 { ... }:
 {
   hosts.Alfa.nixos = {
-    # NetworkManager & Firewall
+    # NetworkManager & Wake-on-LAN
     networking = {
       networkmanager.enable = true;
       interfaces.enp12s0.wakeOnLan.enable = true;
-      firewall.interfaces.wt0.allowedTCPPorts = [ 22 ];
-      firewall.allowedUDPPorts = [ ];
     };
 
     # Bluetooth

@@ -4,22 +4,14 @@
 
 {
   config.hosts.omega.nixos = {
-    networking = {
-      nftables.enable = true;
+    networking.firewall = {
+      allowedTCPPorts = [
+        22
+        80 # Traefik (HTTP -> redirect para HTTPS)
+        443 # Traefik (TLS, incluindo o ACME do Let's Encrypt)
+      ];
 
-      firewall = {
-        enable = true;
-        allowedTCPPorts = [
-          22
-          80 # Traefik (HTTP -> redirect para HTTPS)
-          443 # Traefik (TLS, incluindo o ACME do Let's Encrypt)
-        ];
-
-        trustedInterfaces = [
-          "wt0"
-        ];
-
-        interfaces.wt0.allowedTCPPorts = [
+      interfaces.wt0.allowedTCPPorts = [
           22 # SSH
           83 # Technitium DoH / HTTP
           222 # Forgejo (git@)
@@ -42,8 +34,7 @@
           5300
         ];
 
-        allowPing = false;
-      };
+      allowPing = false;
     };
   };
 }

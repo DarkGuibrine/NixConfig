@@ -11,6 +11,13 @@ $hostname\
 $directory\
 $git_branch\
 $git_status\
+$rust\
+$python\
+$nodejs\
+$golang\
+$docker_context\
+$package\
+$memory_usage\
 $cmd_duration\
 $line_break\
 $character"""
@@ -74,7 +81,7 @@ success_symbol = "[❯](bold base0B)"
 error_symbol = "[❯](bold base08)"
 vicmd_symbol = "[❮](bold base0E)"
 
-# Language modules - only show when relevant
+# Language & context modules - only shown when relevant
 [rust]
 format = "via [$symbol$version]($style) "
 style = "base09"
@@ -95,100 +102,14 @@ style = "base0D"
 format = "via [$symbol$context]($style) "
 style = "base0D"
 
-[kubernetes]
-format = "via [$symbol$context]($style) "
-style = "base0E"
-disabled = false
-
 # Package version
 [package]
 format = "via [$symbol$version]($style) "
 style = "base0C"
-
-# Battery
-[battery]
-full_symbol = "🔋"
-charging_symbol = "⚡"
-discharging_symbol = "🔋"
-format = "[$symbol$percentage]($style) "
-style = "base0B"
 
 # Memory usage
 [memory_usage]
 format = "[$symbol$ram]($style) "
 style = "base0E"
 threshold = 70
-
-# Custom commands for NixOS
-[custom.nixos_version]
-command = "nixos-version --json | jq -r .version"
-when = "true"
-format = "[$symbol$output]($style) "
-style = "base0C"
-symbol = "❄ "
-
-# Disable unused modules
-[aws]
-disabled = true
-[azure]
-disabled = true
-[gcloud]
-disabled = true
-[conda]
-disabled = true
-[dotnet]
-disabled = true
-[elixir]
-disabled = true
-[elm]
-disabled = true
-[erlang]
-disabled = true
-[fennel]
-disabled = true
-[guix_shell]
-disabled = true
-[haskell]
-disabled = true
-[haxe]
-disabled = true
-[helm]
-disabled = true
-[java]
-disabled = true
-[julia]
-disabled = true
-[lua]
-disabled = true
-[nim]
-disabled = true
-[nix_shell]
-disabled = true
-[ocaml]
-disabled = true
-[opa]
-disabled = true
-[perl]
-disabled = true
-[php]
-disabled = true
-[purescript]
-disabled = true
-[raku]
-disabled = true
-[red]
-disabled = true
-[rlang]
-disabled = true
-[scala]
-disabled = true
-[swift]
-disabled = true
-[terraform]
-disabled = true
-[vagrant]
-disabled = true
-[vlang]
-disabled = true
-[zig]
-disabled = true
+disabled = false

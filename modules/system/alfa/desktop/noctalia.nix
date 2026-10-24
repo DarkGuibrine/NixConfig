@@ -58,6 +58,9 @@
             systemd.enable = true;
             settings = {
               shell = {
+                umbriel_overview_type_to_launch_enabled = true;
+                umbriel_overview_close_on_launch_enabled = true;
+                umbriel_audio_provider_enabled = true;
                 telemetry_enabled = false;
                 offline_mode = false;
                 font_family = "UbuntuSans Nerd Font";
@@ -117,11 +120,12 @@
                   "volume"
                   "w-engine-widget"
                   "umbriel"
-                  "bar"
+                  "phone_operate"
                   "tray"
                   "recorder"
                 ];
                 dead_zone.actions = {
+                  right = "panel-toggle control-center";
                   middle = "exec kitty";
                   scroll_up = "volume-up";
                   scroll_down = "volume-down";
@@ -214,25 +218,19 @@
                 unit = "metric";
               };
 
-              control_center = {
-                enabled = true;
-                home_tab = {
-                  enabled = true;
-                  show_shortcuts = true;
-                  show_screen_time = true;
-                };
-                sidebar = {
-                  enabled = true;
-                  sections = [
-                    "network"
-                    "bluetooth"
-                    "audio"
-                    "display"
-                    "power"
-                    "notifications"
-                  ];
-                };
-              };
+               control_center = {
+                 sidebar = {
+                   enabled = true;
+                   sections = [
+                     "network"
+                     "bluetooth"
+                     "audio"
+                     "display"
+                     "power"
+                     "notifications"
+                   ];
+                 };
+               };
 
               desktop_widgets = {
                 enabled = true;
@@ -402,7 +400,7 @@
               };
 
               widget = {
-                bar.type = "icefish/phone-operate:status";
+                phone_operate.type = "icefish/phone-operate:status";
                 umbriel.type = "noctalia/umbriel-companion:bar";
                 recorder.type = "noctalia/screen_recorder:recorder";
                 "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";

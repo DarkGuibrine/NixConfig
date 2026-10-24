@@ -1,9 +1,8 @@
 { ... }:
 {
   hosts.Alfa.nixos =
-    { config, lib, pkgs, ... }:
+    { lib, pkgs, ... }:
     let
-      cfg = config.services.llama-cpp;
       proxyAddr = "127.0.0.1";
       serverPort = 8080;
       webuiPort = 3000;

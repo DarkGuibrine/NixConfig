@@ -3,7 +3,6 @@
   hosts.Alfa.nixos =
     {
       inputs,
-      lib,
       pkgs,
       ...
     }:
@@ -80,13 +79,10 @@
         };
       };
 
-      services.power-profiles-daemon.enable = lib.mkForce false;
-
       zramSwap = {
         enable = true;
         memoryPercent = 40;
         algorithm = "zstd";
       };
-
     };
 }

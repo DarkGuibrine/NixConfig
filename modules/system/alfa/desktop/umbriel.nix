@@ -2,7 +2,6 @@
 {
   hosts.Alfa.nixos = lib.mkIf (config.desktop == "umbriel") (
     {
-      config,
       inputs,
       ...
     }:
@@ -13,21 +12,7 @@
         enable = true;
       };
 
-      services.gnome.gnome-keyring.enable = true;
-      security.pam.services.greetd.enableGnomeKeyring = true;
-      programs.seahorse.enable = true;
-
-      services.displayManager.noctalia-greeter.settings = {
-        session.default = "umbriel";
-        appearance = {
-          theme_mode = "dark";
-          font_family = config.stylix.fonts.sansSerif.name;
-          wallpaper = {
-            path = "${config.stylix.image}";
-            fill_mode = "crop";
-          };
-        };
-      };
+      services.displayManager.noctalia-greeter.settings.session.default = "umbriel";
 
       services.greetd.settings.initial_session = {
         command = "start-umbriel";
@@ -43,10 +28,6 @@
         inputs.umbriel.homeModules.default
       ];
 
-      home.sessionVariables = {
-        NIXOS_OZONE_WL = "1";
-      };
-
       programs.umbriel = {
         enable = true;
         settings = {
@@ -60,15 +41,22 @@
             honor_restored_maximize = true;
           };
 
-          events = {
-            lid_close = "umbriel msg output-disable:eDP-1";
-            lid_open = "umbriel msg output-enable:eDP-1";
-          };
-
           scratchpad = [
-            { name = "terminal"; }
-            { name = "music"; }
-            { name = "calculator"; }
+            {
+              name = "terminal";
+              spawn_when_empty = "kitty --class scratchpad-terminal";
+              match.app_id = "^scratchpad-terminal$";
+            }
+            {
+              name = "music";
+              spawn_when_empty = "kitty --class scratchpad-music";
+              match.app_id = "^scratchpad-music$";
+            }
+            {
+              name = "calculator";
+              spawn_when_empty = "qalculate-gtk";
+              match.app_id = "^(gnome-calculator|io.github.Qalculate|qalculate-gtk)$";
+            }
           ];
 
           effects = {
@@ -153,7 +141,6 @@
               enabled = true;
               dim = 0.5;
               blur = true;
-              scale = 0.0;
             };
             border = {
               enabled = true;
@@ -270,19 +257,16 @@
 
           keybinds = {
             "Mod+T" = "spawn:kitty";
-            "Mod+Return" = "spawn:kitty";
             "Mod+E" = "spawn:dolphin";
 
             "Mod+D" = "spawn:noctalia msg panel-toggle launcher";
             "Mod+S" = "spawn:noctalia msg panel-toggle control-center";
             "Mod+Comma" = "spawn:noctalia msg settings-toggle";
-            "Mod+Tab" = "spawn:noctalia msg window-switcher";
+            "Mod+Tab" = "spawn:noctalia msg window-switcher hold";
             "Mod+V" = "spawn:noctalia msg panel-toggle clipboard";
-            "Mod+Shift+V" = "spawn:noctalia msg panel-toggle clipboard";
             "Mod+Shift+W" = "spawn:noctalia msg panel-toggle wallpaper";
             "Mod+Shift+I" = "spawn:noctalia msg panel-toggle emoji";
             "Mod+Shift+C" = "spawn:noctalia msg panel-toggle calculator";
-            "Mod+Shift+R" = "spawn:noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
 
             "XF86AudioRaiseVolume" = { action = "spawn:noctalia msg volume-up"; allow_when_locked = true; };
             "XF86AudioLowerVolume" = { action = "spawn:noctalia msg volume-down"; allow_when_locked = true; };
@@ -330,10 +314,9 @@
             "Mod+Shift+O" = "dpms-off";
 
             "Mod+Q" = "window-close";
-            "Mod+Shift+Q" = "session-quit";
             "Mod+Escape" = "session-quit";
             "Mod+Shift+L" = "spawn:noctalia msg session lock";
-            "Mod+f11" = "window-toggle-fullscreen";
+            "Mod+F11" = "window-toggle-fullscreen";
             "Mod+F" = "window-toggle-maximize";
             "Mod+M" = "window-toggle-maximize-to-edges";
             "Mod+Shift+P" = "window-toggle-pinned";
@@ -415,7 +398,25 @@
 
             {
               match.app_id = "^(steam_app_[0-9]+|gamescope)$";
+              tearing = true;
               vrr = "always";
+              confine_pointer = true;
+              inhibit_idle = true;
+            }
+            {
+              match.content_type = "game";
+              vrr = "always";
+              default_fullscreen = true;
+              confine_pointer = true;
+              inhibit_idle = true;
+            }
+            {
+              match.xdg_tag = "^proton-game$";
+              default_fullscreen = true;
+            }
+            {
+              match.app_id = "^(com\\.obsproject\\.Studio|discord|vesktop|equibop)$";
+              background_render = true;
             }
             {
               match.app_id = "^(Emulator|zenity|xdg-desktop-portal|qalculate-gtk|org\\.pulseaudio\\.pavucontrol)$";
@@ -473,34 +474,13 @@
                 height = 900;
               };
             }
-            {
-              match.app_id = "^(steam_app_[0-9]+|gamescope)$";
-              tearing = true;
-            }
-            {
-              match.content_type = "game";
-              vrr = "always";
-              default_fullscreen = true;
-            }
-            {
-              match.xdg_tag = "^proton-game$";
-              default_fullscreen = true;
-            }
-            {
-              match.content_type = "game";
-              confine_pointer = true;
-            }
-            {
-              match.app_id = "^(steam_app_[0-9]+|gamescope)$";
-              confine_pointer = true;
-            }
           ];
 
           layer_rule = [
             {
               match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$";
               blur = true;
-              blur_ignore_alpha = 0.5;
+              blur_ignore_alpha = 0.6;
               blur_optimized = false;
             }
             {
@@ -515,15 +495,6 @@
             }
           ];
         };
-      };
-
-      services.gnome-keyring = {
-        enable = true;
-        components = [
-          "pkcs11"
-          "secrets"
-          "ssh"
-        ];
       };
     }
   );

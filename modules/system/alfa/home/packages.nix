@@ -32,16 +32,19 @@
         godot
         vinegar
         opencode-desktop
+        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default # Google Antigravity 2.0 Base App
+        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide # Google Antigravity IDE
+        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli # Google Antigravity CLI (agy)
+        antigravity-acp
 
-        # --- Utilizarios CLI ---
-        kitty
+        # --- Utilitários CLI ---
         fastfetch
-        nvtopPackages.intel
         tree
-        wget
         unrar
         wlr-randr
         pmbootstrap
+        fd
+        ripgrep
 
         # --- Apps de video e torrent ---
         vlc
@@ -57,25 +60,11 @@
         # --- VPN ---
         proton-vpn
 
-        # ---Stylix---
-        bat
-        delta
-        eza
-        fd
-        ripgrep
-        zoxide
-        starship
-        lazygit
-        btop
-        cava
-
-        # --- Inputs---
-        inputs.optiscaler-client.packages.${pkgs.system}.default
+        # --- Inputs ---
+        inputs.optiscaler-client.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
 
-      programs.btop.enable = true;
       programs.zed-editor.enable = true;
-      programs.lazygit.enable = true;
       programs.opencode.enable = true;
 
       programs.mpv = {

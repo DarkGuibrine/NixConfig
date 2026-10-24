@@ -11,7 +11,6 @@
       programs.kdeconnect.enable = true;
 
       environment.systemPackages = with pkgs; [
-        kdePackages.partitionmanager
         kdePackages.filelight
         kdePackages.qtmultimedia
         kdePackages.kcalc
@@ -19,11 +18,6 @@
         kdePackages.accounts-qt
         kdePackages.kweathercore
         kdePackages.plasma-browser-integration
-        kdePackages.kio
-        kdePackages.kio-fuse
-        kdePackages.kio-admin
-        kdePackages.kio-extras
-        kdePackages.kio-gdrive
         kdePackages.audiocd-kio
         kdePackages.kaccounts-providers
         kdePackages.kaccounts-integration

@@ -14,12 +14,6 @@ let
         fi
       '';
 
-      # Starship Prompt - Dono único (o HM também configurava, em conflito)
-      programs.starship = {
-        enable = true;
-        presets = [ "nerd-font-symbols" ];
-      };
-
       # Fish Aliases
       programs.fish.shellAliases = {
         upd = "nh os switch -a";
@@ -29,5 +23,15 @@ let
 in
 {
   hosts.Alfa.nixos = common;
-  hosts.omega.nixos = common;
+  hosts.omega.nixos =
+    { pkgs, ... }@args:
+    (common args)
+    // {
+      # No Alfa o Starship fica no Home Manager (integrado ao Stylix);
+      # o omega não usa HM, então habilita pelo módulo do NixOS.
+      programs.starship = {
+        enable = true;
+        presets = [ "nerd-font-symbols" ];
+      };
+    };
 }
