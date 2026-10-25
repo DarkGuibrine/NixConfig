@@ -21,15 +21,17 @@
 
       chaotic.mesa-git = { # Subistituir por ```hardware.graphics``` caso o git de problemas
         enable = true;
-        enable32Bit = true;
         extraPackages = with pkgs; [
           intel-media-driver
           vpl-gpu-rt
           intel-compute-runtime
-          mangohud
+          mangohud_git
+          gamescope-wsi_git
         ];
-        extraPackages32 = with pkgs.pkgsi686Linux; [
-          intel-media-driver
+        extraPackages32 = with pkgs; [
+          pkgsi686Linux.intel-media-driver
+          mangohud32_git
+          gamescope-wsi32_git
         ];
         fallbackSpecialisation = false;
       };

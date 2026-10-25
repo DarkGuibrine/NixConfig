@@ -75,7 +75,7 @@
         };
         applications.env = {
           PATH = lib.makeBinPath [
-            pkgs.gamescope
+            pkgs.gamescope_git
             pkgs.steam
             umbrielPkg
           ];
@@ -103,7 +103,7 @@
             name = "Game 0 (gamescope)";
             cmd = [
               {
-                detached = "${pkgs.gamescope}/bin/gamescope --mangoapp --expose-wayland --adaptive-sync ${pkgs.steam}/bin/steam -gameid 0";
+                detached = "${pkgs.gamescope_git}/bin/gamescope --mangoapp --expose-wayland --adaptive-sync ${pkgs.steam}/bin/steam -gameid 0";
               }
             ];
             auto-detach = "true";
