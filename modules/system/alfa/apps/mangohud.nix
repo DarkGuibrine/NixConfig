@@ -72,12 +72,12 @@
           # --- Informações Extras & Sessão ---
           time = true;
           time_format = "%H:%M";
-          gamemode = true;
-          wine = true;
+          gamemode = false;
+          wine = false;
           device_battery = "gamepad";
 
           # --- Player de Mídia ---
-          media_player = true;
+          media_player = false;
           media_player_format = "{title};{artist};{album}";
 
           # --- Atalhos de Interação ---
