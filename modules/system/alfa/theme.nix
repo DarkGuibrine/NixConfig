@@ -84,6 +84,7 @@ in
         targets.plymouth.enable = config.boot.plymouth.enable or false;
         targets.grub.enable = config.boot.loader.grub.enable or false;
         targets.console.enable = true;
+        targets.limine.enable = true;
       };
 
       # Desligado de propósito: força `qt.style = "kvantum"`, que quebra
@@ -100,60 +101,44 @@ in
     { pkgs, ... }:
     {
       stylix = {
-        image = ./theme/wallpaper.jpg;
-        cursor = {
-          package = pkgs.bibata-cursors;
-          name = "Bibata-Modern-Classic";
-          size = 24;
-        };
-        targets = {
-          qt.enable = false; # o alvo HM se auto-habilita; sem isto instala Kvantum
+        # Com autoEnable = false, desativamos todos os alvos por padrão.
+        # Isso elimina a necessidade de blacklist manual (20+ apps desabilitados),
+        # evita que alvos quebrados/depreciados (ex: opencode) quebrem o build e
+        # nos dá controle total e explícito sobre o que é estilizado.
+        autoEnable = false;
 
+        targets = {
+          # Alvos de Sistema e Desktop
+          gtk.enable = true;
           kde = {
             enable = builtins.elem desktop kdeTargetDesktops;
             useWallpaper = isPlasma;
             plasmaWorkspacePackage = lib.mkIf isPlasma pkgs.kdePackages.plasma-workspace;
           };
-
-          hyprpaper.enable = false; # o wallpaper é do Noctalia
-
-          # Targets que você usa (explícitos para garantir)
           hyprland.enable = desktop == "hyprland";
+          noctalia.enable = true;
+
+          # Terminal & Shell
           kitty.enable = true;
-          zen-browser.enable = true;
+          fish.enable = true;
           starship.enable = true;
+          fzf.enable = true;
+
+          # Utilitários CLI / TUI
           btop.enable = true;
           bat.enable = true;
           lazygit.enable = true;
-          fzf.enable = true;
-          fish.enable = true;
-          zed.enable = true;
+          cava = {
+            enable = true;
+            rainbow.enable = true;
+          };
 
-          # Desabilitados (você usa Noctalia, não usa, ou quebram com versões novas)
-          opencode.enable = false; # Stylix ainda escreve em programs.opencode.tui (depreciado no OpenCode 2)
-          helix.enable = false;
-          neovim.enable = false;
-          yazi.enable = false;
-          firefox.enable = false;
-          librewolf.enable = false;
-          floorp.enable = false;
-          vscode.enable = false;
-          vscodium.enable = false;
-          qutebrowser.enable = false;
-          rofi.enable = false;
-          waybar.enable = false;
-          swaync.enable = false;
-          mako.enable = false;
-          dunst.enable = false;
-          fnott.enable = false;
-          swaylock.enable = false;
-          hyprlock.enable = false;
-          alacritty.enable = false;
-          foot.enable = false;
-          ghostty.enable = false;
-          wezterm.enable = false;
-          tmux.enable = false;
-          zellij.enable = false;
+          # GUI Apps & Mídia
+          zen-browser.enable = true;
+          zed.enable = true;
+          mpv.enable = true;
+          mangohud.enable = true;
+          nixcord.enable = true;
         };
       };
     };

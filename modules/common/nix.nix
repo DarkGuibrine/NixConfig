@@ -15,7 +15,7 @@ let
             "nix-command"
             "flakes"
           ];
-          extra-experimental-features = lib.mkDefault "flake-self-attrs";
+          extra-experimental-features = lib.mkDefault [ "flake-self-attrs" ];
           accept-flake-config = true;
           trusted-users = [
             "root"
@@ -29,7 +29,12 @@ let
       };
 
       # nixpkgs - Permitir pacotes unfree
-      nixpkgs.config.allowUnfree = true;
+      nixpkgs.config = {
+        allowUnfree = true;
+        problems.handlers = {
+          fastmcp-slim.broken = "warn";
+        };
+      };
 
       # nh - NixOS Helper
       programs.nh = {

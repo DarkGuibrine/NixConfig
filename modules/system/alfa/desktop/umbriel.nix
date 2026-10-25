@@ -45,17 +45,14 @@
             {
               name = "terminal";
               spawn_when_empty = "kitty --class scratchpad-terminal";
-              match.app_id = "^scratchpad-terminal$";
             }
             {
               name = "music";
               spawn_when_empty = "kitty --class scratchpad-music";
-              match.app_id = "^scratchpad-music$";
             }
             {
               name = "calculator";
               spawn_when_empty = "qalculate-gtk";
-              match.app_id = "^(gnome-calculator|io.github.Qalculate|qalculate-gtk)$";
             }
           ];
 
@@ -392,6 +389,19 @@
 
           window_rule = [
             {
+              match.app_id = "^scratchpad-terminal$";
+              default_scratchpad = "terminal";
+            }
+            {
+              match.app_id = "^scratchpad-music$";
+              default_scratchpad = "music";
+            }
+            {
+              match.app_id = "^(gnome-calculator|io.github.Qalculate|qalculate-gtk)$";
+              default_scratchpad = "calculator";
+            }
+
+            {
               blur = true;
               blur_optimized = true;
             }
@@ -401,14 +411,12 @@
               tearing = true;
               vrr = "always";
               confine_pointer = true;
-              inhibit_idle = true;
             }
             {
               match.content_type = "game";
               vrr = "always";
               default_fullscreen = true;
               confine_pointer = true;
-              inhibit_idle = true;
             }
             {
               match.xdg_tag = "^proton-game$";

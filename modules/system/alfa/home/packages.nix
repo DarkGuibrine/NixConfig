@@ -16,7 +16,6 @@
         prismlauncher
         ryubing
         protonplus
-        mangohud_git
         mangojuice
         # goverlay
 
