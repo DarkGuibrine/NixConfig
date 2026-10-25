@@ -158,6 +158,7 @@
                 pinned = [
                   "Dolphin"
                   "dev.zed.Zed"
+                  "antigravity"
                   "org.telegram.desktop"
                   "kitty"
                   "com.github.th-ch.youtube-music"
