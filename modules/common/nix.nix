@@ -29,12 +29,19 @@ let
       };
 
       # nixpkgs - Permitir pacotes unfree
-      nixpkgs.config = {
-        allowUnfree = true;
-        problems.handlers = {
-          fastmcp-slim.broken = "warn";
-        };
-      };
+      nixpkgs.config.allowUnfree = true;
+
+      nixpkgs.overlays = [
+        (_final: prev: {
+          pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+            (_pyFinal: pyPrev: {
+              fastmcp-slim = pyPrev.fastmcp-slim.override {
+                mcp = pyPrev.mcp_1;
+              };
+            })
+          ];
+        })
+      ];
 
       # nh - NixOS Helper
       programs.nh = {

@@ -92,10 +92,6 @@
         home-manager.follows = "home-manager";
       };
     };
-    mcp-nixos = {
-      url = "github:utensils/mcp-nixos";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     antigravity-nix = {
       url = "github:jacopone/antigravity-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -124,7 +120,6 @@
     {
       pkgs,
       config,
-      inputs',
       ...
     }:
     {
@@ -139,16 +134,30 @@
           "**/hardware-configuration.nix"
         ];
       };
-      devShells.default = pkgs.mkShell {
-        packages = with pkgs; [
-          nh
-          nil
-          nixfmt
-          deadnix
-          statix
-          config.treefmt.build.wrapper
-          inputs'.mcp-nixos.packages.default
-        ];
-      };
+      devShells.default =
+        let
+          pkgs' = pkgs.extend (
+            _final: prev: {
+              pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+                (_pyFinal: pyPrev: {
+                  fastmcp-slim = pyPrev.fastmcp-slim.override {
+                    mcp = pyPrev.mcp_1;
+                  };
+                })
+              ];
+            }
+          );
+        in
+        pkgs'.mkShell {
+          packages = with pkgs'; [
+            nh
+            nil
+            nixfmt
+            deadnix
+            statix
+            config.treefmt.build.wrapper
+            mcp-nixos
+          ];
+        };
     };
 }

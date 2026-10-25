@@ -218,7 +218,6 @@ umbriel validate -c ~/.config/umbriel/config.toml
 | `import-tree` | `modules/flake-file.nix` | Auto-import dos módulos (`modules/`) |
 | `stylix` | `modules/system/alfa/theme.nix` | Temas e cores |
 | `treefmt-nix` | `modules/flake-file.nix` | Formatação (`nixfmt` + `deadnix`) + devShell |
-| `mcp-nixos` | `modules/flake-file.nix` | MCP NixOS (devShell) |
 | `aagl` | `modules/system/alfa/packages.nix` | Launcher de jogos anime |
 | `optiscaler-client` | `modules/system/alfa/home/packages.nix` | OptiScaler Client |
 | `zen-browser` | `modules/system/alfa/apps/zen.nix` | Navegador web |

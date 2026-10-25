@@ -38,10 +38,6 @@
       };
     };
     mangowm.url = "github:mangowm/mango";
-    mcp-nixos = {
-      url = "github:utensils/mcp-nixos";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     nixcord = {
       url = "github:4evy/nixcord";
