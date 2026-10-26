@@ -23,6 +23,7 @@
       xdg.configFile."MangoHud/MangoHud.conf".text = lib.mkForce ''
         # Configuração do MangoHud (Layout ordenado personalizado)
         legacy_layout=0
+        no_display=1
 
         # --- Aparência, Tamanho e Fundo Transparente ---
         background_alpha=0.0

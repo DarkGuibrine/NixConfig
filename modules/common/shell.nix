@@ -23,15 +23,14 @@ let
 in
 {
   hosts.Alfa.nixos = common;
-  hosts.omega.nixos =
-    { pkgs, ... }@args:
-    (common args)
-    // {
-      # No Alfa o Starship fica no Home Manager (integrado ao Stylix);
-      # o omega não usa HM, então habilita pelo módulo do NixOS.
-      programs.starship = {
-        enable = true;
-        presets = [ "nerd-font-symbols" ];
-      };
+  hosts.omega.nixos = {
+    imports = [ common ];
+
+    # No Alfa o Starship fica no Home Manager (integrado ao Stylix);
+    # o omega não usa HM, então habilita pelo módulo do NixOS.
+    programs.starship = {
+      enable = true;
+      presets = [ "nerd-font-symbols" ];
     };
+  };
 }
