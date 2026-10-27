@@ -50,10 +50,6 @@
               name = "music";
               spawn_when_empty = "kitty --class scratchpad-music";
             }
-            {
-              name = "calculator";
-              spawn_when_empty = "qalculate-gtk";
-            }
           ];
 
           effects = {
@@ -265,18 +261,48 @@
             "Mod+Shift+I" = "spawn:noctalia msg panel-toggle emoji";
             "Mod+Shift+C" = "spawn:noctalia msg panel-toggle calculator";
 
-            "XF86AudioRaiseVolume" = { action = "spawn:noctalia msg volume-up"; allow_when_locked = true; };
-            "XF86AudioLowerVolume" = { action = "spawn:noctalia msg volume-down"; allow_when_locked = true; };
-            "XF86AudioMute" = { action = "spawn:noctalia msg volume-mute"; allow_when_locked = true; };
-            "XF86AudioMicMute" = { action = "spawn:noctalia msg mic-mute"; allow_when_locked = true; };
+            "XF86AudioRaiseVolume" = {
+              action = "spawn:noctalia msg volume-up";
+              allow_when_locked = true;
+            };
+            "XF86AudioLowerVolume" = {
+              action = "spawn:noctalia msg volume-down";
+              allow_when_locked = true;
+            };
+            "XF86AudioMute" = {
+              action = "spawn:noctalia msg volume-mute";
+              allow_when_locked = true;
+            };
+            "XF86AudioMicMute" = {
+              action = "spawn:noctalia msg mic-mute";
+              allow_when_locked = true;
+            };
 
-            "XF86AudioPlay" = { action = "spawn:noctalia msg media toggle"; allow_when_locked = true; };
-            "XF86AudioNext" = { action = "spawn:noctalia msg media next"; allow_when_locked = true; };
-            "XF86AudioPrev" = { action = "spawn:noctalia msg media previous"; allow_when_locked = true; };
-            "XF86AudioStop" = { action = "spawn:noctalia msg media stop"; allow_when_locked = true; };
+            "XF86AudioPlay" = {
+              action = "spawn:noctalia msg media toggle";
+              allow_when_locked = true;
+            };
+            "XF86AudioNext" = {
+              action = "spawn:noctalia msg media next";
+              allow_when_locked = true;
+            };
+            "XF86AudioPrev" = {
+              action = "spawn:noctalia msg media previous";
+              allow_when_locked = true;
+            };
+            "XF86AudioStop" = {
+              action = "spawn:noctalia msg media stop";
+              allow_when_locked = true;
+            };
 
-            "XF86MonBrightnessUp" = { action = "spawn:noctalia msg brightness-up"; allow_when_locked = true; };
-            "XF86MonBrightnessDown" = { action = "spawn:noctalia msg brightness-down"; allow_when_locked = true; };
+            "XF86MonBrightnessUp" = {
+              action = "spawn:noctalia msg brightness-up";
+              allow_when_locked = true;
+            };
+            "XF86MonBrightnessDown" = {
+              action = "spawn:noctalia msg brightness-down";
+              allow_when_locked = true;
+            };
 
             "Mod+Shift+S" = {
               action = "submap:screenshot";
@@ -322,7 +348,6 @@
             "Mod+Shift+Space" = "window-move-to-scratchpad:terminal";
             "Mod+Space" = "scratchpad-toggle:terminal";
             "Mod+Shift+M" = "scratchpad-toggle:music";
-            "Mod+Ctrl+C" = "scratchpad-toggle:calculator";
             # Com scratchpads nomeados, toda ação precisa do sufixo `:nome`.
             "Mod+Ctrl+Space" = "window-restore-from-scratchpad:terminal";
             "Mod+Ctrl+Tab" = "scratchpad-focus-next:terminal";
@@ -396,10 +421,6 @@
               match.app_id = "^scratchpad-music$";
               default_scratchpad = "music";
             }
-            {
-              match.app_id = "^(gnome-calculator|io.github.Qalculate|qalculate-gtk)$";
-              default_scratchpad = "calculator";
-            }
 
             {
               blur = true;
@@ -427,7 +448,7 @@
               background_render = true;
             }
             {
-              match.app_id = "^(Emulator|zenity|xdg-desktop-portal|qalculate-gtk|org\\.pulseaudio\\.pavucontrol)$";
+              match.app_id = "^(Emulator|zenity|xdg-desktop-portal|org\\.pulseaudio\\.pavucontrol)$";
               default_floating = true;
             }
             {

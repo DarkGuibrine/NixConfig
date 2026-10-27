@@ -41,17 +41,19 @@
       specialArgs = { inherit inputs; };
       modules = [
         host.nixos
-        inputs.home-manager.nixosModules.home-manager
       ]
-      ++ lib.optional (host.homeUser != null) {
-        # useUserPackages deixa o `nix profile install` do usuário escrever
-        # fora do home-manager; o switch seguinte pode remover o que foi
-        # instalado à mão.
-        home-manager.useGlobalPkgs = true;
-        home-manager.useUserPackages = true;
-        home-manager.extraSpecialArgs = { inherit inputs; };
-        home-manager.users.${host.homeUser}.imports = [ host.home ];
-      };
+      ++ lib.optionals (host.homeUser != null) [
+        inputs.home-manager.nixosModules.home-manager
+        {
+          # useUserPackages deixa o `nix profile install` do usuário escrever
+          # fora do home-manager; o switch seguinte pode remover o que foi
+          # instalado à mão.
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.extraSpecialArgs = { inherit inputs; };
+          home-manager.users.${host.homeUser}.imports = [ host.home ];
+        }
+      ];
     }
   ) config.hosts;
 }

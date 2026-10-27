@@ -3,8 +3,6 @@
   hosts.Alfa.nixos =
     { pkgs, ... }:
     {
-      services.lact.enable = true;
-
       fonts.fontDir.enable = true;
       fonts.fontconfig.enable = true;
       fonts.packages = with pkgs; [

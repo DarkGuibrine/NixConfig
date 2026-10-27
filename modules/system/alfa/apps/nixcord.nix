@@ -56,8 +56,7 @@
             forceOwnerCrown.enable = true;
             gameActivityToggle.enable = true;
             messageClickActions.enable = true;
-            messageLogger.enable = true;
-            messageLogger.ignoreBots = false;
+            messageLogger.enable = false;
             messageLoggerEnhanced.enable = true;
             messageLoggerEnhanced.imageCacheDir = "${config.home.homeDirectory}/.config/equibop/MessageLoggerData/savedImages";
             messageLoggerEnhanced.logsDir = "${config.home.homeDirectory}/.config/equibop/MessageLoggerData";

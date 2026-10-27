@@ -188,7 +188,6 @@
             "CTRL+ALT,BackSpace,spawn,swaync-client -C"
 
             "none,Print,spawn_shell,noctalia msg screenshot-region"
-            "CTRL+ALT,a,spawn_shell,grim -g \"$(slurp -b '#2E2A1E55' -c '#fb751bff')\" -t ppm - | satty -f -"
             "SUPER,h,spawn,bash ~/.config/mango/scripts/hide_waybar_mango.sh"
             "SUPER,l,spawn,swaylock -f -c 000000"
             "SUPER,p,spawn,bash ~/.config/mango/scripts/monitor.sh"

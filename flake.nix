@@ -28,7 +28,6 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hyprland.url = "github:hyprwm/Hyprland";
     import-tree.url = "github:denful/import-tree";
     ksv-cachyos-settings-nixos = {
       url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";

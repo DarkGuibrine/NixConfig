@@ -7,7 +7,6 @@
         # --- Ferramentas de Desenvolvimento e Build ---
         gcc
         gnumake
-        gitFull
         home-manager
         mcp-nixos
 

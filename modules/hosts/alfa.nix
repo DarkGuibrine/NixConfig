@@ -42,6 +42,20 @@
             autoScrub.enable = true;
             trim.enable = true;
           };
+          sanoid = {
+            enable = true;
+            templates.default = {
+              hourly = 24;
+              daily = 7;
+              monthly = 1;
+              autoprune = true;
+              autosnap = true;
+            };
+            datasets."zpool/home" = {
+              useTemplate = [ "default" ];
+              recursive = true;
+            };
+          };
         };
 
         # Users & Groups

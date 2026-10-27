@@ -28,7 +28,7 @@ in
       security.pam.services.greetd.enableGnomeKeyring = true;
       programs.seahorse.enable = true;
 
-      environment.systemPackages = [ pkgs.dgop ];
+      environment.systemPackages = [ pkgs.dux-gop ];
 
       services.displayManager.noctalia-greeter = {
         enable = true;

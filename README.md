@@ -83,13 +83,12 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 - GPU Intel Arc B570 (Battlemage G21, driver `xe`): Mesa estável, VA-API
   64-bit **e 32-bit** (Wine/Proton), Intel compute/media/VPL
 - `llama.cpp` Vulkan multi-modelo (`presets.ini` sob demanda do HuggingFace) em `:8080`
-- LACT, OpenRGB, Ccache
+- OpenRGB, Ccache
 - nix-ld, AppImage, Flatpak
 - Steam, Gamescope, Gamemode, MangoHUD
 
 > **Divisão do CPU:** o `scx_lavd` cuida do scheduler e o `gamemode` mexe no
-> governor só durante o jogo. Deixe o LACT em modo somente monitoramento
-> (CPU governor = "Ignore" na GUI) para não disputar o governor com o gamemode.
+> governor só durante o jogo.
 
 ---
 
@@ -227,7 +226,6 @@ umbriel validate -c ~/.config/umbriel/config.toml
 | `noctalia` (`cachix`) | `modules/system/alfa/desktop/noctalia.nix` | Shell/panel/bar |
 | `noctalia-greeter` | `modules/system/alfa/desktop/shell-common.nix` | Display manager (greetd) |
 | `umbriel` | `modules/system/alfa/desktop/umbriel.nix` | Compositor Umbriel |
-| `hyprland` | `modules/system/alfa/desktop/hyprland.nix` | Compositor Hyprland |
 | `niri` | `modules/system/alfa/desktop/niri.nix` | Compositor Niri |
 | `mangowm` | `modules/system/alfa/desktop/mango.nix` | Compositor Mango |
 

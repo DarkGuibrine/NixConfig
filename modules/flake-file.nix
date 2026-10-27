@@ -57,7 +57,6 @@
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
     mangowm.url = "github:mangowm/mango";
-    hyprland.url = "github:hyprwm/Hyprland";
 
     # Theming / UI
     stylix = {

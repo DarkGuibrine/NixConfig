@@ -13,6 +13,9 @@
         just
         openssl
         jq
+        ncdu
+        ripgrep
+        fd
 
         # --- Ferramentas de Desenvolvimento ---
         nixd

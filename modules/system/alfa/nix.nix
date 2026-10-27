@@ -2,7 +2,6 @@
 {
   hosts.Alfa.nixos =
     {
-      config,
       lib,
       pkgs,
       inputs,
@@ -14,11 +13,7 @@
           extra-sandbox-paths = [ "/var/cache/ccache" ];
         };
 
-        nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
-        registry = {
-          nixpkgs.flake = inputs.nixpkgs;
-          home-manager.flake = inputs.home-manager;
-        };
+        registry.home-manager.flake = inputs.home-manager;
       };
       programs = {
         appimage = {

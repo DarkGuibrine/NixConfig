@@ -11,8 +11,8 @@
         443 # Traefik (TLS, incluindo o ACME do Let's Encrypt)
       ];
 
-      interfaces.wt0.allowedTCPPorts = [
-          22 # SSH
+      interfaces.wt0 = {
+        allowedTCPPorts = [
           83 # Technitium DoH / HTTP
           222 # Forgejo (git@)
           444 # Technitium DoH
@@ -28,11 +28,12 @@
 
         # DNS e DoH do Technitium: o container publica-os no host, por isso
         # vêm aqui em vez de irem para allowedUDPPorts global.
-        interfaces.wt0.allowedUDPPorts = [
+        allowedUDPPorts = [
           53
           444
           5300
         ];
+      };
 
       allowPing = false;
     };

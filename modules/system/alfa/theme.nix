@@ -93,7 +93,7 @@ in
 
       qt = {
         enable = true;
-        platformTheme = "kde";
+        platformTheme = lib.mkDefault "kde";
       };
     };
 

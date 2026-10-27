@@ -46,7 +46,7 @@
           "net.core.default_qdisc" = "fq";
           "fs.file-max" = 2097152;
           "net.ipv4.tcp_congestion_control" = "bbr";
-          "vm.swappiness" = 100;
+          "vm.swappiness" = 150;
           "vm.vfs_cache_pressure" = 50;
           "vm.min_free_kbytes" = 1048576;
         };

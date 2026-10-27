@@ -63,9 +63,7 @@
         ${lib.concatStringsSep "\n" (
           lib.mapAttrsToList (
             name: params:
-            "[${name}]\n${lib.concatStringsSep "\n" (
-              lib.mapAttrsToList (k: v: "${k} = ${v}") params
-            )}\n"
+            "[${name}]\n${lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${v}") params)}\n"
           ) modelsPreset
         )}
       '';
@@ -88,25 +86,25 @@
 
           # --- GPU: Intel Arc B570 (10 GB VRAM) via Vulkan ---
           # --fit (default "on") ajusta gpu-layers/ctx pra caber na VRAM
-          fit-target = "8500";      # ~1.5 GB de folga pro compositor Wayland
-          gpu-layers = "999";       # offload total (o --fit reduz se faltar)
-          split-mode = "none";      # GPU única: sem split de camadas
+          fit-target = "8500"; # ~1.5 GB de folga pro compositor Wayland
+          gpu-layers = "999"; # offload total (o --fit reduz se faltar)
+          split-mode = "none"; # GPU única: sem split de camadas
           main-gpu = "0";
 
           # --- Contexto / paralelismo ---
-          ctx-size = 32768;          # o dobro do ollama; cabe folgado em 10 GB
-          parallel = 2;              # 2 slots (era OLLAMA_NUM_PARALLEL=2)
+          ctx-size = 32768; # o dobro do ollama; cabe folgado em 10 GB
+          parallel = 2; # 2 slots (era OLLAMA_NUM_PARALLEL=2)
           kv-unified-per-slot = 16384; # KV unificado, 16k por slot
 
           # --- Cache ---
-          cache-type-k = "q8_0";     # KV quantizado (OLLAMA_KV_CACHE_TYPE=q8_0)
+          cache-type-k = "q8_0"; # KV quantizado (OLLAMA_KV_CACHE_TYPE=q8_0)
           cache-type-v = "q8_0";
-          flash-attn = "on";         # FA é o maior ganho em Vulkan
-          cache-reuse = "256";       # reuso de prefixo: ganho grande em coding
+          flash-attn = "on"; # FA é o maior ganho em Vulkan
+          cache-reuse = "256"; # reuso de prefixo: ganho grande em coding
 
           # --- Memória / carga ---
-          models-max = "1";          # 1 modelo na VRAM por vez
-          sleep-idle-seconds = 600;  # mantém carregado 10min (OLLAMA_KEEP_ALIVE)
+          models-max = "1"; # 1 modelo na VRAM por vez
+          sleep-idle-seconds = 600; # mantém carregado 10min (OLLAMA_KEEP_ALIVE)
         };
       };
 
@@ -161,7 +159,11 @@
       users.users.llama-cpp = {
         isSystemUser = true;
         group = "llama-cpp";
-        extraGroups = [ "video" "render" "agents" ];
+        extraGroups = [
+          "video"
+          "render"
+          "agents"
+        ];
         home = "/var/lib/llama-cpp";
         createHome = true;
       };

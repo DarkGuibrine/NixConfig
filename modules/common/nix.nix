@@ -1,7 +1,8 @@
-{ ... }:
+{ inputs, ... }:
 let
   common =
     {
+      config,
       lib,
       pkgs,
       ...
@@ -10,6 +11,10 @@ let
       # Configuração do Nix (lix)
       nix = {
         package = pkgs.lixPackageSets.latest.lix;
+        nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
+        registry = {
+          nixpkgs.flake = inputs.nixpkgs;
+        };
         settings = {
           experimental-features = [
             "nix-command"
@@ -56,8 +61,6 @@ let
     };
 in
 {
-  imports = [ ./caches.nix ];
-
   hosts.Alfa.nixos = common;
   hosts.omega.nixos = common;
 }

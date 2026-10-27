@@ -75,7 +75,6 @@
                 app_icon_colorize = false;
                 settings_show_advanced = true;
                 screen_time_enabled = true;
-                clipboard_image_action_command = "satty -f -";
                 window_switcher = {
                   mru = true;
                 };
@@ -219,19 +218,19 @@
                 unit = "metric";
               };
 
-               control_center = {
-                 sidebar = {
-                   enabled = true;
-                   sections = [
-                     "network"
-                     "bluetooth"
-                     "audio"
-                     "display"
-                     "power"
-                     "notifications"
-                   ];
-                 };
-               };
+              control_center = {
+                sidebar = {
+                  enabled = true;
+                  sections = [
+                    "network"
+                    "bluetooth"
+                    "audio"
+                    "display"
+                    "power"
+                    "notifications"
+                  ];
+                };
+              };
 
               desktop_widgets = {
                 enabled = true;

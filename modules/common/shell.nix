@@ -8,7 +8,7 @@ let
 
       # Auto-switch para fish no bash interativo (evita loops)
       programs.bash.interactiveShellInit = ''
-        if [[ $- == *i* && -z "$${BASH_EXECUTION_STRING:-}" ]]; then
+        if [[ $- == *i* && -z "''${BASH_EXECUTION_STRING:-}" ]]; then
           parent=$(ps --no-header --pid=$PPID --format=comm 2>/dev/null || true)
           if [[ $parent != "fish" ]]; then exec ${pkgs.fish}/bin/fish --login; fi
         fi

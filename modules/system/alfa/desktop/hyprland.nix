@@ -274,7 +274,7 @@
               }
               {
                 name = "utils-float";
-                match.class = "^(Emulator|zenity|xdg-desktop-portal|qalculate-gtk|org\\.pulseaudio\\.pavucontrol)$";
+                match.class = "^(Emulator|zenity|xdg-desktop-portal|org\\.pulseaudio\\.pavucontrol)$";
                 float = true;
               }
               {

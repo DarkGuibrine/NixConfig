@@ -6,7 +6,7 @@ let
     "cache.nixos.org" = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
 
     # Chaotic-Nyx (via input)
-    "chaotic" = inputs.chaotic.nixConfig."trusted-public-keys" or [ ];
+    "chaotic" = inputs.chaotic.nixConfig."extra-trusted-public-keys" or [ ];
 
     # Niri (Wayland compositor)
     "niri-nix.cachix.org" = "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=";
@@ -19,16 +19,20 @@ let
 
     # AAGL (GTK on Nix)
     "aagl" = inputs.aagl.nixConfig."extra-trusted-public-keys" or [ ];
+
+    # Zen Browser
+    "zen-browser.cachix.org" = "zen-browser.cachix.org-1:2/Hu8hpvyIC0twnuq02kMQjeWAmhE8upbPn2+nP2jyQ=";
   };
 
   # Substituters organizados por provedor
   cacheSubstituters = {
     "cache.nixos.org" = "https://cache.nixos.org/";
-    "chaotic" = inputs.chaotic.nixConfig.substituters or [ ];
+    "chaotic" = inputs.chaotic.nixConfig."extra-substituters" or [ ];
     "niri-nix.cachix.org" = "https://niri-nix.cachix.org";
     "noctalia.cachix.org" = "https://noctalia.cachix.org";
     "umbriel.cachix.org" = "https://umbriel.cachix.org";
     "aagl" = inputs.aagl.nixConfig."extra-substituters" or [ ];
+    "zen-browser.cachix.org" = "https://zen-browser.cachix.org";
   };
 
   # Função para achatar listas (remove nulls e achata)
@@ -49,6 +53,7 @@ in
         cacheSubstituters."noctalia.cachix.org"
         cacheSubstituters."umbriel.cachix.org"
         cacheSubstituters."aagl"
+        cacheSubstituters."zen-browser.cachix.org"
       ];
 
       # Chaves públicas confiáveis correspondentes
@@ -59,6 +64,7 @@ in
         cacheKeys."noctalia.cachix.org"
         cacheKeys."umbriel.cachix.org"
         cacheKeys."aagl"
+        cacheKeys."zen-browser.cachix.org"
       ];
     };
   };

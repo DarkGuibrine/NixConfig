@@ -18,8 +18,8 @@
       #  ];
       #};
 
-
-      chaotic.mesa-git = { # Subistituir por ```hardware.graphics``` caso o git de problemas
+      chaotic.mesa-git = {
+        # Subistituir por ```hardware.graphics``` caso o git de problemas
         enable = true;
         extraPackages = with pkgs; [
           intel-media-driver
