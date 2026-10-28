@@ -130,7 +130,7 @@
                 {
                   name = "Instagram Embed Fixer";
                   find = "/https?:\\/\\/(?:www\\.)?instagram\\.com\\/([^\\s]+)/g";
-                  replace = "https://www.ddinstagram.com/$1";
+                  replace = "https://www.oginstagram.com/$1";
                   onlyIfIncludes = "instagram.com";
                   scope = "myMessages";
                 }
