@@ -114,6 +114,58 @@
             translate.receivedOutput = "pt";
 
             newPluginsManager.enable = true;
+
+            # --- Embeds & Fixers de Links ---
+            fixSpotifyEmbeds = {
+              enable = true;
+              volume = 10.0; # Evita volume estourado em 100%
+            };
+            unsuppressEmbeds.enable = true;
+            showMessageEmbeds.enable = true;
+
+            # Substituição automática de links para gerar embeds ricos e com preview
+            textReplace = {
+              enable = true;
+              regexRules = [
+                {
+                  name = "Instagram Embed Fixer";
+                  find = "/https?:\\/\\/(?:www\\.)?instagram\\.com\\/([^\\s]+)/g";
+                  replace = "https://www.ddinstagram.com/$1";
+                  onlyIfIncludes = "instagram.com";
+                  scope = "myMessages";
+                }
+                {
+                  name = "Twitter / X Embed Fixer";
+                  find = "/https?:\\/\\/(?:www\\.)?(?:twitter\\.com|x\\.com)\\/([^\\s]+)/g";
+                  replace = "https://fixupx.com/$1";
+                  onlyIfIncludes = "";
+                  scope = "myMessages";
+                }
+                {
+                  name = "TikTok Embed Fixer";
+                  find = "/https?:\\/\\/(?:www\\.)?(?:tiktok\\.com|vm\\.tiktok\\.com)\\/([^\\s]+)/g";
+                  replace = "https://www.tnktok.com/$1";
+                  onlyIfIncludes = "tiktok.com";
+                  scope = "myMessages";
+                }
+                {
+                  name = "Reddit Embed Fixer";
+                  find = "/https?:\\/\\/(?:www\\.)?reddit\\.com\\/([^\\s]+)/g";
+                  replace = "https://rxddit.com/$1";
+                  onlyIfIncludes = "reddit.com";
+                  scope = "myMessages";
+                }
+              ];
+            };
+
+            # --- QoL & Usabilidade Adicionais ---
+            userpluginInstaller.enable = true;
+            copyUserUrls.enable = true;
+            mentionAvatars.enable = true;
+            mutualGroupDms.enable = true;
+            openInApp.enable = true;
+            imageLink.enable = true;
+            serverListIndicators.enable = true;
           };
         };
 
