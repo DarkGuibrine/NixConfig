@@ -68,7 +68,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 > **Ativo atualmente: `umbriel`.**
 
 ### 🛠️ Otimizações
-- **Kernel & Storage**: CachyOS + `zfs_cachyos` (`autoScrub`, `trim`, Sanoid em `zpool/home`, **ZFS ARC limitado entre 1 GiB e 8 GiB** liberando ~24 GiB para jogos/VMs/IA) + `/boot` restrito (`0077`)
+- **Kernel & Storage**: CachyOS + `zfs_cachyos` (`autoScrub`, `trim`, Sanoid em `zpool/home`, **ZFS ARC limitado entre 1 GiB e 12 GiB** liberando ~20 GiB para jogos/VMs/IA) + `/boot` restrito (`0077`)
 - **CPU & Memória**: `amd_pstate=active`, `scx_lavd --autopilot` (sem conflito com `ananicy-cpp`), NTSync (`ntsync` + Proton), ZRAM `zstd` 40%, THP `defer+madvise` + shrinker, BBR TCP
 - **Áudio**: PipeWire low-latency (`quantum = 512`, `32..1024`), WirePlumber BlueZ codecs, RTKit, limites PAM `@audio`, `snd_hda_intel power_save=0`
 - **GPU Intel Arc B570 (Battlemage G21, driver `xe`)**: `chaotic.mesa-git` 64-bit e 32-bit, VA-API `iHD` zero-copy no MPV, VPL, Intel Compute Runtime, `xe.enable_dsb=0`
@@ -111,7 +111,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
     │   ├── hardware/                   # Kernel, Boot, Storage, GPU, Áudio, Periféricos e Tuning
     │   │   ├── _hardware-configuration.nix
     │   │   ├── boot.nix                # Kernel CachyOS, Limine, Secure Boot e Memtest86+
-    │   │   ├── storage.nix             # ZFS (ARC 1–8 GiB, autoScrub, trim), Sanoid e ZRAM 40%
+    │   │   ├── storage.nix             # ZFS (ARC 1–12 GiB, autoScrub, trim), Sanoid e ZRAM 40%
     │   │   ├── gpu.nix                 # Intel Arc B570 (xe, Mesa-git 64/32-bit, VA-API, VPL, Vulkan)
     │   │   ├── audio.nix               # PipeWire low-latency, Bluetooth, RTKit, PAM @audio, HDA
     │   │   ├── peripherals.nix         # OpenRGB, i2c, fwupd, Wake-on-LAN e udev (Attack Shark/Akko)

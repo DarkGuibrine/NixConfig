@@ -8,11 +8,11 @@
           forceImportRoot = false;
         };
 
-        # Limita o ZFS ARC entre 1 GiB e 8 GiB: por padrão o OpenZFS pode crescer
+        # Limita o ZFS ARC entre 1 GiB e 12 GiB: por padrão o OpenZFS pode crescer
         # até ~30 GiB nos 32 GB de RAM, reduzindo MemAvailable e competindo com
         # jogos pesados, VMs (winboat) e llama.cpp com systemd-oomd ativo.
         extraModprobeConfig = ''
-          options zfs zfs_arc_min=1073741824 zfs_arc_max=8589934592
+          options zfs zfs_arc_min=1073741824 zfs_arc_max=12884901888
         '';
       };
 
