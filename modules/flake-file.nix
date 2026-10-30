@@ -101,12 +101,9 @@
     };
 
     # Otimizaçoes
-    ksv-cachyos-settings-nixos = {
-      url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-      };
+    latencydevil = {
+      url = "github:psygreg/latencydevil";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Punktfunk (self-host)

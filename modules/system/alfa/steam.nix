@@ -1,8 +1,15 @@
 { ... }:
 {
   hosts.Alfa.nixos =
-    { pkgs, ... }:
+    { inputs, pkgs, ... }:
+    let
+      latencydevilPkg = inputs.latencydevil.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    in
     {
+      environment.systemPackages = [
+        latencydevilPkg
+      ];
+
       programs = {
         # Steam
         steam = {
@@ -12,6 +19,7 @@
           localNetworkGameTransfers.openFirewall = true;
           extraPackages = with pkgs; [
             mangohud_git
+            latencydevilPkg
           ];
           extraCompatPackages = with pkgs; [
             proton-ge-bin

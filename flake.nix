@@ -29,12 +29,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     import-tree.url = "github:denful/import-tree";
-    ksv-cachyos-settings-nixos = {
-      url = "github:vivekanandan-ks/ksv-cachyos-settings-nixos";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-      };
+    latencydevil = {
+      url = "github:psygreg/latencydevil";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     mangowm.url = "github:mangowm/mango";
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";

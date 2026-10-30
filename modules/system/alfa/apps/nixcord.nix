@@ -161,7 +161,7 @@
             # --- QoL & Usabilidade Adicionais ---
             userpluginInstaller.enable = true;
             copyUserUrls.enable = true;
-            mentionAvatars.enable = true;
+            mentionAvatars.enable = false; # Desativado: causa crash ao marcar usuários após updates recentes do Discord
             mutualGroupDms.enable = true;
             openInApp.enable = true;
             imageLink.enable = true;

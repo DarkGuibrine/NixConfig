@@ -221,7 +221,7 @@ umbriel validate -c ~/.config/umbriel/config.toml
 | `optiscaler-client` | `modules/system/alfa/home/packages.nix` | OptiScaler Client |
 | `zen-browser` | `modules/system/alfa/apps/zen.nix` | Navegador web |
 | `punktfunk` | `modules/system/alfa/self-host.nix` | Remote desktop |
-| `ksv-cachyos-settings-nixos` | `modules/system/alfa/patches.nix` | Otimizações CachyOS |
+| `latencydevil` | `modules/system/alfa/steam.nix` | Wrapper de baixa latência para jogos (GPU-aware) |
 | `nixcord` | `modules/system/alfa/apps/nixcord.nix` | Equibop/Discord |
 | `noctalia` (`cachix`) | `modules/system/alfa/desktop/noctalia.nix` | Shell/panel/bar |
 | `noctalia-greeter` | `modules/system/alfa/desktop/shell-common.nix` | Display manager (greetd) |
