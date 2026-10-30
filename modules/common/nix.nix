@@ -31,7 +31,6 @@ let
           warn-dirty = false;
           builders-use-substitutes = true;
           http-connections = 50;
-          download-buffer-size = 134217728; # 128 MB
         };
       };
 
