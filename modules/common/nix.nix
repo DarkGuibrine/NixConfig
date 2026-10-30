@@ -30,6 +30,10 @@ let
           # regride para 1 (builds serializados), porque esse é o default do Nix.
           cores = lib.mkDefault 0;
           max-jobs = lib.mkDefault "auto";
+          warn-dirty = false;
+          builders-use-substitutes = true;
+          http-connections = 50;
+          download-buffer-size = 134217728; # 128 MB
         };
       };
 

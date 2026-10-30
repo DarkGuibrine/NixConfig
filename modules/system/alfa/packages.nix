@@ -1,7 +1,7 @@
 { ... }:
 {
   hosts.Alfa.nixos =
-    { inputs, pkgs, ... }:
+    { pkgs, ... }:
     {
       environment.systemPackages = with pkgs; [
         # --- Ferramentas de Desenvolvimento e Build ---
@@ -58,12 +58,5 @@
         enable = true;
         ui.enable = false;
       };
-
-      imports = [
-        inputs.aagl.nixosModules.default
-      ];
-
-      programs.anime-game-launcher.enable = true;
-      programs.anime-games-launcher.enable = true;
     };
 }

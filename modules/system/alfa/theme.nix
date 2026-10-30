@@ -5,7 +5,7 @@
   ...
 }:
 let
-  desktop = config.desktop;
+  inherit (config) desktop;
   isPlasma = desktop == "kde";
 
   # Plasma usa o look-and-feel; nos outros o alvo só escreve em /etc/xdg o que

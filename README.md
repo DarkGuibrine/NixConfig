@@ -122,7 +122,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
     ├── hosts.nix                   # options.hosts + montagem de flake.nixosConfigurations
     ├── common/                     # Base compartilhada (Alfa + omega, via hosts.{Alfa,omega}.nixos)
     │   ├── base.nix                # Locale, pacotes, journald, oomd
-    │   ├── caches.nix              # Substituters e chaves públicas por host
+    │   ├── caches.nix              # Substituters e chaves públicas por host (inclui nix-community)
     │   ├── nix.nix                 # Lix, nh, nix-ld, allowUnfree, accept-flake-config
     │   ├── security.nix            # SSH (sem abrir firewall), fail2ban, sudo-rs
     │   ├── services.nix            # NetBird, nftables, Docker base
@@ -134,19 +134,45 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
         ├── alfa/                   # 🖥️ Tudo do Alfa (hosts.Alfa.nixos / hosts.Alfa.home)
         │   ├── _hardware-configuration.nix # Gerado (nixos-generate-config); `_` = fora do auto-import
         │   ├── desktop.nix         # options.desktop (seletor de DE, default umbriel)
+        │   ├── audio.nix           # PipeWire low-latency (512 quantum, allowed-rates), BlueZ, RTKit
+        │   ├── gpu.nix             # Intel Arc Battlemage B570 (driver xe, Mesa-git, VA-API, compute)
+        │   ├── limine.nix          # Bootloader Limine, Secure Boot, Memtest86+
+        │   ├── llama-cpp.nix       # llama.cpp server Vulkan multi-modelo
+        │   ├── nix.nix             # ccache, appimage, flatpak, hm registry
+        │   ├── packages.nix        # Pacotes do sistema, ferramentas de hardware e dev
+        │   ├── streaming.nix       # Sunshine game streaming + Docker storage ZFS
+        │   ├── system.nix          # NetworkManager, Wake-on-LAN, locale PT-BR, keymap, shell aliases
         │   ├── theme.nix + theme/  # Stylix system+HM + assets (yaml + wallpaper)
-        │   ├── system.nix / nix.nix / gpu.nix / llama-cpp.nix / patches.nix / limine.nix
-        │   ├── self-host.nix / virtualization.nix
-        │   ├── packages.nix / steam.nix / dolphin.nix / workstation.nix
+        │   ├── tuning.nix          # Sysctl, AMD CPPC P-State, PAM nofile, udev I/O schedulers, SCX, Ananicy, ZRAM 40%
+        │   ├── virtualization.nix  # QEMU/KVM, libvirtd, virt-manager
+        │   ├── workstation.nix     # Fontes, OpenRGB, fwupd
+        │   ├── apps/               # Configurações modulares de aplicativos (Desktop & Home)
+        │   │   ├── dolphin.nix     # KDE Dolphin + KIO integration
+        │   │   ├── gaming.nix      # Steam, Gamescope, Gamemode, LatencyDevil, AAGL
+        │   │   ├── kitty.nix + kitty/ # Terminal Kitty com atalhos e tema
+        │   │   ├── mangohud.nix    # MangoHud com métricas ordenadas e cores Stylix
+        │   │   ├── nixcord.nix     # Discord / Equibop com plugins e link fixers
+        │   │   └── zen.nix         # Zen Browser com perfil e CSS Stylix
         │   ├── desktop/            # Uma DE por arquivo: system + HM juntos, com mkIf no desktop
-        │   │   ├── shell-common.nix   # Base dos 4 WMs Wayland (greeter, dbus, polkit, keyring, xwayland)
-        │   │   └── kde.nix karousel.nix gnome.nix cosmic.nix niri.nix
-        │   │       mango.nix noctalia.nix umbriel.nix hyprland.nix
-        │   ├── apps/               # zen.nix / nixcord.nix
-        │   └── home/               # home.nix / packages.nix / kitty.nix + btop/ kitty/ starship/
+        │   │   ├── shell-common.nix # Base comum dos WMs Wayland (greeter, dbus, polkit, keyring, xwayland)
+        │   │   ├── noctalia.nix    # Noctalia Shell (bar, dock, widgets, plugins)
+        │   │   ├── umbriel.nix     # Compositor Umbriel
+        │   │   ├── kde.nix         # KDE Plasma 6 + Karousel script
+        │   │   ├── niri.nix        # Compositor Niri
+        │   │   ├── mango.nix       # Compositor Mango
+        │   │   ├── hyprland.nix    # Compositor Hyprland
+        │   │   ├── gnome.nix       # Desktop GNOME
+        │   │   └── cosmic.nix      # Desktop COSMIC
+        │   └── home/               # Home Manager do usuário `gui`
+        │       ├── home.nix        # Configuração base: git, delta, fish, btop, cava, lazygit
+        │       ├── packages.nix    # Pacotes de usuário (social, dev, multimídia)
+        │       ├── btop/           # btop.conf
+        │       └── starship/       # starship.toml
         └── omega/                  # ☁️ Tudo do omega (hosts.omega.nixos)
             ├── _hardware-configuration.nix # Gerado; `_disk-config.nix` é o Disko
-            └── packages.nix / self-host.nix / firewall.nix
+            ├── firewall.nix        # Regras de firewall e portas NetBird/Traefik
+            ├── packages.nix        # Pacotes do servidor VPS
+            └── self-host.nix       # Docker IPv6 e sysctl de rede
 ```
 
 ---
@@ -217,11 +243,11 @@ umbriel validate -c ~/.config/umbriel/config.toml
 | `import-tree` | `modules/flake-file.nix` | Auto-import dos módulos (`modules/`) |
 | `stylix` | `modules/system/alfa/theme.nix` | Temas e cores |
 | `treefmt-nix` | `modules/flake-file.nix` | Formatação (`nixfmt` + `deadnix`) + devShell |
-| `aagl` | `modules/system/alfa/packages.nix` | Launcher de jogos anime |
+| `aagl` | `modules/system/alfa/apps/gaming.nix` | Launcher de jogos anime |
 | `optiscaler-client` | `modules/system/alfa/home/packages.nix` | OptiScaler Client |
 | `zen-browser` | `modules/system/alfa/apps/zen.nix` | Navegador web |
-| `punktfunk` | `modules/system/alfa/self-host.nix` | Remote desktop |
-| `latencydevil` | `modules/system/alfa/steam.nix` | Wrapper de baixa latência para jogos (GPU-aware) |
+| `punktfunk` | `modules/system/alfa/streaming.nix` | Remote desktop |
+| `latencydevil` | `modules/system/alfa/apps/gaming.nix` | Wrapper de baixa latência para jogos (GPU-aware) |
 | `nixcord` | `modules/system/alfa/apps/nixcord.nix` | Equibop/Discord |
 | `noctalia` (`cachix`) | `modules/system/alfa/desktop/noctalia.nix` | Shell/panel/bar |
 | `noctalia-greeter` | `modules/system/alfa/desktop/shell-common.nix` | Display manager (greetd) |

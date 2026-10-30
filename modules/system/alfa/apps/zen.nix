@@ -4,7 +4,7 @@
   ...
 }:
 let
-  desktop = config.desktop;
+  inherit (config) desktop;
 in
 {
   hosts.Alfa.home =

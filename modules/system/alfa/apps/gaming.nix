@@ -6,6 +6,10 @@
       latencydevilPkg = inputs.latencydevil.packages.${pkgs.stdenv.hostPlatform.system}.default;
     in
     {
+      imports = [
+        inputs.aagl.nixosModules.default
+      ];
+
       environment.systemPackages = [
         latencydevilPkg
       ];
@@ -50,6 +54,10 @@
             "--adaptive-sync"
           ];
         };
+
+        # Anime Game Launchers (AAGL)
+        anime-game-launcher.enable = true;
+        anime-games-launcher.enable = true;
       };
     };
 }

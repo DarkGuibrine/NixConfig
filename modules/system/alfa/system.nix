@@ -7,56 +7,6 @@
       interfaces.enp12s0.wakeOnLan.enable = true;
     };
 
-    # Bluetooth
-    hardware.bluetooth = {
-      enable = true;
-      powerOnBoot = true;
-      settings = {
-        General = {
-          Enable = "Source,Sink,Media,Socket";
-          Experimental = true;
-        };
-      };
-    };
-
-    # PipeWire / Áudio
-    services.pipewire = {
-      enable = true;
-      alsa.enable = true;
-      alsa.support32Bit = true;
-      pulse.enable = true;
-      wireplumber.extraConfig."51-echo-pop-fix" = {
-        "monitor.bluez.properties" = {
-          "bluez5.codecs" = [
-            "sbc"
-            "sbc_xq"
-            "aac"
-            "aptx"
-            "aptx_hd"
-          ];
-          "bluez5.roles" = [
-            "a2dp_source"
-            "hsp_hs"
-            "hfp_hf"
-          ];
-        };
-        "monitor.bluez.rules" = [
-          {
-            matches = [ { "device.name" = "bluez_card.28_73_F6_BF_EA_34"; } ];
-            actions = {
-              update-props = {
-                "bluez5.auto-connect" = [ "a2dp_sink" ];
-                "device.profile" = "a2dp-sink";
-              };
-            };
-          }
-        ];
-      };
-    };
-
-    # Real-time Kit (áudio baixa latência)
-    security.rtkit.enable = true;
-
     # Locale Settings (PT-BR)
     i18n = {
       extraLocaleSettings = {

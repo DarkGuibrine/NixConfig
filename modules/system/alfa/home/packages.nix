@@ -70,7 +70,7 @@
         enable = true;
         config = {
           hwdec = "vaapi-copy";
-          hwdec-codecs = "h264,hevc";
+          hwdec-codecs = "all";
         };
       };
     };

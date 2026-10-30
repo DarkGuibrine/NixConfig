@@ -40,6 +40,7 @@
       environment.sessionVariables = {
         LIBVA_DRIVER_NAME = "iHD";
         ANV_SYS_MEM_LIMIT = "50";
+        ANV_ENABLE_PIPELINE_CACHE = "1";
       };
 
       environment.systemPackages = with pkgs; [
