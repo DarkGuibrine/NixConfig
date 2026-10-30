@@ -148,7 +148,7 @@ in
               bottom_right = {
                 enabled = true;
                 delay_ms = 500;
-                action = "spawn:noctalia msg panel-toggle launcher";
+                action = "spawn noctalia msg panel-toggle launcher";
               };
             };
 
@@ -236,119 +236,119 @@ in
             };
 
             keybinds = {
-              "Mod+T" = "spawn:kitty";
-              "Mod+E" = "spawn:dolphin";
+              "Mod+T" = "spawn kitty";
+              "Mod+E" = "spawn dolphin";
 
-              "Mod+D" = "spawn:noctalia msg panel-toggle launcher";
-              "Mod+S" = "spawn:noctalia msg panel-toggle control-center";
-              "Mod+Comma" = "spawn:noctalia msg settings-toggle";
-              "Mod+Tab" = "spawn:noctalia msg window-switcher hold";
-              "Mod+V" = "spawn:noctalia msg panel-toggle clipboard";
-              "Mod+Shift+W" = "spawn:noctalia msg panel-toggle wallpaper";
-              "Mod+Shift+I" = "spawn:noctalia msg panel-toggle emoji";
-              "Mod+Shift+C" = "spawn:noctalia msg panel-toggle calculator";
+              "Mod+D" = "spawn noctalia msg panel-toggle launcher";
+              "Mod+S" = "spawn noctalia msg panel-toggle control-center";
+              "Mod+Comma" = "spawn noctalia msg settings-toggle";
+              "Mod+Tab" = "spawn noctalia msg window-switcher hold";
+              "Mod+V" = "spawn noctalia msg panel-toggle clipboard";
+              "Mod+Shift+W" = "spawn noctalia msg panel-toggle wallpaper";
+              "Mod+Shift+I" = "spawn noctalia msg panel-toggle emoji";
+              "Mod+Shift+C" = "spawn noctalia msg panel-toggle calculator";
 
               "XF86AudioRaiseVolume" = {
-                action = "spawn:noctalia msg volume-up";
+                action = "spawn noctalia msg volume-up";
                 allow_when_locked = true;
               };
               "XF86AudioLowerVolume" = {
-                action = "spawn:noctalia msg volume-down";
+                action = "spawn noctalia msg volume-down";
                 allow_when_locked = true;
               };
               "XF86AudioMute" = {
-                action = "spawn:noctalia msg volume-mute";
+                action = "spawn noctalia msg volume-mute";
                 allow_when_locked = true;
               };
               "XF86AudioMicMute" = {
-                action = "spawn:noctalia msg mic-mute";
+                action = "spawn noctalia msg mic-mute";
                 allow_when_locked = true;
               };
 
               "XF86AudioPlay" = {
-                action = "spawn:noctalia msg media toggle";
+                action = "spawn noctalia msg media toggle";
                 allow_when_locked = true;
               };
               "XF86AudioNext" = {
-                action = "spawn:noctalia msg media next";
+                action = "spawn noctalia msg media next";
                 allow_when_locked = true;
               };
               "XF86AudioPrev" = {
-                action = "spawn:noctalia msg media previous";
+                action = "spawn noctalia msg media previous";
                 allow_when_locked = true;
               };
               "XF86AudioStop" = {
-                action = "spawn:noctalia msg media stop";
+                action = "spawn noctalia msg media stop";
                 allow_when_locked = true;
               };
 
               "XF86MonBrightnessUp" = {
-                action = "spawn:noctalia msg brightness-up";
+                action = "spawn noctalia msg brightness-up";
                 allow_when_locked = true;
               };
               "XF86MonBrightnessDown" = {
-                action = "spawn:noctalia msg brightness-down";
+                action = "spawn noctalia msg brightness-down";
                 allow_when_locked = true;
               };
 
               "Mod+Shift+S" = {
-                action = "submap:screenshot";
+                action = "submap screenshot";
                 repeat = false;
               };
               "submap[screenshot],r" = {
-                action = "spawn:noctalia msg screenshot-region";
+                action = "spawn noctalia msg screenshot-region";
                 submap = "reset";
               };
               "submap[screenshot],f" = {
-                action = "spawn:noctalia msg screenshot-fullscreen";
+                action = "spawn noctalia msg screenshot-fullscreen";
                 submap = "reset";
               };
               "submap[screenshot],w" = {
-                action = "spawn:noctalia msg screenshot-window";
+                action = "spawn noctalia msg screenshot-window";
                 submap = "reset";
               };
-              "submap[screenshot],Escape" = "submap:reset";
-              "Print" = "spawn:noctalia msg screenshot-region";
-              "Shift+Print" = "spawn:noctalia msg screenshot-fullscreen";
+              "submap[screenshot],Escape" = "submap reset";
+              "Print" = "spawn noctalia msg screenshot-region";
+              "Shift+Print" = "spawn noctalia msg screenshot-fullscreen";
 
-              "Mod+F9" = "spawn:noctalia msg plugin noctalia/screen_recorder:service all toggle";
-              "Mod+Ctrl+R" = "spawn:noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
-              "Mod+Ctrl+Shift+R" = "spawn:noctalia msg plugin noctalia/screen_recorder:service all replay-save";
+              "Mod+F9" = "spawn noctalia msg plugin noctalia/screen_recorder:service all toggle";
+              "Mod+Ctrl+R" = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
+              "Mod+Ctrl+Shift+R" = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-save";
 
-              "Mod+N" = "spawn:noctalia msg notification-dnd-toggle";
-              "Mod+Shift+T" = "spawn:noctalia msg theme-mode-toggle";
+              "Mod+N" = "spawn noctalia msg notification-dnd-toggle";
+              "Mod+Shift+T" = "spawn noctalia msg theme-mode-toggle";
 
-              "Mod+Shift+N" = "spawn:noctalia msg nightlight-toggle";
-              "Mod+Shift+X" = "spawn:noctalia msg caffeine-toggle";
-              "Mod+P" = "spawn:noctalia msg power-cycle";
+              "Mod+Shift+N" = "spawn noctalia msg nightlight-toggle";
+              "Mod+Shift+X" = "spawn noctalia msg caffeine-toggle";
+              "Mod+P" = "spawn noctalia msg power-cycle";
               "Mod+Shift+O" = "dpms-off";
 
               "Mod+Q" = "window-close";
               "Mod+Escape" = "session-quit";
-              "Mod+Shift+L" = "spawn:noctalia msg session lock";
+              "Mod+Shift+L" = "spawn noctalia msg session lock";
               "Mod+F11" = "window-toggle-fullscreen";
               "Mod+F" = "window-toggle-maximize";
               "Mod+M" = "window-toggle-maximize-to-edges";
               "Mod+Shift+P" = "window-toggle-pinned";
               "Mod+Ctrl+Right" = "window-swap-next";
               "Mod+Ctrl+Left" = "window-swap-previous";
-              "Mod+Shift+Space" = "window-move-to-scratchpad:terminal";
-              "Mod+Space" = "scratchpad-toggle:terminal";
-              "Mod+Shift+M" = "scratchpad-toggle:music";
-              # Com scratchpads nomeados, toda ação precisa do sufixo `:nome`.
-              "Mod+Ctrl+Space" = "window-restore-from-scratchpad:terminal";
-              "Mod+Ctrl+Tab" = "scratchpad-focus-next:terminal";
+              "Mod+Shift+Space" = "window-move-to-scratchpad terminal";
+              "Mod+Space" = "scratchpad-toggle terminal";
+              "Mod+Shift+M" = "scratchpad-toggle music";
+              # Com scratchpads nomeados, toda ação precisa do argumento com o nome
+              "Mod+Ctrl+Space" = "window-restore-from-scratchpad terminal";
+              "Mod+Ctrl+Tab" = "scratchpad-focus-next terminal";
               "Mod+C" = "window-center";
-              "Mod+R" = "workspace-set-layout:toggle";
-              "Mod+Ctrl+1" = "workspace-set-layout:scrolling";
-              "Mod+Ctrl+2" = "workspace-set-layout:dwindle";
-              "Mod+Ctrl+3" = "workspace-set-layout:master";
+              "Mod+R" = "workspace-set-layout toggle";
+              "Mod+Ctrl+1" = "workspace-set-layout scrolling";
+              "Mod+Ctrl+2" = "workspace-set-layout dwindle";
+              "Mod+Ctrl+3" = "workspace-set-layout master";
               "Mod+Shift+E" = "config-reload";
 
-              "Mod+Minus" = "window-set-primary-extent:0.5";
-              "Mod+Plus" = "window-set-primary-extent:1.0";
-              "Mod+BracketRight" = "window-set-primary-extent:0.75";
-              "Mod+BracketLeft" = "window-set-primary-extent:0.25";
+              "Mod+Minus" = "window-set-primary-extent 0.5";
+              "Mod+Plus" = "window-set-primary-extent 1.0";
+              "Mod+BracketRight" = "window-set-primary-extent 0.75";
+              "Mod+BracketLeft" = "window-set-primary-extent 0.25";
               "Mod+Shift+Y" = "window-cycle-primary-extent";
               "Mod+Alt+R" = "window-cycle-secondary-extent";
               "Mod+Alt+Shift+R" = "window-cycle-secondary-extent-back";
@@ -373,24 +373,24 @@ in
               "Mod+Shift+Home" = "column-move-to-first";
               "Mod+Shift+End" = "column-move-to-last";
 
-              "Mod+1" = "workspace-switch:1";
-              "Mod+2" = "workspace-switch:2";
-              "Mod+3" = "workspace-switch:3";
-              "Mod+4" = "workspace-switch:4";
-              "Mod+5" = "workspace-switch:5";
-              "Mod+6" = "workspace-switch:6";
-              "Mod+7" = "workspace-switch:7";
-              "Mod+8" = "workspace-switch:8";
-              "Mod+9" = "workspace-switch:9";
-              "Mod+Shift+1" = "window-move-to-workspace:1";
-              "Mod+Shift+2" = "window-move-to-workspace:2";
-              "Mod+Shift+3" = "window-move-to-workspace:3";
-              "Mod+Shift+4" = "window-move-to-workspace:4";
-              "Mod+Shift+5" = "window-move-to-workspace:5";
-              "Mod+Shift+6" = "window-move-to-workspace:6";
-              "Mod+Shift+7" = "window-move-to-workspace:7";
-              "Mod+Shift+8" = "window-move-to-workspace:8";
-              "Mod+Shift+9" = "window-move-to-workspace:9";
+              "Mod+1" = "workspace-switch 1";
+              "Mod+2" = "workspace-switch 2";
+              "Mod+3" = "workspace-switch 3";
+              "Mod+4" = "workspace-switch 4";
+              "Mod+5" = "workspace-switch 5";
+              "Mod+6" = "workspace-switch 6";
+              "Mod+7" = "workspace-switch 7";
+              "Mod+8" = "workspace-switch 8";
+              "Mod+9" = "workspace-switch 9";
+              "Mod+Shift+1" = "window-move-to-workspace 1";
+              "Mod+Shift+2" = "window-move-to-workspace 2";
+              "Mod+Shift+3" = "window-move-to-workspace 3";
+              "Mod+Shift+4" = "window-move-to-workspace 4";
+              "Mod+Shift+5" = "window-move-to-workspace 5";
+              "Mod+Shift+6" = "window-move-to-workspace 6";
+              "Mod+Shift+7" = "window-move-to-workspace 7";
+              "Mod+Shift+8" = "window-move-to-workspace 8";
+              "Mod+Shift+9" = "window-move-to-workspace 9";
               "Mod+Page_Down" = "workspace-next";
               "Mod+Page_Up" = "workspace-previous";
               "Mod+0" = "workspace-focus-last";

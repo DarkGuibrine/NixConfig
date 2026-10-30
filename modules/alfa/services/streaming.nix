@@ -50,7 +50,7 @@ in
             lib.optionals isUmbriel [
               {
                 name = "Desktop";
-                cmd = [ { detached = "${umbrielPkg}/bin/umbriel msg spawn:$SHELL -l"; } ];
+                cmd = [ { detached = "${umbrielPkg}/bin/umbriel msg spawn $SHELL -l"; } ];
                 auto-detach = "true";
               }
             ]
