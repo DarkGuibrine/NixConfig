@@ -33,7 +33,13 @@
       url = "github:psygreg/latencydevil";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mangowm.url = "github:mangowm/mango";
+    mangowm = {
+      url = "github:mangowm/mango";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     nixcord = {
       url = "github:4evy/nixcord";
@@ -53,7 +59,6 @@
       url = "github:Optiscaler-Client/Optiscaler-Client";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
     stylix = {
       url = "github:nix-community/stylix";
       inputs = {

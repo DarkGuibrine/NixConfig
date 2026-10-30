@@ -1,0 +1,144 @@
+# Use `nix run .#write-flake` (ou o atalho `flakeadd`) quando alterar inputs aqui.
+{ inputs, ... }:
+{
+  imports = [
+    inputs.flake-file.flakeModules.dendritic
+    inputs.treefmt-nix.flakeModule
+  ];
+
+  systems = [
+    "x86_64-linux"
+    "aarch64-linux"
+  ];
+
+  flake-file = {
+    description = "NixConfig - Desktop Alfa + VPS omega";
+
+    outputs = ''
+      inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules)
+    '';
+
+    inputs = {
+      # Nixpkgs base (segue chaotic para manter paridade de cache com kernel/mesa)
+      nixpkgs = {
+        url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+        follows = "chaotic/nixpkgs";
+      };
+
+      # Chaotic-Nyx (kernel CachyOS, ZFS CachyOS, Mesa-git, Proton-CachyOS…)
+      chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+
+      # Home Manager
+      home-manager = {
+        url = "github:nix-community/home-manager/master";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      # Infraestrutura core do Flake
+      flake-parts = {
+        url = "github:hercules-ci/flake-parts";
+        inputs.nixpkgs-lib.follows = "nixpkgs";
+      };
+      flake-file.url = "github:denful/flake-file";
+      import-tree.url = "github:denful/import-tree";
+      treefmt-nix = {
+        url = "github:numtide/treefmt-nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      # Disko (particionamento declarativo do omega)
+      disko = {
+        url = "github:nix-community/disko";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      # Ambientes gráficos / Window managers (mantêm seu nixpkgs quando usam Cachix próprio)
+      niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
+      umbriel.url = "github:noctalia-dev/umbriel/cachix";
+      mangowm = {
+        url = "github:mangowm/mango";
+        inputs = {
+          flake-parts.follows = "flake-parts";
+          nixpkgs.follows = "nixpkgs";
+        };
+      };
+
+      # Temas / Shell UI
+      stylix = {
+        url = "github:nix-community/stylix";
+        inputs = {
+          flake-parts.follows = "flake-parts";
+          nixpkgs.follows = "nixpkgs";
+        };
+      };
+      noctalia.url = "github:noctalia-dev/noctalia/cachix";
+      noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+
+      # Gaming & Otimizações
+      aagl = {
+        url = "github:ezKEa/aagl-gtk-on-nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+      latencydevil = {
+        url = "github:psygreg/latencydevil";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+      optiscaler-client = {
+        url = "github:Optiscaler-Client/Optiscaler-Client";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      # Apps
+      nixcord = {
+        url = "github:4evy/nixcord";
+        inputs = {
+          nixpkgs.follows = "nixpkgs";
+          nixpkgs-packages.follows = "nixpkgs";
+          nixpkgs-ci.follows = "nixpkgs";
+        };
+      };
+      zen-browser = {
+        url = "github:0xc000022070/zen-browser-flake";
+        inputs = {
+          nixpkgs.follows = "nixpkgs";
+          home-manager.follows = "home-manager";
+        };
+      };
+      antigravity-nix = {
+        url = "github:jacopone/antigravity-nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+    };
+  };
+
+  perSystem =
+    { config, pkgs, ... }:
+    {
+      # statix fica no devShell porque o caminho da config de lint no treefmt-nix
+      # muda entre versões. Rodar sob demanda: `nix develop -c statix check .`
+      treefmt = {
+        projectRootFile = "flake.nix";
+        programs = {
+          nixfmt.enable = true;
+          # Pega o que a revisão manual não pega: argumentos de função não usados.
+          deadnix.enable = true;
+        };
+        settings.formatter.nixfmt.excludes = [
+          "**/*hardware-configuration.nix"
+        ];
+      };
+
+      devShells.default = pkgs.mkShell {
+        packages = with pkgs; [
+          nh
+          nil
+          nixd
+          nixfmt
+          deadnix
+          statix
+          config.treefmt.build.wrapper
+          mcp-nixos
+        ];
+      };
+    };
+}

@@ -1,0 +1,73 @@
+{ lib, ... }:
+{
+  hosts.Alfa = {
+    nixos =
+      { pkgs, ... }:
+      {
+        programs.fish.shellAliases = {
+          gitupdate = "git add -A && git commit -m";
+        };
+
+        environment.systemPackages = with pkgs; [
+          glib.bin
+          xapp
+        ];
+      };
+
+    home =
+      { pkgs, ... }:
+      {
+        home = {
+          stateVersion = "25.11";
+          fileOverlapResolution = "override";
+          pointerCursor.enable = true;
+          backupFileExtension = "bak";
+
+          packages = with pkgs; [
+            fastfetch
+            fd
+            ripgrep
+            tree
+            unrar
+            wlr-randr
+          ];
+        };
+
+        programs = {
+          fish.enable = true;
+          fzf.enable = true;
+          eza.enable = true;
+          zoxide.enable = true;
+          lazygit.enable = true; # tema vem do Stylix
+          bat.enable = true;
+
+          git = {
+            enable = true;
+            settings = {
+              user = {
+                email = "darkgui@protonmail.com";
+                name = "DarkGui";
+              };
+              credential.helper = "libsecret";
+            };
+          };
+
+          delta = {
+            enable = true;
+            enableGitIntegration = true;
+          };
+
+          # `settings` mescla com a paleta `base16` que o Stylix injeta.
+          starship = {
+            enable = true;
+            settings = lib.fromTOML (builtins.readFile ./starship/starship.toml);
+          };
+
+          btop = {
+            enable = true;
+            extraConfig = builtins.readFile ./btop/btop.conf;
+          };
+        };
+      };
+  };
+}

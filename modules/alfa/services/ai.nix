@@ -1,0 +1,171 @@
+{
+  hosts.Alfa.nixos =
+    { lib, pkgs, ... }:
+    let
+      proxyAddr = "127.0.0.1";
+      serverPort = 8080;
+
+      # Parâmetros de sampling para coding
+      codingParams = {
+        temp = "0.1";
+        top-p = "0.95";
+        top-k = "40";
+        repeat-penalty = "1.1";
+      };
+
+      # Equivalentes GGUF baixados sob demanda do HuggingFace pelo router do llama-server
+      modelsPreset = {
+        "qwen2.5-coder-3b" = {
+          hf-repo = "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF";
+          hf-file = "qwen2.5-coder-3b-instruct-q4_k_m.gguf";
+          alias = "qwen2.5-coder:3b";
+        }
+        // codingParams;
+        "qwen2.5-coder-1.5b" = {
+          hf-repo = "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF";
+          hf-file = "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf";
+          alias = "qwen2.5-coder:1.5b";
+        }
+        // codingParams;
+        "deepseek-coder-1.3b" = {
+          hf-repo = "TheBloke/deepseek-coder-1.3b-instruct-GGUF";
+          hf-file = "deepseek-coder-1.3b-instruct.Q4_K_M.gguf";
+          alias = "deepseek-coder:1.3b";
+        }
+        // codingParams;
+        "granite-code-3b" = {
+          hf-repo = "CastawayEGR/granite-3b-code-base-gguf";
+          hf-file = "granite-3b-code-base.Q4_K_M.gguf";
+          alias = "granite-code:3b";
+        }
+        // codingParams;
+        d1-omni-600M = {
+          hf-repo = "LiquidAI/d1-omni-600M-GGUF";
+          hf-file = "d1-omni-600M-Q8_0.gguf";
+          alias = "d1-omni-600M";
+          temp = "0.6";
+          top-p = "0.95";
+        };
+        "qwen2.5-3b" = {
+          hf-repo = "Qwen/Qwen2.5-3B-Instruct-GGUF";
+          hf-file = "qwen2.5-3b-instruct-q4_k_m.gguf";
+          alias = "qwen2.5:3b";
+          temp = "0.7";
+          top-p = "0.95";
+          top-k = "40";
+          repeat-penalty = "1.1";
+        };
+      };
+
+      presetFile = pkgs.writeText "models-preset.ini" ''
+        ${lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (
+            name: params:
+            "[${name}]\n${lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${v}") params)}\n"
+          ) modelsPreset
+        )}
+      '';
+    in
+    {
+      environment.systemPackages = with pkgs; [
+        llama-cpp-vulkan
+      ];
+
+      services.llama-cpp = {
+        enable = true;
+        package = pkgs.llama-cpp-vulkan;
+
+        settings = {
+          host = proxyAddr;
+          port = serverPort;
+
+          # Multi-modelo via preset; o llama.cpp baixa do HF sob demanda
+          models-preset = presetFile;
+
+          # --- GPU: Intel Arc B570 (10 GB VRAM) via Vulkan ---
+          fit-target = "8500"; # ~1.5 GB de folga pro compositor Wayland
+          gpu-layers = "999"; # offload total (o --fit reduz se faltar)
+          split-mode = "none"; # GPU única: sem split de camadas
+          main-gpu = "0";
+
+          # --- Contexto / paralelismo ---
+          ctx-size = 32768;
+          parallel = 2;
+          kv-unified-per-slot = 16384;
+
+          # --- Cache ---
+          cache-type-k = "q8_0";
+          cache-type-v = "q8_0";
+          flash-attn = "on";
+          cache-reuse = "256";
+
+          # --- Memória / carga ---
+          models-max = "1";
+          sleep-idle-seconds = 600;
+        };
+      };
+
+      # Acesso real ao device Vulkan/DRM para Intel Arc (ANV) no sandbox do systemd
+      systemd = {
+        services.llama-cpp = {
+          serviceConfig = {
+            DynamicUser = lib.mkForce false;
+            User = "llama-cpp";
+            Group = "agents";
+            SupplementaryGroups = [
+              "render"
+              "video"
+            ];
+            PrivateUsers = lib.mkForce false;
+            PrivateDevices = lib.mkForce false;
+            # `char-drm rw` libera /dev/dri/renderD128 e /dev/dri/card* (passar o
+            # diretório `/dev/dri` em DeviceAllow bloqueava os char devices no cgroup!)
+            DeviceAllow = lib.mkForce [ "char-drm rw" ];
+            # Mesa ANV lê /proc/cpuinfo e /proc/meminfo para inicializar o device Vulkan
+            ProcSubset = lib.mkForce "all";
+            ProtectProc = lib.mkForce "default";
+            MemoryDenyWriteExecute = lib.mkForce false;
+
+            MemoryMax = "12G";
+            MemorySwapMax = "4G";
+
+            Restart = lib.mkForce "on-failure";
+            RestartSec = lib.mkForce "10s";
+            StartLimitIntervalSec = "5min";
+            StartLimitBurst = 3;
+          };
+          environment = {
+            # Carrega direto o ICD Vulkan da Intel (ANV), evitando erros de Turnip/Asahi/etc.
+            VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/intel_icd.x86_64.json";
+            XDG_CACHE_HOME = "/var/cache/llama-cpp";
+            MESA_SHADER_CACHE_DIR = "/var/cache/llama-cpp";
+            LLAMA_CACHE = "/var/cache/llama-cpp";
+          };
+        };
+
+        tmpfiles.rules = [
+          "d /var/cache/llama-cpp 0750 llama-cpp agents -"
+          "d /var/lib/llama-cpp 0750 llama-cpp agents -"
+        ];
+      };
+
+      users = {
+        groups = {
+          agents = { };
+          llama-cpp = { };
+        };
+
+        users.llama-cpp = {
+          isSystemUser = true;
+          group = "llama-cpp";
+          extraGroups = [
+            "video"
+            "render"
+            "agents"
+          ];
+          home = "/var/lib/llama-cpp";
+          createHome = true;
+        };
+      };
+    };
+}

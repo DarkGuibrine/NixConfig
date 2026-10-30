@@ -8,13 +8,11 @@ let
       ...
     }:
     {
-      # Configuração do Nix (lix)
+      # Configuração do Nix (Lix)
       nix = {
         package = pkgs.lixPackageSets.latest.lix;
         nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
-        registry = {
-          nixpkgs.flake = inputs.nixpkgs;
-        };
+        registry.nixpkgs.flake = inputs.nixpkgs;
         settings = {
           experimental-features = [
             "nix-command"
@@ -37,34 +35,28 @@ let
         };
       };
 
-      # nixpkgs - Permitir pacotes unfree
+      # Permitir pacotes unfree
       nixpkgs.config.allowUnfree = true;
 
-      nixpkgs.overlays = [
-        (_final: prev: {
-          pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-            (_pyFinal: pyPrev: {
-              fastmcp-slim = pyPrev.fastmcp-slim.override {
-                mcp = pyPrev.mcp_1;
-              };
-            })
-          ];
-        })
-      ];
+      programs = {
+        # nh - NixOS Helper
+        nh = {
+          enable = true;
+          clean = {
+            enable = true;
+            extraArgs = "--keep-since 8d --keep 7";
+          };
+          flake = "/etc/nixos";
+        };
 
-      # nh - NixOS Helper
-      programs.nh = {
-        enable = true;
-        clean.enable = true;
-        clean.extraArgs = "--keep-since 8d --keep 7";
-        flake = "/etc/nixos";
+        # nix-ld - Dynamic linker para binários pré-compilados não-Nix
+        nix-ld.enable = true;
       };
-
-      # nix-ld - Dynamic linker para binários não-Nix
-      programs.nix-ld.enable = true;
     };
 in
 {
-  hosts.Alfa.nixos = common;
-  hosts.omega.nixos = common;
+  hosts = {
+    Alfa.nixos = common;
+    omega.nixos = common;
+  };
 }

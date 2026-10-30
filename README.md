@@ -21,10 +21,10 @@ Desde 22/07/2025
 
 | Host | Arquitetura | Função | Kernel |
 |------|------------|--------|--------|
-| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming | CachyOS (genérico) |
+| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming / IA | CachyOS (genérico, patches BORE) |
 | **omega** | `aarch64-linux` | VPS Headless (serviços via Docker + NetBird) | nixpkgs padrão |
 
-> 💡 O kernel do Alfa é o `linuxPackages_cachyos` (genérico, com patches BORE). Para a variante LTO basta trocar para `linuxPackages_cachyos-lto` em `modules/hosts/alfa.nix`.
+> 💡 O kernel do Alfa é o `linuxPackages_cachyos` em `modules/alfa/hardware/boot.nix`. Para a variante LTO basta trocar para `linuxPackages_cachyos-lto`.
 
 ---
 
@@ -34,17 +34,16 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 
 | Módulo | O que centraliza |
 |--------|------------------|
-| `nix.nix` | Lix, `experimental-features`, `accept-flake-config`, `trusted-users=root,@wheel`, `nh` (clean 8d/7), `nix-ld`, `allowUnfree` |
-| `shell.nix` | fish (só em shell interativo, sem quebrar `scp`/`rsync`), starship no omega (no Alfa fica no HM + Stylix), alias `upd` e `flakeadd` |
-| `security.nix` | OpenSSH hardenado (`PermitRootLogin="no"`, sem senha, `MaxAuthTries=3`), fail2ban com `ignoreIP` da faixa do NetBird, **sudo-rs** (`execWheelOnly`, com senha) |
-| `services.nix` | NetBird (+UI), nftables + firewall ligado, Docker (`enable` + `autoPrune`) |
-| `base.nix` | Timezone `America/Bahia` + locale `pt_BR` (defaults), `curl/wget/htop/vim/git`, journald 500M, `cleanOnBoot`, timesyncd, oomd, `EDITOR=vim` |
+| `nix.nix` | Lix, `experimental-features`, `accept-flake-config`, `trusted-users=root,@wheel`, paralelismo (`cores=0`, `max-jobs="auto"`), `nh` (clean 8d/7), `nix-ld`, `allowUnfree` |
+| `caches.nix` | Substituters e chaves públicas por host (`cache.nixos.org`, `nix-community`, `chaotic` nos 2; compositores/apps desktop só no Alfa) |
+| `shell.nix` | Fish (auto-switch seguro em Bash interativo sem quebrar `scp`/`rsync`), Starship no `omega` (no Alfa fica no HM + Stylix), aliases `upd` e `flakeadd` |
+| `security.nix` | OpenSSH hardenado (`PermitRootLogin="no"`, só chave, `MaxAuthTries=3`, keepalive), Fail2ban com `ignoreIP` do NetBird + `bantime-increment`, **sudo-rs** (`execWheelOnly`, com senha) |
+| `services.nix` | NetBird (+UI no Alfa), nftables + firewall ligado, Docker (`enable`, `autoPrune` e rotação de logs JSON) |
+| `base.nix` | Timezone `America/Bahia` + locale `pt_BR` (defaults), `curl/wget/htop/vim/git/speedtest`, journald 500M, `cleanOnBoot`, timesyncd, `systemd-oomd`, `EDITOR=vim` |
 
-> Regra: o que é igual nos 2 vai pro `common`; o que difere fica no host com `mkDefault`/`mkForce` explícito.
+> Regra: o que é igual nos 2 vai pro `common`; o que difere fica em `modules/alfa/` ou `modules/omega/` com `mkDefault`/`mkForce` explícito.
 >
-> `nix.gc.automatic` é `false` por padrão no NixOS, e o `nh clean` faz a limpeza.
-> O `nix.optimise` só liga no **omega** (`modules/hosts/omega.nix`) porque o store
-> dele é ext4; no Alfa o store é CoW (ZFS com `autoScrub` e `trim`) e a varredura diária seria redundante.
+> O `nix.optimise` só liga no **omega** (`modules/omega/default.nix`) porque o store dele é `ext4` (`noatime`); no Alfa o store é CoW (ZFS com `autoScrub` e `trim`).
 
 ---
 
@@ -56,57 +55,36 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 |-----------|--------|
 | **Umbriel (WM)** | ✅ Ativo (DM: Noctalia Greeter) |
 | KDE Plasma 6 | ⏸️ Disponível (DM: `plasma-login-manager`) |
-| Hyprland (WM) | ⏸️ Disponível (DM: Noctalia Greeter) |
+| Hyprland (WM) | ⏸️ Disponível (DM: Noctalia Greeter + UWSM) |
 | Niri (WM) | ⏸️ Disponível (DM: Noctalia Greeter) |
 | Mango (WM) | ⏸️ Disponível (DM: Noctalia Greeter) |
 | GNOME | ⏸️ Disponível (DM: GDM) |
-| Cosmic | ⏸️ Disponível (DM: cosmic-greeter) |
-| Noctalia (Shell) | ✅ Shell dos WMs Wayland acima |
+| Cosmic | ⏸️ Disponível (DM: `cosmic-greeter`) |
+| Noctalia (Shell) | ✅ Shell via `noctalia.service` nos 4 WMs Wayland |
 
-> Seletor unificado de interfaces: altere a opção `desktop` em `modules/system/alfa/desktop.nix`
+> Seletor unificado de interfaces: altere `desktop` em `modules/alfa/desktop/default.nix`
 > (fonte única de verdade para **system** e **home-manager**; cada DE lê via
-> `config.desktop`). Apenas a selecionada é importada (sem dependências extras).
+> `config.desktop`). Apenas a selecionada é ativada (sem dependências cruzadas no closure).
 > **Ativo atualmente: `umbriel`.**
->
-> Todo valor do enum precisa ter um par displayManager + compositor em
-> `modules/system/alfa/desktop/<nome>.nix` — sem ele o host fica sem login
-> gráfico. Por isso o enum não tem um valor "noctalia" puro: a shell é
-> configurada junto dos WMs, não sozinha.
->
-> A base comum dos quatro WMs Wayland (greeter, dbus, polkit, keyring, xwayland,
-> kdeconnect e variáveis de sessão Wayland) está em `desktop/shell-common.nix`.
 
 ### 🛠️ Otimizações
-- Kernel CachyOS (compatível com ZFS via `zfs_cachyos`, `autoScrub` + `trim`)
-- BBR TCP, Zram (zstd, 40%), `vm.min_free_kbytes` dinâmico
-- PipeWire + WirePlumber (Bluetooth codecs, echo-pop fix)
-- GPU Intel Arc B570 (Battlemage G21, driver `xe`): Mesa estável, VA-API
-  64-bit **e 32-bit** (Wine/Proton), Intel compute/media/VPL
-- `llama.cpp` Vulkan multi-modelo (`presets.ini` sob demanda do HuggingFace) em `:8080`
-- OpenRGB, Ccache
-- nix-ld, AppImage, Flatpak
-- Steam, Gamescope, Gamemode, MangoHUD
-
-> **Divisão do CPU:** o `scx_lavd` cuida do scheduler e o `gamemode` mexe no
-> governor só durante o jogo.
+- **Kernel & Storage**: CachyOS + `zfs_cachyos` (`autoScrub`, `trim`, Sanoid em `zpool/home`, **ZFS ARC limitado entre 1 GiB e 8 GiB** liberando ~24 GiB para jogos/VMs/IA) + `/boot` restrito (`0077`)
+- **CPU & Memória**: `amd_pstate=active`, `scx_lavd --autopilot` (sem conflito com `ananicy-cpp`), NTSync (`ntsync` + Proton), ZRAM `zstd` 40%, THP `defer+madvise` + shrinker, BBR TCP
+- **Áudio**: PipeWire low-latency (`quantum = 512`, `32..1024`), WirePlumber BlueZ codecs, RTKit, limites PAM `@audio`, `snd_hda_intel power_save=0`
+- **GPU Intel Arc B570 (Battlemage G21, driver `xe`)**: `chaotic.mesa-git` 64-bit e 32-bit, VA-API `iHD` zero-copy no MPV, VPL, Intel Compute Runtime, `xe.enable_dsb=0`
+- **IA Local**: `llama.cpp` Vulkan multi-modelo (`presets.ini` sob demanda do HuggingFace) em `127.0.0.1:8080`, com acesso DRM (`char-drm`) e ICD Intel ANV isolado
+- **Gaming & Streaming**: Steam (Proton-GE + Proton-CachyOS), Gamescope, Gamemode, LatencyDevil, MangoHUD, AAGL, Sunshine (VA-API AV1/HEVC) e GPU Screen Recorder
 
 ---
 
 ## ☁️ VPS — omega
 
 ### Serviços
-- Docker com IPv6 (`fd00:db8:1::/64`) — storage padrão (overlay2); o ZFS fica só no Alfa
-- NetBird (overlay `100.104.0.0/16`, UI ligada) — Tailscale removido
-- **Serviços via Docker**: os `docker-compose.yml` de `/home/nixos/self-host`.
-  O compose do netbird traz o Traefik (80/443) e o Technitium (53); a NetBird
-  **servidor** é o container `netbirdio/netbird-server`
-- Firewall nftables: `22/80/443` públicos + portas de gerência e DNS (`53/444/5300` UDP) restritas à interface `wt0`
-- Rede com **NetworkManager** (hostname/usuário/chaves inline em `modules/hosts/omega.nix`)
-- Base (Lix, `nh`, fish, sudo-rs, SSH, NetBird, Docker) herdada de `modules/common/` — `omega/` tem só os deltas
-
-> ⚠️ Pendências conhecidas: disco sem LUKS (`_disk-config.nix` fixa `/dev/sda`).
-> `22` público é a rede de segurança: o acesso pela malha depende do Traefik do
-> compose netbird subir.
+- Disco declarativo via Disko (`/boot` vfat `umask=0077` + `/` ext4 `noatime`) + ZRAM `zstd` 50%
+- Docker com IPv6 (`fd00:db8:1::/64`) e storage `overlay2`
+- NetBird (overlay `100.104.0.0/16`)
+- **Serviços via Docker**: `docker-compose.yml` em `/home/nixos/self-host` (Traefik em `80/443`, Technitium DNS em `53` e `netbird-server`)
+- Firewall nftables: `22/80/443` públicos + portas de gerência e DNS restritas à interface `wt0`
 
 ---
 
@@ -115,64 +93,63 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 ```
 /etc/nixos/
 ├── flake.lock
-├── flake.nix                       # GERADO — não edite (flake-file); `nix run .#write-flake` regenera
-└── modules/                        # Padrão dendritic: todo .nix aqui é módulo top-level (flake-parts),
-    │                               # auto-importado via import-tree (paths com /_ são ignorados).
-    ├── flake-file.nix              # Bootstrap: flakeModules, systems, perSystem + inputs
-    ├── hosts.nix                   # options.hosts + montagem de flake.nixosConfigurations
-    ├── common/                     # Base compartilhada (Alfa + omega, via hosts.{Alfa,omega}.nixos)
-    │   ├── base.nix                # Locale, pacotes, journald, oomd
-    │   ├── caches.nix              # Substituters e chaves públicas por host (inclui nix-community)
-    │   ├── nix.nix                 # Lix, nh, nix-ld, allowUnfree, accept-flake-config
-    │   ├── security.nix            # SSH (sem abrir firewall), fail2ban, sudo-rs
-    │   ├── services.nix            # NetBird, nftables, Docker base
-    │   └── shell.nix               # fish, starship (omega), aliases upd/flakeadd
-    ├── hosts/
-    │   ├── alfa.nix                # hosts.Alfa (bootloader, kernel, ZFS, usuário, hostname)
-    │   └── omega.nix               # hosts.omega (boot, rede, usuário, nix.optimise)
-    └── system/                     # Um diretório por host
-        ├── alfa/                   # 🖥️ Tudo do Alfa (hosts.Alfa.nixos / hosts.Alfa.home)
-        │   ├── _hardware-configuration.nix # Gerado (nixos-generate-config); `_` = fora do auto-import
-        │   ├── desktop.nix         # options.desktop (seletor de DE, default umbriel)
-        │   ├── audio.nix           # PipeWire low-latency (512 quantum, allowed-rates), BlueZ, RTKit
-        │   ├── gpu.nix             # Intel Arc Battlemage B570 (driver xe, Mesa-git, VA-API, compute)
-        │   ├── limine.nix          # Bootloader Limine, Secure Boot, Memtest86+
-        │   ├── llama-cpp.nix       # llama.cpp server Vulkan multi-modelo
-        │   ├── nix.nix             # ccache, appimage, flatpak, hm registry
-        │   ├── packages.nix        # Pacotes do sistema, ferramentas de hardware e dev
-        │   ├── streaming.nix       # Sunshine game streaming + Docker storage ZFS
-        │   ├── system.nix          # NetworkManager, Wake-on-LAN, locale PT-BR, keymap, shell aliases
-        │   ├── theme.nix + theme/  # Stylix system+HM + assets (yaml + wallpaper)
-        │   ├── tuning.nix          # Sysctl, AMD CPPC P-State, PAM nofile, udev I/O schedulers, SCX, Ananicy, ZRAM 40%
-        │   ├── virtualization.nix  # QEMU/KVM, libvirtd, virt-manager
-        │   ├── workstation.nix     # Fontes, OpenRGB, fwupd
-        │   ├── apps/               # Configurações modulares de aplicativos (Desktop & Home)
-        │   │   ├── dolphin.nix     # KDE Dolphin + KIO integration
-        │   │   ├── gaming.nix      # Steam, Gamescope, Gamemode, LatencyDevil, AAGL
-        │   │   ├── kitty.nix + kitty/ # Terminal Kitty com atalhos e tema
-        │   │   ├── mangohud.nix    # MangoHud com métricas ordenadas e cores Stylix
-        │   │   ├── nixcord.nix     # Discord / Equibop com plugins e link fixers
-        │   │   └── zen.nix         # Zen Browser com perfil e CSS Stylix
-        │   ├── desktop/            # Uma DE por arquivo: system + HM juntos, com mkIf no desktop
-        │   │   ├── shell-common.nix # Base comum dos WMs Wayland (greeter, dbus, polkit, keyring, xwayland)
-        │   │   ├── noctalia.nix    # Noctalia Shell (bar, dock, widgets, plugins)
-        │   │   ├── umbriel.nix     # Compositor Umbriel
-        │   │   ├── kde.nix         # KDE Plasma 6 + Karousel script
-        │   │   ├── niri.nix        # Compositor Niri
-        │   │   ├── mango.nix       # Compositor Mango
-        │   │   ├── hyprland.nix    # Compositor Hyprland
-        │   │   ├── gnome.nix       # Desktop GNOME
-        │   │   └── cosmic.nix      # Desktop COSMIC
-        │   └── home/               # Home Manager do usuário `gui`
-        │       ├── home.nix        # Configuração base: git, delta, fish, btop, cava, lazygit
-        │       ├── packages.nix    # Pacotes de usuário (social, dev, multimídia)
-        │       ├── btop/           # btop.conf
-        │       └── starship/       # starship.toml
-        └── omega/                  # ☁️ Tudo do omega (hosts.omega.nixos)
-            ├── _hardware-configuration.nix # Gerado; `_disk-config.nix` é o Disko
-            ├── firewall.nix        # Regras de firewall e portas NetBird/Traefik
-            ├── packages.nix        # Pacotes do servidor VPS
-            └── self-host.nix       # Docker IPv6 e sysctl de rede
+├── flake.nix                           # GERADO — não edite; `nix run .#write-flake` regenera
+└── modules/                            # Padrão dendritic: todo .nix é módulo flake-parts auto-importado
+    │                                   # via import-tree (arquivos com prefixo `_` são ignorados).
+    ├── flake/                          # ⚙️ Infraestrutura do Flake
+    │   ├── inputs.nix                  # flake-file, inputs, systems, treefmt (nixfmt+deadnix) e devShell
+    │   └── hosts.nix                   # options.hosts + montagem de nixosConfigurations e Home Manager
+    ├── common/                         # 🧩 Base compartilhada (Alfa + omega)
+    │   ├── base.nix                    # Timezone, locale, pacotes base, journald, oomd
+    │   ├── caches.nix                  # Substituters e chaves Cachix por host
+    │   ├── nix.nix                     # Lix, nh, nix-ld, allowUnfree, paralelismo e rede do Nix
+    │   ├── security.nix                # OpenSSH hardenado, Fail2ban (ignoreIP NetBird), sudo-rs
+    │   ├── services.nix                # NetBird, nftables e Docker base
+    │   └── shell.nix                   # Fish, integração Bash->Fish, Starship (omega) e aliases
+    ├── alfa/                           # 🖥️ Workstation / Gaming / IA (NixOS + HM juntos por domínio)
+    │   ├── default.nix                 # Identidade do host Alfa, usuário `gui`, grupos e chaves SSH
+    │   ├── hardware/                   # Kernel, Boot, Storage, GPU, Áudio, Periféricos e Tuning
+    │   │   ├── _hardware-configuration.nix
+    │   │   ├── boot.nix                # Kernel CachyOS, Limine, Secure Boot e Memtest86+
+    │   │   ├── storage.nix             # ZFS (ARC 1–8 GiB, autoScrub, trim), Sanoid e ZRAM 40%
+    │   │   ├── gpu.nix                 # Intel Arc B570 (xe, Mesa-git 64/32-bit, VA-API, VPL, Vulkan)
+    │   │   ├── audio.nix               # PipeWire low-latency, Bluetooth, RTKit, PAM @audio, HDA
+    │   │   ├── peripherals.nix         # OpenRGB, i2c, fwupd, Wake-on-LAN e udev (Attack Shark/Akko)
+    │   │   └── tuning.nix              # AMD P-State, NTSync, Sysctl, THP, I/O udev e scx_lavd
+    │   ├── services/                   # Serviços locais, Containers, Rede, Streaming e VMs
+    │   │   ├── ai.nix                  # llama.cpp server Vulkan multi-modelo (:8080)
+    │   │   ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage, ccache
+    │   │   ├── network.nix             # NetworkManager, firewall (wt0), locale PT-BR, XKB e ProtonVPN
+    │   │   ├── streaming.nix           # Sunshine (VA-API) e GPU Screen Recorder
+    │   │   └── virtualization.nix      # Libvirtd / QEMU-KVM, Virt-Manager, Wine Staging e Winboat
+    │   ├── desktop/                    # Seletor de Interface, Temas e Compositores
+    │   │   ├── default.nix             # options.desktop + base Wayland (greeter, polkit, keyring, xwayland)
+    │   │   ├── theme.nix + theme/      # Stylix (system + HM), fontes Nerd/Noto, paletas e wallpaper
+    │   │   ├── noctalia.nix            # Noctalia Shell (barra, dock, widgets, lockscreen, plugins)
+    │   │   ├── umbriel.nix             # Compositor Umbriel (ativo)
+    │   │   ├── niri.nix                # Compositor Niri
+    │   │   ├── hyprland.nix            # Compositor Hyprland (Lua + UWSM)
+    │   │   ├── mango.nix               # Compositor Mango
+    │   │   ├── kde.nix                 # KDE Plasma 6 + Karousel
+    │   │   ├── gnome.nix               # Desktop GNOME
+    │   │   └── cosmic.nix              # Desktop COSMIC
+    │   └── apps/                       # Aplicativos e Ferramentas por Domínio (System + HM)
+    │       ├── cli.nix + btop/ + starship/ # Base HM, Git+Delta, Starship, Btop, Fzf, Eza, Zoxide, Bat, Lazygit
+    │       ├── dev.nix                 # Zed, Antigravity, OpenCode, LM Studio, Godot, Node/Bun/Python/GCC, LSPs
+    │       ├── dolphin.nix             # Dolphin, KIO/GDrive/Fuse, Ark e Partition Manager
+    │       ├── gaming.nix              # Steam, Gamescope, Gamemode, LatencyDevil, AAGL e Launchers
+    │       ├── kitty.nix + kitty/      # Terminal Kitty e atalhos
+    │       ├── mangohud.nix            # MangoHud ordenado com cores Stylix + MangoJuice
+    │       ├── media.nix               # MPV (VA-API zero-copy), VLC, Kdenlive, Loupe, OnlyOffice, Cava, Torrent
+    │       ├── nixcord.nix             # Equibop / Nixcord + Telegram, Thunderbird e ProtonMail
+    │       └── zen.nix                 # Zen Browser + CSS Stylix
+    └── omega/                          # ☁️ VPS ARM64 Headless
+        ├── default.nix                 # Identidade do host omega, systemd-boot, ZRAM 50%, nix.optimise
+        ├── _hardware-configuration.nix # Gerado pelo nixos-generate-config
+        ├── _disk-config.nix            # Disko (/boot vfat 0077 + / ext4 noatime)
+        ├── firewall.nix                # Portas públicas (22/80/443) + malha NetBird (wt0)
+        ├── packages.nix                # Utilitários CLI do servidor
+        └── self-host.nix               # Docker IPv6 + Sysctl BBR/rede
 ```
 
 ---
@@ -181,19 +158,23 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 
 ```bash
 # Validar antes de todo switch (padrão do repo)
-nix flake check --no-build
+nix flake check --no-build --all-systems
 
 # Formatar (nixfmt + deadnix) — rode antes de commitar
 nix fmt
-# Lint sob demanda (fora do treefmt de propósito)
+
+# Lint sob demanda (deve retornar 0 avisos)
 nix develop -c statix check .
 
-# Após mexer em flake-file.inputs de qualquer módulo, regenerar o flake
+# Após mexer em flake-file.inputs (modules/flake/inputs.nix), regenerar o flake:
 nix run .#write-flake
-# Atalho fish (faz o acima + trava o lock): flakeadd
+# Atalho fish (faz o acima + atualiza o lock):
+flakeadd
 
 # Rebuild (Alfa) — nh gerencia sudo automaticamente
 nh os switch
+# Atalho fish:
+upd
 
 # Rebuild (omega) — a partir do Alfa via NetBird/SSH, ou local na VPS
 nh os switch . -H omega
@@ -201,59 +182,54 @@ nh os switch . -H omega
 # Atualizar inputs
 nix flake update
 
-# Limpar cache (manter últimos 7 gens + 8 dias — padrão do nh aqui)
+# Limpar gerações antigas (manter últimos 7 gens + 8 dias — padrão do nh)
 nh clean --keep-since 8d --keep 7
 
-# Conferir que a jail de sshd do fail2ban está ativa
-fail2ban-client status sshd
+# Diagnóstico rápido do kernel, CPU e schedulers (Alfa)
+kerver
+topmem
 
-# Validar configs declarativos (rodar após editar os settings)
+# Validar configs declarativos de sessão Wayland
 noctalia config validate ~/.config/noctalia/config.toml
-umbriel validate -c ~/.config/umbriel/config.toml
-# Nota: config runtime (IPCs/settings GUI) tem precedência e fica em
-# ~/.local/state/noctalia/settings.toml — fora do declarativo.
+umbriel config validate -c ~/.config/umbriel/config.toml
 ```
 
 ### Regras que valem lembrar
 
-- **Um dono por config:** no Alfa o `starship` fica só no Home Manager (integrado ao Stylix), enquanto no omega (sem HM) fica em `common/shell.nix`; `fish` fica nos dois níveis de propósito; Xwayland só via `programs.xwayland.enable`, nunca como pacote solto no PATH.
-- **CPU:** `scx_lavd` = scheduler, `gamemode` = governor durante o jogo,
-  LACT = monitoramento.
-- **Acesso remoto:** no omega, gerência só via NetBird (`wt0`, com portas explícitas no firewall). Por isso o
-  `ignoreIP` do fail2ban inclui a faixa do overlay — um ban ali deixa a
-  máquina sem nenhum caminho de volta. A jail de sshd vem por padrão do
-  módulo quando o openssh está ligado; o `bantime` (10m) e o `maxretry` (3)
-  também já são os defaults.
+- **Um dono por domínio (System + HM juntos):** cada arquivo em `modules/alfa/{hardware,services,desktop,apps}/` declara lado a lado `hosts.Alfa.nixos` e `hosts.Alfa.home` daquela feature — sem espalhar pacotes da mesma área em múltiplos arquivos.
+- **CPU:** `scx_lavd --autopilot` cuida do agendamento interativo, enquanto o `gamemode` eleva o governor para `performance` durante o jogo (`ananicy-cpp` fica desligado para não conflitar com `scx_lavd`).
+- **Noctalia Shell:** sobe automaticamente via `programs.noctalia.systemd.enable = true` (`noctalia.service`), sem precisar de `autostart` duplicado nos compositores.
+- **Acesso remoto:** no `omega`, gerência interna fica restrita à interface `wt0` (NetBird), protegida no `ignoreIP` do Fail2ban.
 
 ---
 
 ## 📋 Inputs do Flake
 
 > `flake.nix` é **gerado** (`nix run .#write-flake`, via `flake-file`).
-> Os inputs são declarados em `modules/flake-file.nix`.
+> Os inputs são declarados em `modules/flake/inputs.nix`.
 
 | Input | Consumido em | Uso |
 |-------|--------------|-----|
-| `nixpkgs` (unstable) | `modules/hosts.nix` | Canal principal (segue `chaotic`) |
-| `chaotic` (nyx) | `modules/hosts/{alfa,omega}.nix` | Overlay de pacotes (kernel CachyOS, ZFS, Lix…) |
-| `home-manager` | `modules/hosts.nix` | Gestão de usuário |
-| `disko` | `modules/hosts/omega.nix` | Particionamento declarativo |
-| `flake-parts` | `modules/flake-file.nix` | Orquestração do flake |
-| `flake-file` | `modules/flake-file.nix` | Geração do `flake.nix` |
-| `import-tree` | `modules/flake-file.nix` | Auto-import dos módulos (`modules/`) |
-| `stylix` | `modules/system/alfa/theme.nix` | Temas e cores |
-| `treefmt-nix` | `modules/flake-file.nix` | Formatação (`nixfmt` + `deadnix`) + devShell |
-| `aagl` | `modules/system/alfa/apps/gaming.nix` | Launcher de jogos anime |
-| `optiscaler-client` | `modules/system/alfa/home/packages.nix` | OptiScaler Client |
-| `zen-browser` | `modules/system/alfa/apps/zen.nix` | Navegador web |
-| `punktfunk` | `modules/system/alfa/streaming.nix` | Remote desktop |
-| `latencydevil` | `modules/system/alfa/apps/gaming.nix` | Wrapper de baixa latência para jogos (GPU-aware) |
-| `nixcord` | `modules/system/alfa/apps/nixcord.nix` | Equibop/Discord |
-| `noctalia` (`cachix`) | `modules/system/alfa/desktop/noctalia.nix` | Shell/panel/bar |
-| `noctalia-greeter` | `modules/system/alfa/desktop/shell-common.nix` | Display manager (greetd) |
-| `umbriel` | `modules/system/alfa/desktop/umbriel.nix` | Compositor Umbriel |
-| `niri` | `modules/system/alfa/desktop/niri.nix` | Compositor Niri |
-| `mangowm` | `modules/system/alfa/desktop/mango.nix` | Compositor Mango |
+| `nixpkgs` (unstable) | `modules/flake/hosts.nix` | Canal principal (segue `chaotic`) |
+| `chaotic` (nyx) | `modules/{alfa,omega}/default.nix` | Kernel CachyOS, ZFS CachyOS, Mesa-git, Proton-CachyOS |
+| `home-manager` | `modules/flake/hosts.nix` | Gestão declarativa do usuário (`gui`) |
+| `disko` | `modules/omega/default.nix` | Particionamento declarativo do `omega` |
+| `flake-parts` | `modules/flake/inputs.nix` | Orquestração modular do flake |
+| `flake-file` | `modules/flake/inputs.nix` | Geração declarativa do `flake.nix` |
+| `import-tree` | `modules/flake/inputs.nix` | Auto-import recursivo de `modules/` |
+| `treefmt-nix` | `modules/flake/inputs.nix` | Formatação (`nixfmt` + `deadnix`) + devShell |
+| `stylix` | `modules/alfa/desktop/theme.nix` | Temas Base16, fontes, ícones e cursores |
+| `noctalia` (`cachix`) | `modules/alfa/desktop/noctalia.nix` | Shell/bar/dock/lockscreen Wayland |
+| `noctalia-greeter` | `modules/alfa/desktop/default.nix` | Display manager (`greetd`) |
+| `umbriel` (`cachix`) | `modules/alfa/desktop/umbriel.nix` | Compositor Wayland Umbriel |
+| `niri` | `modules/alfa/desktop/niri.nix` | Compositor Wayland Niri |
+| `mangowm` | `modules/alfa/desktop/mango.nix` | Compositor Wayland Mango |
+| `aagl` | `modules/alfa/apps/gaming.nix` | Anime Game Launchers |
+| `latencydevil` | `modules/alfa/apps/gaming.nix` | Wrapper de baixa latência para jogos |
+| `optiscaler-client` | `modules/alfa/apps/gaming.nix` | OptiScaler Client |
+| `nixcord` | `modules/alfa/apps/nixcord.nix` | Equibop / Discord com plugins declarativos |
+| `zen-browser` | `modules/alfa/apps/zen.nix` | Navegador Zen Browser |
+| `antigravity-nix` | `modules/alfa/apps/dev.nix` | Google Antigravity App, IDE e CLI (`agy`) |
 
 ---
 

@@ -1,14 +1,15 @@
-{ ... }:
 let
   common = {
     # NetBird - VPN Mesh (WireGuard-based)
     services.netbird.enable = true;
 
     # Firewall & Network
-    networking.nftables.enable = true;
-    networking.firewall.enable = true;
+    networking = {
+      nftables.enable = true;
+      firewall.enable = true;
+    };
 
-    # Docker
+    # Docker base
     virtualisation.docker = {
       enable = true;
       autoPrune.enable = true;
@@ -23,9 +24,11 @@ let
   };
 in
 {
-  hosts.Alfa.nixos = {
-    imports = [ common ];
-    services.netbird.ui.enable = true;
+  hosts = {
+    Alfa.nixos = {
+      imports = [ common ];
+      services.netbird.ui.enable = true;
+    };
+    omega.nixos = common;
   };
-  hosts.omega.nixos = common;
 }
