@@ -67,7 +67,7 @@ in
           '';
 
           settings = {
-            "source-optional" = "~/.config/mango/noctalia.conf";
+            source_optional = "~/.config/mango/noctalia.conf";
 
             bind = [
               "ALT,r,reload_config"

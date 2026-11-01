@@ -447,8 +447,7 @@ in
                 # (gtk, qt/kde, kitty, btop, cava, bat, lazygit, starship, fzf, zed,
                 # zen-browser, nixcord/discord, opencode, hyprland, niri…) fica no
                 # Stylix; aqui entram apenas os apps instalados exclusivos do Noctalia.
-                builtin_ids =
-                  lib.optional (desktop == "umbriel") "umbriel" ++ lib.optional (desktop == "mango") "mango";
+                builtin_ids = lib.optional (desktop == "umbriel") "umbriel";
                 community_ids = [
                   "antigravity"
                   "fastfetch"
@@ -460,6 +459,16 @@ in
                   "telegram"
                   "thunderbird"
                 ];
+                # `mango/apply.sh` upstream procura `source(-optional)?` com hífen em vez de
+                # `source_optional` (underscore) e falha ao tentar `>>` no symlink somente-leitura
+                # do Home Manager; renderizamos o template oficial direto via `templates.user`.
+                user = lib.optionalAttrs (desktop == "mango") {
+                  mango = {
+                    input_path = "${inputs.noctalia}/assets/templates/mango/mango.conf";
+                    output_path = "$XDG_CONFIG_HOME/mango/noctalia.conf";
+                    post_hook = "mmsg dispatch reload_config 2>/dev/null || true";
+                  };
+                };
               };
             };
 
