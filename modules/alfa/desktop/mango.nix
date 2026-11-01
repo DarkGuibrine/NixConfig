@@ -67,6 +67,8 @@ in
           '';
 
           settings = {
+            "source-optional" = "~/.config/mango/noctalia.conf";
+
             bind = [
               "ALT,r,reload_config"
               "ALT,q,killclient"

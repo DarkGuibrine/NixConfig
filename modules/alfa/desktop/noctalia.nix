@@ -1,6 +1,7 @@
 { config, lib, ... }:
 let
-  isNoctaliaDesktop = builtins.elem config.desktop [
+  inherit (config) desktop;
+  isNoctaliaDesktop = builtins.elem desktop [
     "umbriel"
     "hyprland"
     "niri"
@@ -37,26 +38,98 @@ in
       {
         config,
         inputs,
+        pkgs,
         ...
       }:
+      let
+        lightColors = (config.stylix.base16.mkSchemeAttrs ./theme/tokyo-night-moon-light.yaml).withHashtag;
+      in
       {
         imports = [ inputs.noctalia.homeModules.default ];
 
-        home.sessionVariables = {
-          TERMINAL = "kitty";
+        home = {
+          sessionVariables.TERMINAL = "kitty";
+
+          # Dependências de runtime de hooks, plugins e post-hooks de templates:
+          # - jq: post-hooks de antigravity, pear-desktop e fastfetch
+          # - playerctl: hooks session_locked / session_unlocked
+          # - slurp: captura de região do noctalia/screen_recorder
+          # - linux-wallpaperengine: plugin tadomika_ari/w-engine
+          # - wl-clipboard: utilitários de clipboard Wayland
+          packages = with pkgs; [
+            jq
+            linux-wallpaperengine
+            playerctl
+            slurp
+            wl-clipboard
+          ];
         };
 
         programs.noctalia = {
           enable = true;
           systemd.enable = true;
+
+          # O módulo `stylix.targets.noctalia` gera apenas a variante `.dark`;
+          # definimos `.light` para que `noctalia msg theme-mode-toggle` alterne de verdade.
+          customPalettes.stylix.light = with lightColors; {
+            mPrimary = base0D;
+            mOnPrimary = base00;
+            mSecondary = base0E;
+            mOnSecondary = base00;
+            mTertiary = base0C;
+            mOnTertiary = base00;
+            mError = base08;
+            mOnError = base00;
+            mSurface = base00;
+            mOnSurface = base05;
+            mHover = base0C;
+            mOnHover = base00;
+            mSurfaceVariant = base01;
+            mOnSurfaceVariant = base04;
+            mOutline = base03;
+            mShadow = base00;
+
+            terminal = {
+              foreground = base05;
+              background = base00;
+              cursor = base05;
+              cursorText = base00;
+              selectionFg = base05;
+              selectionBg = base02;
+              normal = {
+                black = base00;
+                red = base08;
+                green = base0B;
+                yellow = base0A;
+                blue = base0D;
+                magenta = base0E;
+                cyan = base0C;
+                white = base05;
+              };
+              bright = {
+                black = base03;
+                red = base08;
+                green = base0B;
+                yellow = base0A;
+                blue = base0D;
+                magenta = base0E;
+                cyan = base0C;
+                white = base07;
+              };
+            };
+          };
+
+          # Opções como `shell.font_family`, `theme.{source,custom_palette,mode}`,
+          # `{dock,notification,osd}.background_opacity` e `wallpaper.default.path`
+          # vêm automaticamente de `stylix.targets.noctalia`.
           settings = {
             shell = {
+              avatar_path = "${config.home.homeDirectory}/Downloads/Fotos/Fotos perfil/kashira.png";
               umbriel_overview_type_to_launch_enabled = true;
               umbriel_overview_close_on_launch_enabled = true;
               umbriel_audio_provider_enabled = true;
               telemetry_enabled = false;
               offline_mode = false;
-              font_family = "UbuntuSans Nerd Font";
               panel = {
                 transparency_mode = "solid";
                 floating_layer = "top";
@@ -74,9 +147,11 @@ in
               mpris.blacklist = [ "whatsapp" ];
               launcher = {
                 categories = true;
-                app_grid = true;
+                app_grid = false;
+                default_view = "all";
                 sort_by_usage = false;
-                show_app_actions = true;
+                show_app_actions = false;
+                width = 600;
                 providers = {
                   calculator.global = true;
                   emoji.prefix = "emo";
@@ -88,6 +163,43 @@ in
                 confirm_region = true;
                 copy_to_clipboard = true;
               };
+              session.actions = [
+                {
+                  action = "lock";
+                  countdown_seconds = 0.0;
+                  enabled = true;
+                  shortcut = "1";
+                  variant = "default";
+                }
+                {
+                  action = "logout";
+                  countdown_seconds = 0.0;
+                  enabled = true;
+                  shortcut = "2";
+                  variant = "default";
+                }
+                {
+                  action = "lock_and_suspend";
+                  countdown_seconds = 0.0;
+                  enabled = false;
+                  shortcut = "3";
+                  variant = "default";
+                }
+                {
+                  action = "reboot";
+                  countdown_seconds = 0.0;
+                  enabled = true;
+                  shortcut = "4";
+                  variant = "default";
+                }
+                {
+                  action = "shutdown";
+                  countdown_seconds = 0.0;
+                  enabled = true;
+                  shortcut = "5";
+                  variant = "destructive";
+                }
+              ];
             };
 
             bar.default = {
@@ -114,7 +226,7 @@ in
                 "volume"
                 "w-engine-widget"
                 "umbriel"
-                "phone_operate"
+                "phone_connect"
                 "tray"
                 "recorder"
               ];
@@ -133,7 +245,16 @@ in
 
             calendar = {
               enabled = true;
-              account.personal_google.type = "google";
+              dedupe_events = true;
+              account = {
+                personal_google.type = "google";
+                home_nextcloud = {
+                  type = "caldav";
+                  provider = "custom";
+                  server_url = "https://dav.darkgui.com.br/";
+                  username = "gui";
+                };
+              };
             };
 
             dock = {
@@ -146,9 +267,9 @@ in
               inactive_scale = 0.85;
               show_running = true;
               show_dots = true;
-              launcher_position = "start";
+              launcher_position = "none";
               pinned = [
-                "Dolphin"
+                "org.kde.dolphin"
                 "dev.zed.Zed"
                 "antigravity"
                 "org.telegram.desktop"
@@ -175,10 +296,7 @@ in
               max_visible = 6;
               enable_daemon = true;
               keep_dismissed_in_history = true;
-              background_opacity = 0.95;
             };
-
-            osd.background_opacity = 0.95;
 
             idle = {
               behavior_order = [
@@ -211,7 +329,10 @@ in
               unit = "metric";
             };
 
-            control_center.sidebar = "compact";
+            control_center = {
+              sidebar = "compact";
+              hidden_tabs = [ "screen-time" ];
+            };
 
             desktop_widgets.enabled = true;
             system.monitor.enabled = true;
@@ -224,6 +345,7 @@ in
 
             lockscreen_widgets = {
               enabled = true;
+              schema_version = 2;
               widget_order = [
                 "lockscreen-login-box@DP-1"
                 "lockscreen-clock@DP-1"
@@ -237,8 +359,12 @@ in
                 "lockscreen-clock@DP-1" = {
                   type = "clock";
                   output = "DP-1";
+                  box_width = 0.0;
+                  box_height = 0.0;
                   cx = 960.0;
                   cy = 300.0;
+                  placement_width = 1920.0;
+                  placement_height = 1080.0;
                   rotation = 0.0;
                   settings = {
                     format = "{:%H:%M}";
@@ -252,6 +378,8 @@ in
                   box_height = 196.0;
                   cx = 960.0;
                   cy = 898.0;
+                  placement_width = 1920.0;
+                  placement_height = 1080.0;
                   rotation = 0.0;
                   settings = {
                     background_color = "surface_container";
@@ -273,14 +401,16 @@ in
               };
             };
 
+            # O layer-shell `noctalia-backdrop` é exclusivo do overview do Niri;
+            # desativá-lo nos demais compositors poupa VRAM e texturas em repouso.
             backdrop = {
-              enabled = true;
+              enabled = desktop == "niri";
               blur_intensity = 0.5;
               tint_intensity = 0.3;
             };
 
             plugins.enabled = [
-              "icefish/phone-operate"
+              "icefish/phone-connect"
               "noctalia/screen_recorder"
               "noctalia/umbriel-companion"
               "tadomika_ari/w-engine"
@@ -293,9 +423,10 @@ in
                 color_range = "full";
                 directory = "${config.home.homeDirectory}/Vídeos";
                 hide_inactive = true;
+                replay_enabled = true;
                 video_source = "focused";
               };
-              "icefish/phone-operate" = {
+              "icefish/phone-connect" = {
                 state_update_interval = 30;
                 enable_charging_animation = true;
                 show_device_name = false;
@@ -303,63 +434,38 @@ in
                 language = "en";
                 enable_clipboard_action = true;
                 panel_placement = "attached";
-                max_size = 1920;
-                bit_rate = 8;
-                max_fps = 60;
-                turn_screen_off = false;
-                record = false;
-                record_max_files = 10;
-                poll_interval_ms = 3000;
               };
             };
 
             theme = {
               shell_mode = "follow";
-              mode = "dark";
-              source = "custom";
-              custom_palette = "stylix";
+              builtin = "Tokyo-Night";
               templates = {
                 enable_builtin_templates = true;
                 enable_community_templates = true;
-                # Alvos que o Stylix já tem (btop, cava, helix, zed, neovim, yazi…)
-                # ficam de fora para evitar conflitos.
-                builtin_ids = [
-                  "alacritty"
-                  "foot"
-                  "ghostty"
-                  "wezterm"
-                  "umbriel"
-                ];
+                # Preferência estrita ao Stylix: tudo que possui módulo no Stylix
+                # (gtk, qt/kde, kitty, btop, cava, bat, lazygit, starship, fzf, zed,
+                # zen-browser, nixcord/discord, opencode, hyprland, niri…) fica no
+                # Stylix; aqui entram apenas os apps instalados exclusivos do Noctalia.
+                builtin_ids =
+                  lib.optional (desktop == "umbriel") "umbriel" ++ lib.optional (desktop == "mango") "mango";
                 community_ids = [
-                  "pear-desktop"
-                  "discord"
-                  "telegram"
+                  "antigravity"
+                  "fastfetch"
                   "heroiclauncher"
+                  "papirus-icons"
+                  "pear-desktop"
                   "prismlauncher"
                   "steam"
-                  "obs"
-                  "papirus-icons"
-                  "fastfetch"
-                  "brave"
-                  "claude-code"
-                  "codex"
-                  "darktable"
-                  "feishin"
-                  "gimp"
-                  "glow"
-                  "inkscape"
-                  "libreoffice"
-                  "mailspring"
-                  "vscode"
-                  "whitesur-icons"
-                  "zellij"
+                  "telegram"
+                  "thunderbird"
                 ];
               };
             };
 
             wallpaper = {
               enabled = true;
-              directory = "${config.home.homeDirectory}/Imagens/Wallpapers";
+              directory = "${config.home.homeDirectory}/Downloads/Fotos/Wallpaper";
               fill_mode = "fit";
               fill_color = "surface";
               transition = [
@@ -373,12 +479,13 @@ in
                 enabled = true;
                 interval_seconds = 1800;
                 order = "random";
+                pause_on_fullscreen = true;
                 recursive = true;
               };
             };
 
             widget = {
-              phone_operate.type = "icefish/phone-operate:status";
+              phone_connect.type = "icefish/phone-connect:bar";
               umbriel.type = "noctalia/umbriel-companion:bar";
               recorder.type = "noctalia/screen_recorder:recorder";
               "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";

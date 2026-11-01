@@ -7,9 +7,15 @@
 let
   inherit (config) desktop;
   isPlasma = desktop == "kde";
+  isGnome = desktop == "gnome";
+  isNoctaliaDesktop = builtins.elem desktop [
+    "hyprland"
+    "mango"
+    "niri"
+    "umbriel"
+  ];
 
-  # Plasma usa o look-and-feel; nos outros o alvo só escreve em /etc/xdg o que
-  # os apps Qt leem.
+  # Plasma usa o look-and-feel; nos outros o alvo só escreve o que os apps Qt leem.
   kdeTargetDesktops = [
     "hyprland"
     "kde"
@@ -94,14 +100,17 @@ in
 
           # `qt` desligado de propósito: força `qt.style = "kvantum"`, que quebra
           # serviços do systemd (nix-community/home-manager#6565).
+          # `fish` desligado no NixOS porque já é estilizado pelo Home Manager,
+          # evitando rodar o script `base16-fish` duas vezes a cada sessão.
           targets = {
             gtk.enable = true;
-            gnome.enable = desktop == "gnome";
+            gnome.enable = isGnome;
             plymouth.enable = config.boot.plymouth.enable or false;
             grub.enable = config.boot.loader.grub.enable or false;
             console.enable = true;
             limine.enable = true;
             qt.enable = false;
+            fish.enable = false;
           };
         };
 
@@ -122,25 +131,35 @@ in
 
           targets = {
             # Alvos de Sistema e Desktop
-            gtk.enable = true;
+            fontconfig.enable = true;
+            x11.enable = true;
+            gtk = {
+              enable = true;
+              flatpakSupport.enable = true;
+            };
+            gtksourceview.enable = true;
             kde = {
               enable = builtins.elem desktop kdeTargetDesktops;
               useWallpaper = isPlasma;
               plasmaWorkspacePackage = lib.mkIf isPlasma pkgs.kdePackages.plasma-workspace;
             };
+            gnome.enable = isGnome;
+            forge.enable = isGnome;
             hyprland.enable = desktop == "hyprland";
-            noctalia.enable = true;
+            noctalia.enable = isNoctaliaDesktop;
 
             # Terminal & Shell
             kitty.enable = true;
             fish.enable = true;
             starship.enable = true;
             fzf.enable = true;
+            vivid.enable = true;
 
-            # Utilitários CLI / TUI
+            # Utilitários CLI / TUI & Agentes IA
             btop.enable = true;
             bat.enable = true;
             lazygit.enable = true;
+            opencode.enable = true;
             cava = {
               enable = true;
               rainbow.enable = true;
@@ -153,6 +172,20 @@ in
             mangohud.enable = true;
             nixcord.enable = true;
           };
+        };
+
+        # `stylix.targets.opencode` gera `themes/stylix.json`, mas ainda seta
+        # `programs.opencode.tui` (OpenCode 1, ignorado pelo OpenCode 2).
+        # Usamos `cli.theme` + `mutableSettings` para aplicar o tema no OpenCode 2
+        # sem sobrescrever o `cli.json` mutável do app.
+        programs.opencode = {
+          mutableSettings = true;
+          tui = lib.mkForce { };
+          cli.theme = {
+            name = "stylix";
+            mode = "system";
+          };
+          validateFiles.cli = true;
         };
       };
   };

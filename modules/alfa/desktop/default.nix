@@ -53,16 +53,31 @@ in
 
           displayManager.noctalia-greeter = {
             enable = true;
+            passwordless-sync-users = [ "gui" ];
             settings = {
               user.default = "gui";
-              keyboard.layout = "us";
+              keyboard = {
+                layout = "us";
+                variant = "altgr-intl";
+                numlock = true;
+              };
+              cursor = {
+                theme = config.stylix.cursor.name;
+                size = config.stylix.cursor.size;
+                path = "${config.stylix.cursor.package}";
+              };
+              output = {
+                name = "DP-1";
+                width = 1920;
+                height = 1080;
+                refresh_rate = 144;
+              };
+              # Omitimos `wallpaper` e `theme_mode` aqui porque `greeter.toml` tem
+              # precedência sobre `sync.toml`; assim o `greeter_sync.auto_sync` do
+              # Noctalia sincroniza papel de parede e modo claro/escuro dinamicamente.
               appearance = {
-                theme_mode = "dark";
+                scheme = "Synced";
                 font_family = config.stylix.fonts.sansSerif.name;
-                wallpaper = {
-                  path = "${config.stylix.image}";
-                  fill_mode = "crop";
-                };
               };
             };
           };

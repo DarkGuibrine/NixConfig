@@ -11,6 +11,7 @@
         environment.systemPackages = with pkgs; [
           glib.bin
           xapp
+          nvme-cli
         ];
       };
 
@@ -36,6 +37,7 @@
         programs = {
           fish.enable = true;
           fzf.enable = true;
+          vivid.enable = true;
           eza.enable = true;
           zoxide.enable = true;
           lazygit.enable = true; # tema vem do Stylix
