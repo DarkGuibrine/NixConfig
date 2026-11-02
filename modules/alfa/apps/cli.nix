@@ -57,6 +57,7 @@
           delta = {
             enable = true;
             enableGitIntegration = true;
+            options.syntax-theme = "base16-stylix";
           };
 
           # `settings` mescla com a paleta `base16` que o Stylix injeta.

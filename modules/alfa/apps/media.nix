@@ -6,7 +6,6 @@
         environment.systemPackages = with pkgs; [
           kdePackages.kdenlive
           loupe
-          onlyoffice-desktopeditors
         ];
       };
 
@@ -18,7 +17,7 @@
           jellyfin-desktop
           pear-desktop
           qbittorrent
-          shiru
+          #shiru
           vlc
 
           # --- Monitoramento Gráfico de Sistema ---

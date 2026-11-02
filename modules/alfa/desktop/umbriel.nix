@@ -393,8 +393,8 @@ in
                 action = "column-toggle-tabbed";
                 repeat = false;
               };
-              "Mod+Alt+Right" = "column-focus-tab-next";
-              "Mod+Alt+Left" = "column-focus-tab-previous";
+              "Mod+Ctrl+Up" = "column-focus-tab-previous";
+              "Mod+Ctrl+Down" = "column-focus-tab-next";
               "Mod+Ctrl+Right" = "window-swap-next";
               "Mod+Ctrl+Left" = "window-swap-previous";
               "Mod+Shift+Space" = {
@@ -421,13 +421,21 @@ in
               "Mod+BracketRight" = "window-set-primary-extent 0.75";
               "Mod+BracketLeft" = "window-set-primary-extent 0.25";
               "Mod+Shift+Y" = "window-cycle-primary-extent";
-              "Mod+Alt+R" = "window-cycle-secondary-extent";
-              "Mod+Alt+Shift+R" = "window-cycle-secondary-extent-back";
+              "Mod+Ctrl+Y" = "window-cycle-secondary-extent";
+              "Mod+Ctrl+Shift+Y" = "window-cycle-secondary-extent-back";
 
               "Mod+Left" = "window-focus-left";
               "Mod+Right" = "window-focus-right";
               "Mod+Up" = "window-focus-up";
               "Mod+Down" = "window-focus-down";
+              "Mod+H" = "window-focus-left";
+              "Mod+L" = "window-focus-right";
+              "Mod+K" = "window-focus-up";
+              "Mod+J" = "window-focus-down";
+              "SUPER+Left" = "window-focus-left";
+              "SUPER+Right" = "window-focus-right";
+              "SUPER+Up" = "window-focus-up";
+              "SUPER+Down" = "window-focus-down";
               "Mod+Home" = "window-focus-next";
               "Mod+Grave" = "window-focus-last";
               "Mod+BackSpace" = "window-consume-or-expel-left";
@@ -444,6 +452,10 @@ in
               "Mod+Shift+Right" = "column-move-right";
               "Mod+Shift+Up" = "window-move-up";
               "Mod+Shift+Down" = "window-move-down";
+              "SUPER+Shift+Left" = "column-move-left";
+              "SUPER+Shift+Right" = "column-move-right";
+              "SUPER+Shift+Up" = "window-move-up";
+              "SUPER+Shift+Down" = "window-move-down";
               "Mod+Shift+Home" = "column-move-to-first";
               "Mod+Shift+End" = "column-move-to-last";
 
@@ -593,13 +605,13 @@ in
             # sobre janelas usam blur em tempo real (`blur_optimized = false`).
             layer_rule = [
               {
-                match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$";
+                match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|window-switcher|desktop-widget-[^\"]*)$";
                 blur = true;
                 blur_ignore_alpha = 0.5;
                 blur_popups = true;
               }
               {
-                match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$";
+                match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd|window-switcher)$";
                 blur_optimized = false;
               }
               {

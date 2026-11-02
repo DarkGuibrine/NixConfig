@@ -1,6 +1,9 @@
 { config, lib, ... }:
 let
   inherit (config) desktop;
+  isUmbriel = desktop == "umbriel";
+  isNiri = desktop == "niri";
+  isHyprland = desktop == "hyprland";
   isNoctaliaDesktop = builtins.elem desktop [
     "umbriel"
     "hyprland"
@@ -51,12 +54,14 @@ in
           sessionVariables.TERMINAL = "kitty";
 
           # Dependências de runtime de hooks, plugins e post-hooks de templates:
+          # - ffmpeg-headless: extração de miniaturas e cores de vídeo no tadomika_ari/w-engine
           # - jq: post-hooks de antigravity, pear-desktop e fastfetch
           # - playerctl: hooks session_locked / session_unlocked
           # - slurp: captura de região do noctalia/screen_recorder
           # - linux-wallpaperengine: plugin tadomika_ari/w-engine
           # - wl-clipboard: utilitários de clipboard Wayland
           packages = with pkgs; [
+            ffmpeg-headless
             jq
             linux-wallpaperengine
             playerctl
@@ -125,9 +130,11 @@ in
           settings = {
             shell = {
               avatar_path = "${config.home.homeDirectory}/Downloads/Fotos/Fotos perfil/kashira.png";
-              umbriel_overview_type_to_launch_enabled = true;
-              umbriel_overview_close_on_launch_enabled = true;
-              umbriel_audio_provider_enabled = true;
+              umbriel_overview_type_to_launch_enabled = isUmbriel;
+              umbriel_overview_close_on_launch_enabled = isUmbriel;
+              umbriel_audio_provider_enabled = isUmbriel;
+              niri_overview_type_to_launch_enabled = isNiri;
+              niri_overview_close_on_launch_enabled = isNiri;
               telemetry_enabled = false;
               offline_mode = false;
               panel = {
@@ -225,7 +232,9 @@ in
                 "bluetooth"
                 "volume"
                 "w-engine-widget"
-                "umbriel"
+              ]
+              ++ lib.optional isUmbriel "umbriel"
+              ++ [
                 "phone_connect"
                 "tray"
                 "recorder"
@@ -404,7 +413,7 @@ in
             # O layer-shell `noctalia-backdrop` é exclusivo do overview do Niri;
             # desativá-lo nos demais compositors poupa VRAM e texturas em repouso.
             backdrop = {
-              enabled = desktop == "niri";
+              enabled = isNiri;
               blur_intensity = 0.5;
               tint_intensity = 0.3;
             };
@@ -412,9 +421,9 @@ in
             plugins.enabled = [
               "icefish/phone-connect"
               "noctalia/screen_recorder"
-              "noctalia/umbriel-companion"
               "tadomika_ari/w-engine"
-            ];
+            ]
+            ++ lib.optional isUmbriel "noctalia/umbriel-companion";
 
             plugin_settings = {
               "noctalia/screen_recorder" = {
@@ -447,7 +456,7 @@ in
                 # (gtk, qt/kde, kitty, btop, cava, bat, lazygit, starship, fzf, zed,
                 # zen-browser, nixcord/discord, opencode, hyprland, niri…) fica no
                 # Stylix; aqui entram apenas os apps instalados exclusivos do Noctalia.
-                builtin_ids = lib.optional (desktop == "umbriel") "umbriel";
+                builtin_ids = lib.optional isUmbriel "umbriel";
                 community_ids = [
                   "antigravity"
                   "fastfetch"
@@ -458,7 +467,8 @@ in
                   "steam"
                   "telegram"
                   "thunderbird"
-                ];
+                ]
+                ++ lib.optional isHyprland "hyprtoolkit";
                 # `mango/apply.sh` upstream procura `source(-optional)?` com hífen em vez de
                 # `source_optional` (underscore) e falha ao tentar `>>` no symlink somente-leitura
                 # do Home Manager; renderizamos o template oficial direto via `templates.user`.
@@ -495,11 +505,13 @@ in
 
             widget = {
               phone_connect.type = "icefish/phone-connect:bar";
-              umbriel.type = "noctalia/umbriel-companion:bar";
               recorder.type = "noctalia/screen_recorder:recorder";
               "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
               tray.drawer = true;
               notifications.hide_when_no_unread = true;
+            }
+            // lib.optionalAttrs isUmbriel {
+              umbriel.type = "noctalia/umbriel-companion:bar";
             };
           };
         };

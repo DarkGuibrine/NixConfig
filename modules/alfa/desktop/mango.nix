@@ -48,17 +48,25 @@ in
 
     home = lib.mkIf isMango (
       {
+        config,
         inputs,
         lib,
         pkgs,
         ...
       }:
+      let
+        inherit (config.lib.stylix) colors;
+      in
       {
         imports = [ inputs.mangowm.hmModules.mango ];
 
         wayland.windowManager.mango = {
           enable = true;
           package = inputs.mangowm.packages.${pkgs.stdenv.hostPlatform.system}.mango;
+
+          # Coloca `source_optional` no final de `config.conf` para que as cores
+          # dinâmicas geradas pelo Noctalia em `noctalia.conf` sobreponham o fallback.
+          bottomPrefixes = [ "source" ];
 
           autostart_sh = ''
             zen-beta &
@@ -78,8 +86,10 @@ in
               "ALT,E,spawn,dolphin"
               "ALT,D,spawn,noctalia msg panel-toggle launcher"
               "ALT,s,spawn,noctalia msg panel-toggle control-center"
+              "ALT,comma,spawn,noctalia msg settings-toggle"
               "ALT,v,spawn,noctalia msg panel-toggle clipboard"
               "ALT,n,spawn,noctalia msg notification-dnd-toggle"
+              "ALT+SHIFT,T,spawn,noctalia msg theme-mode-toggle"
               "ALT+SHIFT,L,spawn,noctalia msg session lock"
               "ALT,F9,spawn,noctalia msg plugin noctalia/screen_recorder:service all toggle"
 
@@ -112,10 +122,10 @@ in
               "ALT+Shift,Right,resizewin,+50,+0"
               "ALT+Shift,Up,resizewin,+0,-50"
               "ALT+Shift,Down,resizewin,+0,+50"
-              "ALT+Shift,H,resizewin,-50,+0"
-              "ALT+Shift,L,resizewin,+50,+0"
-              "ALT+Shift,K,resizewin,+0,-50"
-              "ALT+Shift,J,resizewin,+0,+50"
+              "SUPER+SHIFT,H,resizewin,-50,+0"
+              "SUPER+SHIFT,L,resizewin,+50,+0"
+              "SUPER+SHIFT,K,resizewin,+0,-50"
+              "SUPER+SHIFT,J,resizewin,+0,+50"
 
               "ALT,M,togglefullscreen"
               "ALT,F,togglemaximizescreen"
@@ -171,10 +181,12 @@ in
               "NONE,XF86AudioRaiseVolume,spawn,noctalia msg volume-up"
               "NONE,XF86AudioLowerVolume,spawn,noctalia msg volume-down"
               "NONE,XF86AudioMute,spawn,noctalia msg volume-mute"
+              "NONE,XF86AudioMicMute,spawn,noctalia msg mic-mute"
               "NONE,XF86MonBrightnessUp,spawn,noctalia msg brightness-up"
               "NONE,XF86MonBrightnessDown,spawn,noctalia msg brightness-down"
 
-              "none,Print,spawn_shell,noctalia msg screenshot-region"
+              "NONE,Print,spawn_shell,noctalia msg screenshot-region"
+              "SHIFT,Print,spawn_shell,noctalia msg screenshot-fullscreen"
             ];
 
             blur = 1;
@@ -187,19 +199,19 @@ in
             blur_params_contrast = 0.9;
             blur_params_saturation = 1.0;
 
-            monitorrule = "name:DP-1,width:1920,height:1080,refresh:144,x:0,y:0,vrr:0";
+            monitor_rule = "name:DP-1,width:1920,height:1080,refresh:144,x:0,y:0,vrr:0";
 
-            cursor_size = 24;
-            cursor_theme = "Bibata-Modern-Classic";
+            cursor_size = config.stylix.cursor.size;
+            cursor_theme = config.stylix.cursor.name;
 
             shadows = 1;
-            layer_shadows = 0;
+            layer_shadows = 1;
             shadow_only_floating = 0;
             shadows_size = 4;
             shadows_blur = 12;
             shadows_position_x = 2;
             shadows_position_y = 2;
-            shadowscolor = "0x000000ff";
+            shadows_color = "0x000000ff";
 
             border_radius = 6;
             no_radius_when_single = 0;
@@ -215,8 +227,8 @@ in
             tag_animation_direction = 1;
             zoom_initial_ratio = 0.4;
             zoom_end_ratio = 0.8;
-            fadein_begin_opacity = 0.5;
-            fadeout_begin_opacity = 0.8;
+            fade_in_begin_opacity = 0.5;
+            fade_out_begin_opacity = 0.8;
             animation_duration_move = 500;
             animation_duration_open = 400;
             animation_duration_tag = 350;
@@ -227,8 +239,8 @@ in
             animation_curve_tag = "0.46,1.0,0.29,1";
             animation_curve_close = "0.08,0.92,0,1";
             animation_curve_focus = "0.46,1.0,0.29,1";
-            animation_curve_opafadeout = "0.5,0.5,0.5,0.5";
-            animation_curve_opafadein = "0.46,1.0,0.29,1";
+            animation_curve_opacity_fade_out = "0.5,0.5,0.5,0.5";
+            animation_curve_opacity_fade_in = "0.46,1.0,0.29,1";
 
             scroller_structs = 0;
             scroller_default_proportion = 0.5;
@@ -240,29 +252,31 @@ in
             scroller_proportion_preset = "0.5,0.8,1.0";
 
             new_is_master = 1;
-            default_mfact = 0.55;
-            default_nmaster = 1;
-            smartgaps = 0;
+            default_master_factor = 0.55;
+            default_master_count = 1;
+            smart_gaps = 0;
 
             dwindle_smart_split = 0;
             dwindle_drop_simple_split = 1;
             dwindle_manual_split = 0;
-            dwindle_hsplit = 1;
-            dwindle_vsplit = 1;
+            dwindle_horizontal_split = 1;
+            dwindle_vertical_split = 1;
             dwindle_preserve_split = 0;
+
+            monocle_tab_mode = 1;
+            deck_tab_mode = 1;
 
             hotarea_size = 10;
             enable_hotarea = 0;
-            ov_tab_mode = 1;
-            overviewgappi = 5;
-            overviewgappo = 30;
+            overview_gap_inner = 5;
+            overview_gap_outer = 30;
 
             no_border_when_single = 0;
             axis_bind_apply_timeout = 100;
             focus_on_activate = 1;
-            idleinhibit_ignore_visible = 0;
-            sloppyfocus = 0;
-            warpcursor = 0;
+            idle_inhibit_ignore_visible = 0;
+            sloppy_focus = 0;
+            warp_cursor = 0;
             focus_cross_monitor = 0;
             focus_cross_tag = 0;
             enable_floating_snap = 0;
@@ -272,7 +286,7 @@ in
 
             repeat_rate = 25;
             repeat_delay = 600;
-            numlockon = 1;
+            numlock_on = 1;
             xkb_rules_layout = "us";
             xkb_rules_variant = "altgr-intl";
 
@@ -289,15 +303,20 @@ in
             mouse_natural_scrolling = 0;
             mouse_accel_profile = 0;
 
-            gappih = 0;
-            gappiv = 0;
-            gappoh = 1;
-            gappov = 1;
+            gap_inner_horizontal = 0;
+            gap_inner_vertical = 0;
+            gap_outer_horizontal = 1;
+            gap_outer_vertical = 1;
             scratchpad_width_ratio = 0.8;
             scratchpad_height_ratio = 0.9;
-            borderpx = 4;
+            border_px = 4;
 
-            tagrule = [
+            root_color = "0x${colors.base00}ff";
+            border_color = "0x${colors.base03}ff";
+            focus_color = "0x${colors.base0D}ff";
+            urgent_color = "0x${colors.base08}ff";
+
+            tag_rule = [
               "id:1,layout_name:scroller"
               "id:2,layout_name:scroller"
               "id:3,layout_name:scroller"
@@ -309,13 +328,14 @@ in
               "id:9,layout_name:scroller"
             ];
 
-            layerrule = [
+            layer_rule = [
               "animation_type_open:zoom,layer_name:rofi"
               "animation_type_close:zoom,layer_name:rofi"
             ];
 
-            windowrule = [
+            window_rule = [
               "vrr_only_fullscreen:1,title:.*"
+              "is_floating:1,width:1020,height:900,app_id:^dev\\.noctalia\\.Noctalia$"
             ];
           };
         };

@@ -50,15 +50,13 @@ in
           inputs.niri.homeModules.stylix
         ];
 
+        stylix.targets.niri.enable = true;
+
         wayland.windowManager.niri = {
           enable = true;
           package = pkgs.niri-unstable;
           settings = {
             prefer-no-csd = [ ];
-            cursor = {
-              xcursor-theme = "default";
-              xcursor-size = 24;
-            };
             hotkey-overlay.skip-at-startup = [ ];
             clipboard.disable-primary = [ ];
             blur = {
@@ -70,18 +68,8 @@ in
             layout = {
               gaps = 2;
               background-color = "#${config.lib.stylix.colors.base00}";
-              border = {
-                off = [ ];
-                active-color = "#${config.lib.stylix.colors.base0D}";
-                urgent-color = "#${config.lib.stylix.colors.base08}";
-                inactive-color = "#${config.lib.stylix.colors.base02}";
-              };
-              focus-ring = {
-                width = 1;
-                active-color = "#${config.lib.stylix.colors.base0D}";
-                urgent-color = "#${config.lib.stylix.colors.base08}";
-                inactive-color = "#${config.lib.stylix.colors.base02}";
-              };
+              border.off = [ ];
+              focus-ring.width = 1;
               preset-column-widths._children = [
                 { proportion = 0.33333; }
                 { proportion = 0.5; }
@@ -90,7 +78,6 @@ in
               ];
               default-column-width.proportion = 0.5;
               always-center-single-column = [ ];
-              insert-hint.color = "#${config.lib.stylix.colors.base0D}80";
               tab-indicator = {
                 hide-when-single-tab = [ ];
                 place-within-column = [ ];
@@ -128,7 +115,8 @@ in
               "Mod+D".spawn-sh = "noctalia msg panel-toggle launcher";
               "Mod+S".spawn-sh = "noctalia msg panel-toggle control-center";
               "Mod+Comma".spawn-sh = "noctalia msg settings-toggle";
-              "Mod+Tab".spawn-sh = "noctalia msg window-switcher";
+              "Mod+Tab".spawn-sh = "noctalia msg window-switcher hold";
+              "Mod+Shift+Tab".spawn-sh = "noctalia msg window-switcher hold reverse";
               "Mod+V".spawn-sh = "noctalia msg panel-toggle clipboard";
 
               "XF86AudioRaiseVolume" = {
@@ -294,7 +282,10 @@ in
                   1.0
                 ];
                 clip-to-geometry = true;
-                background-effect.blur = true;
+                background-effect = {
+                  blur = true;
+                  xray = false;
+                };
               }
               {
                 match._props."app-id"._raw = ''r#"^dev\.noctalia\.Noctalia$"#'';
@@ -339,7 +330,15 @@ in
                 place-within-backdrop = true;
               }
               {
-                match._props.namespace._raw = ''r#"^noctalia"#'';
+                match._props.namespace._raw = ''r#"^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"#'';
+                background-effect.xray = false;
+              }
+              {
+                match._props.namespace._raw = ''r#"^noctalia-window-switcher$"#'';
+                background-effect = {
+                  blur = true;
+                  xray = false;
+                };
               }
             ];
             debug."honor-xdg-activation-with-invalid-serial" = [ ];

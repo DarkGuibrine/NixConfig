@@ -131,6 +131,7 @@ in
 
           targets = {
             # Alvos de Sistema e Desktop
+            font-packages.enable = true;
             fontconfig.enable = true;
             x11.enable = true;
             gtk = {

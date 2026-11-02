@@ -40,7 +40,10 @@ in
         ...
       }:
       {
-        home.sessionVariables.HYPRCURSOR_SIZE = "24";
+        home.sessionVariables = {
+          HYPRCURSOR_THEME = config.stylix.cursor.name;
+          HYPRCURSOR_SIZE = toString config.stylix.cursor.size;
+        };
 
         xdg.configFile."uwsm/env".source =
           "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
@@ -83,8 +86,6 @@ in
                   gaps_in = 3;
                   gaps_out = 3;
                   border_size = 2;
-                  "col.inactive_border" = lib.mkForce "rgb(${config.lib.stylix.colors.base02})";
-                  "col.active_border" = lib.mkForce "rgb(${config.lib.stylix.colors.base0D})";
                   allow_tearing = true;
                 };
                 scrolling = {
@@ -156,7 +157,8 @@ in
                 (bind "ALT + D" (exec "noctalia msg panel-toggle launcher"))
                 (bind "ALT + S" (exec "noctalia msg panel-toggle control-center"))
                 (bind "ALT + comma" (exec "noctalia msg settings-toggle"))
-                (bind "ALT + Tab" (exec "noctalia msg window-switcher"))
+                (bind "ALT + Tab" (exec "noctalia msg window-switcher hold"))
+                (bind "ALT + SHIFT + Tab" (exec "noctalia msg window-switcher hold reverse"))
                 (bind "ALT + V" (exec "noctalia msg panel-toggle clipboard"))
 
                 (bindOpts "XF86AudioRaiseVolume" (exec "noctalia msg volume-up") lockedRepeat)
@@ -250,6 +252,18 @@ in
                 (bind "ALT + CTRL + down" (dsp "hl.dsp.window.move({ workspace = \"+1\" })"))
               ];
 
+              layer_rule = [
+                {
+                  name = "noctalia";
+                  match.namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher|desktop-widget-.*)$";
+                  no_anim = true;
+                  ignore_alpha = 0.5;
+                  blur = true;
+                  blur_popups = true;
+                  xray = false;
+                }
+              ];
+
               window_rule = [
                 {
                   name = "games-ws";
@@ -312,6 +326,18 @@ in
               _args = [
                 "w"
                 (lib.generators.mkLuaInline "function() hl.exec_cmd(\"noctalia msg screenshot-window\") hl.dispatch(hl.dsp.submap(\"reset\")) end")
+              ];
+            }
+            {
+              _args = [
+                "a"
+                (lib.generators.mkLuaInline "function() hl.exec_cmd(\"noctalia msg screenshot-annotate\") hl.dispatch(hl.dsp.submap(\"reset\")) end")
+              ];
+            }
+            {
+              _args = [
+                "d"
+                (lib.generators.mkLuaInline "function() hl.exec_cmd(\"noctalia msg annotate\") hl.dispatch(hl.dsp.submap(\"reset\")) end")
               ];
             }
             {
