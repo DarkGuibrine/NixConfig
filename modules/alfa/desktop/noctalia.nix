@@ -147,7 +147,6 @@ in
               setup_wizard_enabled = false;
               greeter_sync.auto_sync = true;
               launch_apps_as_systemd_services = true;
-              app_icon_colorize = false;
               settings_show_advanced = true;
               screen_time_enabled = true;
               window_switcher.mru = true;
