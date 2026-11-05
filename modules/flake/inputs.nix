@@ -109,7 +109,7 @@
         inputs.nixpkgs.follows = "nixpkgs";
       };
       punktfunk = {
-        url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
+        url = "git+https://git.unom.io/unom/punktfunk?ref=nix-canary";
       };
     };
   };
