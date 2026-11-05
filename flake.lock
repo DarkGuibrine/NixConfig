@@ -734,16 +734,16 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1793527866,
-        "narHash": "sha256-ULjQPmgzHwzc8KnU4I9OJglyJSdBBfX0OxGxKemAEmQ=",
-        "ref": "nix-stable",
-        "rev": "62039e748cb58fd3bc0f1eb132696a5df5b48103",
-        "revCount": 11913,
+        "lastModified": 1793844412,
+        "narHash": "sha256-N8Wgtn5k5SiN6Nqyfiw8CjsSFuzdJr+dBditOxmmeSE=",
+        "ref": "nix-canary",
+        "rev": "5f7a3635defeced672fc9a83d889e6dec3b05b9d",
+        "revCount": 11937,
         "type": "git",
         "url": "https://git.unom.io/unom/punktfunk"
       },
       "original": {
-        "ref": "nix-stable",
+        "ref": "nix-canary",
         "type": "git",
         "url": "https://git.unom.io/unom/punktfunk"
       }
