@@ -27,8 +27,8 @@
           users = [ "gui" ];
           openFirewall = true;
           autoStart = true;
-          desktopSession = false; # Para compositores Wayland como Umbriel, não atrelar ao graphical-session.target
-          gamestream = true; # Permite pareamento com clientes Moonlight além do cliente nativo Punktfunk
+          desktopSession = true;
+          gamestream = true;
         };
 
         client = {
