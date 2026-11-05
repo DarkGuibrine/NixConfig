@@ -21,20 +21,27 @@
         ui.enable = false;
       };
 
-      services.punktfunk = {
-        host = {
-          enable = true;
-          users = [ "gui" ];
-          openFirewall = true;
-          autoStart = true;
-          desktopSession = true;
-          gamestream = true;
-        };
-
-        client = {
-          enable = true;
-          openFirewall = true;
-        };
+      services.sunshine = {
+        enable = true;
+        autoStart = true;
+        capSysAdmin = true;
+        openFirewall = true;
       };
+
+      #services.punktfunk = {
+      #  host = {
+      #    enable = true;
+      #    users = [ "gui" ];
+      #    openFirewall = true;
+      #    autoStart = true;
+      #    desktopSession = true;
+      #    gamestream = false;
+      #  };
+
+      #  client = {
+      #    enable = true;
+      #    openFirewall = true;
+      #  };
+      #};
     };
 }
