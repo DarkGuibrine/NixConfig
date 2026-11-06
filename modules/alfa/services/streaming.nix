@@ -35,7 +35,7 @@
       #    openFirewall = true;
       #    autoStart = true;
       #    desktopSession = true;
-      #    gamestream = false;
+      #    gamestream = true;
       #  };
 
       #  client = {

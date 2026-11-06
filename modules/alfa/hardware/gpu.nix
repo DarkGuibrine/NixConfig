@@ -36,7 +36,7 @@
           mangohud32_git
           gamescope-wsi32_git
         ];
-        fallbackSpecialisation = false;
+        fallbackSpecialisation = true;
       };
 
       environment = {

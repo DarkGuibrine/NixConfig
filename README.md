@@ -39,7 +39,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 | `shell.nix` | Fish (auto-switch seguro em Bash interativo sem quebrar `scp`/`rsync`), Starship no `omega` (no Alfa fica no HM + Stylix), aliases `upd` e `flakeadd` |
 | `security.nix` | OpenSSH hardenado (`PermitRootLogin="no"`, só chave, `MaxAuthTries=3`, keepalive), Fail2ban com `ignoreIP` do NetBird + `bantime-increment`, **sudo-rs** (`execWheelOnly`, com senha) |
 | `services.nix` | NetBird (+UI no Alfa), nftables + firewall ligado, Docker (`enable`, `autoPrune` e rotação de logs JSON) |
-| `base.nix` | Timezone `America/Bahia` + locale `pt_BR` (defaults), `curl/wget/htop/vim/git/speedtest`, journald 500M, `cleanOnBoot`, timesyncd, `systemd-oomd`, `EDITOR=vim` |
+| `base.nix` | Timezone `America/Bahia` + locale `en_US` (defaults), `curl/wget/htop/vim/git/speedtest`, journald 500M, `cleanOnBoot`, timesyncd, `systemd-oomd`, `EDITOR=vim` |
 
 > Regra: o que é igual nos 2 vai pro `common`; o que difere fica em `modules/alfa/` ou `modules/omega/` com `mkDefault`/`mkForce` explícito.
 >
@@ -119,7 +119,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
     │   ├── services/                   # Serviços locais, Containers, Rede, Streaming e VMs
     │   │   ├── ai.nix                  # llama.cpp server Vulkan multi-modelo (:8080)
     │   │   ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage, ccache
-    │   │   ├── network.nix             # NetworkManager, firewall (wt0), locale PT-BR, XKB e ProtonVPN
+    │   │   ├── network.nix             # NetworkManager, firewall (wt0), formatos regionais PT-BR, XKB e ProtonVPN
     │   │   ├── streaming.nix           # Sunshine (VA-API) e GPU Screen Recorder
     │   │   └── virtualization.nix      # Libvirtd / QEMU-KVM, Virt-Manager, Wine Staging e Winboat
     │   ├── desktop/                    # Seletor de Interface, Temas e Compositores
