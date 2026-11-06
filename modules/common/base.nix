@@ -21,6 +21,8 @@ let
         variables = {
           EDITOR = "vim";
           VISUAL = "vim";
+          LANGUAGE = "en_US:en";
+          LC_MESSAGES = "en_US.UTF-8";
         };
       };
 
