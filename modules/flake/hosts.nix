@@ -40,6 +40,7 @@
       inherit (host) system;
       specialArgs = { inherit inputs; };
       modules = [
+        inputs.sops-nix.nixosModules.sops
         host.nixos
       ]
       ++ lib.optionals (host.homeUser != null) [

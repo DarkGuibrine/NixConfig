@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   hosts.Alfa.nixos =
     {
       inputs,

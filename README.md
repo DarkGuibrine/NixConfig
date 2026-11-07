@@ -83,7 +83,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 - Disco declarativo via Disko (`/boot` vfat `umask=0077` + `/` ext4 `noatime`) + ZRAM `zstd` 50%
 - Docker com IPv6 (`fd00:db8:1::/64`) e storage `overlay2`
 - NetBird (overlay `100.104.0.0/16`)
-- **Serviços via Docker**: `docker-compose.yml` em `/home/nixos/self-host` (Traefik em `80/443`, Technitium DNS em `53` e `netbird-server`)
+- **Serviços nativos & Docker**: Vaultwarden nativo com sops-nix (`services.vaultwarden`) + Docker em `/home/nixos/self-host` (Traefik em `80/443`, Technitium DNS em `53` e `netbird-server`)
 - Firewall nftables: `22/80/443` públicos + portas de gerência e DNS restritas à interface `wt0`
 
 ---
@@ -92,8 +92,11 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 
 ```
 /etc/nixos/
+├── .sops.yaml                          # Regras de criação e chaves age do SOPS
 ├── flake.lock
 ├── flake.nix                           # GERADO — não edite; `nix run .#write-flake` regenera
+├── secrets/                            # Segredos criptografados (sops-nix)
+│   └── omega.yaml                      # Segredos do omega (tokens, senhas)
 └── modules/                            # Padrão dendritic: todo .nix é módulo flake-parts auto-importado
     │                                   # via import-tree (arquivos com prefixo `_` são ignorados).
     ├── flake/                          # ⚙️ Infraestrutura do Flake
@@ -149,7 +152,10 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
         ├── _disk-config.nix            # Disko (/boot vfat 0077 + / ext4 noatime)
         ├── firewall.nix                # Portas públicas (22/80/443) + malha NetBird (wt0)
         ├── packages.nix                # Utilitários CLI do servidor
-        └── self-host.nix               # Docker IPv6 + Sysctl BBR/rede
+        ├── self-host.nix               # Docker IPv6 + Sysctl BBR/rede
+        ├── sops.nix                    # sops-nix no omega (defaultSopsFile + chaves SSH)
+        └── services/                   # Serviços do omega (nativos / podman)
+            └── vaultwarden.nix         # Vaultwarden nativo (:8080) com secrets SOPS + backup automatizado (SQLite + Dropbox)
 ```
 
 ---

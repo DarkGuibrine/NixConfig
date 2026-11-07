@@ -52,6 +52,12 @@
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
+      # Sops-nix (gerenciamento declarativo e seguro de segredos)
+      sops-nix = {
+        url = "github:Mic92/sops-nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
       # Ambientes gráficos / Window managers (mantêm seu nixpkgs quando usam Cachix próprio)
       niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
       umbriel.url = "github:noctalia-dev/umbriel/cachix";
@@ -141,6 +147,9 @@
           statix
           config.treefmt.build.wrapper
           mcp-nixos
+          sops
+          age
+          ssh-to-age
         ];
       };
     };

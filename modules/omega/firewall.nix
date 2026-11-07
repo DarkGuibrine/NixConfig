@@ -15,7 +15,7 @@
         3002 # MinePanel frontend
         3008 # Wiki.js
         5380 # console do Technitium
-        8080 # Vaultwarden (o compose publica 8080:80)
+        8080 # Vaultwarden nativo (services.vaultwarden)
         8123 # Home Assistant
         8443 # code-server
         8086 # Nextcloud AIO

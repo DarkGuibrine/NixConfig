@@ -20,6 +20,7 @@
         nixd
         dig
         opencode
+        rclone
       ];
     };
 }
