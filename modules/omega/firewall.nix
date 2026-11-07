@@ -4,6 +4,7 @@
       22
       80 # Traefik (HTTP -> redirect para HTTPS)
       443 # Traefik (TLS, incluindo o ACME do Let's Encrypt)
+      222 # Forgejo (git@ SSH)
     ];
 
     interfaces.wt0 = {
@@ -19,6 +20,7 @@
         8123 # Home Assistant
         8443 # code-server
         8086 # Nextcloud AIO
+        8888 # SearXNG nativo (services.searx)
       ];
 
       # DNS e DoH do Technitium: o container publica-os no host, por isso

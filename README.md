@@ -83,7 +83,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 - Disco declarativo via Disko (`/boot` vfat `umask=0077` + `/` ext4 `noatime`) + ZRAM `zstd` 50%
 - Docker com IPv6 (`fd00:db8:1::/64`) e storage `overlay2`
 - NetBird (overlay `100.104.0.0/16`)
-- **Serviços nativos & Docker**: Vaultwarden nativo com sops-nix (`services.vaultwarden`) + Docker em `/home/nixos/self-host` (Traefik em `80/443`, Technitium DNS em `53` e `netbird-server`)
+- **Serviços nativos & OCI**: Traefik nativo (80/443 com ACME Let's Encrypt, gRPC h2c e TCP passthrough), Vaultwarden nativo (:8080), SearXNG nativo (:8888 + Valkey/Redis), Forgejo nativo (:3000 + MariaDB e Runner CI), Podman + OCI declarativo, e containers de apoio (Technitium DNS em `53` e `netbird-server`)
 - Firewall nftables: `22/80/443` públicos + portas de gerência e DNS restritas à interface `wt0`
 
 ---
@@ -155,6 +155,10 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
         ├── self-host.nix               # Docker IPv6 + Sysctl BBR/rede
         ├── sops.nix                    # sops-nix no omega (defaultSopsFile + chaves SSH)
         └── services/                   # Serviços do omega (nativos / podman)
+            ├── forgejo.nix             # Forgejo nativo (:3000) + MariaDB (:3306 socket), LFS, dump diário e Runner CI
+            ├── podman.nix              # Podman + virtualisation.oci-containers
+            ├── searxng.nix             # SearXNG nativo (:8888) + Valkey/Redis local
+            ├── traefik.nix             # Traefik nativo (80/443, ACME Let's Encrypt, gRPC h2c e TCP passthrough NetBird)
             └── vaultwarden.nix         # Vaultwarden nativo (:8080) com secrets SOPS + backup automatizado (SQLite + Dropbox)
 ```
 

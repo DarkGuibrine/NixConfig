@@ -1,0 +1,112 @@
+{
+  hosts.omega.nixos =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      sops.secrets = {
+        "forgejo/runner_token" = { };
+        "forgejo/internal_token" = {
+          owner = "forgejo";
+          group = "forgejo";
+        };
+        "forgejo/jwt_secret" = {
+          owner = "forgejo";
+          group = "forgejo";
+        };
+        "forgejo/lfs_jwt_secret" = {
+          owner = "forgejo";
+          group = "forgejo";
+        };
+      };
+
+      services.forgejo = {
+        enable = true;
+        package = pkgs.forgejo;
+        database = {
+          type = "mysql";
+          createDatabase = true;
+          user = "forgejo";
+          name = "forgejo";
+          socket = "/run/mysqld/mysqld.sock";
+        };
+        secrets = {
+          security.INTERNAL_TOKEN = lib.mkForce config.sops.secrets."forgejo/internal_token".path;
+          oauth2.JWT_SECRET = lib.mkForce config.sops.secrets."forgejo/jwt_secret".path;
+          server.LFS_JWT_SECRET = lib.mkForce config.sops.secrets."forgejo/lfs_jwt_secret".path;
+        };
+        settings = {
+          DEFAULT = {
+            APP_NAME = "DarkGui: Git";
+            APP_SLOGAN = "meu repositorio do git";
+          };
+          server = {
+            DOMAIN = "git.darkgui.com.br";
+            SSH_DOMAIN = "git.darkgui.com.br";
+            ROOT_URL = "https://git.darkgui.com.br/";
+            HTTP_ADDR = "127.0.0.1";
+            HTTP_PORT = 3000;
+            START_SSH_SERVER = true;
+            SSH_PORT = 222;
+            SSH_LISTEN_PORT = 222;
+            OFFLINE_MODE = true;
+            LFS_START_SERVER = true;
+          };
+          security = {
+            INSTALL_LOCK = true;
+            REVERSE_PROXY_LIMIT = 1;
+            REVERSE_PROXY_TRUSTED_PROXIES = "*";
+            PASSWORD_HASH_ALGO = "pbkdf2_hi";
+          };
+          service = {
+            DISABLE_REGISTRATION = true;
+            REQUIRE_SIGNIN_VIEW = false;
+            REGISTER_EMAIL_CONFIRM = false;
+            ENABLE_NOTIFY_MAIL = false;
+            ALLOW_ONLY_EXTERNAL_REGISTRATION = false;
+            ENABLE_CAPTCHA = false;
+            DEFAULT_KEEP_EMAIL_PRIVATE = false;
+            DEFAULT_ALLOW_CREATE_ORGANIZATION = true;
+            DEFAULT_ENABLE_TIMETRACKING = true;
+            NO_REPLY_ADDRESS = "noreply.localhost";
+          };
+          openid = {
+            ENABLE_OPENID_SIGNIN = true;
+            ENABLE_OPENID_SIGNUP = false;
+          };
+          repository = {
+            ROOT = "/var/lib/forgejo/repositories";
+          };
+        };
+        lfs.enable = true;
+        dump = {
+          enable = true;
+          interval = "04:31";
+          backupDir = "/var/backup/forgejo";
+        };
+      };
+
+      services.forgejo-runner = {
+        instances.omega = {
+          enable = true;
+          secrets = {
+            server.connections.default.token = config.sops.secrets."forgejo/runner_token".path;
+          };
+          settings = {
+            runner.labels = [
+              "docker:docker://node:20-bookworm"
+            ];
+            server.connections.default = {
+              url = "https://git.darkgui.com.br/";
+              uuid = "efb8e2b3-a6c2-45c2-9faf-eff4137f4ebb";
+            };
+          };
+        };
+      };
+
+      systemd.services.forgejo-runner-omega.serviceConfig.SupplementaryGroups = [ "docker" ];
+    };
+}
