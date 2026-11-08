@@ -11,9 +11,12 @@ jobs:
   validate:
     name: Format, Lint, SOPS Guard & Multi-Host Eval
     runs-on: nixos
+    env:
+      HOME: /tmp/forgejo-ci-home
     steps:
       - name: Checkout repository (local loopback)
         run: |
+          mkdir -p "$HOME"
           rm -rf repo
           git clone "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
           cd repo

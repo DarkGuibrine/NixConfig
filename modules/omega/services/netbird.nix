@@ -25,6 +25,7 @@
       virtualisation.oci-containers.containers = {
         dns-server = {
           image = "docker.io/technitium/dns-server:latest";
+          pull = "newer";
           autoStart = true;
           extraOptions = [
             "--network=netbird"
@@ -53,6 +54,7 @@
 
         netbird-server = {
           image = "docker.io/netbirdio/netbird-server:latest";
+          pull = "newer";
           autoStart = true;
           dependsOn = [ "dns-server" ];
           extraOptions = [
@@ -75,6 +77,7 @@
 
         netbird-dashboard = {
           image = "docker.io/netbirdio/dashboard:latest";
+          pull = "newer";
           autoStart = true;
           dependsOn = [ "dns-server" ];
           extraOptions = [
@@ -89,6 +92,7 @@
 
         netbird-proxy = {
           image = "docker.io/netbirdio/reverse-proxy:latest";
+          pull = "newer";
           autoStart = true;
           dependsOn = [
             "netbird-server"

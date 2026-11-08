@@ -104,6 +104,7 @@
 
       virtualisation.oci-containers.containers.vault-mirror = {
         image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
+        pull = "newer";
         autoStart = true;
         cmd = [ "daemon" ];
         environmentFiles = [

@@ -17,6 +17,11 @@
       };
 
       services = {
+        smartd = {
+          enable = true;
+          autonotify = true;
+        };
+
         zfs = {
           autoScrub.enable = true;
           trim.enable = true;

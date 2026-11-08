@@ -49,6 +49,21 @@
           };
         };
         http = {
+          middlewares = {
+            netbird-only.ipAllowList.sourceRange = [
+              "100.64.0.0/10"
+              "127.0.0.1/32"
+              "::1/128"
+              "172.30.0.0/24"
+            ];
+            compress.compress = { };
+            sec-headers.headers = {
+              stsSeconds = 31536000;
+              stsIncludeSubdomains = true;
+              contentTypeNosniff = true;
+              referrerPolicy = "strict-origin-when-cross-origin";
+            };
+          };
           routers = {
             netbird-grpc = {
               entryPoints = [ "websecure" ];
@@ -68,6 +83,10 @@
               entryPoints = [ "websecure" ];
               rule = "Host(`netbird.darkgui.com.br`)";
               service = "netbird-dashboard";
+              middlewares = [
+                "compress"
+                "sec-headers"
+              ];
               tls.certResolver = "letsencrypt";
               priority = 10;
             };
@@ -75,6 +94,11 @@
               entryPoints = [ "websecure" ];
               rule = "Host(`dns.darkgui.com.br`)";
               service = "technitium";
+              middlewares = [
+                "netbird-only"
+                "compress"
+                "sec-headers"
+              ];
               tls.certResolver = "letsencrypt";
               priority = 10;
             };
@@ -82,6 +106,10 @@
               entryPoints = [ "websecure" ];
               rule = "Host(`vault.darkgui.com.br`)";
               service = "vaultwarden";
+              middlewares = [
+                "compress"
+                "sec-headers"
+              ];
               tls.certResolver = "letsencrypt";
               priority = 10;
             };
@@ -89,6 +117,10 @@
               entryPoints = [ "websecure" ];
               rule = "Host(`searxng.darkgui.com.br`)";
               service = "searxng";
+              middlewares = [
+                "compress"
+                "sec-headers"
+              ];
               tls.certResolver = "letsencrypt";
               priority = 10;
             };
@@ -96,6 +128,10 @@
               entryPoints = [ "websecure" ];
               rule = "Host(`git.darkgui.com.br`)";
               service = "forgejo";
+              middlewares = [
+                "compress"
+                "sec-headers"
+              ];
               tls.certResolver = "letsencrypt";
               priority = 10;
             };

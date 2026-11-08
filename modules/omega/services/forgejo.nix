@@ -98,6 +98,10 @@
           repository = {
             ROOT = "/var/lib/forgejo/repositories";
           };
+          actions = {
+            ENABLED = true;
+            DEFAULT_ACTIONS_URL = "self";
+          };
         };
         lfs.enable = true;
         dump = {
@@ -119,7 +123,8 @@
               "nixos:host"
             ];
             server.connections.default = {
-              url = "https://git.darkgui.com.br/";
+              # Conecta direto no loopback local do Forgejo para evitar problemas de hairpin NAT / DNS / TLS
+              url = "http://127.0.0.1:3000";
               uuid = "efb8e2b3-a6c2-45c2-9faf-eff4137f4ebb";
             };
           };
@@ -136,6 +141,14 @@
         # Usa o socket compatível com Docker provido pelo Podman (`dockerSocket.enable = true`)
         # e expõe as ferramentas Nix no PATH para jobs com `runs-on: nixos` (`nixos:host`).
         forgejo-runner-omega = {
+          after = [
+            "forgejo.service"
+            "podman.socket"
+          ];
+          wants = [
+            "forgejo.service"
+            "podman.socket"
+          ];
           path = with pkgs; [
             bash
             config.nix.package
