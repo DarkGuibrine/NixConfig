@@ -192,21 +192,19 @@ in
     deploy = {
       magicRollback = true;
       autoRollback = true;
-      nodes = lib.mapAttrs (
-        name: host: {
-          inherit (host.deploy)
-            hostname
-            sshUser
-            user
-            remoteBuild
-            interactiveSudo
-            fastConnection
-            ;
-          profiles.system.path =
-            inputs.deploy-rs.lib.${host.system}.activate.nixos
-              config.flake.nixosConfigurations.${name};
-        }
-      ) (lib.filterAttrs (_: host: host.deploy.enable) config.hosts);
+      nodes = lib.mapAttrs (name: host: {
+        inherit (host.deploy)
+          hostname
+          sshUser
+          user
+          remoteBuild
+          interactiveSudo
+          fastConnection
+          ;
+        profiles.system.path =
+          inputs.deploy-rs.lib.${host.system}.activate.nixos
+            config.flake.nixosConfigurations.${name};
+      }) (lib.filterAttrs (_: host: host.deploy.enable) config.hosts);
     };
   };
 }
