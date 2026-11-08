@@ -2,4 +2,7 @@
 result
 result-*
 .direnv
-./etc/nixos/skills
+skill-*
+skill
+skills-*
+skills
