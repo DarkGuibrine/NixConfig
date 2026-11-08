@@ -62,7 +62,7 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
 | Cosmic | ⏸️ Disponível (DM: `cosmic-greeter`) |
 | Noctalia (Shell) | ✅ Shell via `noctalia.service` nos 4 WMs Wayland |
 
-> Seletor unificado de interfaces: altere `desktop` em `modules/roles/desktop/default.nix`
+> Seletor unificado de interfaces: altere `desktop` em `modules/roles/desktop/interfaces/default.nix`
 > (fonte única de verdade para **system** e **home-manager**; cada DE lê via
 > `config.desktop`). Apenas a selecionada é ativada (sem dependências cruzadas no closure).
 > **Ativo atualmente: `umbriel`.**
@@ -110,29 +110,38 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   ├── security.nix                # OpenSSH hardenado, Fail2ban (ignoreIP NetBird), sudo-rs
     │   ├── services.nix                # NetBird (`common`), UI (`roles.desktop`) e Docker (`roles.docker`)
     │   └── shell.nix                   # Fish, integração Bash->Fish, Starship e aliases (`upd`, `deploy-*`)
-    ├── roles/                          # 🎭 Perfis reutilizáveis (`roles.desktop`, `roles.dev`, `roles.gaming`)
-    │   ├── desktop/                    # Seletor de Interface, Rede Desktop, Temas e Compositores
-    │   │   ├── default.nix             # options.desktop + base Wayland (greeter, polkit, keyring, xwayland)
-    │   │   ├── network.nix             # NetworkManager, firewall (wt0), formatos regionais PT-BR, XKB e ProtonVPN
-    │   │   ├── theme.nix + theme/      # Stylix (system + HM), fontes Nerd/Noto, paletas e wallpaper
-    │   │   ├── noctalia.nix            # Noctalia Shell (barra, dock, widgets, lockscreen, plugins)
-    │   │   ├── umbriel.nix             # Compositor Umbriel (ativo)
-    │   │   ├── niri.nix                # Compositor Niri
-    │   │   ├── hyprland.nix            # Compositor Hyprland (Lua + UWSM)
-    │   │   ├── mango.nix               # Compositor Mango
-    │   │   ├── kde.nix                 # KDE Plasma 6 + Karousel
-    │   │   ├── gnome.nix               # Desktop GNOME
-    │   │   └── cosmic.nix              # Desktop COSMIC
-    │   └── apps/                       # Aplicativos e Ferramentas por Domínio (System + HM)
-    │       ├── cli.nix + btop/ + starship/ # Base HM, Git+Delta, Starship, Btop, Fzf, Eza, Zoxide, Bat, Lazygit
-    │       ├── dev.nix                 # (`roles.dev`) Zed, Antigravity, OpenCode, LM Studio, Godot, Node/Bun/Python/GCC
-    │       ├── dolphin.nix             # Dolphin, KIO/GDrive/Fuse, Ark e Partition Manager
-    │       ├── gaming.nix              # (`roles.gaming`) Steam, Gamescope, Gamemode, LatencyDevil, AAGL e Launchers
-    │       ├── kitty.nix + kitty/      # Terminal Kitty e atalhos
-    │       ├── mangohud.nix            # (`roles.gaming`) MangoHud ordenado com cores Stylix + MangoJuice
-    │       ├── media.nix               # MPV (VA-API zero-copy), VLC, Kdenlive, Loupe, Cava, Torrent
-    │       ├── social.nix              # Equibop / Nixcord + Telegram, Thunderbird e ProtonMail
-    │       └── zen.nix                 # Zen Browser + CSS Stylix
+    ├── roles/                          # 🎭 Perfis reutilizáveis (1 pasta por role)
+    │   ├── desktop/                    # `roles.desktop` — Interface Gráfica, Temas, Compositores e Apps gerais
+    │   │   ├── network.nix             # NetworkManager, NetBird UI, firewall (wt0), PT-BR, XKB e ProtonVPN
+    │   │   ├── theme/                  # Stylix (system + HM), fontes Nerd/Noto, paletas e wallpaper
+    │   │   │   ├── default.nix
+    │   │   │   ├── tokyo-night-moon.yaml
+    │   │   │   ├── tokyo-night-moon-light.yaml
+    │   │   │   └── wallpaper.jpg
+    │   │   ├── interfaces/             # Seletor de Interface, Noctalia Shell e Compositores/DEs
+    │   │   │   ├── default.nix         # options.desktop + base Wayland (greeter, polkit, keyring, xwayland)
+    │   │   │   ├── noctalia.nix        # Noctalia Shell (barra, dock, widgets, lockscreen, plugins)
+    │   │   │   ├── umbriel.nix         # Compositor Umbriel (ativo)
+    │   │   │   ├── niri.nix            # Compositor Niri
+    │   │   │   ├── hyprland.nix        # Compositor Hyprland (Lua + UWSM)
+    │   │   │   ├── mango.nix           # Compositor Mango
+    │   │   │   ├── kde.nix             # KDE Plasma 6 + Karousel
+    │   │   │   ├── gnome.nix           # Desktop GNOME
+    │   │   │   └── cosmic.nix          # Desktop COSMIC
+    │   │   └── apps/                   # Apps gerais do role `desktop` (System + HM)
+    │   │       ├── cli.nix + btop/ + starship/ # Base HM, Git+Delta, Starship, Btop, Fzf, Eza, Zoxide, Bat, Lazygit
+    │   │       ├── dolphin.nix         # Dolphin, KIO/GDrive/Fuse, Ark e Partition Manager
+    │   │       ├── kitty.nix + kitty/  # Terminal Kitty e atalhos
+    │   │       ├── media.nix           # MPV (VA-API zero-copy), VLC, Kdenlive, Loupe, Cava, Torrent
+    │   │       ├── social.nix          # Equibop / Nixcord + Telegram, Thunderbird e ProtonMail
+    │   │       └── zen.nix             # Zen Browser + CSS Stylix
+    │   ├── dev/                        # `roles.dev` — Ferramentas de Desenvolvimento & IA
+    │   │   └── default.nix             # Zed, Antigravity, OpenCode, LM Studio, Godot, Node/Bun/Python/GCC, LSPs
+    │   ├── gaming/                     # `roles.gaming` — Jogos, Launchers e HUD
+    │   │   ├── default.nix             # Steam, Gamescope, Gamemode, LatencyDevil, AAGL e Launchers
+    │   │   └── mangohud.nix            # MangoHud ordenado com cores Stylix + MangoJuice
+    │   └── docker/                     # `roles.docker` — Daemon Docker com autoPrune e rotação de logs
+    │       └── default.nix
     ├── alfa/                           # 🖥️ Host Alfa (apenas hardware e serviços exclusivos do Alfa)
     │   ├── default.nix                 # Identidade do host Alfa, roles ativos, monitor, usuário `gui` e chaves SSH
     │   ├── sops.nix                    # sops-nix no Alfa (`secrets/alfa.yaml` + chaves SSH host/gui)
@@ -236,18 +245,18 @@ umbriel config validate -c ~/.config/umbriel/config.toml
 | `flake-file` | `modules/flake/inputs.nix` | Geração declarativa do `flake.nix` |
 | `import-tree` | `modules/flake/inputs.nix` | Auto-import recursivo de `modules/` |
 | `treefmt-nix` | `modules/flake/inputs.nix` | Formatação (`nixfmt` + `deadnix`) + devShell |
-| `stylix` | `modules/roles/desktop/theme.nix` | Temas Base16, fontes, ícones e cursores |
-| `noctalia` (`cachix`) | `modules/roles/desktop/noctalia.nix` | Shell/bar/dock/lockscreen Wayland |
-| `noctalia-greeter` | `modules/roles/desktop/default.nix` | Display manager (`greetd`) |
-| `umbriel` (`cachix`) | `modules/roles/desktop/umbriel.nix` | Compositor Wayland Umbriel |
-| `niri` | `modules/roles/desktop/niri.nix` | Compositor Wayland Niri |
-| `mangowm` | `modules/roles/desktop/mango.nix` | Compositor Wayland Mango |
-| `aagl` | `modules/roles/apps/gaming.nix` | Anime Game Launchers |
-| `latencydevil` | `modules/roles/apps/gaming.nix` | Wrapper de baixa latência para jogos |
-| `optiscaler-client` | `modules/roles/apps/gaming.nix` | OptiScaler Client |
-| `nixcord` | `modules/roles/apps/social.nix` | Equibop / Discord com plugins declarativos |
-| `zen-browser` | `modules/roles/apps/zen.nix` | Navegador Zen Browser |
-| `antigravity-nix` | `modules/roles/apps/dev.nix` | Google Antigravity App, IDE e CLI (`agy`) |
+| `stylix` | `modules/roles/desktop/theme/default.nix` | Temas Base16, fontes, ícones e cursores |
+| `noctalia` (`cachix`) | `modules/roles/desktop/interfaces/noctalia.nix` | Shell/bar/dock/lockscreen Wayland |
+| `noctalia-greeter` | `modules/roles/desktop/interfaces/default.nix` | Display manager (`greetd`) |
+| `umbriel` (`cachix`) | `modules/roles/desktop/interfaces/umbriel.nix` | Compositor Wayland Umbriel |
+| `niri` | `modules/roles/desktop/interfaces/niri.nix` | Compositor Wayland Niri |
+| `mangowm` | `modules/roles/desktop/interfaces/mango.nix` | Compositor Wayland Mango |
+| `aagl` | `modules/roles/gaming/default.nix` | Anime Game Launchers |
+| `latencydevil` | `modules/roles/gaming/default.nix` | Wrapper de baixa latência para jogos |
+| `optiscaler-client` | `modules/roles/gaming/default.nix` | OptiScaler Client |
+| `nixcord` | `modules/roles/desktop/apps/social.nix` | Equibop / Discord com plugins declarativos |
+| `zen-browser` | `modules/roles/desktop/apps/zen.nix` | Navegador Zen Browser |
+| `antigravity-nix` | `modules/roles/dev/default.nix` | Google Antigravity App, IDE e CLI (`agy`) |
 
 ---
 

@@ -6,20 +6,16 @@
         # Fish Shell - Shell interativo padrão em todas as máquinas
         fish = {
           enable = true;
-          shellAliases =
-            let
-              syncOmega = "rsync -az --delete --exclude-from=/etc/nixos/.gitignore /etc/nixos/ omega:/etc/nixos/";
-              deployOmega = "deploy /etc/nixos#omega && ${syncOmega}";
-            in
-            {
-              upd = "nh os switch -a";
-              updo = deployOmega;
-              upda = "nh os switch -a && ${deployOmega}";
-              flakeadd = "pushd /etc/nixos && nix run .#write-flake && nix flake lock && popd";
-              deploy-all = "deploy /etc/nixos && ${syncOmega}";
-              deploy-omega = deployOmega;
-              deploy-alfa = "deploy /etc/nixos#Alfa";
-            };
+          shellAliases = {
+            upd = "nh os switch -a";
+            sync-omega = "rsync -avz --delete /etc/nixos/ omega:/etc/nixos/";
+            updo = "rsync -avz --delete /etc/nixos/ omega:/etc/nixos/ && deploy /etc/nixos#omega";
+            upda = "nh os switch -a && rsync -avz --delete /etc/nixos/ omega:/etc/nixos/ && deploy /etc/nixos#omega";
+            flakeadd = "pushd /etc/nixos && nix run .#write-flake && nix flake lock && popd";
+            deploy-all = "rsync -avz --delete /etc/nixos/ omega:/etc/nixos/ && deploy /etc/nixos";
+            deploy-omega = "rsync -avz --delete /etc/nixos/ omega:/etc/nixos/ && deploy /etc/nixos#omega";
+            deploy-alfa = "deploy /etc/nixos#Alfa";
+          };
         };
 
         # Auto-switch para fish apenas em sessões bash interativas (preserva scp/rsync/scripts/deploy-rs)
@@ -38,8 +34,4 @@
         };
       };
     };
-
-  roles.desktop.nixos = {
-    programs.starship.enable = false;
-  };
 }

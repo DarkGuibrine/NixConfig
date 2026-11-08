@@ -46,7 +46,7 @@ in
         ...
       }:
       let
-        lightColors = (config.stylix.base16.mkSchemeAttrs ./theme/tokyo-night-moon-light.yaml).withHashtag;
+        lightColors = (config.stylix.base16.mkSchemeAttrs ../theme/tokyo-night-moon-light.yaml).withHashtag;
       in
       {
         imports = [ inputs.noctalia.homeModules.default ];

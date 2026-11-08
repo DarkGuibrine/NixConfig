@@ -8,6 +8,8 @@
           firewall.trustedInterfaces = [ "wt0" ];
         };
 
+        services.netbird.ui.enable = true;
+
         boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = true;
 
         i18n.extraLocaleSettings = {

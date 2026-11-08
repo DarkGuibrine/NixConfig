@@ -52,9 +52,9 @@ in
           enable = true;
           polarity = "dark";
 
-          image = ./theme/wallpaper.jpg;
+          image = ./wallpaper.jpg;
           imageScalingMode = "fill";
-          base16Scheme = ./theme/tokyo-night-moon.yaml;
+          base16Scheme = ./tokyo-night-moon.yaml;
 
           opacity = {
             applications = 0.95;

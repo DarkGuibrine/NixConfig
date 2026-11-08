@@ -4,8 +4,12 @@
     nixos =
       { pkgs, ... }:
       {
-        programs.fish.shellAliases = {
-          gitupdate = "git add -A && git commit -m";
+        # No perfil `desktop`, o Starship fica no Home Manager (integrado ao Stylix)
+        programs = {
+          starship.enable = false;
+          fish.shellAliases = {
+            gitupdate = "git add -A && git commit -m";
+          };
         };
 
         environment.systemPackages = with pkgs; [
