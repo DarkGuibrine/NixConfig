@@ -50,6 +50,7 @@ in
           keys.omega_root
           keys.darkgui
           keys.phone
+          keys.gui_alfa
         ];
         description = "Chaves autorizadas em desktops/notebooks.";
       };

@@ -19,6 +19,27 @@ let
       };
     };
   };
+
+  # Usa o binário pré-compilado `pkgs.deploy-rs` do nixpkgs (cache.nixos.org)
+  # combinado com a `lib` do input `deploy-rs`, evitando compilar Rust do zero.
+  deployLibFor =
+    system:
+    let
+      pkgs = inputs.nixpkgs.legacyPackages.${system};
+      deployPkgs = import inputs.nixpkgs {
+        inherit system;
+        overlays = [
+          inputs.deploy-rs.overlays.default
+          (_self: super: {
+            deploy-rs = {
+              inherit (pkgs) deploy-rs;
+              inherit (super.deploy-rs) lib;
+            };
+          })
+        ];
+      };
+    in
+    deployPkgs.deploy-rs.lib;
 in
 {
   options = {
@@ -124,6 +145,11 @@ in
                   default = false;
                   description = "Ativa otimização de cópia rápida para links locais/LAN.";
                 };
+                sshOpts = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                  description = "Argumentos extras repassados ao cliente SSH pelo deploy-rs.";
+                };
               };
               nixos = lib.mkOption {
                 type = lib.types.deferredModule;
@@ -143,68 +169,83 @@ in
     };
   };
 
-  config.flake = {
-    nixosConfigurations = lib.mapAttrs (
-      _name: host:
-      let
-        roleNixosModules = map (role: config.roles.${role}.nixos) host.roles;
-        roleHomeModules = map (role: config.roles.${role}.home) host.roles;
-        sharedSpecialArgs = {
-          inherit inputs;
-          hostMonitor = host.monitor;
-          hostUser = host.homeUser;
-        };
-      in
-      inputs.nixpkgs.lib.nixosSystem {
-        inherit (host) system;
-        specialArgs = sharedSpecialArgs;
-        modules = [
-          inputs.sops-nix.nixosModules.sops
-          config.common.nixos
-        ]
-        ++ roleNixosModules
-        ++ [
-          host.nixos
-        ]
-        ++ lib.optionals (host.homeUser != null) [
-          inputs.home-manager.nixosModules.home-manager
-          {
-            # useUserPackages deixa o `nix profile install` do usuário escrever
-            # fora do home-manager; o switch seguinte pode remover o que foi
-            # instalado à mão.
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              extraSpecialArgs = sharedSpecialArgs;
-              users.${host.homeUser}.imports = [
-                config.common.home
-              ]
-              ++ roleHomeModules
-              ++ [
-                host.home
-              ];
-            };
-          }
-        ];
-      }
-    ) config.hosts;
+  config = {
+    perSystem =
+      { system, ... }:
+      {
+        checks =
+          let
+            nodesForSystem = lib.filterAttrs (
+              name: _: config.hosts.${name}.system == system
+            ) config.flake.deploy.nodes;
+          in
+          (deployLibFor system).deployChecks (config.flake.deploy // { nodes = nodesForSystem; });
+      };
 
-    deploy = {
-      magicRollback = true;
-      autoRollback = true;
-      nodes = lib.mapAttrs (name: host: {
-        inherit (host.deploy)
-          hostname
-          sshUser
-          user
-          remoteBuild
-          interactiveSudo
-          fastConnection
-          ;
-        profiles.system.path =
-          inputs.deploy-rs.lib.${host.system}.activate.nixos
-            config.flake.nixosConfigurations.${name};
-      }) (lib.filterAttrs (_: host: host.deploy.enable) config.hosts);
+    flake = {
+      nixosConfigurations = lib.mapAttrs (
+        _name: host:
+        let
+          roleNixosModules = map (role: config.roles.${role}.nixos) host.roles;
+          roleHomeModules = map (role: config.roles.${role}.home) host.roles;
+          sharedSpecialArgs = {
+            inherit inputs;
+            hostMonitor = host.monitor;
+            hostUser = host.homeUser;
+          };
+        in
+        inputs.nixpkgs.lib.nixosSystem {
+          inherit (host) system;
+          specialArgs = sharedSpecialArgs;
+          modules = [
+            inputs.sops-nix.nixosModules.sops
+            config.common.nixos
+          ]
+          ++ roleNixosModules
+          ++ [
+            host.nixos
+          ]
+          ++ lib.optionals (host.homeUser != null) [
+            inputs.home-manager.nixosModules.home-manager
+            {
+              # useUserPackages deixa o `nix profile install` do usuário escrever
+              # fora do home-manager; o switch seguinte pode remover o que foi
+              # instalado à mão.
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                extraSpecialArgs = sharedSpecialArgs;
+                users.${host.homeUser}.imports = [
+                  config.common.home
+                ]
+                ++ roleHomeModules
+                ++ [
+                  host.home
+                ];
+              };
+            }
+          ];
+        }
+      ) config.hosts;
+
+      deploy = {
+        magicRollback = true;
+        autoRollback = true;
+        nodes = lib.mapAttrs (name: host: {
+          inherit (host.deploy)
+            hostname
+            sshUser
+            user
+            remoteBuild
+            interactiveSudo
+            fastConnection
+            sshOpts
+            ;
+          profiles.system.path =
+            (deployLibFor host.system).activate.nixos
+              config.flake.nixosConfigurations.${name};
+        }) (lib.filterAttrs (_: host: host.deploy.enable) config.hosts);
+      };
     };
   };
 }
