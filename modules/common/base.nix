@@ -4,7 +4,7 @@ let
     {
       # Locale & Timezone
       time.timeZone = lib.mkDefault "America/Bahia";
-      i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
+      i18n.defaultLocale = lib.mkDefault "pt_BR.UTF-8";
 
       # Pacotes base do sistema
       environment = {
@@ -21,8 +21,6 @@ let
         variables = {
           EDITOR = "vim";
           VISUAL = "vim";
-          LANGUAGE = "en_US:en";
-          LC_MESSAGES = "en_US.UTF-8";
         };
       };
 

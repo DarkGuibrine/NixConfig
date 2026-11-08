@@ -87,8 +87,6 @@ in
 
     home = lib.mkIf isShellDesktop {
       home.sessionVariables = {
-        LANGUAGE = "en_US:en";
-        LC_MESSAGES = "en_US.UTF-8";
         NIXOS_OZONE_WL = "1";
         PROTON_ENABLE_WAYLAND = "1";
         DXVK_HDR = "1";

@@ -11,8 +11,6 @@
         boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = true;
 
         i18n.extraLocaleSettings = {
-          LC_MESSAGES = "en_US.UTF-8";
-          LANGUAGE = "en_US:en";
           LC_ADDRESS = "pt_BR.UTF-8";
           LC_IDENTIFICATION = "pt_BR.UTF-8";
           LC_MEASUREMENT = "pt_BR.UTF-8";

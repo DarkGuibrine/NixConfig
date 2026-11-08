@@ -23,7 +23,7 @@ in
           isDefault = true;
           path = "bjp5ke27.Default Profile";
           settings = {
-            "intl.locale.requested" = "en-US";
+            "intl.locale.requested" = "pt-BR";
           };
         };
       };
