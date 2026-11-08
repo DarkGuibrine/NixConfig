@@ -100,9 +100,6 @@
             pass_searxng_org = true;
           };
         };
-        faviconsSettings = {
-          cfg_schema = 1;
-        };
       };
     };
 }

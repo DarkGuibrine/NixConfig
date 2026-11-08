@@ -5,7 +5,6 @@
       staticConfigOptions = {
         log.level = "INFO";
         accesslog = true;
-        ping = true;
         entryPoints = {
           web = {
             address = ":80";
