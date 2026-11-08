@@ -15,9 +15,10 @@
           Type = "oneshot";
           RemainAfterExit = true;
           ExecStart = pkgs.writeShellScript "create-netbird-network" ''
-            if ! ${pkgs.podman}/bin/podman network exists netbird; then
-              ${pkgs.podman}/bin/podman network create --subnet 172.30.0.0/24 --gateway 172.30.0.1 netbird
+            if ${pkgs.podman}/bin/podman network exists netbird; then
+              ${pkgs.podman}/bin/podman network rm netbird || true
             fi
+            ${pkgs.podman}/bin/podman network create --disable-dns --subnet 172.30.0.0/24 --gateway 172.30.0.1 netbird
           '';
         };
       };
