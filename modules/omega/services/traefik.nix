@@ -95,7 +95,6 @@
               rule = "Host(`dns.darkgui.com.br`)";
               service = "technitium";
               middlewares = [
-                "netbird-only"
                 "compress"
                 "sec-headers"
               ];
