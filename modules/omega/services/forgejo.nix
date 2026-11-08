@@ -53,6 +53,7 @@
             SSH_PORT = 222;
             SSH_LISTEN_PORT = 222;
             SSH_USER = "git";
+            BUILTIN_SSH_SERVER_USER = "git";
             SSH_SERVER_HOST_KEYS = "data/ssh/ssh_host_ed25519_key, data/ssh/ssh_host_rsa_key, data/ssh/ssh_host_ecdsa_key";
             OFFLINE_MODE = true;
             LFS_START_SERVER = true;
