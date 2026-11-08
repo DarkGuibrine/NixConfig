@@ -60,6 +60,13 @@
 
         services.vaultwarden-dropbox-backup = {
           description = "Upload vaultwarden backup to Dropbox";
+          path = with pkgs; [
+            gnutar
+            gzip
+            coreutils
+            findutils
+            rclone
+          ];
           serviceConfig = {
             Type = "oneshot";
             User = "vaultwarden";

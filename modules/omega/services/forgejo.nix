@@ -95,7 +95,7 @@
         instances.omega = {
           enable = true;
           secrets = {
-            server.connections.default.token = config.sops.secrets."forgejo/runner_token".path;
+            server.connections.default.token_url = config.sops.secrets."forgejo/runner_token".path;
           };
           settings = {
             runner.labels = [
