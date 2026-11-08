@@ -149,6 +149,9 @@
             "forgejo.service"
             "podman.socket"
           ];
+          environment = {
+            DOCKER_HOST = "unix:///run/podman/podman.sock";
+          };
           path = with pkgs; [
             bash
             config.nix.package

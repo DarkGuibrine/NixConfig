@@ -14,5 +14,12 @@
 
       oci-containers.backend = "podman";
     };
+
+    system.activationScripts.podmanDockerCompat = ''
+      if [ -e /run/docker.sock ] && [ ! -L /run/docker.sock ]; then
+        rm -f /run/docker.sock
+        ln -sf /run/podman/podman.sock /run/docker.sock
+      fi
+    '';
   };
 }
