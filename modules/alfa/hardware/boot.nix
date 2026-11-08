@@ -22,9 +22,6 @@
           '';
       memtest = pkgs.memtest86plus.efi;
       memtestDest = "efi/memtest86plus/mt86plus.efi";
-      memtestHash = pkgs.runCommand "memtest86plus-blake2b" { } ''
-        b2sum -l 512 ${memtest} | cut -d' ' -f1 > $out
-      '';
     in
     {
       stylix.targets.limine.image.override = toString menuWallpaper;
@@ -81,7 +78,7 @@
               /Ferramentas
               /Memtest86+
               protocol: efi
-              path: boot():/${memtestDest}#${lib.fileContents memtestHash}
+              path: boot():/${memtestDest}
             '';
           };
         };
