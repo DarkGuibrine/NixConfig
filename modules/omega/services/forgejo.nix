@@ -149,6 +149,7 @@
             gnused
             gnutar
             gzip
+            jq
             nixfmt
             nodejs
             statix

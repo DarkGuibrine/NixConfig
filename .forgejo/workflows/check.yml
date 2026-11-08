@@ -9,7 +9,7 @@ on:
 
 jobs:
   validate:
-    name: Format, Lint & Flake Eval
+    name: Format, Lint, SOPS Guard & Multi-Host Eval
     runs-on: nixos
     steps:
       - name: Checkout repository (local loopback)
@@ -18,6 +18,18 @@ jobs:
           git clone "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
           cd repo
           git checkout "${GITHUB_SHA}"
+
+      - name: SOPS Guard (verify all secrets/*.yaml are encrypted)
+        run: |
+          cd repo
+          if [ -d secrets ]; then
+            for f in secrets/*.yaml secrets/*.yml; do
+              [ -e "$f" ] || continue
+              echo "Checking encryption on $f..."
+              grep -q '^sops:' "$f" || { echo "::error file=$f::$f is missing the sops: metadata block!"; exit 1; }
+              grep -q 'ENC\[AES256_GCM,' "$f" || { echo "::error file=$f::$f does not contain SOPS-encrypted values!"; exit 1; }
+            done
+          fi
 
       - name: Check Nix formatting (nixfmt)
         run: |
@@ -34,8 +46,32 @@ jobs:
           cd repo
           statix check .
 
-      - name: Evaluate NixOS configurations (Alfa + omega)
+      - name: Check flake.nix sync with modules/flake/inputs.nix (flake-file)
         run: |
           cd repo
-          nix eval .#nixosConfigurations.omega.config.system.build.toplevel.drvPath
-          nix eval .#nixosConfigurations.Alfa.config.system.build.toplevel.drvPath
+          nix run .#write-flake
+          git diff --exit-code flake.nix || {
+            echo "::error file=flake.nix::flake.nix está desatualizado em relação a modules/flake/inputs.nix! Rode 'nix run .#write-flake' (ou 'flakeadd')."
+            exit 1
+          }
+
+      - name: Dynamically evaluate all hosts in nixosConfigurations
+        run: |
+          cd repo
+          HOSTS=$(nix eval .#nixosConfigurations --apply builtins.attrNames --json | jq -r '.[]')
+          for host in $HOSTS; do
+            echo "==> Evaluating host: $host"
+            nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath"
+          done
+
+      - name: Validate Wayland session configs (Umbriel & Noctalia)
+        run: |
+          cd repo
+          # Garante que os módulos Home Manager do Umbriel e Noctalia geram derivações válidas sem erro de schema/tipo
+          nix eval .#nixosConfigurations.Alfa.config.home-manager.users.gui.home.activationPackage.drvPath
+          if command -v umbriel >/dev/null 2>&1 && [ -f "$HOME/.config/umbriel/config.toml" ]; then
+            umbriel config validate -c "$HOME/.config/umbriel/config.toml"
+          fi
+          if command -v noctalia >/dev/null 2>&1 && [ -f "$HOME/.config/noctalia/config.toml" ]; then
+            noctalia config validate "$HOME/.config/noctalia/config.toml"
+          fi

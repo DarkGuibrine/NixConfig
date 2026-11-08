@@ -1,0 +1,58 @@
+name: Automated Flake Update
+
+on:
+  schedule:
+    # Toda segunda-feira às 06:00 UTC (03:00 BRT)
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  flake-update:
+    name: Update flake.lock & Verify All Hosts
+    runs-on: nixos
+    steps:
+      - name: Checkout repository (local loopback)
+        run: |
+          rm -rf repo
+          git clone "http://oauth2:${GITHUB_TOKEN}@127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git checkout "${GITHUB_REF_NAME}"
+
+      - name: Regenerate flake.nix and update flake.lock
+        run: |
+          cd repo
+          nix run .#write-flake
+          nix flake update
+
+      - name: Check if flake.lock changed
+        id: check_diff
+        run: |
+          cd repo
+          if git diff --quiet flake.nix flake.lock; then
+            echo "Nenhuma atualização disponível no flake.lock."
+            exit 0
+          fi
+
+      - name: Evaluate all NixOS hosts with new flake.lock
+        run: |
+          cd repo
+          if git diff --quiet flake.nix flake.lock; then
+            exit 0
+          fi
+          HOSTS=$(nix eval .#nixosConfigurations --apply builtins.attrNames --json | jq -r '.[]')
+          for host in $HOSTS; do
+            echo "==> Testing evaluation of host '$host' after flake update..."
+            nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath"
+          done
+
+      - name: Commit & Push updated flake.lock
+        run: |
+          cd repo
+          if git diff --quiet flake.nix flake.lock; then
+            exit 0
+          fi
+          git config user.name "Forgejo CI"
+          git config user.email "noreply@localhost"
+          git add flake.nix flake.lock
+          git commit -m "chore(flake): automated flake.lock update"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
