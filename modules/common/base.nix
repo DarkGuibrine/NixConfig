@@ -20,6 +20,7 @@
           ncdu
           ookla-speedtest
           ripgrep
+          rsync
           unrar
           unzip
           vim

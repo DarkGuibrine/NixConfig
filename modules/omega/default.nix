@@ -67,6 +67,12 @@
           };
         };
 
+        # Permissões em /etc/nixos para permitir sync automático via rsync (usuário nixos)
+        systemd.tmpfiles.rules = [
+          "d /etc/nixos 0775 nixos wheel -"
+          "Z /etc/nixos - nixos wheel -"
+        ];
+
         # Getty & System Version
         services.getty.autologinUser = null;
         system.stateVersion = "25.11";
