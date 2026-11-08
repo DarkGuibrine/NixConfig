@@ -94,5 +94,18 @@
           };
         };
       };
+
+      virtualisation.oci-containers.containers.vault-mirror = {
+        image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
+        autoStart = true;
+        cmd = [ "daemon" ];
+        environmentFiles = [
+          "/var/lib/vault-mirror/vault-mirror.env"
+        ];
+        volumes = [
+          "/var/lib/vault-mirror/backups:/app/backups"
+          "/etc/localtime:/etc/localtime:ro"
+        ];
+      };
     };
 }
