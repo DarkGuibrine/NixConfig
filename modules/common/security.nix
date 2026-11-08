@@ -38,11 +38,13 @@
     # Cliente SSH declarativo em todas as máquinas (usuários padrão e porta 222 do Forgejo)
     programs.ssh.extraConfig = ''
       Host omega
+        HostName ${config.inventory.netbirdIps.omega}
         User nixos
         ServerAliveInterval 60
         ServerAliveCountMax 3
 
       Host Alfa alfa
+        HostName ${config.inventory.netbirdIps.alfa}
         User gui
         ServerAliveInterval 60
         ServerAliveCountMax 3
@@ -51,6 +53,11 @@
         Port 222
         User git
     '';
+
+    networking.hosts = {
+      "${config.inventory.netbirdIps.omega}" = [ "omega" ];
+      "${config.inventory.netbirdIps.alfa}" = [ "alfa" ];
+    };
 
     # Sudo - Usando sudo-rs (Rust)
     security = {

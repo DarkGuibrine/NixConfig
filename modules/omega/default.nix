@@ -5,7 +5,7 @@
     homeUser = null;
     roles = [ ];
     deploy = {
-      hostname = "omega";
+      hostname = config.inventory.netbirdIps.omega;
       sshUser = "nixos";
       remoteBuild = true;
       interactiveSudo = true;

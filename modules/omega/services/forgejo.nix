@@ -116,6 +116,7 @@
           settings = {
             runner.labels = [
               "docker:docker://node:20-bookworm"
+              "nixos:host"
             ];
             server.connections.default = {
               url = "https://git.darkgui.com.br/";
@@ -133,7 +134,27 @@
         };
 
         # Usa o socket compatível com Docker provido pelo Podman (`dockerSocket.enable = true`)
-        forgejo-runner-omega.serviceConfig.SupplementaryGroups = [ "podman" ];
+        # e expõe as ferramentas Nix no PATH para jobs com `runs-on: nixos` (`nixos:host`).
+        forgejo-runner-omega = {
+          path = with pkgs; [
+            bash
+            config.nix.package
+            coreutils
+            curl
+            deadnix
+            findutils
+            gawk
+            git
+            gnugrep
+            gnused
+            gnutar
+            gzip
+            nixfmt
+            nodejs
+            statix
+          ];
+          serviceConfig.SupplementaryGroups = [ "podman" ];
+        };
 
         # Ao concluir o dump local do Forgejo (04:31), envia para o Dropbox e limpa arquivos > 30 dias
         forgejo-dump.unitConfig = {

@@ -22,6 +22,15 @@ in
       description = "Faixa CGNAT / WireGuard usada pela malha NetBird.";
     };
 
+    netbirdIps = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = {
+        omega = "100.104.151.223";
+        alfa = "100.104.157.198";
+      };
+      description = "Mapeamento de hosts para seus respectivos IPs na malha NetBird.";
+    };
+
     sshKeys = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = keys;

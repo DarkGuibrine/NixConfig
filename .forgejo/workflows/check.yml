@@ -1,0 +1,41 @@
+name: NixOS Check & Lint
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  validate:
+    name: Format, Lint & Flake Eval
+    runs-on: nixos
+    steps:
+      - name: Checkout repository (local loopback)
+        run: |
+          rm -rf repo
+          git clone "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git checkout "${GITHUB_SHA}"
+
+      - name: Check Nix formatting (nixfmt)
+        run: |
+          cd repo
+          find . -name '*.nix' ! -name '*hardware-configuration.nix' -exec nixfmt --check {} +
+
+      - name: Check unused bindings (deadnix)
+        run: |
+          cd repo
+          deadnix --fail .
+
+      - name: Lint Nix code (statix)
+        run: |
+          cd repo
+          statix check .
+
+      - name: Evaluate NixOS configurations (Alfa + omega)
+        run: |
+          cd repo
+          nix eval .#nixosConfigurations.omega.config.system.build.toplevel.drvPath
+          nix eval .#nixosConfigurations.Alfa.config.system.build.toplevel.drvPath
