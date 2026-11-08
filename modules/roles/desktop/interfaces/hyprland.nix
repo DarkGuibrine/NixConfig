@@ -35,6 +35,7 @@ in
     home = lib.mkIf isHyprland (
       {
         config,
+        hostMonitor,
         lib,
         pkgs,
         ...
@@ -141,8 +142,8 @@ in
 
               monitor = [
                 {
-                  output = "DP-1";
-                  mode = "1920x1080@143.98";
+                  output = hostMonitor.name;
+                  inherit (hostMonitor) mode;
                   position = "auto";
                   scale = "1";
                   vrr = 2;

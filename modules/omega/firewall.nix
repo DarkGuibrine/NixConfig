@@ -17,6 +17,7 @@
         222 # Forgejo (git@)
         444 # Technitium DoH
         3000 # Forgejo (acesso direto)
+        3001 # Gatus (status page)
         3002 # MinePanel frontend
         3008 # Wiki.js
         5380 # console do Technitium

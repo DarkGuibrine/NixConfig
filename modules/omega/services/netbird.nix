@@ -1,6 +1,6 @@
 {
   hosts.omega.nixos =
-    { pkgs, ... }:
+    { inventory, pkgs, ... }:
     {
       systemd.services."podman-network-netbird" = {
         description = "Create Podman netbird bridge network";
@@ -28,6 +28,7 @@
           pull = "newer";
           autoStart = true;
           extraOptions = [
+            "--label=io.containers.autoupdate=registry"
             "--network=netbird"
             "--ip=172.30.0.53"
             "--sysctl=net.ipv4.ip_local_port_range=1024 65535"
@@ -40,7 +41,7 @@
             "83:80/tcp"
           ];
           environment = {
-            DNS_SERVER_DOMAIN = "dns.darkgui.com.br";
+            DNS_SERVER_DOMAIN = "dns.${inventory.domain}";
             DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
           };
           environmentFiles = [
@@ -58,6 +59,7 @@
           autoStart = true;
           dependsOn = [ "dns-server" ];
           extraOptions = [
+            "--label=io.containers.autoupdate=registry"
             "--network=netbird"
             "--ip=172.30.0.2"
             "--dns=172.30.0.53"
@@ -81,6 +83,7 @@
           autoStart = true;
           dependsOn = [ "dns-server" ];
           extraOptions = [
+            "--label=io.containers.autoupdate=registry"
             "--network=netbird"
             "--ip=172.30.0.3"
             "--dns=172.30.0.53"
@@ -99,6 +102,7 @@
             "dns-server"
           ];
           extraOptions = [
+            "--label=io.containers.autoupdate=registry"
             "--network=netbird"
             "--ip=172.30.0.5"
             "--dns=172.30.0.53"

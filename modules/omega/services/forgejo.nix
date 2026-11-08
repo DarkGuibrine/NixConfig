@@ -2,10 +2,14 @@
   hosts.omega.nixos =
     {
       config,
+      inventory,
       lib,
       pkgs,
       ...
     }:
+    let
+      inherit (inventory) domain;
+    in
     {
       sops = {
         secrets = {
@@ -59,9 +63,9 @@
             APP_SLOGAN = "meu repositorio do git";
           };
           server = {
-            DOMAIN = "git.darkgui.com.br";
-            SSH_DOMAIN = "git.darkgui.com.br";
-            ROOT_URL = "https://git.darkgui.com.br/";
+            DOMAIN = "git.${domain}";
+            SSH_DOMAIN = "git.${domain}";
+            ROOT_URL = "https://git.${domain}/";
             HTTP_ADDR = "127.0.0.1";
             HTTP_PORT = 3000;
             START_SSH_SERVER = true;
@@ -176,10 +180,12 @@
         # Ao concluir o dump local do Forgejo (04:31), envia para o Dropbox e limpa arquivos > 30 dias
         forgejo-dump.unitConfig = {
           OnSuccess = "forgejo-dropbox-backup.service";
+          OnFailure = "backup-failure-notify@%n.service";
         };
 
         forgejo-dropbox-backup = {
           description = "Upload Forgejo backup dump to Dropbox and prune old dumps";
+          unitConfig.OnFailure = "backup-failure-notify@%n.service";
           path = with pkgs; [
             coreutils
             findutils

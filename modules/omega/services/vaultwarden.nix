@@ -1,6 +1,11 @@
 {
   hosts.omega.nixos =
-    { config, pkgs, ... }:
+    {
+      config,
+      inventory,
+      pkgs,
+      ...
+    }:
     {
       sops = {
         secrets = {
@@ -38,7 +43,7 @@
         enable = true;
         backupDir = "/var/backup/vaultwarden";
         config = {
-          DOMAIN = "https://vault.darkgui.com.br";
+          DOMAIN = "https://vault.${inventory.domain}";
           SIGNUPS_ALLOWED = false;
           ROCKET_ADDRESS = "127.0.0.1";
           ROCKET_PORT = 8080;
@@ -56,10 +61,12 @@
         # Ao concluir o dump SQLite local com sucesso, dispara o empacotamento e sincronização com o Dropbox
         services.backup-vaultwarden.unitConfig = {
           OnSuccess = "vaultwarden-dropbox-backup.service";
+          OnFailure = "backup-failure-notify@%n.service";
         };
 
         services.vaultwarden-dropbox-backup = {
           description = "Upload vaultwarden backup to Dropbox";
+          unitConfig.OnFailure = "backup-failure-notify@%n.service";
           path = with pkgs; [
             gnutar
             gzip
@@ -106,6 +113,9 @@
         image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
         pull = "newer";
         autoStart = true;
+        extraOptions = [
+          "--label=io.containers.autoupdate=registry"
+        ];
         cmd = [ "daemon" ];
         environmentFiles = [
           "/var/lib/vault-mirror/vault-mirror.env"

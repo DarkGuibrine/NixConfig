@@ -15,6 +15,15 @@
       oci-containers.backend = "podman";
     };
 
+    # Atualiza automaticamente de madrugada containers marcados com `--label=io.containers.autoupdate=registry`
+    systemd.timers.podman-auto-update = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "04:00";
+        Persistent = true;
+      };
+    };
+
     system.activationScripts.podmanDockerCompat = ''
       if [ -e /run/docker.sock ] && [ ! -L /run/docker.sock ]; then
         rm -f /run/docker.sock

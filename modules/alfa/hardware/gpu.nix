@@ -61,6 +61,9 @@
         ];
       };
 
+      # LACT - Monitoramento, telemetria, curvas de fan e power limits para GPU (suporte ao driver xe)
+      services.lact.enable = true;
+
       # Desativa Display State Buffer para evitar flicker com VRR no driver xe
       boot.kernelParams = [ "xe.enable_dsb=0" ];
     };

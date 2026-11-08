@@ -2,6 +2,7 @@
   hosts.Alfa.nixos =
     {
       config,
+      hostMonitor,
       lib,
       pkgs,
       ...
@@ -9,7 +10,7 @@
     let
       colors = config.lib.stylix.colors;
       inherit (config.networking) hostName;
-      resolution = "1920x1080";
+      resolution = "${toString hostMonitor.width}x${toString hostMonitor.height}";
       menuWallpaper =
         pkgs.runCommand "limine-wallpaper.jpg" { nativeBuildInputs = [ pkgs.imagemagick ]; }
           ''

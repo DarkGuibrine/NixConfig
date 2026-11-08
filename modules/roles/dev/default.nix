@@ -40,6 +40,10 @@
         ];
 
         programs = {
+          direnv = {
+            enable = true;
+            nix-direnv.enable = true;
+          };
           zed-editor.enable = true;
           opencode.enable = true;
         };

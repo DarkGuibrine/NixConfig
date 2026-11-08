@@ -1,14 +1,13 @@
 _: {
   hosts.Alfa.nixos =
     {
-      inputs,
       pkgs,
       ...
     }:
     {
-      imports = [
-        inputs.punktfunk.nixosModules.default
-      ];
+      # imports = [
+      #   inputs.punktfunk.nixosModules.default
+      # ];
 
       environment.systemPackages = with pkgs; [
         android-tools

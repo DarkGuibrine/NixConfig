@@ -73,6 +73,17 @@
           "Z /etc/nixos 0775 nixos wheel -"
         ];
 
+        # Template de alerta crítico quando qualquer rotina de backup local/Dropbox falhar
+        systemd.services."backup-failure-notify@" = {
+          description = "Log critical alert on backup failure for %i";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${pkgs.writeShellScript "backup-failure-notify" ''
+              ${pkgs.systemd}/bin/systemd-cat -t backup-alert -p crit echo "ALERTA CRÍTICO: Falha na rotina de backup $1 em $(hostname)"
+            ''} %i";
+          };
+        };
+
         # Getty & System Version
         services.getty.autologinUser = null;
         system.stateVersion = "25.11";

@@ -42,6 +42,7 @@ in
         config,
         hostMonitor,
         inputs,
+        inventory,
         pkgs,
         ...
       }:
@@ -260,7 +261,7 @@ in
                 home_nextcloud = {
                   type = "caldav";
                   provider = "custom";
-                  server_url = "https://dav.darkgui.com.br/";
+                  server_url = "https://dav.${inventory.domain}/";
                   username = "gui";
                 };
               };

@@ -45,6 +45,10 @@
       };
     };
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixcord = {
       url = "github:4evy/nixcord";
       inputs = {

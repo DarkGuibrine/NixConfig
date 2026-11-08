@@ -51,6 +51,7 @@ in
     home = lib.mkIf isMango (
       {
         config,
+        hostMonitor,
         inputs,
         lib,
         pkgs,
@@ -201,7 +202,7 @@ in
             blur_params_contrast = 0.9;
             blur_params_saturation = 1.0;
 
-            monitor_rule = "name:DP-1,width:1920,height:1080,refresh:144,x:0,y:0,vrr:0";
+            monitor_rule = "name:${hostMonitor.name},width:${toString hostMonitor.width},height:${toString hostMonitor.height},refresh:${toString hostMonitor.refresh},x:0,y:0,vrr:0";
 
             cursor_size = config.stylix.cursor.size;
             cursor_theme = config.stylix.cursor.name;

@@ -15,6 +15,12 @@
 
       # Equivalentes GGUF baixados sob demanda do HuggingFace pelo router do llama-server
       modelsPreset = {
+        "qwen2.5-coder-7b" = {
+          hf-repo = "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF";
+          hf-file = "qwen2.5-coder-7b-instruct-q4_k_m.gguf";
+          alias = "qwen2.5-coder:7b";
+        }
+        // codingParams;
         "qwen2.5-coder-3b" = {
           hf-repo = "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF";
           hf-file = "qwen2.5-coder-3b-instruct-q4_k_m.gguf";

@@ -190,6 +190,7 @@ in
           roleHomeModules = map (role: config.roles.${role}.home) host.roles;
           sharedSpecialArgs = {
             inherit inputs;
+            inherit (config) inventory;
             hostMonitor = host.monitor;
             hostUser = host.homeUser;
           };

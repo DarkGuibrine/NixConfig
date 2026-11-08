@@ -44,7 +44,7 @@ let
     "umbriel.cachix.org"
     "aagl"
     "zen-browser.cachix.org"
-    "punktfunk"
+    # "punktfunk"
   ];
 in
 {

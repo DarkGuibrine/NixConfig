@@ -28,9 +28,13 @@
       # Chaotic-Nyx (kernel CachyOS, ZFS CachyOS, Mesa-git, Proton-CachyOS…)
       chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
-      # Home Manager
+      # Home Manager & CLI Index
       home-manager = {
         url = "github:nix-community/home-manager/master";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+      nix-index-database = {
+        url = "github:nix-community/nix-index-database";
         inputs.nixpkgs.follows = "nixpkgs";
       };
 

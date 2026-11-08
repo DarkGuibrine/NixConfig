@@ -1,6 +1,6 @@
 {
   hosts.omega.nixos =
-    { config, ... }:
+    { config, inventory, ... }:
     {
       sops = {
         secrets."searxng/secret" = {
@@ -49,7 +49,7 @@
           server = {
             port = 8888;
             bind_address = "127.0.0.1";
-            base_url = "https://searxng.darkgui.com.br/";
+            base_url = "https://searxng.${inventory.domain}/";
             limiter = true;
             public_instance = false;
             secret_key = "\${SEARXNG_SECRET}";

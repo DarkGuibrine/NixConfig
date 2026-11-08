@@ -20,8 +20,10 @@
       };
 
     home =
-      { pkgs, ... }:
+      { inputs, pkgs, ... }:
       {
+        imports = [ inputs.nix-index-database.homeModules.nix-index ];
+
         home = {
           stateVersion = "25.11";
           fileOverlapResolution = "override";
@@ -37,6 +39,8 @@
 
         programs = {
           fish.enable = true;
+          nix-index.enable = true;
+          nix-index-database.comma.enable = true;
           fzf.enable = true;
           vivid.enable = true;
           eza.enable = true;
