@@ -52,7 +52,7 @@
             base_url = "https://searxng.darkgui.com.br/";
             limiter = true;
             public_instance = false;
-            secret_key = "@SEARXNG_SECRET@";
+            secret_key = "\${SEARXNG_SECRET}";
             image_proxy = true;
             method = "GET";
           };

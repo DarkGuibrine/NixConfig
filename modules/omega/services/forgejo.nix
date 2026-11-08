@@ -52,6 +52,8 @@
             START_SSH_SERVER = true;
             SSH_PORT = 222;
             SSH_LISTEN_PORT = 222;
+            SSH_USER = "git";
+            SSH_SERVER_HOST_KEYS = "data/ssh/ssh_host_ed25519_key, data/ssh/ssh_host_rsa_key, data/ssh/ssh_host_ecdsa_key";
             OFFLINE_MODE = true;
             LFS_START_SERVER = true;
           };
@@ -105,6 +107,12 @@
             };
           };
         };
+      };
+
+      systemd.services.forgejo.serviceConfig = {
+        CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+        AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+        PrivateUsers = lib.mkForce false;
       };
 
       systemd.services.forgejo-runner-omega.serviceConfig.SupplementaryGroups = [ "docker" ];

@@ -70,35 +70,35 @@
               rule = "Host(`netbird.darkgui.com.br`)";
               service = "netbird-dashboard";
               tls.certResolver = "letsencrypt";
-              priority = 1;
+              priority = 10;
             };
             technitium = {
               entryPoints = [ "websecure" ];
               rule = "Host(`dns.darkgui.com.br`)";
               service = "technitium";
               tls.certResolver = "letsencrypt";
-              priority = 1;
+              priority = 10;
             };
             vaultwarden = {
               entryPoints = [ "websecure" ];
               rule = "Host(`vault.darkgui.com.br`)";
               service = "vaultwarden";
               tls.certResolver = "letsencrypt";
-              priority = 1;
+              priority = 10;
             };
             searxng = {
               entryPoints = [ "websecure" ];
               rule = "Host(`searxng.darkgui.com.br`)";
               service = "searxng";
               tls.certResolver = "letsencrypt";
-              priority = 1;
+              priority = 10;
             };
             forgejo = {
               entryPoints = [ "websecure" ];
               rule = "Host(`git.darkgui.com.br`)";
               service = "forgejo";
               tls.certResolver = "letsencrypt";
-              priority = 1;
+              priority = 10;
             };
           };
           services = {
