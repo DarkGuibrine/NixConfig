@@ -97,7 +97,9 @@
               filter_link_local = false;
               link_token = false;
             };
-            pass_searxng_org = true;
+            ip_lists = {
+              pass_searxng_org = true;
+            };
           };
         };
       };
