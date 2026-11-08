@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.home =
+  roles.desktop.home =
     {
       config,
       inputs,

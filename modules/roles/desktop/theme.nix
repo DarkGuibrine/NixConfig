@@ -25,7 +25,7 @@ let
   ];
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos =
       {
         config,

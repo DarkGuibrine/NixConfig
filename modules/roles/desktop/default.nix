@@ -23,10 +23,12 @@ in
     description = "Desktop environment / window manager ativo no Alfa.";
   };
 
-  config.hosts.Alfa = {
+  config.roles.desktop = {
     nixos = lib.mkIf isShellDesktop (
       {
         config,
+        hostMonitor,
+        hostUser,
         inputs,
         pkgs,
         ...
@@ -53,9 +55,9 @@ in
 
           displayManager.noctalia-greeter = {
             enable = true;
-            passwordless-sync-users = [ "gui" ];
+            passwordless-sync-users = [ hostUser ];
             settings = {
-              user.default = "gui";
+              user.default = hostUser;
               keyboard = {
                 layout = "us";
                 variant = "altgr-intl";
@@ -67,10 +69,8 @@ in
                 path = "${config.stylix.cursor.package}";
               };
               output = {
-                name = "DP-1";
-                width = 1920;
-                height = 1080;
-                refresh_rate = 144;
+                inherit (hostMonitor) name width height;
+                refresh_rate = hostMonitor.refresh;
               };
               # Omitimos `wallpaper` e `theme_mode` aqui porque `greeter.toml` tem
               # precedência sobre `sync.toml`; assim o `greeter_sync.auto_sync` do

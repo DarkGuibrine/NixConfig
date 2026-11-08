@@ -12,7 +12,7 @@ let
   ];
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isNoctaliaDesktop (
       {
         inputs,
@@ -40,6 +40,7 @@ in
     home = lib.mkIf isNoctaliaDesktop (
       {
         config,
+        hostMonitor,
         inputs,
         pkgs,
         ...
@@ -355,8 +356,8 @@ in
               enabled = true;
               schema_version = 2;
               widget_order = [
-                "lockscreen-login-box@DP-1"
-                "lockscreen-clock@DP-1"
+                "lockscreen-login-box@${hostMonitor.name}"
+                "lockscreen-clock@${hostMonitor.name}"
               ];
               grid = {
                 cell_size = 16;
@@ -364,30 +365,30 @@ in
                 visible = true;
               };
               widget = {
-                "lockscreen-clock@DP-1" = {
+                "lockscreen-clock@${hostMonitor.name}" = {
                   type = "clock";
-                  output = "DP-1";
+                  output = hostMonitor.name;
                   box_width = 0.0;
                   box_height = 0.0;
-                  cx = 960.0;
+                  cx = hostMonitor.width / 2.0;
                   cy = 300.0;
-                  placement_width = 1920.0;
-                  placement_height = 1080.0;
+                  placement_width = hostMonitor.width * 1.0;
+                  placement_height = hostMonitor.height * 1.0;
                   rotation = 0.0;
                   settings = {
                     format = "{:%H:%M}";
                     background_opacity = 0.0;
                   };
                 };
-                "lockscreen-login-box@DP-1" = {
+                "lockscreen-login-box@${hostMonitor.name}" = {
                   type = "login_box";
-                  output = "DP-1";
+                  output = hostMonitor.name;
                   box_width = 810.0;
                   box_height = 196.0;
-                  cx = 960.0;
-                  cy = 898.0;
-                  placement_width = 1920.0;
-                  placement_height = 1080.0;
+                  cx = hostMonitor.width / 2.0;
+                  cy = hostMonitor.height - 182.0;
+                  placement_width = hostMonitor.width * 1.0;
+                  placement_height = hostMonitor.height * 1.0;
                   rotation = 0.0;
                   settings = {
                     background_color = "surface_container";

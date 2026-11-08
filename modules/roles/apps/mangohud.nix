@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.home =
+  roles.gaming.home =
     {
       config,
       lib,

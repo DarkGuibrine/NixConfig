@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos =
       { pkgs, ... }:
       {
@@ -24,12 +24,9 @@
           pointerCursor.enable = true;
           backupFileExtension = "bak";
 
+          # Utilitários base (fastfetch, fd, ripgrep, unrar) já vêm de `modules/common/base.nix`.
           packages = with pkgs; [
-            fastfetch
-            fd
-            ripgrep
             tree
-            unrar
             wlr-randr
           ];
         };

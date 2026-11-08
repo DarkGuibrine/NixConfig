@@ -28,22 +28,22 @@ Desde 22/07/2025
 
 ---
 
-## 🧩 Módulos compartilhados — `modules/common/`
+## 🧩 Módulos compartilhados & Perfis (`common` + `roles`)
 
-Base importada pelos **2 hosts** (cada host mantém só o delta):
+Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (e `common.home` se tiver `homeUser`), além dos perfis listados em `roles = [ "desktop" "dev" "gaming" "docker" ]`:
 
 | Módulo | O que centraliza |
 |--------|------------------|
-| `nix.nix` | Lix, `experimental-features`, `accept-flake-config`, `trusted-users=root,@wheel`, paralelismo (`cores=0`, `max-jobs="auto"`), `nh` (clean 8d/7), `nix-ld`, `allowUnfree` |
-| `caches.nix` | Substituters e chaves públicas por host (`cache.nixos.org`, `nix-community`, `chaotic` nos 2; compositores/apps desktop só no Alfa) |
-| `shell.nix` | Fish (auto-switch seguro em Bash interativo sem quebrar `scp`/`rsync`), Starship no `omega` (no Alfa fica no HM + Stylix), aliases `upd` e `flakeadd` |
-| `security.nix` | OpenSSH hardenado (`PermitRootLogin="no"`, só chave, `MaxAuthTries=3`, keepalive), Fail2ban com `ignoreIP` do NetBird + `bantime-increment`, **sudo-rs** (`execWheelOnly`, com senha) |
-| `services.nix` | NetBird (+UI no Alfa), nftables + firewall ligado, Docker (`enable`, `autoPrune` e rotação de logs JSON) |
-| `base.nix` | Timezone `America/Bahia` + locale `pt_BR` (defaults), `curl/wget/htop/vim/git/speedtest`, journald 500M, `cleanOnBoot`, timesyncd, `systemd-oomd`, `EDITOR=vim` |
+| `inventory.nix` | Dicionário central de chaves públicas SSH (`workstation`, `server`, `all`), faixa CGNAT do NetBird (`100.64.0.0/10`) e domínio principal (`darkgui.com.br`) |
+| `nix.nix` | Lix, `experimental-features`, `accept-flake-config`, `trusted-users=root,@wheel`, paralelismo (`cores=0`, `max-jobs="auto"`), `nh` (clean 8d/7), `nix-ld`, `sops/age/ssh-to-age`, `allowUnfree` |
+| `caches.nix` | Substituters core em `common` (`cache.nixos.org`, `nix-community`) e substituters gráficos/Chaotic no role `desktop` |
+| `shell.nix` | Fish (auto-switch seguro em Bash interativo sem quebrar `scp`/`rsync`/`deploy-rs`), Starship automático em hosts headless, aliases `upd`, `flakeadd`, `deploy-all`, `deploy-omega` e `deploy-alfa` |
+| `security.nix` | OpenSSH hardenado (`PermitRootLogin="no"`, só chave, `MaxAuthTries=3`, keepalive), Fail2ban com `ignoreIP` vindo de `inventory.netbirdCidr` + `bantime-increment`, **sudo-rs** (`execWheelOnly`, com senha) |
+| `services.nix` | NetBird client e nftables em `common`, NetBird UI no role `desktop`, e Docker (`enable`, `autoPrune`, log JSON) isolado no role `docker` |
+| `base.nix` | Timezone `America/Bahia` + locale `pt_BR`, kit CLI (`btop`, `fastfetch`, `ripgrep`, `fd`, `jq`, `ncdu`, `dig`, `curl`, `wget`, `htop`, `vim`, `git`, `unzip`, `unrar`, `speedtest`), journald 500M, `cleanOnBoot`, timesyncd, `systemd-oomd` |
 
-> Regra: o que é igual nos 2 vai pro `common`; o que difere fica em `modules/alfa/` ou `modules/omega/` com `mkDefault`/`mkForce` explícito.
->
-> O `nix.optimise` só liga no **omega** (`modules/omega/default.nix`) porque o store dele é `ext4` (`noatime`); no Alfa o store é CoW (ZFS com `autoScrub` e `trim`).
+> **Como adicionar uma 3ª ou 4ª máquina (ex.: notebook `beta`):**
+> Basta criar `modules/beta/default.nix` definindo `hosts.beta = { system = "x86_64-linux"; homeUser = "gui"; roles = [ "desktop" "dev" ]; monitor = { name = "eDP-1"; width = 1920; height = 1080; refresh = 60; mode = "1920x1080@60.000000"; }; ... };` — sem precisar editar nenhum arquivo em `modules/common/` ou duplicar módulos de desktop/apps.
 
 ---
 
@@ -62,7 +62,7 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
 | Cosmic | ⏸️ Disponível (DM: `cosmic-greeter`) |
 | Noctalia (Shell) | ✅ Shell via `noctalia.service` nos 4 WMs Wayland |
 
-> Seletor unificado de interfaces: altere `desktop` em `modules/alfa/desktop/default.nix`
+> Seletor unificado de interfaces: altere `desktop` em `modules/roles/desktop/default.nix`
 > (fonte única de verdade para **system** e **home-manager**; cada DE lê via
 > `config.desktop`). Apenas a selecionada é ativada (sem dependências cruzadas no closure).
 > **Ativo atualmente: `umbriel`.**
@@ -101,32 +101,19 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
     │                                   # via import-tree (arquivos com prefixo `_` são ignorados).
     ├── flake/                          # ⚙️ Infraestrutura do Flake
     │   ├── inputs.nix                  # flake-file, inputs, systems, treefmt (nixfmt+deadnix) e devShell
-    │   └── hosts.nix                   # options.hosts + montagem de nixosConfigurations e Home Manager
-    ├── common/                         # 🧩 Base compartilhada (Alfa + omega)
-    │   ├── base.nix                    # Timezone, locale, pacotes base, journald, oomd
-    │   ├── caches.nix                  # Substituters e chaves Cachix por host
-    │   ├── nix.nix                     # Lix, nh, nix-ld, allowUnfree, paralelismo e rede do Nix
+    │   └── hosts.nix                   # options.{common,roles,hosts} + nixosConfigurations, HM e deploy-rs
+    ├── common/                         # 🧩 Base compartilhada automática para todos os hosts
+    │   ├── inventory.nix               # Chaves SSH centralizadas, CIDR NetBird e domínio
+    │   ├── base.nix                    # Timezone, locale, kit CLI base, journald, oomd
+    │   ├── caches.nix                  # Substituters core (`common`) e desktop (`roles.desktop`)
+    │   ├── nix.nix                     # Lix, nh, nix-ld, sops/age, allowUnfree, paralelismo e rede do Nix
     │   ├── security.nix                # OpenSSH hardenado, Fail2ban (ignoreIP NetBird), sudo-rs
-    │   ├── services.nix                # NetBird, nftables e Docker base
-    │   └── shell.nix                   # Fish, integração Bash->Fish, Starship (omega) e aliases
-    ├── alfa/                           # 🖥️ Workstation / Gaming / IA (NixOS + HM juntos por domínio)
-    │   ├── default.nix                 # Identidade do host Alfa, usuário `gui`, grupos e chaves SSH
-    │   ├── hardware/                   # Kernel, Boot, Storage, GPU, Áudio, Periféricos e Tuning
-    │   │   ├── _hardware-configuration.nix
-    │   │   ├── boot.nix                # Kernel CachyOS, Limine, Secure Boot e Memtest86+
-    │   │   ├── storage.nix             # ZFS (ARC 1–12 GiB, autoScrub, trim), Sanoid e ZRAM 40%
-    │   │   ├── gpu.nix                 # Intel Arc B570 (xe, Mesa-git 64/32-bit, VA-API, VPL, Vulkan)
-    │   │   ├── audio.nix               # PipeWire low-latency, Bluetooth, RTKit, PAM @audio, HDA
-    │   │   ├── peripherals.nix         # OpenRGB, i2c, fwupd, Wake-on-LAN e udev (Attack Shark/Akko)
-    │   │   └── tuning.nix              # AMD P-State, NTSync, Sysctl, THP, I/O udev e scx_lavd
-    │   ├── services/                   # Serviços locais, Containers, Rede, Streaming e VMs
-    │   │   ├── ai.nix                  # llama.cpp server Vulkan multi-modelo (:8080)
-    │   │   ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage, ccache
-    │   │   ├── network.nix             # NetworkManager, firewall (wt0), formatos regionais PT-BR, XKB e ProtonVPN
-    │   │   ├── streaming.nix           # Sunshine (VA-API) e GPU Screen Recorder
-    │   │   └── virtualization.nix      # Libvirtd / QEMU-KVM, Virt-Manager, Wine Staging e Winboat
-    │   ├── desktop/                    # Seletor de Interface, Temas e Compositores
+    │   ├── services.nix                # NetBird (`common`), UI (`roles.desktop`) e Docker (`roles.docker`)
+    │   └── shell.nix                   # Fish, integração Bash->Fish, Starship e aliases (`upd`, `deploy-*`)
+    ├── roles/                          # 🎭 Perfis reutilizáveis (`roles.desktop`, `roles.dev`, `roles.gaming`)
+    │   ├── desktop/                    # Seletor de Interface, Rede Desktop, Temas e Compositores
     │   │   ├── default.nix             # options.desktop + base Wayland (greeter, polkit, keyring, xwayland)
+    │   │   ├── network.nix             # NetworkManager, firewall (wt0), formatos regionais PT-BR, XKB e ProtonVPN
     │   │   ├── theme.nix + theme/      # Stylix (system + HM), fontes Nerd/Noto, paletas e wallpaper
     │   │   ├── noctalia.nix            # Noctalia Shell (barra, dock, widgets, lockscreen, plugins)
     │   │   ├── umbriel.nix             # Compositor Umbriel (ativo)
@@ -138,24 +125,41 @@ Base importada pelos **2 hosts** (cada host mantém só o delta):
     │   │   └── cosmic.nix              # Desktop COSMIC
     │   └── apps/                       # Aplicativos e Ferramentas por Domínio (System + HM)
     │       ├── cli.nix + btop/ + starship/ # Base HM, Git+Delta, Starship, Btop, Fzf, Eza, Zoxide, Bat, Lazygit
-    │       ├── dev.nix                 # Zed, Antigravity, OpenCode, LM Studio, Godot, Node/Bun/Python/GCC, LSPs
+    │       ├── dev.nix                 # (`roles.dev`) Zed, Antigravity, OpenCode, LM Studio, Godot, Node/Bun/Python/GCC
     │       ├── dolphin.nix             # Dolphin, KIO/GDrive/Fuse, Ark e Partition Manager
-    │       ├── gaming.nix              # Steam, Gamescope, Gamemode, LatencyDevil, AAGL e Launchers
+    │       ├── gaming.nix              # (`roles.gaming`) Steam, Gamescope, Gamemode, LatencyDevil, AAGL e Launchers
     │       ├── kitty.nix + kitty/      # Terminal Kitty e atalhos
-    │       ├── mangohud.nix            # MangoHud ordenado com cores Stylix + MangoJuice
-    │       ├── media.nix               # MPV (VA-API zero-copy), VLC, Kdenlive, Loupe, OnlyOffice, Cava, Torrent
-    │       ├── nixcord.nix             # Equibop / Nixcord + Telegram, Thunderbird e ProtonMail
+    │       ├── mangohud.nix            # (`roles.gaming`) MangoHud ordenado com cores Stylix + MangoJuice
+    │       ├── media.nix               # MPV (VA-API zero-copy), VLC, Kdenlive, Loupe, Cava, Torrent
+    │       ├── social.nix              # Equibop / Nixcord + Telegram, Thunderbird e ProtonMail
     │       └── zen.nix                 # Zen Browser + CSS Stylix
+    ├── alfa/                           # 🖥️ Host Alfa (apenas hardware e serviços exclusivos do Alfa)
+    │   ├── default.nix                 # Identidade do host Alfa, roles ativos, monitor, usuário `gui` e chaves SSH
+    │   ├── sops.nix                    # sops-nix no Alfa (`secrets/alfa.yaml` + chaves SSH host/gui)
+    │   ├── hardware/                   # Kernel, Boot, Storage, GPU, Áudio, Periféricos e Tuning
+    │   │   ├── _hardware-configuration.nix
+    │   │   ├── boot.nix                # Kernel CachyOS, Limine, Secure Boot e Memtest86+
+    │   │   ├── storage.nix             # ZFS (ARC 1–12 GiB, autoScrub, trim), Sanoid e ZRAM 40%
+    │   │   ├── gpu.nix                 # Intel Arc B570 (xe, Mesa-git 64/32-bit, VA-API, VPL, Vulkan)
+    │   │   ├── audio.nix               # PipeWire low-latency, Bluetooth, RTKit, PAM @audio, HDA
+    │   │   ├── peripherals.nix         # OpenRGB, i2c, fwupd, Wake-on-LAN e udev (Attack Shark/Akko)
+    │   │   └── tuning.nix              # AMD P-State, NTSync, Sysctl, THP, I/O udev e scx_lavd
+    │   └── services/                   # Serviços específicos do hardware/storage do Alfa
+    │       ├── ai.nix                  # llama.cpp server Vulkan multi-modelo (:8080)
+    │       ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage, ccache
+    │       ├── streaming.nix           # Sunshine (VA-API) e GPU Screen Recorder
+    │       └── virtualization.nix      # Libvirtd / QEMU-KVM, Virt-Manager, Wine Staging e Winboat
     └── omega/                          # ☁️ VPS ARM64 Headless
         ├── default.nix                 # Identidade do host omega, systemd-boot, ZRAM 50%, nix.optimise
         ├── _hardware-configuration.nix # Gerado pelo nixos-generate-config
         ├── _disk-config.nix            # Disko (/boot vfat 0077 + / ext4 noatime)
-        ├── firewall.nix                # Portas públicas (22/80/443) + malha NetBird (wt0)
-        ├── packages.nix                # Utilitários CLI do servidor
+        ├── firewall.nix                # Portas públicas (22/80/443, 3478/udp) + malha NetBird (wt0)
+        ├── packages.nix                # Utilitários CLI extras do servidor
         ├── self-host.nix               # Docker IPv6 + Sysctl BBR/rede
-        ├── sops.nix                    # sops-nix no omega (defaultSopsFile + chaves SSH)
+        ├── sops.nix                    # sops-nix no omega (defaultSopsFile)
         └── services/                   # Serviços do omega (nativos / podman)
             ├── forgejo.nix             # Forgejo nativo (:3000) + MariaDB (:3306 socket), LFS, dump diário e Runner CI
+            ├── netbird.nix             # Bridge Podman `netbird` + Technitium DNS, netbird-server, dashboard e proxy
             ├── podman.nix              # Podman + virtualisation.oci-containers
             ├── searxng.nix             # SearXNG nativo (:8888) + Valkey/Redis local
             ├── traefik.nix             # Traefik nativo (80/443, ACME Let's Encrypt, gRPC h2c e TCP passthrough NetBird)
@@ -181,13 +185,15 @@ nix run .#write-flake
 # Atalho fish (faz o acima + atualiza o lock):
 flakeadd
 
-# Rebuild (Alfa) — nh gerencia sudo automaticamente
+# Rebuild local (Alfa) — nh gerencia sudo automaticamente
 nh os switch
 # Atalho fish:
 upd
 
-# Rebuild (omega) — a partir do Alfa via NetBird/SSH, ou local na VPS
-nh os switch . -H omega
+# Deploy multi-máquina com deploy-rs (inclui magicRollback automático):
+deploy /etc/nixos          # Atualiza todas as máquinas (Alfa + omega + futuros hosts)
+deploy /etc/nixos#omega    # Atualiza apenas a VPS omega (atalho: deploy-omega)
+deploy /etc/nixos#Alfa     # Atualiza apenas o Alfa (atalho: deploy-alfa)
 
 # Atualizar inputs
 nix flake update
@@ -206,7 +212,7 @@ umbriel config validate -c ~/.config/umbriel/config.toml
 
 ### Regras que valem lembrar
 
-- **Um dono por domínio (System + HM juntos):** cada arquivo em `modules/alfa/{hardware,services,desktop,apps}/` declara lado a lado `hosts.Alfa.nixos` e `hosts.Alfa.home` daquela feature — sem espalhar pacotes da mesma área em múltiplos arquivos.
+- **Um dono por domínio (System + HM juntos):** cada arquivo em `modules/roles/{desktop,apps}/` e `modules/alfa/{hardware,services}/` declara lado a lado `nixos` e `home` daquela feature — sem espalhar pacotes da mesma área em múltiplos arquivos.
 - **CPU:** `scx_lavd --autopilot` cuida do agendamento interativo, enquanto o `gamemode` eleva o governor para `performance` durante o jogo (`ananicy-cpp` fica desligado para não conflitar com `scx_lavd`).
 - **Noctalia Shell:** sobe automaticamente via `programs.noctalia.systemd.enable = true` (`noctalia.service`), sem precisar de `autostart` duplicado nos compositores.
 - **Acesso remoto:** no `omega`, gerência interna fica restrita à interface `wt0` (NetBird), protegida no `ignoreIP` do Fail2ban.
@@ -224,22 +230,24 @@ umbriel config validate -c ~/.config/umbriel/config.toml
 | `chaotic` (nyx) | `modules/{alfa,omega}/default.nix` | Kernel CachyOS, ZFS CachyOS, Mesa-git, Proton-CachyOS |
 | `home-manager` | `modules/flake/hosts.nix` | Gestão declarativa do usuário (`gui`) |
 | `disko` | `modules/omega/default.nix` | Particionamento declarativo do `omega` |
+| `deploy-rs` | `modules/flake/hosts.nix` | Deploy remoto multi-host com `magicRollback` |
+| `sops-nix` | `modules/flake/hosts.nix` | Segredos criptografados com `age` |
 | `flake-parts` | `modules/flake/inputs.nix` | Orquestração modular do flake |
 | `flake-file` | `modules/flake/inputs.nix` | Geração declarativa do `flake.nix` |
 | `import-tree` | `modules/flake/inputs.nix` | Auto-import recursivo de `modules/` |
 | `treefmt-nix` | `modules/flake/inputs.nix` | Formatação (`nixfmt` + `deadnix`) + devShell |
-| `stylix` | `modules/alfa/desktop/theme.nix` | Temas Base16, fontes, ícones e cursores |
-| `noctalia` (`cachix`) | `modules/alfa/desktop/noctalia.nix` | Shell/bar/dock/lockscreen Wayland |
-| `noctalia-greeter` | `modules/alfa/desktop/default.nix` | Display manager (`greetd`) |
-| `umbriel` (`cachix`) | `modules/alfa/desktop/umbriel.nix` | Compositor Wayland Umbriel |
-| `niri` | `modules/alfa/desktop/niri.nix` | Compositor Wayland Niri |
-| `mangowm` | `modules/alfa/desktop/mango.nix` | Compositor Wayland Mango |
-| `aagl` | `modules/alfa/apps/gaming.nix` | Anime Game Launchers |
-| `latencydevil` | `modules/alfa/apps/gaming.nix` | Wrapper de baixa latência para jogos |
-| `optiscaler-client` | `modules/alfa/apps/gaming.nix` | OptiScaler Client |
-| `nixcord` | `modules/alfa/apps/nixcord.nix` | Equibop / Discord com plugins declarativos |
-| `zen-browser` | `modules/alfa/apps/zen.nix` | Navegador Zen Browser |
-| `antigravity-nix` | `modules/alfa/apps/dev.nix` | Google Antigravity App, IDE e CLI (`agy`) |
+| `stylix` | `modules/roles/desktop/theme.nix` | Temas Base16, fontes, ícones e cursores |
+| `noctalia` (`cachix`) | `modules/roles/desktop/noctalia.nix` | Shell/bar/dock/lockscreen Wayland |
+| `noctalia-greeter` | `modules/roles/desktop/default.nix` | Display manager (`greetd`) |
+| `umbriel` (`cachix`) | `modules/roles/desktop/umbriel.nix` | Compositor Wayland Umbriel |
+| `niri` | `modules/roles/desktop/niri.nix` | Compositor Wayland Niri |
+| `mangowm` | `modules/roles/desktop/mango.nix` | Compositor Wayland Mango |
+| `aagl` | `modules/roles/apps/gaming.nix` | Anime Game Launchers |
+| `latencydevil` | `modules/roles/apps/gaming.nix` | Wrapper de baixa latência para jogos |
+| `optiscaler-client` | `modules/roles/apps/gaming.nix` | OptiScaler Client |
+| `nixcord` | `modules/roles/apps/social.nix` | Equibop / Discord com plugins declarativos |
+| `zen-browser` | `modules/roles/apps/zen.nix` | Navegador Zen Browser |
+| `antigravity-nix` | `modules/roles/apps/dev.nix` | Google Antigravity App, IDE e CLI (`agy`) |
 
 ---
 

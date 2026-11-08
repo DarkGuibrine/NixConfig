@@ -3,9 +3,9 @@ let
   isUmbriel = config.desktop == "umbriel";
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isUmbriel (
-      { inputs, ... }:
+      { hostUser, inputs, ... }:
       {
         imports = [ inputs.umbriel.nixosModules.default ];
 
@@ -15,14 +15,19 @@ in
           displayManager.noctalia-greeter.settings.session.default = "umbriel";
           greetd.settings.initial_session = {
             command = "start-umbriel";
-            user = "gui";
+            user = hostUser;
           };
         };
       }
     );
 
     home = lib.mkIf isUmbriel (
-      { config, inputs, ... }:
+      {
+        config,
+        hostMonitor,
+        inputs,
+        ...
+      }:
       {
         imports = [ inputs.umbriel.homeModules.default ];
 
@@ -39,7 +44,7 @@ in
               mod_key = "Alt";
               xwayland = true;
               xwayland_native_resolution = true;
-              xwayland_primary_output = "DP-1";
+              xwayland_primary_output = hostMonitor.name;
               show_cheatsheet = false;
               focus_on_activate = false;
               honor_restored_maximize = true;
@@ -172,8 +177,8 @@ in
               };
             };
 
-            output."DP-1" = {
-              mode = "1920x1080@143.981000";
+            output.${hostMonitor.name} = {
+              inherit (hostMonitor) mode;
               scale = 1.0;
               focus_at_startup = true;
               vrr = "fullscreen";

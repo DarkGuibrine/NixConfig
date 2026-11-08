@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  hosts.Alfa.nixos =
+  roles.desktop.nixos =
     { pkgs, ... }:
     {
       environment = {

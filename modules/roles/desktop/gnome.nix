@@ -3,7 +3,7 @@ let
   isGnome = config.desktop == "gnome";
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isGnome (
       { pkgs, ... }:
       {

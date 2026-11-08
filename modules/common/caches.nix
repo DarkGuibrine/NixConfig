@@ -35,10 +35,10 @@ let
   coreProviders = [
     "cache.nixos.org"
     "nix-community.cachix.org"
-    "chaotic"
   ];
 
   desktopProviders = [
+    "chaotic"
     "niri-nix.cachix.org"
     "noctalia.cachix.org"
     "umbriel.cachix.org"
@@ -48,11 +48,9 @@ let
   ];
 in
 {
-  hosts = {
-    # Alfa: caches core + caches de compositores/apps desktop (ordem = prioridade)
-    Alfa.nixos.nix.settings = mkCacheSettings (coreProviders ++ desktopProviders);
+  # Todos os hosts recebem automaticamente os caches essenciais multi-arquitetura
+  common.nixos.nix.settings = mkCacheSettings coreProviders;
 
-    # Omega: apenas os caches essenciais de servidor
-    omega.nixos.nix.settings = mkCacheSettings coreProviders;
-  };
+  # Hosts com o role `desktop` (Alfa, futuros notebooks/PCs x86_64) adicionam os caches gráficos/Chaotic
+  roles.desktop.nixos.nix.settings = mkCacheSettings desktopProviders;
 }

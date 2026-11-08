@@ -1,8 +1,27 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   hosts.Alfa = {
     system = "x86_64-linux";
     homeUser = "gui";
+    roles = [
+      "desktop"
+      "dev"
+      "gaming"
+      "docker"
+    ];
+    monitor = {
+      name = "DP-1";
+      width = 1920;
+      height = 1080;
+      refresh = 144;
+      mode = "1920x1080@143.981000";
+    };
+    deploy = {
+      hostname = "localhost";
+      sshUser = "gui";
+      interactiveSudo = true;
+      fastConnection = true;
+    };
     nixos =
       { pkgs, ... }:
       {
@@ -10,6 +29,9 @@
           ./hardware/_hardware-configuration.nix
           inputs.chaotic.nixosModules.default
         ];
+
+        # Permite compilar e avaliar derivações ARM64 (ex.: VPS omega) localmente no Alfa
+        boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
         networking = {
           hostId = "8425e349";
@@ -41,10 +63,7 @@
             "audio"
             "gamemode"
           ];
-          openssh.authorizedKeys.keys = [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQmhMhs1d3o0ZUS2a5i/0fsgg8FgSqCTCABhpc7hyxd"
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHrTyOKfZTpfNywj/63+PvfE9rKt67sTnbe7ostVZrUP root@omega"
-          ];
+          openssh.authorizedKeys.keys = config.inventory.authorizedKeys.workstation;
         };
 
         system.stateVersion = "25.11";

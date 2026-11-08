@@ -3,9 +3,9 @@ let
   isHyprland = config.desktop == "hyprland";
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isHyprland (
-      { pkgs, ... }:
+      { hostUser, pkgs, ... }:
       {
         programs.hyprland = {
           enable = true;
@@ -26,7 +26,7 @@ in
           displayManager.noctalia-greeter.settings.session.default = "hyprland";
           greetd.settings.initial_session = {
             command = "uwsm start hyprland";
-            user = "gui";
+            user = hostUser;
           };
         };
       }

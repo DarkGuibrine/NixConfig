@@ -1,20 +1,29 @@
-let
-  common =
+{
+  common.nixos =
     { lib, pkgs, ... }:
     {
       # Locale & Timezone
       time.timeZone = lib.mkDefault "America/Bahia";
       i18n.defaultLocale = lib.mkDefault "pt_BR.UTF-8";
 
-      # Pacotes base do sistema
+      # Pacotes base do sistema compartilhados por todas as máquinas
       environment = {
         systemPackages = with pkgs; [
+          btop
           curl
-          wget
-          htop
-          vim
+          dig
+          fastfetch
+          fd
           git
+          htop
+          jq
+          ncdu
           ookla-speedtest
+          ripgrep
+          unrar
+          unzip
+          vim
+          wget
         ];
 
         # Variáveis de ambiente padrão
@@ -38,10 +47,4 @@ let
         };
       };
     };
-in
-{
-  hosts = {
-    Alfa.nixos = common;
-    omega.nixos = common;
-  };
 }

@@ -52,6 +52,12 @@
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
+      # Deploy-rs (deploy remoto multi-host com auto-rollback)
+      deploy-rs = {
+        url = "github:serokell/deploy-rs";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
       # Sops-nix (gerenciamento declarativo e seguro de segredos)
       sops-nix = {
         url = "github:Mic92/sops-nix";
@@ -140,6 +146,7 @@
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
           nh
+          deploy-rs
           nil
           nixd
           nixfmt

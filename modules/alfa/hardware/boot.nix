@@ -13,7 +13,7 @@
       menuWallpaper =
         pkgs.runCommand "limine-wallpaper.jpg" { nativeBuildInputs = [ pkgs.imagemagick ]; }
           ''
-            magick ${../desktop/theme/wallpaper.jpg} \
+            magick ${../../roles/desktop/theme/wallpaper.jpg} \
               -auto-orient \
               -resize ${resolution}^ \
               -gravity center -extent ${resolution} \

@@ -14,12 +14,5 @@
         "vm.swappiness" = 100;
       };
     };
-
-    users.groups.docker = { };
-    virtualisation.docker.daemon.settings = {
-      ipv6 = true;
-      fixed-cidr-v6 = "fd00:db8:1::/64";
-      ip6tables = true;
-    };
   };
 }

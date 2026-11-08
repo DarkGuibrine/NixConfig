@@ -7,17 +7,32 @@
       ...
     }:
     {
-      sops.secrets = {
-        "forgejo/runner_token" = { };
-        "forgejo/internal_token" = {
-          owner = "forgejo";
-          group = "forgejo";
+      sops = {
+        secrets = {
+          "forgejo/runner_token" = { };
+          "forgejo/internal_token" = {
+            owner = "forgejo";
+            group = "forgejo";
+          };
+          "forgejo/jwt_secret" = {
+            owner = "forgejo";
+            group = "forgejo";
+          };
+          "forgejo/lfs_jwt_secret" = {
+            owner = "forgejo";
+            group = "forgejo";
+          };
         };
-        "forgejo/jwt_secret" = {
-          owner = "forgejo";
-          group = "forgejo";
-        };
-        "forgejo/lfs_jwt_secret" = {
+
+        templates."forgejo-backup.env" = {
+          content = ''
+            RCLONE_CONFIG_DROPBOX_TYPE=dropbox
+            RCLONE_CONFIG_DROPBOX_CLIENT_ID=${config.sops.placeholder."vaultwarden/dropbox_app_key"}
+            RCLONE_CONFIG_DROPBOX_CLIENT_SECRET=${config.sops.placeholder."vaultwarden/dropbox_app_secret"}
+            RCLONE_CONFIG_DROPBOX_TOKEN='{"access_token":"","token_type":"bearer","refresh_token":"${
+              config.sops.placeholder."vaultwarden/dropbox_refresh_token"
+            }","expiry":"0001-01-01T00:00:00Z"}'
+          '';
           owner = "forgejo";
           group = "forgejo";
         };
@@ -110,12 +125,49 @@
         };
       };
 
-      systemd.services.forgejo.serviceConfig = {
-        CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-        AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-        PrivateUsers = lib.mkForce false;
-      };
+      systemd.services = {
+        forgejo.serviceConfig = {
+          CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+          AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+          PrivateUsers = lib.mkForce false;
+        };
 
-      systemd.services.forgejo-runner-omega.serviceConfig.SupplementaryGroups = [ "docker" ];
+        # Usa o socket compatível com Docker provido pelo Podman (`dockerSocket.enable = true`)
+        forgejo-runner-omega.serviceConfig.SupplementaryGroups = [ "podman" ];
+
+        # Ao concluir o dump local do Forgejo (04:31), envia para o Dropbox e limpa arquivos > 30 dias
+        forgejo-dump.unitConfig = {
+          OnSuccess = "forgejo-dropbox-backup.service";
+        };
+
+        forgejo-dropbox-backup = {
+          description = "Upload Forgejo backup dump to Dropbox and prune old dumps";
+          path = with pkgs; [
+            coreutils
+            findutils
+            rclone
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            User = "forgejo";
+            Group = "forgejo";
+            EnvironmentFile = config.sops.templates."forgejo-backup.env".path;
+            ExecStart = "${pkgs.writeShellScript "forgejo-dropbox-backup" ''
+              set -euo pipefail
+
+              BACKUP_DIR="/var/backup/forgejo"
+
+              # Envia os dumps para o Dropbox via rclone
+              ${pkgs.rclone}/bin/rclone copy "$BACKUP_DIR" dropbox:/backups/forgejo/
+
+              # Remove dumps locais com mais de 30 dias de retenção
+              ${pkgs.findutils}/bin/find "$BACKUP_DIR" -type f -mtime +30 -delete
+
+              # Remove dumps remotos no Dropbox com mais de 30 dias de retenção
+              ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/forgejo/
+            ''}";
+          };
+        };
+      };
     };
 }

@@ -3,9 +3,14 @@ let
   isNiri = config.desktop == "niri";
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isNiri (
-      { inputs, pkgs, ... }:
+      {
+        hostUser,
+        inputs,
+        pkgs,
+        ...
+      }:
       {
         imports = [ inputs.niri.nixosModules.niri-nix ];
 
@@ -31,7 +36,7 @@ in
           displayManager.noctalia-greeter.settings.session.default = "niri";
           greetd.settings.initial_session = {
             command = "niri-session";
-            user = "gui";
+            user = hostUser;
           };
         };
       }
@@ -40,6 +45,7 @@ in
     home = lib.mkIf isNiri (
       {
         config,
+        hostMonitor,
         inputs,
         pkgs,
         ...
@@ -344,8 +350,8 @@ in
             debug."honor-xdg-activation-with-invalid-serial" = [ ];
             output = [
               {
-                _args = [ "DP-1" ];
-                mode = "1920x1080@143.981000";
+                _args = [ hostMonitor.name ];
+                inherit (hostMonitor) mode;
                 scale = 1.0;
                 focus-at-startup = [ ];
                 variable-refresh-rate._props."on-demand" = true;

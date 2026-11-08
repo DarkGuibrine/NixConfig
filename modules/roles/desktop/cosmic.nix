@@ -3,7 +3,7 @@ let
   isCosmic = config.desktop == "cosmic";
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isCosmic (
       { pkgs, ... }:
       {

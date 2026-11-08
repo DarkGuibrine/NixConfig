@@ -3,9 +3,11 @@ let
   isMango = config.desktop == "mango";
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isMango (
       {
+        hostMonitor,
+        hostUser,
         inputs,
         pkgs,
         ...
@@ -31,7 +33,7 @@ in
             enable = true;
             settings.screencast = {
               chooser_type = "none";
-              output_name = "DP-1";
+              output_name = hostMonitor.name;
             };
           };
         };
@@ -40,7 +42,7 @@ in
           displayManager.noctalia-greeter.settings.session.default = "mango";
           greetd.settings.initial_session = {
             command = "mango";
-            user = "gui";
+            user = hostUser;
           };
         };
       }

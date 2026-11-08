@@ -3,7 +3,7 @@ let
   isKde = config.desktop == "kde";
 in
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos = lib.mkIf isKde (
       { pkgs, ... }:
       {

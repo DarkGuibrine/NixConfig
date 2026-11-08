@@ -40,7 +40,7 @@
         config = {
           DOMAIN = "https://vault.darkgui.com.br";
           SIGNUPS_ALLOWED = false;
-          ROCKET_ADDRESS = "0.0.0.0";
+          ROCKET_ADDRESS = "127.0.0.1";
           ROCKET_PORT = 8080;
           IP_HEADER = "X-Real-IP";
         };

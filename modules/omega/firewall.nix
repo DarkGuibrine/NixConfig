@@ -7,6 +7,10 @@
       222 # Forgejo (git@ SSH)
     ];
 
+    allowedUDPPorts = [
+      3478 # NetBird STUN/TURN (NAT traversal P2P publicado pelo container netbird-server)
+    ];
+
     interfaces.wt0 = {
       allowedTCPPorts = [
         83 # Technitium DoH / HTTP
@@ -31,6 +35,14 @@
         5300
       ];
     };
+
+    # Bloqueia pacotes da internet pública que sofreram DNAT pelo Podman (netavark)
+    # em direção ao container Technitium DNS (172.30.0.53), permitindo apenas tráfego
+    # vindo da malha NetBird (wt0) ou da própria bridge de containers.
+    extraForwardRules = ''
+      iifname != { "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 tcp dport { 53, 83, 444, 5380 } drop
+      iifname != { "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 udp dport { 53, 444, 5300 } drop
+    '';
 
     allowPing = false;
   };

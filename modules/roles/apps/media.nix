@@ -1,5 +1,5 @@
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos =
       { pkgs, ... }:
       {

@@ -1,5 +1,6 @@
-let
-  common = {
+{ config, ... }:
+{
+  common.nixos = {
     services = {
       # SSH Hardening
       openssh = {
@@ -25,7 +26,7 @@ let
         ignoreIP = [
           "127.0.0.0/8"
           "::1"
-          "100.64.0.0/10" # faixa do NetBird (inclui o overlay 100.104.0.0/16)
+          config.inventory.netbirdCidr
         ];
         bantime-increment = {
           enable = true;
@@ -33,6 +34,23 @@ let
         };
       };
     };
+
+    # Cliente SSH declarativo em todas as máquinas (usuários padrão e porta 222 do Forgejo)
+    programs.ssh.extraConfig = ''
+      Host omega
+        User nixos
+        ServerAliveInterval 60
+        ServerAliveCountMax 3
+
+      Host Alfa alfa
+        User gui
+        ServerAliveInterval 60
+        ServerAliveCountMax 3
+
+      Host git.${config.inventory.domain}
+        Port 222
+        User git
+    '';
 
     # Sudo - Usando sudo-rs (Rust)
     security = {
@@ -43,11 +61,5 @@ let
         wheelNeedsPassword = true;
       };
     };
-  };
-in
-{
-  hosts = {
-    Alfa.nixos = common;
-    omega.nixos = common;
   };
 }

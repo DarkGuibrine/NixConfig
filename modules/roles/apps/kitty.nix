@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  hosts.Alfa.home = {
+  roles.desktop.home = {
     programs.kitty = {
       enable = true;
       # mkAfter: o `include` do tema do Stylix vem antes deste arquivo.

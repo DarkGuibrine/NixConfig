@@ -6,6 +6,7 @@ keys:
   - &omega age1xf9zad0h6qw8w47z7dzwx7ja2awvk7346hcpqhz28v3rh9nvys9savrx5n
 
 creation_rules:
+  # Segredos exclusivos da VPS omega (omega + chaves admin)
   - path_regex: secrets/omega\.yaml$
     key_groups:
       - age:
@@ -14,7 +15,18 @@ creation_rules:
           - *key3
           - *gui_alfa
           - *omega
-  - path_regex: secrets/[^/]+\.yaml$
+
+  # Segredos exclusivos do Desktop Alfa (apenas chaves admin/Alfa — VPS omega não descriptografa)
+  - path_regex: secrets/alfa\.yaml$
+    key_groups:
+      - age:
+          - *darkgui
+          - *u0_a369
+          - *key3
+          - *gui_alfa
+
+  # Segredos compartilhados entre todas as máquinas da malha (ex.: setup-key do NetBird)
+  - path_regex: secrets/common\.yaml$
     key_groups:
       - age:
           - *darkgui
@@ -22,3 +34,12 @@ creation_rules:
           - *key3
           - *gui_alfa
           - *omega
+
+  # Regra padrão segura para novos hosts (apenas chaves admin até adicionar a chave do novo host)
+  - path_regex: secrets/[^/]+\.yaml$
+    key_groups:
+      - age:
+          - *darkgui
+          - *u0_a369
+          - *key3
+          - *gui_alfa

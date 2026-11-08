@@ -1,5 +1,5 @@
 {
-  hosts.Alfa = {
+  roles.desktop = {
     nixos =
       { pkgs, ... }:
       {
@@ -29,7 +29,6 @@
         console.keyMap = "us";
 
         environment.systemPackages = with pkgs; [
-          dig
           freerdp
           sshfs
         ];

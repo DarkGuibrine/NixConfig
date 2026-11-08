@@ -1,6 +1,6 @@
 { inputs, ... }:
-let
-  common =
+{
+  common.nixos =
     {
       config,
       lib,
@@ -34,6 +34,19 @@ let
         };
       };
 
+      # Sops-nix: chave SSH do host pronta para descriptografar segredos em qualquer máquina
+      sops = {
+        defaultSopsFormat = lib.mkDefault "yaml";
+        age.sshKeyPaths = lib.mkDefault [ "/etc/ssh/ssh_host_ed25519_key" ];
+      };
+
+      environment.systemPackages = with pkgs; [
+        age
+        deploy-rs
+        sops
+        ssh-to-age
+      ];
+
       # Permitir pacotes unfree
       nixpkgs.config.allowUnfree = true;
 
@@ -63,10 +76,4 @@ let
         nix-ld.enable = true;
       };
     };
-in
-{
-  hosts = {
-    Alfa.nixos = common;
-    omega.nixos = common;
-  };
 }

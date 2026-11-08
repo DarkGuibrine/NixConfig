@@ -2,25 +2,15 @@
   hosts.omega.nixos =
     { pkgs, ... }:
     {
+      # Utilitários base (btop, fastfetch, ripgrep, fd, jq, ncdu, dig, unzip, unrar)
+      # já vêm de `modules/common/base.nix`.
       environment.systemPackages = with pkgs; [
-        # --- Terminal e Utilitários de Sistema ---
-        screen
-        btop
-        fastfetch
-        unzip
-        unrar
         just
-        openssl
-        jq
-        ncdu
-        ripgrep
-        fd
-
-        # --- Ferramentas de Desenvolvimento & Rede ---
         nixd
-        dig
         opencode
+        openssl
         rclone
+        screen
       ];
     };
 }

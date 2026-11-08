@@ -1,5 +1,5 @@
 {
-  hosts.Alfa = {
+  roles.gaming = {
     nixos =
       { inputs, pkgs, ... }:
       let
