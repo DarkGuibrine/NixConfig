@@ -19,7 +19,6 @@
       services = {
         smartd = {
           enable = true;
-          autonotify = true;
         };
 
         zfs = {
