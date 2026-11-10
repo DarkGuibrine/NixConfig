@@ -292,11 +292,12 @@
           ACTION=="change", KERNEL=="zram0", ATTR{initstate}=="1", SYSCTL{vm.swappiness}="150"
         '';
 
-        scx = {
+        scx-loader = {
           enable = true;
-          scheduler = "scx_lavd";
-          package = pkgs.scx.full;
-          extraArgs = [ "--autopilot" ];
+          schedsPackages = [ pkgs.scx.full ];
+          config = {
+            default_sched = "scx_lavd";
+          };
         };
 
         # Desativado deliberadamente: o ananicy-cpp altera nice/classes de agendamento
