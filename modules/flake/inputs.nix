@@ -124,9 +124,6 @@
         url = "github:jacopone/antigravity-nix";
         inputs.nixpkgs.follows = "nixpkgs";
       };
-      punktfunk = {
-        url = "git+https://git.unom.io/unom/punktfunk?ref=nix-canary";
-      };
     };
   };
 

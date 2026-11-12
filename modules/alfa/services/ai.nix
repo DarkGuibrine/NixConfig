@@ -144,14 +144,16 @@
             # Carrega direto o ICD Vulkan da Intel (ANV), evitando erros de Turnip/Asahi/etc.
             VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/intel_icd.x86_64.json";
             XDG_CACHE_HOME = "/var/cache/llama-cpp";
-            MESA_SHADER_CACHE_DIR = "/var/cache/llama-cpp";
-            LLAMA_CACHE = "/var/cache/llama-cpp";
+            MESA_SHADER_CACHE_DIR = "/var/cache/llama-cpp/mesa";
+            LLAMA_CACHE = "/var/lib/llama-cpp/models";
           };
         };
 
         tmpfiles.rules = [
           "d /var/cache/llama-cpp 0750 llama-cpp agents -"
+          "d /var/cache/llama-cpp/mesa 0750 llama-cpp agents -"
           "d /var/lib/llama-cpp 0750 llama-cpp agents -"
+          "d /var/lib/llama-cpp/models 0750 llama-cpp agents -"
         ];
       };
 

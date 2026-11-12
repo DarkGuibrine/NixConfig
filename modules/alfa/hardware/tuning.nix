@@ -166,7 +166,6 @@
         ];
         kernelParams = [
           "amd_pstate=active" # CPPC autônomo para CPUs AMD Ryzen (menor latência de clock)
-          "mitigations=off" # Desativa mitigações de CPU para máximo IPC/FPS em jogos
           "zswap.enabled=0" # Garante que o zswap não interfira com o ZRAM
           "nowatchdog" # Desliga watchdogs no boot
         ];
@@ -179,14 +178,14 @@
           "kernel.printk" = "3 3 3 3"; # Reduz spam de log no console
           "kernel.kptr_restrict" = 2;
 
-          # Memória & ZRAM (32GB RAM + ZRAM 40% + ZFS ARC limitado a 8 GiB)
+          # Memória & ZRAM (32GB RAM + ZRAM 40% + ZFS ARC limitado a 12 GiB)
           "vm.swappiness" = 150; # Prioriza comprimir páginas frias anônimas no ZRAM
           "vm.vfs_cache_pressure" = 50; # Retém cache VFS (inodes/dentries) na RAM
           "vm.dirty_bytes" = 268435456; # Limite de 256MB para dados dirty (elimina write stutters)
           "vm.dirty_background_bytes" = 67108864; # 64MB inicia flusher em background
           "vm.dirty_writeback_centisecs" = 1500; # 15s intervalo de wakeup dos flushers
           "vm.page-cluster" = 0; # Sem swap readahead (ideal para páginas individuais no ZRAM)
-          "vm.min_free_kbytes" = 1048576; # 1GB de reserva contra memory starvation súbito
+          "vm.min_free_kbytes" = 262144; # 256MB de reserva contra memory starvation súbito
           "vm.watermark_boost_factor" = 0; # Elimina picos do kswapd durante alocações rápidas de jogos
           "vm.watermark_scale_factor" = 125; # Suaviza liberação de memória
           "vm.compaction_proactiveness" = 0; # Desativa compactação proativa que gera micro-stutters
@@ -236,19 +235,6 @@
             "memory"
             "pids"
           ];
-
-          pci-latency = {
-            description = "Ajusta timers de latência para periféricos PCI";
-            wantedBy = [ "multi-user.target" ];
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = "${pkgs.writeShellScript "pci-latency" ''
-                ${pkgs.pciutils}/bin/setpci -v -s '*:*' latency_timer=20
-                ${pkgs.pciutils}/bin/setpci -v -s '0:0' latency_timer=0
-                ${pkgs.pciutils}/bin/setpci -v -d "*:*:04xx" latency_timer=80
-              ''}";
-            };
-          };
         };
 
         tmpfiles.rules = [
@@ -286,11 +272,11 @@
 
           # Desativa spin-down APM em discos rígidos ATA
           ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", \
-              ATTRS{id/bus}=="ata", RUN+="${pkgs.hdparm}/bin/hdparm -B 254 -S 0 /dev/%k"
-
-          # ZRAM: Garante swappiness 150 na inicialização da zram0
-          ACTION=="change", KERNEL=="zram0", ATTR{initstate}=="1", SYSCTL{vm.swappiness}="150"
+              ENV{ID_BUS}=="ata", RUN+="${pkgs.hdparm}/bin/hdparm -B 254 -S 0 /dev/%k"
         '';
+
+        # Necessário para o utilitário `game-performance` (independente da DE ativa)
+        power-profiles-daemon.enable = lib.mkDefault true;
 
         scx-loader = {
           enable = true;

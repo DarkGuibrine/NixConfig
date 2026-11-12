@@ -55,8 +55,6 @@ in
       {
         home = {
           sessionVariables = {
-            PROTON_ENABLE_WAYLAND = "1";
-            DXVK_HDR = "1";
             ELECTRON_OZONE_PLATFORM_HINT = "auto";
             SDL_VIDEODRIVER = "wayland,x11";
           };

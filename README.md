@@ -261,7 +261,6 @@ umbriel config validate -c ~/.config/umbriel/config.toml
 | `nixcord` | `modules/roles/desktop/apps/social.nix` | Equibop / Discord com plugins declarativos |
 | `zen-browser` | `modules/roles/desktop/apps/zen.nix` | Navegador Zen Browser |
 | `antigravity-nix` | `modules/roles/dev/default.nix` | Google Antigravity App, IDE e CLI (`agy`) |
-| `punktfunk` | `modules/alfa/services/streaming.nix` | Streaming de baixa latência (opcional/comentado) |
 
 ---
 

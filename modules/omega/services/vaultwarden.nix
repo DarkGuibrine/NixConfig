@@ -3,127 +3,124 @@
     {
       config,
       inventory,
+      lib,
       pkgs,
       ...
     }:
-    {
-      sops = {
-        secrets = {
-          "vaultwarden/admin_token" = { };
-          "vaultwarden/dropbox_refresh_token" = { };
-          "vaultwarden/dropbox_app_key" = { };
-          "vaultwarden/dropbox_app_secret" = { };
+    let
+      vaultMirrorSecrets = [
+        "vault_mirror/source_client_id"
+        "vault_mirror/source_client_secret"
+        "vault_mirror/source_password"
+        "vault_mirror/dest_client_id"
+        "vault_mirror/dest_client_secret"
+        "vault_mirror/dest_password"
+        "vault_mirror/backup_passphrase"
+      ];
+    in
+    lib.mkMerge [
+      {
+        sops = {
+          secrets = {
+            "vaultwarden/admin_token" = { };
+          }
+          // lib.genAttrs vaultMirrorSecrets (_: { });
+
+          templates = {
+            "vaultwarden.env" = {
+              content = ''
+                ADMIN_TOKEN=${config.sops.placeholder."vaultwarden/admin_token"}
+              '';
+              owner = "vaultwarden";
+              group = "vaultwarden";
+            };
+
+            "vault-mirror.env".content = ''
+              SOURCE_CLIENT_ID=${config.sops.placeholder."vault_mirror/source_client_id"}
+              SOURCE_CLIENT_SECRET=${config.sops.placeholder."vault_mirror/source_client_secret"}
+              SOURCE_PASSWORD=${config.sops.placeholder."vault_mirror/source_password"}
+              DEST_CLIENT_ID=${config.sops.placeholder."vault_mirror/dest_client_id"}
+              DEST_CLIENT_SECRET=${config.sops.placeholder."vault_mirror/dest_client_secret"}
+              DEST_PASSWORD=${config.sops.placeholder."vault_mirror/dest_password"}
+              BACKUP_PASSPHRASE=${config.sops.placeholder."vault_mirror/backup_passphrase"}
+            '';
+          };
         };
 
-        templates = {
-          "vaultwarden.env" = {
-            content = ''
-              ADMIN_TOKEN=${config.sops.placeholder."vaultwarden/admin_token"}
-            '';
-            owner = "vaultwarden";
-            group = "vaultwarden";
+        services.vaultwarden = {
+          enable = true;
+          backupDir = "/var/backup/vaultwarden";
+          config = {
+            DOMAIN = "https://vault.${inventory.domain}";
+            SIGNUPS_ALLOWED = false;
+            ROCKET_ADDRESS = "127.0.0.1";
+            ROCKET_PORT = 8080;
+            IP_HEADER = "X-Real-IP";
+          };
+          environmentFile = config.sops.templates."vaultwarden.env".path;
+        };
+
+        systemd = {
+          # Executa o backup nativo do SQLite a cada 6 horas (paridade com o docker-compose original: 0 */6 * * *)
+          timers.backup-vaultwarden.timerConfig = {
+            OnCalendar = "*-*-* 00,06,12,18:00:00";
           };
 
-          "vaultwarden-backup.env" = {
-            content = ''
-              RCLONE_CONFIG_DROPBOX_TYPE=dropbox
-              RCLONE_CONFIG_DROPBOX_CLIENT_ID=${config.sops.placeholder."vaultwarden/dropbox_app_key"}
-              RCLONE_CONFIG_DROPBOX_CLIENT_SECRET=${config.sops.placeholder."vaultwarden/dropbox_app_secret"}
-              RCLONE_CONFIG_DROPBOX_TOKEN='{"access_token":"","token_type":"bearer","refresh_token":"${
-                config.sops.placeholder."vaultwarden/dropbox_refresh_token"
-              }","expiry":"0001-01-01T00:00:00Z"}'
-            '';
-            owner = "vaultwarden";
-            group = "vaultwarden";
+          # Ao concluir o dump SQLite local com sucesso, dispara o empacotamento e sincronização com o Dropbox
+          services.backup-vaultwarden.unitConfig = {
+            OnSuccess = "vaultwarden-dropbox-backup.service";
+            OnFailure = "backup-failure-notify@%n.service";
           };
         };
-      };
 
-      services.vaultwarden = {
-        enable = true;
-        backupDir = "/var/backup/vaultwarden";
-        config = {
-          DOMAIN = "https://vault.${inventory.domain}";
-          SIGNUPS_ALLOWED = false;
-          ROCKET_ADDRESS = "127.0.0.1";
-          ROCKET_PORT = 8080;
-          IP_HEADER = "X-Real-IP";
-        };
-        environmentFile = config.sops.templates."vaultwarden.env".path;
-      };
-
-      systemd = {
-        # Executa o backup nativo do SQLite a cada 6 horas (paridade com o docker-compose original: 0 */6 * * *)
-        timers.backup-vaultwarden.timerConfig = {
-          OnCalendar = "*-*-* 00,06,12,18:00:00";
-        };
-
-        # Ao concluir o dump SQLite local com sucesso, dispara o empacotamento e sincronização com o Dropbox
-        services.backup-vaultwarden.unitConfig = {
-          OnSuccess = "vaultwarden-dropbox-backup.service";
-          OnFailure = "backup-failure-notify@%n.service";
-        };
-
-        services.vaultwarden-dropbox-backup = {
-          description = "Upload vaultwarden backup to Dropbox";
-          unitConfig.OnFailure = "backup-failure-notify@%n.service";
-          path = with pkgs; [
-            gnutar
-            gzip
-            coreutils
-            findutils
-            rclone
+        virtualisation.oci-containers.containers.vault-mirror = {
+          image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
+          pull = "newer";
+          autoStart = true;
+          extraOptions = [
+            "--label=io.containers.autoupdate=registry"
           ];
-          serviceConfig = {
-            Type = "oneshot";
-            User = "vaultwarden";
-            Group = "vaultwarden";
-            EnvironmentFile = config.sops.templates."vaultwarden-backup.env".path;
-            ExecStart = "${pkgs.writeShellScript "vaultwarden-dropbox-backup" ''
-              set -euo pipefail
-
-              BACKUP_DIR="/var/backup/vaultwarden"
-              ARCHIVE_DIR="$BACKUP_DIR/archives"
-              mkdir -p "$ARCHIVE_DIR"
-
-              TIMESTAMP=$(${pkgs.coreutils}/bin/date +"%Y-%m-%dT%H-%M-%S")
-              ARCHIVE_NAME="vaultwarden-backup-$TIMESTAMP.tar.gz"
-              ARCHIVE_PATH="$ARCHIVE_DIR/$ARCHIVE_NAME"
-
-              # Empacota o backup local excluindo os arquivos já arquivados e dados transitórios
-              ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
-                --exclude='archives' \
-                --exclude='sends' \
-                -C "$BACKUP_DIR" .
-
-              # Envia a cópia empacotada para o Dropbox via rclone
-              ${pkgs.rclone}/bin/rclone copy "$ARCHIVE_PATH" dropbox:/backups/vaultwarden/
-
-              # Remove arquivos locais com mais de 30 dias de retenção
-              ${pkgs.findutils}/bin/find "$ARCHIVE_DIR" -name "vaultwarden-backup-*.tar.gz" -mtime +30 -delete
-
-              # Pruna arquivos remotos no Dropbox com mais de 30 dias de retenção
-              ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/vaultwarden/
-            ''}";
+          cmd = [ "daemon" ];
+          environment = {
+            SOURCE_SERVER = "https://vault.${inventory.domain}";
+            DEST_SERVER = "https://vault.canine.tools";
+            SCHEDULE = "0 3 * * *";
+            RUST_LOG = "info";
+            TZ = "America/Sao_Paulo";
           };
+          environmentFiles = [
+            config.sops.templates."vault-mirror.env".path
+          ];
+          volumes = [
+            "/var/lib/vault-mirror/backups:/app/backups"
+            "/etc/localtime:/etc/localtime:ro"
+          ];
         };
-      };
+      }
+      (import ./_dropbox-backup.nix {
+        inherit config pkgs;
+        serviceName = "vaultwarden-dropbox-backup";
+        templateName = "vaultwarden-backup.env";
+        user = "vaultwarden";
+        remoteDir = "vaultwarden";
+        prepareScript = ''
+          BACKUP_DIR="/var/backup/vaultwarden"
+          ARCHIVE_DIR="$BACKUP_DIR/archives"
+          mkdir -p "$ARCHIVE_DIR"
 
-      virtualisation.oci-containers.containers.vault-mirror = {
-        image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
-        pull = "newer";
-        autoStart = true;
-        extraOptions = [
-          "--label=io.containers.autoupdate=registry"
-        ];
-        cmd = [ "daemon" ];
-        environmentFiles = [
-          "/var/lib/vault-mirror/vault-mirror.env"
-        ];
-        volumes = [
-          "/var/lib/vault-mirror/backups:/app/backups"
-          "/etc/localtime:/etc/localtime:ro"
-        ];
-      };
-    };
+          TIMESTAMP=$(${pkgs.coreutils}/bin/date +"%Y-%m-%dT%H-%M-%S")
+          ARCHIVE_PATH="$ARCHIVE_DIR/vaultwarden-backup-$TIMESTAMP.tar.gz"
+
+          # Empacota o backup local excluindo os arquivos já arquivados e dados transitórios
+          ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
+            --exclude='archives' \
+            --exclude='sends' \
+            -C "$BACKUP_DIR" .
+        '';
+        sourcePathExpr = ''"$ARCHIVE_PATH"'';
+        localPruneScript = ''
+          ${pkgs.findutils}/bin/find "$ARCHIVE_DIR" -name "vaultwarden-backup-*.tar.gz" -mtime +30 -delete
+        '';
+      })
+    ];
 }

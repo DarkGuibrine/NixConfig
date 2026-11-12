@@ -19,7 +19,7 @@
             "flakes"
           ];
           extra-experimental-features = lib.mkDefault [ "flake-self-attrs" ];
-          accept-flake-config = true;
+          accept-flake-config = false;
           trusted-users = [
             "root"
             "@wheel"
@@ -49,17 +49,6 @@
 
       # Permitir pacotes unfree
       nixpkgs.config.allowUnfree = true;
-
-      nixpkgs.overlays = [
-        # Correção temporária para o hash mismatch de node_modules no opencode 2.2.5
-        (_final: prev: {
-          opencode = prev.opencode.overrideAttrs (old: {
-            node_modules = old.node_modules.overrideAttrs (_: {
-              outputHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
-            });
-          });
-        })
-      ];
 
       programs = {
         # nh - NixOS Helper

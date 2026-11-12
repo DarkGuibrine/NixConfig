@@ -40,6 +40,9 @@ let
       };
     in
     deployPkgs.deploy-rs.lib;
+
+  # Memoriza uma única avaliação do nixpkgs por arquitetura suportada.
+  deployLibs = lib.genAttrs config.systems deployLibFor;
 in
 {
   options = {
@@ -179,7 +182,7 @@ in
               name: _: config.hosts.${name}.system == system
             ) config.flake.deploy.nodes;
           in
-          (deployLibFor system).deployChecks (config.flake.deploy // { nodes = nodesForSystem; });
+          deployLibs.${system}.deployChecks (config.flake.deploy // { nodes = nodesForSystem; });
       };
 
     flake = {
@@ -243,7 +246,7 @@ in
             sshOpts
             ;
           profiles.system.path =
-            (deployLibFor host.system).activate.nixos
+            deployLibs.${host.system}.activate.nixos
               config.flake.nixosConfigurations.${name};
         }) (lib.filterAttrs (_: host: host.deploy.enable) config.hosts);
       };

@@ -16,16 +16,7 @@
         83 # Technitium DoH / HTTP
         222 # Forgejo (git@)
         444 # Technitium DoH
-        3000 # Forgejo (acesso direto)
-        3001 # Gatus (status page)
-        3002 # MinePanel frontend
-        3008 # Wiki.js
         5380 # console do Technitium
-        8080 # Vaultwarden nativo (services.vaultwarden)
-        8123 # Home Assistant
-        8443 # code-server
-        8086 # Nextcloud AIO
-        8888 # SearXNG nativo (services.searx)
       ];
 
       # DNS e DoH do Technitium: o container publica-os no host, por isso

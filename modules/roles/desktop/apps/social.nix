@@ -202,7 +202,7 @@
           cloud = {
             authenticated = true;
             url = "https://cloud.equicord.org/";
-            settingsSync = true;
+            settingsSync = false;
             settingsSyncVersion = 1790187926174;
           };
         };

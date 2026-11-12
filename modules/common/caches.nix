@@ -11,7 +11,6 @@ let
     "umbriel.cachix.org" = "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw=";
     "aagl" = inputs.aagl.nixConfig."extra-trusted-public-keys" or [ ];
     "zen-browser.cachix.org" = "zen-browser.cachix.org-1:2/Hu8hpvyIC0twnuq02kMQjeWAmhE8upbPn2+nP2jyQ=";
-    "punktfunk" = "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o=";
   };
 
   # Substituters organizados por provedor
@@ -24,7 +23,6 @@ let
     "umbriel.cachix.org" = "https://umbriel.cachix.org";
     "aagl" = inputs.aagl.nixConfig."extra-substituters" or [ ];
     "zen-browser.cachix.org" = "https://zen-browser.cachix.org";
-    "punktfunk" = "https://nix.unom.io";
   };
 
   mkCacheSettings = providers: {
@@ -44,7 +42,6 @@ let
     "umbriel.cachix.org"
     "aagl"
     "zen-browser.cachix.org"
-    # "punktfunk"
   ];
 in
 {

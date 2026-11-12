@@ -67,7 +67,6 @@
       url = "github:Optiscaler-Client/Optiscaler-Client";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-canary";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

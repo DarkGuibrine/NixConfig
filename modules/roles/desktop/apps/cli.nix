@@ -20,7 +20,12 @@
       };
 
     home =
-      { inputs, pkgs, ... }:
+      {
+        config,
+        inputs,
+        pkgs,
+        ...
+      }:
       {
         imports = [ inputs.nix-index-database.homeModules.nix-index ];
 
@@ -37,6 +42,21 @@
           ];
         };
 
+        xdg.userDirs = {
+          enable = true;
+          createDirectories = true;
+          setSessionVariables = false;
+          desktop = "${config.home.homeDirectory}/Desktop";
+          download = "${config.home.homeDirectory}/Downloads";
+          templates = "${config.home.homeDirectory}/Modelos";
+          publicShare = "${config.home.homeDirectory}/Público";
+          documents = "${config.home.homeDirectory}/Documentos";
+          music = "${config.home.homeDirectory}/Músicas";
+          pictures = "${config.home.homeDirectory}/Imagens";
+          videos = "${config.home.homeDirectory}/Vídeos";
+          projects = "${config.home.homeDirectory}/Projetos";
+        };
+
         programs = {
           fish.enable = true;
           nix-index.enable = true;
@@ -50,12 +70,13 @@
 
           git = {
             enable = true;
+            package = pkgs.gitFull;
             settings = {
               user = {
                 email = "darkgui@protonmail.com";
                 name = "DarkGui";
               };
-              credential.helper = "libsecret";
+              credential.helper = "${pkgs.gitFull}/bin/git-credential-libsecret";
             };
           };
 

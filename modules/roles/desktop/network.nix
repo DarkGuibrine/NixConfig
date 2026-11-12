@@ -10,8 +10,6 @@
 
         services.netbird.ui.enable = true;
 
-        boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = true;
-
         i18n.extraLocaleSettings = {
           LC_ADDRESS = "pt_BR.UTF-8";
           LC_IDENTIFICATION = "pt_BR.UTF-8";

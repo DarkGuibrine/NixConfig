@@ -5,7 +5,7 @@ in
 {
   roles.desktop = {
     nixos = lib.mkIf isHyprland (
-      { hostUser, pkgs, ... }:
+      { pkgs, ... }:
       {
         programs.hyprland = {
           enable = true;
@@ -22,13 +22,7 @@ in
           };
         };
 
-        services = {
-          displayManager.noctalia-greeter.settings.session.default = "hyprland";
-          greetd.settings.initial_session = {
-            command = "uwsm start hyprland";
-            user = hostUser;
-          };
-        };
+        services.displayManager.noctalia-greeter.settings.session.default = "hyprland";
       }
     );
 
@@ -216,7 +210,7 @@ in
                 (bind "ALT + SHIFT + mouse_up" (dsp "hl.dsp.layout(\"swapcol l\")"))
                 (bind "ALT + SHIFT + mouse_down" (dsp "hl.dsp.layout(\"swapcol r\")"))
                 (bind "ALT + minus" (dsp "hl.dsp.layout(\"colresize 0.5\")"))
-                (bind "ALT + plus" (dsp "hl.dsp.layout(\"colresize 1.0\")"))
+                (bind "ALT + equal" (dsp "hl.dsp.layout(\"colresize 1.0\")"))
                 (bind "ALT + bracketright" (dsp "hl.dsp.layout(\"colresize 0.75\")"))
                 (bind "ALT + bracketleft" (dsp "hl.dsp.layout(\"colresize 0.25\")"))
                 (bind "ALT + SHIFT + R" (dsp "hl.dsp.layout(\"colresize +conf\")"))

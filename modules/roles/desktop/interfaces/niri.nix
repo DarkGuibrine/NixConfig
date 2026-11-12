@@ -6,7 +6,6 @@ in
   roles.desktop = {
     nixos = lib.mkIf isNiri (
       {
-        hostUser,
         inputs,
         pkgs,
         ...
@@ -19,7 +18,7 @@ in
         programs.niri = {
           enable = true;
           package = pkgs.niri-unstable;
-          useNautilus = true;
+          useNautilus = false;
           withUWSM = false;
           withXDG = true;
         };
@@ -32,13 +31,7 @@ in
           };
         };
 
-        services = {
-          displayManager.noctalia-greeter.settings.session.default = "niri";
-          greetd.settings.initial_session = {
-            command = "niri-session";
-            user = hostUser;
-          };
-        };
+        services.displayManager.noctalia-greeter.settings.session.default = "niri";
       }
     );
 
@@ -192,7 +185,7 @@ in
               "Mod+Shift+W".set-column-display = "normal";
 
               "Mod+Minus".set-column-width = "50%";
-              "Mod+Plus".set-column-width = "100%";
+              "Mod+Equal".set-column-width = "100%";
               "Mod+BracketRight".set-column-width = "75%";
               "Mod+BracketLeft".set-column-width = "25%";
               "Mod+Shift+R".switch-preset-column-width = [ ];

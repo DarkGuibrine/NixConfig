@@ -7,7 +7,6 @@ in
     nixos = lib.mkIf isMango (
       {
         hostMonitor,
-        hostUser,
         inputs,
         pkgs,
         ...
@@ -38,13 +37,7 @@ in
           };
         };
 
-        services = {
-          displayManager.noctalia-greeter.settings.session.default = "mango";
-          greetd.settings.initial_session = {
-            command = "mango";
-            user = hostUser;
-          };
-        };
+        services.displayManager.noctalia-greeter.settings.session.default = "mango";
       }
     );
 
@@ -329,11 +322,6 @@ in
               "id:7,layout_name:scroller"
               "id:8,layout_name:scroller"
               "id:9,layout_name:scroller"
-            ];
-
-            layer_rule = [
-              "animation_type_open:zoom,layer_name:rofi"
-              "animation_type_close:zoom,layer_name:rofi"
             ];
 
             window_rule = [

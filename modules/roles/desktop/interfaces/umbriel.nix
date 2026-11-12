@@ -5,19 +5,13 @@ in
 {
   roles.desktop = {
     nixos = lib.mkIf isUmbriel (
-      { hostUser, inputs, ... }:
+      { inputs, ... }:
       {
         imports = [ inputs.umbriel.nixosModules.default ];
 
         programs.umbriel.enable = true;
 
-        services = {
-          displayManager.noctalia-greeter.settings.session.default = "umbriel";
-          greetd.settings.initial_session = {
-            command = "start-umbriel";
-            user = hostUser;
-          };
-        };
+        services.displayManager.noctalia-greeter.settings.session.default = "umbriel";
       }
     );
 
@@ -64,13 +58,6 @@ in
             effects = {
               max_fps = 144;
               in_capture = false;
-            };
-
-            environment = {
-              PROTON_ENABLE_WAYLAND = "1";
-              DXVK_HDR = "1";
-              ELECTRON_OZONE_PLATFORM_HINT = "auto";
-              SDL_VIDEODRIVER = "wayland,x11";
             };
 
             workspaces = {
@@ -422,7 +409,7 @@ in
               "Mod+Shift+E" = "config-reload";
 
               "Mod+Minus" = "window-set-primary-extent 0.5";
-              "Mod+Plus" = "window-set-primary-extent 1.0";
+              "Mod+Equal" = "window-set-primary-extent 1.0";
               "Mod+BracketRight" = "window-set-primary-extent 0.75";
               "Mod+BracketLeft" = "window-set-primary-extent 0.25";
               "Mod+Shift+Y" = "window-cycle-primary-extent";
@@ -618,16 +605,6 @@ in
               {
                 match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd|window-switcher)$";
                 blur_optimized = false;
-              }
-              {
-                match.namespace = "^wob$";
-                blur = true;
-                blur_optimized = true;
-              }
-              {
-                match.namespace = "^waybar$";
-                blur = true;
-                blur_ignore_alpha = 0.3;
               }
             ];
           };

@@ -24,6 +24,9 @@
     };
     nixos =
       { pkgs, ... }:
+      let
+        syncOmega = "rsync -avz --delete --exclude='.git' --exclude='result*' --exclude='.direnv' /etc/nixos/ omega:/etc/nixos/";
+      in
       {
         imports = [
           ./hardware/_hardware-configuration.nix
@@ -39,6 +42,15 @@
         };
 
         hardware.enableRedistributableFirmware = true;
+
+        programs.fish.shellAliases = {
+          sync-omega = syncOmega;
+          updo = "${syncOmega} && deploy /etc/nixos#omega";
+          upda = "nh os switch -a && ${syncOmega} && deploy /etc/nixos#omega";
+          deploy-all = "${syncOmega} && deploy /etc/nixos";
+          deploy-omega = "${syncOmega} && deploy /etc/nixos#omega";
+          deploy-alfa = "deploy /etc/nixos#Alfa";
+        };
 
         services = {
           xserver.enable = false;
@@ -62,6 +74,7 @@
             "render"
             "audio"
             "gamemode"
+            "agents"
           ];
           openssh.authorizedKeys.keys = config.inventory.authorizedKeys.workstation;
         };

@@ -1,10 +1,38 @@
 {
   hosts.omega.nixos =
-    { inventory, pkgs, ... }:
     {
+      config,
+      inventory,
+      pkgs,
+      ...
+    }:
+    {
+      sops = {
+        secrets = {
+          "technitium/admin_password" = { };
+          "netbird/proxy_token" = { };
+        };
+
+        templates = {
+          "technitium.env".content = ''
+            DNS_SERVER_ADMIN_PASSWORD=${config.sops.placeholder."technitium/admin_password"}
+          '';
+
+          "netbird-proxy.env".content = ''
+            NB_PROXY_TOKEN=${config.sops.placeholder."netbird/proxy_token"}
+          '';
+        };
+      };
+
       systemd.services."podman-network-netbird" = {
         description = "Create Podman netbird bridge network";
         wantedBy = [ "multi-user.target" ];
+        requiredBy = [
+          "podman-dns-server.service"
+          "podman-netbird-server.service"
+          "podman-netbird-dashboard.service"
+          "podman-netbird-proxy.service"
+        ];
         before = [
           "podman-dns-server.service"
           "podman-netbird-server.service"
@@ -45,7 +73,7 @@
             DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
           };
           environmentFiles = [
-            "/var/lib/technitium/technitium.env"
+            config.sops.templates."technitium.env".path
           ];
           volumes = [
             "/var/lib/technitium/dns:/etc/dns"
@@ -88,9 +116,20 @@
             "--ip=172.30.0.3"
             "--dns=172.30.0.53"
           ];
-          environmentFiles = [
-            "/var/lib/netbird/dashboard.env"
-          ];
+          environment = {
+            NETBIRD_MGMT_API_ENDPOINT = "https://netbird.${inventory.domain}";
+            NETBIRD_MGMT_GRPC_API_ENDPOINT = "https://netbird.${inventory.domain}";
+            AUTH_AUDIENCE = "netbird-dashboard";
+            AUTH_CLIENT_ID = "netbird-dashboard";
+            AUTH_CLIENT_SECRET = "";
+            AUTH_AUTHORITY = "https://netbird.${inventory.domain}/oauth2";
+            USE_AUTH0 = "false";
+            AUTH_SUPPORTED_SCOPES = "openid profile email groups";
+            AUTH_REDIRECT_URI = "/nb-auth";
+            AUTH_SILENT_REDIRECT_URI = "/nb-silent-auth";
+            NGINX_SSL_PORT = "443";
+            LETSENCRYPT_DOMAIN = "none";
+          };
         };
 
         netbird-proxy = {
@@ -107,8 +146,22 @@
             "--ip=172.30.0.5"
             "--dns=172.30.0.53"
           ];
+          environment = {
+            NB_PROXY_DEBUG_LOGS = "false";
+            NB_PROXY_MANAGEMENT_ADDRESS = "http://172.30.0.2:80";
+            NB_PROXY_ALLOW_INSECURE = "true";
+            NB_PROXY_DOMAIN = inventory.domain;
+            NB_PROXY_ADDRESS = ":8443";
+            NB_PROXY_CERTIFICATE_DIRECTORY = "/certs";
+            NB_PROXY_ACME_CERTIFICATES = "true";
+            NB_PROXY_ACME_CHALLENGE_TYPE = "tls-alpn-01";
+            NB_PROXY_FORWARDED_PROTO = "https";
+            NB_PROXY_PROXY_PROTOCOL = "true";
+            NB_PROXY_PRIVATE = "true";
+            NB_PROXY_TRUSTED_PROXIES = "172.30.0.1,172.30.0.10";
+          };
           environmentFiles = [
-            "/var/lib/netbird/proxy.env"
+            config.sops.templates."netbird-proxy.env".path
           ];
           volumes = [
             "/var/lib/netbird/proxy-certs:/certs"

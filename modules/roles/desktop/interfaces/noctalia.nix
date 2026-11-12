@@ -28,7 +28,7 @@ in
         };
 
         services = {
-          power-profiles-daemon.enable = true;
+          power-profiles-daemon.enable = lib.mkDefault true;
           upower.enable = true;
           udev.packages = [ pkgs.ddcutil ];
         };
@@ -42,7 +42,6 @@ in
         config,
         hostMonitor,
         inputs,
-        inventory,
         pkgs,
         ...
       }:
@@ -258,12 +257,12 @@ in
               dedupe_events = true;
               account = {
                 personal_google.type = "google";
-                home_nextcloud = {
-                  type = "caldav";
-                  provider = "custom";
-                  server_url = "https://dav.${inventory.domain}/";
-                  username = "gui";
-                };
+                # home_nextcloud = {
+                #   type = "caldav";
+                #   provider = "custom";
+                #   server_url = "https://dav.${inventory.domain}/";
+                #   username = "gui";
+                # };
               };
             };
 
@@ -349,7 +348,6 @@ in
 
             hooks = {
               session_locked = [ "playerctl pause" ];
-              session_unlocked = [ "playerctl play" ];
               started = [ "noctalia msg panel-toggle launcher" ];
             };
 

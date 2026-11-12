@@ -18,7 +18,7 @@ jobs:
         run: |
           mkdir -p "$HOME"
           rm -rf repo
-          git clone "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
+          git clone "http://oauth2:${GITHUB_TOKEN}@127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
           cd repo
           git checkout "${GITHUB_SHA}"
 
@@ -67,14 +67,8 @@ jobs:
             nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath"
           done
 
-      - name: Validate Wayland session configs (Umbriel & Noctalia)
+      - name: Evaluate flake checks & Home Manager session (Alfa)
         run: |
           cd repo
-          # Garante que os módulos Home Manager do Umbriel e Noctalia geram derivações válidas sem erro de schema/tipo
+          nix flake check --no-build --all-systems
           nix eval .#nixosConfigurations.Alfa.config.home-manager.users.gui.home.activationPackage.drvPath
-          if command -v umbriel >/dev/null 2>&1 && [ -f "$HOME/.config/umbriel/config.toml" ]; then
-            umbriel config validate -c "$HOME/.config/umbriel/config.toml"
-          fi
-          if command -v noctalia >/dev/null 2>&1 && [ -f "$HOME/.config/noctalia/config.toml" ]; then
-            noctalia config validate "$HOME/.config/noctalia/config.toml"
-          fi
