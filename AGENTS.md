@@ -1,0 +1,101 @@
+# AGENTS.md — Guia para IAs neste repositório NixOS (`/etc/nixos`)
+
+Este repositório gerencia a infraestrutura declarativa de **Alfa** (Desktop/Workstation/Gaming/IA `x86_64-linux`) e **omega** (VPS Headless `aarch64-linux`) usando NixOS Flakes com **Lix**, **flake-parts**, **import-tree** (padrão dendritic) e **flake-file**.
+
+---
+
+## 1. Regras de Ouro (leia antes de editar qualquer arquivo)
+
+1. **NUNCA edite `flake.nix` diretamente.**
+   - `flake.nix` é gerado automaticamente pelo `flake-file`.
+   - Para adicionar, remover ou alterar inputs, edite `modules/flake/inputs.nix` e execute:
+     ```bash
+     nix run .#write-flake
+     ```
+     *(No Fish do usuário existe o alias `flakeadd`, que também roda `nix flake lock`.)*
+2. **Arquivos novos precisam estar rastreados pelo Git.**
+   - Como o flake lê a árvore Git, qualquer arquivo `.nix` novo criado precisa de `git add <arquivo>` antes de rodar `nix flake check` ou `nh os switch`.
+3. **Respeite o `import-tree` (padrão dendritic).**
+   - Todo arquivo `.nix` dentro de `modules/` é importado automaticamente como módulo `flake-parts`.
+   - Arquivos ou pastas com prefixo `_` (ex.: `_hardware-configuration.nix`, `_disk-config.nix`) são ignorados pelo `import-tree` e devem ser importados explicitamente onde forem usados.
+4. **Um dono por domínio (System + Home Manager juntos).**
+   - Cada arquivo em `modules/roles/desktop/apps/`, `modules/roles/desktop/interfaces/`, `modules/alfa/hardware/` e `modules/alfa/services/` declara lado a lado `nixos` e `home` daquela feature. Não espalhe pacotes ou configs da mesma área em vários arquivos.
+5. **Use o MCP `nixos` quando tiver dúvida sobre opções ou pacotes.**
+   - Antes de assumir o nome de uma opção do NixOS, Home Manager ou pacote no `nixpkgs-unstable`, consulte o servidor MCP `nixos` (`nix` / `nix_versions`).
+6. **Nunca exponha segredos em texto plano.**
+   - Segredos usam `sops-nix` + `age` em `secrets/{alfa,omega,common}.yaml`, seguindo as regras de `.sops.yaml` (`omega` não tem permissão para descriptografar `secrets/alfa.yaml`).
+
+---
+
+## 2. Arquitetura do Repositório
+
+A orquestração central fica em `modules/flake/hosts.nix`:
+
+- **`common.nixos` / `common.home`** (`modules/common/`): aplicado automaticamente a todos os hosts (`inventory.nix`, `base.nix`, `caches.nix`, `nix.nix`, `security.nix`, `services.nix`, `shell.nix`).
+- **`roles.<nome>.nixos` / `roles.<nome>.home`** (`modules/roles/`): perfis reutilizáveis ativados por host via `roles = [ ... ]`:
+  - `desktop`: interfaces Wayland/DEs, Stylix, Noctalia, rede, apps gráficos e CLI do usuário.
+  - `dev`: ferramentas de desenvolvimento, LSPs, `direnv` + `nix-direnv`, Zed, Antigravity, OpenCode, etc.
+  - `gaming`: Steam, Gamescope, Gamemode, LatencyDevil, AAGL, MangoHud.
+  - `docker`: daemon Docker com `autoPrune` e rotação de logs.
+- **`hosts.<nome>`** (`modules/alfa/`, `modules/omega/`): configurações exclusivas de hardware, boot, storage e serviços daquele host.
+
+### `specialArgs` / `extraSpecialArgs` disponíveis nos módulos
+Todos os módulos `nixos` e `home` recebem automaticamente:
+- `inputs`
+- `inventory` (chaves SSH centralizadas, CIDR do NetBird `100.64.0.0/10`, domínio `darkgui.com.br`)
+- `hostMonitor` (`name`, `width`, `height`, `refresh`, `mode`)
+- `hostUser` (nome do usuário do Home Manager, ou `null` em hosts headless como `omega`)
+
+---
+
+## 3. Convenções & Armadilhas Específicas deste Setup
+
+### Desktop & Wayland (`Alfa`)
+- **Seletor único de interface:** altere a opção `desktop` em `modules/roles/desktop/interfaces/default.nix` (atualmente `umbriel`). Apenas a interface selecionada é ativada.
+- **Noctalia Shell:** sobe automaticamente via `programs.noctalia.systemd.enable = true` (`noctalia.service`). Não adicione `autostart` duplicado nos compositores.
+- **Greeter:** compositores Wayland usam `noctalia-greeter` (`greetd`) com sincronização dinâmica de tema/wallpaper; não fixe `wallpaper` ou `theme_mode` em `greeter.toml` porque isso sobrescreve o `sync.toml`.
+
+### Kernel, GPU & Gaming (`Alfa`)
+- **`nixpkgs` segue `chaotic/nixpkgs`:** não quebre esse `follows` em `modules/flake/inputs.nix`, pois ele garante paridade de cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` (64/32-bit para Intel Arc B570 / `xe`) e `Proton-CachyOS`.
+- **Scheduler de CPU:** `scx_lavd --autopilot` está ativo. **Não** habilite `ananicy-cpp`, pois entra em conflito com `scx_lavd`.
+- **IA Local:** `llama.cpp` server Vulkan roda em `127.0.0.1:8080` (`modules/alfa/services/ai.nix`).
+
+### Shell, Segurança & Rede (`common` e `omega`)
+- **Fish + Bash:** Fish é o shell interativo padrão. O `bash.interactiveShellInit` em `modules/common/shell.nix` só troca para Fish em sessões interativas fora de `IN_NIX_SHELL` e sem `BASH_EXECUTION_STRING` para não quebrar `scp`, `rsync`, `deploy-rs` e `nix develop`. Preserve essa guarda.
+- **Acesso & Firewall:** `sudo-rs` (`execWheelOnly`), OpenSSH apenas por chave (`PermitRootLogin = "no"`), Fail2ban com `ignoreIP` na malha NetBird (`100.64.0.0/10`). No `omega`, portas administrativas e DNS ficam restritas à interface `wt0` (NetBird).
+
+---
+
+## 4. Checklist de Validação (rode antes de concluir)
+
+Sempre que editar arquivos `.nix`, execute na raiz `/etc/nixos`:
+
+1. Se alterou `modules/flake/inputs.nix`:
+   ```bash
+   nix run .#write-flake
+   ```
+2. Se criou arquivos novos:
+   ```bash
+   git add <novos-arquivos>
+   ```
+3. Formatar (`nixfmt` + `deadnix`):
+   ```bash
+   nix fmt
+   ```
+4. Verificar lint (esperado: 0 avisos):
+   ```bash
+   nix develop -c statix check .
+   ```
+5. Validar avaliação do flake para todos os sistemas sem compilar:
+   ```bash
+   nix flake check --no-build --all-systems
+   ```
+
+> **Nota sobre build/switch:** só execute `nh os switch` (local no `Alfa`) ou `deploy /etc/nixos#omega` / `deploy /etc/nixos#Alfa` (remoto via `deploy-rs` com `magicRollback`) se o usuário pedir explicitamente para aplicar a configuração.
+
+---
+
+## 5. Estilo de Código e Documentação
+
+- Escreva comentários e descrições de opções em **Português (PT-BR)**, de forma concisa, explicando o *porquê* de decisões não-óbvias.
+- Se adicionar ou remover hosts, roles, inputs relevantes ou serviços no `omega`/`Alfa`, atualize também o `README.md` para mantê-lo fiel ao estado atual.
