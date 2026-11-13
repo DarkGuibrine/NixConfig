@@ -37,6 +37,7 @@
           godot
           lmstudio
           opencode-desktop
+          wordcraft
         ];
 
         programs = {
