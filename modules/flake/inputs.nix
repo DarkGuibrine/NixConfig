@@ -124,6 +124,12 @@
         url = "github:jacopone/antigravity-nix";
         inputs.nixpkgs.follows = "nixpkgs";
       };
+
+      # AI Agent (Hermes Agent)
+      hermes-agent = {
+        url = "github:NousResearch/hermes-agent";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
     };
   };
 
