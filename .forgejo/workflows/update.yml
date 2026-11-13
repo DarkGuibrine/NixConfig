@@ -2,8 +2,8 @@ name: Automated Flake Update
 
 on:
   schedule:
-    # Toda segunda-feira às 06:00 UTC (03:00 BRT)
-    - cron: "0 6 * * 1"
+    # Dia sim, dia não às 06:00 UTC (03:00 BRT)
+    - cron: "0 6 */2 * *"
   workflow_dispatch:
 
 jobs:
@@ -27,36 +27,103 @@ jobs:
           nix run .#write-flake
           nix flake update
 
-      - name: Check if flake.lock changed
+      - name: Inspect updated inputs & changes
         id: check_diff
         run: |
           cd repo
+          append_summary() {
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              printf '%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
           if git diff --quiet flake.nix flake.lock; then
-            echo "Nenhuma atualização disponível no flake.lock."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhuma atualização disponível em flake.nix ou flake.lock."
+            append_summary "## Automated Flake Update"
+            append_summary "Nenhuma atualização disponível em \`flake.nix\` ou \`flake.lock\`."
             exit 0
           fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+          INPUTS_MD=""
+          INPUTS_SUBJECT=""
+          if ! git diff --quiet flake.lock; then
+            OLD_LOCK=$(mktemp)
+            git show HEAD:flake.lock > "$OLD_LOCK"
+            INPUTS_MD=$(bash .forgejo/scripts/flake-lock-diff.sh "$OLD_LOCK" flake.lock markdown || true)
+            INPUTS_SUBJECT=$(bash .forgejo/scripts/flake-lock-diff.sh "$OLD_LOCK" flake.lock subject || true)
+            rm -f "$OLD_LOCK"
+          fi
+
+          if [ -n "$INPUTS_SUBJECT" ]; then
+            COMMIT_TITLE="chore(flake): update ${INPUTS_SUBJECT}"
+          else
+            COMMIT_TITLE="chore(flake): regenerate flake.nix"
+          fi
+
+          MSG_FILE="${HOME}/commit-msg-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}.txt"
+          SUMMARY_BODY=$(mktemp)
+          {
+            echo "## Inputs atualizados no flake.lock"
+            if [ -n "$INPUTS_MD" ]; then
+              printf '%s\n' "$INPUTS_MD"
+            else
+              echo "- Nenhuma alteração detectada em \`flake.lock\`."
+            fi
+
+            if ! git diff --quiet flake.nix; then
+              echo ""
+              echo "## Alterações em flake.nix"
+              echo '```diff'
+              git diff flake.nix
+              echo '```'
+            fi
+          } > "$SUMMARY_BODY"
+
+          {
+            printf '%s\n\n' "$COMMIT_TITLE"
+            cat "$SUMMARY_BODY"
+          } > "$MSG_FILE"
+
+          cat "$SUMMARY_BODY"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            cat "$SUMMARY_BODY" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$SUMMARY_BODY"
 
       - name: Evaluate all NixOS hosts and flake checks with new flake.lock
+        if: steps.check_diff.outputs.changed == 'true'
         run: |
           cd repo
-          if git diff --quiet flake.nix flake.lock; then
-            exit 0
-          fi
           nix flake check --no-build --all-systems
           HOSTS=$(nix eval .#nixosConfigurations --apply builtins.attrNames --json | jq -r '.[]')
+          EVAL_SUMMARY=$(mktemp)
+          {
+            echo ""
+            echo "## Verificação pós-atualização"
+            echo "- \`nix flake check --no-build --all-systems\`: OK"
+          } > "$EVAL_SUMMARY"
           for host in $HOSTS; do
             echo "==> Testing evaluation of host '$host' after flake update..."
-            nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath"
+            DRV=$(nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" --raw)
+            echo "    $host -> $DRV"
+            echo "- Host \`$host\`: \`$DRV\`" >> "$EVAL_SUMMARY"
           done
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            cat "$EVAL_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$EVAL_SUMMARY"
 
       - name: Commit & Push updated flake.lock
+        if: steps.check_diff.outputs.changed == 'true'
         run: |
           cd repo
-          if git diff --quiet flake.nix flake.lock; then
-            exit 0
-          fi
           git config user.name "Forgejo CI"
           git config user.email "noreply@localhost"
           git add flake.nix flake.lock
-          git commit -m "chore(flake): automated flake.lock update"
+          MSG_FILE="${HOME}/commit-msg-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}.txt"
+          git commit -F "$MSG_FILE"
+          rm -f "$MSG_FILE"
           git push origin "HEAD:${GITHUB_REF_NAME}"

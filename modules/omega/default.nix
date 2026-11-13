@@ -67,7 +67,7 @@
           };
         };
 
-        # Permissões em /etc/nixos para permitir sync automático via rsync (usuário nixos)
+        # Permissões em /etc/nixos para permitir sync automático via Git (serviço nixos-git-sync como usuário nixos)
         systemd.tmpfiles.rules = [
           "d /etc/nixos 0775 nixos wheel -"
           "Z /etc/nixos - nixos wheel -"
