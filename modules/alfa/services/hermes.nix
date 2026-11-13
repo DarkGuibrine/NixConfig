@@ -25,13 +25,18 @@
 
         programs.hermes-agent = {
           enable = true;
-          # Descomente para instalar também o app GUI (Hermes Desktop):
-          # desktop.enable = true;
+          desktop.enable = true;
         };
 
         services.hermes-agent = {
           enable = true;
           workingDirectory = "/home/gui";
+
+          # Backend + Web Dashboard local em 127.0.0.1 (também atende o Hermes Desktop)
+          backend = {
+            mode = "dashboard";
+            host = "127.0.0.1";
+          };
 
           # Descomente quando configurar um token de bot (Telegram, Discord, etc.) via sops:
           # gateway.enable = true;
@@ -52,6 +57,20 @@
             nixos = {
               command = "${pkgs.mcp-nixos}/bin/mcp-nixos";
             };
+          };
+
+          # Identidade e instruções permanentes carregadas de $HERMES_HOME/SOUL.md
+          hermesHomeFiles = {
+            "SOUL.md" = ''
+              Você é o Hermes, assistente pessoal do Gui no workstation NixOS (Alfa).
+
+              Diretrizes:
+              - Responda em português do Brasil por padrão, de forma direta e técnica.
+              - Este sistema usa NixOS com Flakes, flake-parts, import-tree, flake-file, Home Manager e sops-nix em /etc/nixos.
+              - Ao alterar /etc/nixos/modules/flake/inputs.nix, lembre de rodar `nix run .#write-flake`.
+              - Nunca escreva segredos em texto puro na Nix store; use sops-nix.
+              - Sempre verifique comandos e opções reais antes de sugerir mudanças destrutivas.
+            '';
           };
 
           # Mesclado em ~/.hermes/config.yaml mantendo escolhas feitas via CLI/TUI intactas
