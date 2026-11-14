@@ -59,17 +59,30 @@
         ${localPruneScript}
 
         RCLONE_CONF="/var/lib/rclone/rclone.conf"
+        HAS_PROTON=0
+        PROTON_OK=0
+        DROPBOX_OK=0
+
         if [ -s "$RCLONE_CONF" ] && grep -q '^\[proton\]' "$RCLONE_CONF"; then
+          HAS_PROTON=1
           (
             flock -x 9
             trap 'chmod 660 "$RCLONE_CONF" 2>/dev/null || true' EXIT
             ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age 30d proton:backups/${remoteDir}/ || true
             ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy ${sourcePathExpr} proton:backups/${remoteDir}/
             chmod 660 "$RCLONE_CONF" 2>/dev/null || true
-          ) 9>/var/lib/rclone/rclone.lock
-        else
+          ) 9>/var/lib/rclone/rclone.lock && PROTON_OK=1 || echo "Erro ao enviar backup para o Proton Drive" >&2
+        fi
+
+        {
           ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/${remoteDir}/ || true
           ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
+        } && DROPBOX_OK=1 || echo "Erro ao enviar backup para o Dropbox" >&2
+
+        if [ "$HAS_PROTON" -eq 1 ]; then
+          [ "$PROTON_OK" -eq 1 ] && [ "$DROPBOX_OK" -eq 1 ]
+        else
+          [ "$DROPBOX_OK" -eq 1 ]
         fi
       ''}";
     };
