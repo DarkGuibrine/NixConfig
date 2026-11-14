@@ -15,7 +15,7 @@
           smartmon.enable = true;
           environment = {
             LISTEN = "127.0.0.1:45876";
-            KEY = inventory.sshKeys.admin;
+            KEY = inventory.beszelKey;
             SKIP_GPU = true;
           };
         };

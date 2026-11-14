@@ -8,7 +8,7 @@
         smartmon.enable = true;
         environment = {
           LISTEN = "${inventory.netbirdIps.alfa}:45876";
-          KEY = inventory.sshKeys.admin;
+          KEY = inventory.beszelKey;
           GPU_COLLECTOR = "intel_sysfs";
         };
       };

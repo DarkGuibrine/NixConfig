@@ -37,6 +37,12 @@ in
       description = "Dicionário centralizado de chaves públicas SSH por dispositivo/usuário.";
     };
 
+    beszelKey = lib.mkOption {
+      type = lib.types.str;
+      default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7FDvlnPwCSK4htZSBT2DN7pCZl791EpXvpOTUF3T6H";
+      description = "Chave pública SSH do Beszel Hub (omega) para autenticação nos agentes Beszel.";
+    };
+
     authorizedKeys = {
       all = lib.mkOption {
         type = lib.types.listOf lib.types.str;
