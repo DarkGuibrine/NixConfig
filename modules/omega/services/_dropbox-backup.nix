@@ -52,9 +52,9 @@
       ExecStart = "${pkgs.writeShellScript serviceName ''
         set -euo pipefail
         ${prepareScript}
-        ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
         ${localPruneScript}
-        ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/${remoteDir}/
+        ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/${remoteDir}/ || true
+        ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
       ''}";
     };
   };
