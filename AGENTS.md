@@ -13,17 +13,23 @@ Este repositório gerencia a infraestrutura declarativa de **Alfa** (Desktop/Wor
      nix run .#write-flake
      ```
      *(No Fish do usuário existe o alias `flakeadd`, que também roda `nix flake lock`.)*
-2. **Arquivos novos precisam estar rastreados pelo Git.**
-   - Como o flake lê a árvore Git, qualquer arquivo `.nix` novo criado precisa de `git add <arquivo>` antes de rodar `nix flake check` ou `nh os switch`.
-3. **Respeite o `import-tree` (padrão dendritic).**
+2. **Preserve o `follows` dos inputs com cache próprio.**
+   - `nixpkgs` segue `chaotic/nixpkgs` (garante cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` e `Proton-CachyOS`).
+   - Inputs como `niri`, `umbriel`, `noctalia` e `noctalia-greeter` intencionalmente **não** usam `follows = "nixpkgs"` para manter compatibilidade com seus caches no Cachix. Não adicione `follows` neles.
+3. **Arquivos novos precisam estar rastreados pelo Git.**
+   - Como o flake lê a árvore Git, qualquer arquivo `.nix` novo criado precisa de `git add <arquivo>` antes de rodar `nix flake check`, `nix build` ou `nh os switch`.
+4. **Respeite o `import-tree` (padrão dendritic).**
    - Todo arquivo `.nix` dentro de `modules/` é importado automaticamente como módulo `flake-parts`.
    - Arquivos ou pastas com prefixo `_` (ex.: `_hardware-configuration.nix`, `_disk-config.nix`) são ignorados pelo `import-tree` e devem ser importados explicitamente onde forem usados.
-4. **Um dono por domínio (System + Home Manager juntos).**
+5. **Um dono por domínio (System + Home Manager juntos).**
    - Cada arquivo em `modules/roles/desktop/apps/`, `modules/roles/desktop/interfaces/`, `modules/alfa/hardware/` e `modules/alfa/services/` declara lado a lado `nixos` e `home` daquela feature. Não espalhe pacotes ou configs da mesma área em vários arquivos.
-5. **Use o MCP `nixos` quando tiver dúvida sobre opções ou pacotes.**
+6. **Use o MCP `nixos` antes de chutar opções ou pacotes.**
    - Antes de assumir o nome de uma opção do NixOS, Home Manager ou pacote no `nixpkgs-unstable`, consulte o servidor MCP `nixos` (`nix` / `nix_versions`).
-6. **Nunca exponha segredos em texto plano.**
+7. **Nunca exponha segredos em texto plano.**
    - Segredos usam `sops-nix` + `age` em `secrets/{alfa,omega,common}.yaml`, seguindo as regras de `.sops.yaml` (`omega` não tem permissão para descriptografar `secrets/alfa.yaml`).
+   - Nunca rode `sops -d` para colar segredos em respostas ou arquivos `.nix`.
+8. **SEMPRE faça commit das suas alterações ao concluir.**
+   - Toda tarefa que modificar arquivos do repositório deve terminar com um `git commit` limpo após passar pelo checklist de validação (veja a **Seção 5**).
 
 ---
 
@@ -56,17 +62,17 @@ Todos os módulos `nixos` e `home` recebem automaticamente:
 - **Greeter:** compositores Wayland usam `noctalia-greeter` (`greetd`) com sincronização dinâmica de tema/wallpaper; não fixe `wallpaper` ou `theme_mode` em `greeter.toml` porque isso sobrescreve o `sync.toml`.
 
 ### Kernel, GPU & Gaming (`Alfa`)
-- **`nixpkgs` segue `chaotic/nixpkgs`:** não quebre esse `follows` em `modules/flake/inputs.nix`, pois ele garante paridade de cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` (64/32-bit para Intel Arc B570 / `xe`) e `Proton-CachyOS`.
 - **Scheduler de CPU:** `scx_lavd --autopilot` está ativo. **Não** habilite `ananicy-cpp`, pois entra em conflito com `scx_lavd`.
 - **IA Local:** `llama.cpp` server Vulkan roda em `127.0.0.1:8080` (`modules/alfa/services/ai.nix`).
 
 ### Shell, Segurança & Rede (`common` e `omega`)
 - **Fish + Bash:** Fish é o shell interativo padrão. O `bash.interactiveShellInit` em `modules/common/shell.nix` só troca para Fish em sessões interativas fora de `IN_NIX_SHELL` e sem `BASH_EXECUTION_STRING` para não quebrar `scp`, `rsync`, `deploy-rs` e `nix develop`. Preserve essa guarda.
 - **Acesso & Firewall:** `sudo-rs` (`execWheelOnly`), OpenSSH apenas por chave (`PermitRootLogin = "no"`), Fail2ban com `ignoreIP` na malha NetBird (`100.64.0.0/10`). No `omega`, portas administrativas e DNS ficam restritas à interface `wt0` (NetBird).
+- **Mudanças de alto risco:** tenha cuidado extra ao alterar `_hardware-configuration.nix`, `_disk-config.nix`, `lanzaboote`/boot, regras de firewall, SSH ou interface `wt0` (NetBird), pois podem impedir o boot ou trancar o acesso remoto ao `omega`.
 
 ---
 
-## 4. Checklist de Validação (rode antes de concluir)
+## 4. Checklist de Validação (rode antes de commitar)
 
 Sempre que editar arquivos `.nix`, execute na raiz `/etc/nixos`:
 
@@ -74,7 +80,7 @@ Sempre que editar arquivos `.nix`, execute na raiz `/etc/nixos`:
    ```bash
    nix run .#write-flake
    ```
-2. Se criou arquivos novos:
+2. Se criou arquivos novos (necessário para o flake enxergá-los):
    ```bash
    git add <novos-arquivos>
    ```
@@ -86,16 +92,46 @@ Sempre que editar arquivos `.nix`, execute na raiz `/etc/nixos`:
    ```bash
    nix develop -c statix check .
    ```
-5. Validar avaliação do flake para todos os sistemas sem compilar:
+5. Validar avaliação do flake (inclui `deployChecks` de todos os sistemas) sem compilar:
    ```bash
    nix flake check --no-build --all-systems
    ```
+6. *(Opcional, recomendado em mudanças de boot, rede, systemd ou módulos complexos)* Testar o build sem criar symlink `result` no repo:
+   ```bash
+   nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --no-link
+   ```
+   *(Para `omega`, substitua `Alfa` por `omega`, ou use `--dry-run` se não houver builder remoto/binfmt `aarch64` disponível.)*
 
-> **Nota sobre build/switch:** só execute `nh os switch` (local no `Alfa`) ou `deploy /etc/nixos#omega` / `deploy /etc/nixos#Alfa` (remoto via `deploy-rs` com `magicRollback`) se o usuário pedir explicitamente para aplicar a configuração.
+> **Nota sobre build/switch:** só execute `nh os switch` (local no `Alfa`) ou `deploy /etc/nixos#omega` / `deploy /etc/nixos#Alfa` (remoto via `deploy-rs` com `magicRollback`) se o usuário pedir explicitamente para aplicar a configuração. Quando fizer switch/deploy, use `nvd diff` se quiser inspecionar exatamente o que mudou entre gerações.
 
 ---
 
-## 5. Estilo de Código e Documentação
+## 5. Política de Git & Commit Obrigatório
 
-- Escreva comentários e descrições de opções em **Português (PT-BR)**, de forma concisa, explicando o *porquê* de decisões não-óbvias.
+Ao concluir qualquer alteração válida no repositório, **sempre crie um commit** antes de responder ao usuário (a menos que o usuário peça explicitamente para não commitar):
+
+1. **Inspecione antes de stagear:**
+   ```bash
+   git status -s
+   ```
+   - Garanta que não há arquivos temporários, symlinks `result` ou segredos descriptografados.
+   - Se houver alterações antigas do usuário que não fazem parte da sua tarefa, faça `git add` **apenas dos arquivos que você criou ou modificou** (evite `git add -A` cego).
+2. **Crie um commit atômico com Conventional Commits:**
+   - Formato: `<tipo>(<escopo>): <descrição curta no imperativo>`
+   - Exemplos:
+     - `feat(alfa): adicionar serviço X`
+     - `fix(omega): ajustar regra de firewall na wt0`
+     - `chore(flake): atualizar inputs e regenerar flake.nix`
+     - `docs(agents): atualizar fluxo de commit e validação`
+   - **Nunca** use `git commit --no-verify` se os hooks do `git-hooks` (`treefmt` / `statix`) apontarem algo — corrija o problema, refaça o `git add` e commite novamente.
+3. **Limites de segurança no Git:**
+   - **Nunca** execute `git push`, `git reset --hard`, `git rebase` ou `git commit --amend` em commits já existentes sem pedido explícito do usuário.
+   - Se a validação falhar e você não conseguir corrigir a tempo, **não** commite código quebrado; informe o erro ao usuário.
+
+---
+
+## 6. Estilo de Código e Documentação
+
+- Escreva comentários e descrições de opções em **Português (PT-BR)**, de forma concisa, explicando o *porquê* de decisões não-óbvias (ex.: por que um `lib.mkForce` é necessário).
+- Prefira reutilizar helpers e padrões já existentes no repo (`inventory`, `hostMonitor`, `hostUser`, `lib.mkIf`, `lib.mkDefault`) em vez de duplicar valores.
 - Se adicionar ou remover hosts, roles, inputs relevantes ou serviços no `omega`/`Alfa`, atualize também o `README.md` para mantê-lo fiel ao estado atual.

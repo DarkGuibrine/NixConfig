@@ -1,5 +1,12 @@
-{ inputs, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
+  inherit (config) inventory;
+
   # Chaves públicas organizadas por provedor
   cacheKeys = {
     "cache.nixos.org" = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
@@ -17,6 +24,8 @@ let
   cacheSubstituters = {
     "cache.nixos.org" = "https://cache.nixos.org/";
     "nix-community.cachix.org" = "https://nix-community.cachix.org";
+    "harmonia-alfa" = "http://${inventory.netbirdIps.alfa}:5000?priority=30";
+    "harmonia-omega" = "http://${inventory.netbirdIps.omega}:5000?priority=30";
     "chaotic" = inputs.chaotic.nixConfig."extra-substituters" or [ ];
     "niri-nix.cachix.org" = "https://niri-nix.cachix.org";
     "noctalia.cachix.org" = "https://noctalia.cachix.org";

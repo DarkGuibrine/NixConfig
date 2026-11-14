@@ -159,6 +159,7 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   └── services/                   # Serviços específicos do hardware/storage do Alfa
     │       ├── ai.nix                  # llama.cpp server Vulkan multi-modelo (:8080)
     │       ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage, ccache
+    │       ├── harmonia.nix            # Harmonia binary cache x86_64 (:5000 restrito à malha NetBird wt0)
     │       ├── streaming.nix           # Sunshine (VA-API) e GPU Screen Recorder
     │       └── virtualization.nix      # Libvirtd / QEMU-KVM, Virt-Manager, Wine Staging e Winboat
     └── omega/                          # ☁️ VPS ARM64 Headless
