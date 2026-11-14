@@ -10,7 +10,8 @@
         opencode
         openssl
         rclone
-        screen
+        tea
+        zellij
       ];
     };
 }

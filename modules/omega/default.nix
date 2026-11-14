@@ -73,13 +73,20 @@
           "Z /etc/nixos - nixos wheel -"
         ];
 
-        # Template de alerta crítico quando qualquer rotina de backup local/Dropbox falhar
+        # Template de alerta crítico quando qualquer rotina de backup/serviço falhar
         systemd.services."backup-failure-notify@" = {
-          description = "Log critical alert on backup failure for %i";
+          description = "Log critical alert and push notification on failure for %i";
           serviceConfig = {
             Type = "oneshot";
             ExecStart = "${pkgs.writeShellScript "backup-failure-notify" ''
-              ${pkgs.systemd}/bin/systemd-cat -t backup-alert -p crit echo "ALERTA CRÍTICO: Falha na rotina de backup $1 em $(hostname)"
+              MSG="ALERTA CRÍTICO: Falha na rotina $1 em $(hostname)"
+              ${pkgs.systemd}/bin/systemd-cat -t backup-alert -p crit echo "$MSG"
+              ${pkgs.curl}/bin/curl -fsS -m 5 \
+                -H "Title: Falha de Servico/Backup (omega)" \
+                -H "Priority: urgent" \
+                -H "Tags: rotating_light,skull" \
+                -d "$MSG" \
+                http://127.0.0.1:2586/infra-alerts >/dev/null 2>&1 || true
             ''} %i";
           };
         };

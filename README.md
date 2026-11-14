@@ -36,8 +36,8 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
 |--------|------------------|
 | `inventory.nix` | Dicionário central de chaves públicas SSH (`workstation`, `server`, `all`), faixa CGNAT do NetBird (`100.64.0.0/10`) e domínio principal (`darkgui.com.br`) |
 | `nix.nix` | Lix, `experimental-features`, `accept-flake-config`, `trusted-users=root,@wheel`, paralelismo (`cores=0`, `max-jobs="auto"`), `nh` (clean 8d/7), `nix-ld`, `sops/age/ssh-to-age`, `allowUnfree` |
-| `caches.nix` | Substituters core em `common` (`cache.nixos.org`, `nix-community`) e substituters gráficos/Chaotic no role `desktop` |
-| `shell.nix` | Fish (auto-switch seguro em Bash interativo sem quebrar `scp`/`rsync`/`deploy-rs`), Starship automático em hosts headless, aliases `upd`, `flakeadd`, `deploy-all`, `deploy-omega` e `deploy-alfa` |
+| `caches.nix` | Substituters core em `common` (`cache.nixos.org`, `nix-community`, `harmonia-alfa`, `harmonia-omega`) e substituters gráficos/Chaotic no role `desktop` |
+| `shell.nix` | Atuin (histórico sincronizado via `omega`), Fish (auto-switch seguro em Bash interativo sem quebrar `scp`/`rsync`/`deploy-rs` e devShells), Starship automático em hosts headless, aliases `upd`, `flakeadd`, `deploy-all`, `deploy-omega` e `deploy-alfa` |
 | `security.nix` | OpenSSH hardenado (`PermitRootLogin="no"`, só chave, `MaxAuthTries=3`, keepalive), Fail2ban com `ignoreIP` vindo de `inventory.netbirdCidr` + `bantime-increment`, **sudo-rs** (`execWheelOnly`, com senha) |
 | `services.nix` | NetBird client e nftables habilitados na base `common` de todas as máquinas |
 | `base.nix` | Timezone `America/Bahia` + locale `pt_BR`, kit CLI (`btop`, `fastfetch`, `ripgrep`, `fd`, `jq`, `ncdu`, `dig`, `curl`, `wget`, `htop`, `vim`, `git`, `unzip`, `unrar`, `speedtest`), journald 500M, `cleanOnBoot`, timesyncd, `systemd-oomd` |
@@ -68,11 +68,11 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
 > **Ativo atualmente: `umbriel`.**
 
 ### 🛠️ Otimizações
-- **Kernel & Storage**: CachyOS + `zfs_cachyos` (`autoScrub`, `trim`, Sanoid em `zpool/home`, **ZFS ARC limitado entre 1 GiB e 12 GiB** liberando ~20 GiB para jogos/VMs/IA) + `/boot` restrito (`0077`)
+- **Kernel & Storage**: CachyOS + `zfs_cachyos` (`autoScrub`, `trim`, Sanoid em `zpool/home`, `httm` para restauração interativa, ZED enviando alertas para `ntfy`, **ZFS ARC limitado entre 1 GiB e 12 GiB** liberando ~20 GiB para jogos/VMs/IA) + `/boot` restrito (`0077`)
 - **CPU & Memória**: `amd_pstate=active`, `scx_lavd --autopilot` (sem conflito com `ananicy-cpp`), NTSync (`ntsync` + Proton), ZRAM `zstd` 40%, THP `defer+madvise` + shrinker, BBR TCP
 - **Áudio**: PipeWire low-latency (`quantum = 512`, `32..1024`), WirePlumber BlueZ codecs, RTKit, limites PAM `@audio`, `snd_hda_intel power_save=0`
-- **GPU Intel Arc B570 (Battlemage G21, driver `xe`)**: `chaotic.mesa-git` 64-bit e 32-bit, **LACT** (`services.lact`), VA-API `iHD` zero-copy no MPV, VPL, Intel Compute Runtime, `xe.enable_dsb=0`
-- **IA Local**: `llama.cpp` Vulkan multi-modelo (`presets.ini` sob demanda do HuggingFace, incluindo `Qwen2.5-Coder-7B`) em `127.0.0.1:8080`, com acesso DRM (`char-drm`) e ICD Intel ANV isolado
+- **GPU Intel Arc B570 (Battlemage G21, driver `xe`)**: `chaotic.mesa-git` 64-bit e 32-bit, **LACT** (`services.lact`), VA-API `iHD` zero-copy no MPV, VPL, Intel Compute Runtime, `xe.enable_dsb=0`, telemetria via **Beszel Agent** (`intel_sysfs`)
+- **IA Local**: `llama.cpp` Vulkan multi-modelo (`presets.ini` sob demanda do HuggingFace, incluindo `Qwen3-8B`, `Qwen2.5-Coder-14B` e `Qwen2.5-Coder-7B`) em `127.0.0.1:8080`, com acesso DRM (`char-drm`), ICD Intel ANV isolado e integrado ao **Zed** + `programs.mcp` (`mcp-nixos`)
 - **Gaming & Streaming**: Steam (Proton-GE + Proton-CachyOS), Gamescope, Gamemode, LatencyDevil, MangoHUD, AAGL, Sunshine (VA-API AV1/HEVC) e GPU Screen Recorder
 
 ---
@@ -81,11 +81,11 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
 
 ### Serviços
 - Disco declarativo via Disko (`/boot` vfat `umask=0077` + `/` ext4 `noatime`) + ZRAM `zstd` 50%
-- Podman + OCI declarativo (`dockerCompat` + `podman-auto-update.timer` diário) e tuning BBR TCP
+- Podman + OCI declarativo (`dockerCompat` + `podman-auto-update.timer` diário com alerta `OnFailure`) e tuning BBR TCP
 - NetBird (overlay `100.104.0.0/16`)
-- **Serviços nativos & OCI**: Traefik nativo (80/443 com ACME Let's Encrypt, rate-limit, gRPC h2c e TCP passthrough), **Gatus** nativo (`:3001` / `status.darkgui.com.br` monitorando HTTP, TLS, SSH e DNS), Vaultwarden nativo (`:8080`), SearXNG nativo (`:8888` + Valkey/Redis), Forgejo nativo (`:3000` + MariaDB e Runner CI), e containers de apoio (Technitium DNS em `53` e `netbird-server`)
-- Backups automatizados para o Dropbox (Forgejo + Vaultwarden) com alerta de falha via `OnFailure` (`backup-failure-notify@.service`)
-- Firewall nftables: `22/80/443/222` públicos + portas de gerência e DNS restritas à interface `wt0`
+- **Serviços nativos & OCI**: Traefik nativo (80/443 com ACME Let's Encrypt, rate-limit, accessLog para jail `traefik-auth` do Fail2ban, gRPC h2c e TCP passthrough), **Gatus** nativo (`:3001` / `status.darkgui.com.br` com alertas `ntfy`), **ntfy-sh** nativo (`:2586` / `ntfy.darkgui.com.br`), **Beszel Hub + Agent** nativo (`:8090` / `metrics.darkgui.com.br`), **Glance** dashboard nativo (`:8091` / `home.darkgui.com.br`), **Atuin** server nativo (`:8889` na `wt0`), Vaultwarden nativo (`:8080`), SearXNG nativo (`:8888` + Valkey/Redis), Forgejo nativo (`:3000` + MariaDB e Runner CI), **Harmonia** binary cache (`:5000` na `wt0`) e containers de apoio (Technitium DNS em `53` e `netbird-server`)
+- Backups automatizados para o Dropbox (Forgejo + Vaultwarden + estado do NetBird/Technitium DNS) com alerta push via `OnFailure` (`backup-failure-notify@.service` → `ntfy-sh`)
+- Firewall nftables: `22/80/443/222` públicos + portas de gerência, DNS, Harmonia (`5000`), Atuin (`8889`) e ntfy (`2586`) restritas à interface `wt0`
 
 ---
 
@@ -111,8 +111,8 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   ├── caches.nix                  # Substituters core (`common`) e desktop (`roles.desktop`)
     │   ├── nix.nix                     # Lix, nh, nom, nvd, nix-tree, nix-ld, sops/age, allowUnfree, paralelismo e rede do Nix
     │   ├── security.nix                # OpenSSH hardenado, Fail2ban (ignoreIP NetBird), sudo-rs
-    │   ├── services.nix                # NetBird (`common`) e firewall nftables base
-    │   └── shell.nix                   # Fish, integração Bash->Fish, Starship e aliases (`upd`, `deploy-*`)
+    │   ├── services.nix                # NetBird (`common`), nixos-git-sync e firewall nftables base
+    │   └── shell.nix                   # Atuin sync, Fish, integração Bash->Fish, Starship e aliases (`upd`, `flakeadd`)
     ├── roles/                          # 🎭 Perfis reutilizáveis (1 pasta por role)
     │   ├── desktop/                    # `roles.desktop` — Interface Gráfica, Temas, Compositores e Apps gerais
     │   │   ├── network.nix             # NetworkManager, NetBird UI, firewall (wt0), PT-BR, XKB e ProtonVPN
@@ -123,7 +123,7 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   │   │   └── wallpaper.jpg
     │   │   ├── interfaces/             # Seletor de Interface, Noctalia Shell e Compositores/DEs
     │   │   │   ├── default.nix         # options.desktop + base Wayland (greeter, polkit, keyring, xwayland)
-    │   │   │   ├── noctalia.nix        # Noctalia Shell (barra, dock, widgets, lockscreen, plugins)
+    │   │   │   ├── noctalia.nix        # Noctalia Shell + cliphist / wl-clip-persist (clipboard persistente)
     │   │   │   ├── umbriel.nix         # Compositor Umbriel (ativo)
     │   │   │   ├── niri.nix            # Compositor Niri
     │   │   │   ├── hyprland.nix        # Compositor Hyprland (Lua + UWSM)
@@ -132,14 +132,14 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   │   │   ├── gnome.nix           # Desktop GNOME
     │   │   │   └── cosmic.nix          # Desktop COSMIC
     │   │   └── apps/                   # Apps gerais do role `desktop` (System + HM)
-    │   │       ├── cli.nix + btop/ + starship/ # Base HM, nix-index+comma, Git+Delta, Starship, Btop, Fzf, Eza, Zoxide, Bat, Lazygit
+    │   │       ├── cli.nix + btop/ + starship/ # Base HM, nix-index+comma, Git+Delta, Starship, Btop, Yazi, Zellij, Tea, Fzf, Eza, Zoxide, Bat, Lazygit
     │   │       ├── dolphin.nix         # Dolphin, KIO/GDrive/Fuse, Ark e Partition Manager
     │   │       ├── kitty.nix + kitty/  # Terminal Kitty e atalhos
     │   │       ├── media.nix           # MPV (VA-API zero-copy), VLC, Kdenlive, Loupe, Cava, Torrent
     │   │       ├── social.nix          # Equibop / Nixcord + Telegram, Thunderbird e ProtonMail
     │   │       └── zen.nix             # Zen Browser + CSS Stylix
     │   ├── dev/                        # `roles.dev` — Ferramentas de Desenvolvimento & IA
-    │   │   └── default.nix             # direnv+nix-direnv, Zed, Antigravity, OpenCode, LM Studio, Godot, Node/Bun/Python/GCC, LSPs
+    │   │   └── default.nix             # direnv+nix-direnv, programs.mcp, Zed (llama.cpp), Antigravity, OpenCode, LM Studio, Godot, LSPs
     │   ├── gaming/                     # `roles.gaming` — Jogos, Launchers e HUD
     │   │   ├── default.nix             # Steam, Gamescope, Gamemode, LatencyDevil, AAGL e Launchers
     │   │   └── mangohud.nix            # MangoHud ordenado com cores Stylix + MangoJuice
@@ -151,33 +151,38 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   ├── hardware/                   # Kernel, Boot, Storage, GPU, Áudio, Periféricos e Tuning
     │   │   ├── _hardware-configuration.nix
     │   │   ├── boot.nix                # Kernel CachyOS, Lanzaboote (systemd-boot + UKI + Secure Boot)
-    │   │   ├── storage.nix             # ZFS (ARC 1–12 GiB, autoScrub, trim), Sanoid e ZRAM 40%
+    │   │   ├── storage.nix             # ZFS (ARC 1–12 GiB, autoScrub, trim, ZED->ntfy), Sanoid, httm e ZRAM 40%
     │   │   ├── gpu.nix                 # Intel Arc B570 (xe, Mesa-git 64/32-bit, LACT, VA-API, VPL, Vulkan)
     │   │   ├── audio.nix               # PipeWire low-latency, Bluetooth, RTKit, PAM @audio, HDA
     │   │   ├── peripherals.nix         # OpenRGB, i2c, fwupd, Wake-on-LAN e udev (Attack Shark/Akko)
     │   │   └── tuning.nix              # AMD P-State, NTSync, Sysctl, THP, I/O udev e scx_lavd
     │   └── services/                   # Serviços específicos do hardware/storage do Alfa
     │       ├── ai.nix                  # llama.cpp server Vulkan multi-modelo (:8080)
-    │       ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage, ccache
-    │       ├── harmonia.nix            # Harmonia binary cache x86_64 (:5000 restrito à malha NetBird wt0)
+    │       ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage
+    │       ├── harmonia.nix            # Harmonia binary cache x86_64 (:5000 na wt0) + harmonia-gc
+    │       ├── monitoring.nix          # Beszel Agent (:45876 na wt0) com GPU intel_sysfs + S.M.A.R.T.
     │       ├── streaming.nix           # Sunshine (VA-API) e GPU Screen Recorder
     │       └── virtualization.nix      # Libvirtd / QEMU-KVM, Virt-Manager, Wine Staging e Winboat
     └── omega/                          # ☁️ VPS ARM64 Headless
-        ├── default.nix                 # Identidade do host omega, systemd-boot, ZRAM 50%, nix.optimise, alerta de backup
+        ├── default.nix                 # Identidade do host omega, systemd-boot, ZRAM 50%, nix.optimise, alerta ntfy
         ├── _hardware-configuration.nix # Gerado pelo nixos-generate-config
         ├── _disk-config.nix            # Disko (/boot vfat 0077 + / ext4 noatime)
         ├── firewall.nix                # Portas públicas (22/80/443/222, 3478/udp) + malha NetBird (wt0)
-        ├── packages.nix                # Utilitários CLI extras do servidor
+        ├── packages.nix                # Utilitários CLI extras do servidor (just, opencode, rclone, tea, zellij)
         ├── self-host.nix               # Sysctl BBR/forwarding e ZRAM tuning
         ├── sops.nix                    # sops-nix no omega (defaultSopsFile)
         └── services/                   # Serviços do omega (nativos / podman)
+            ├── atuin.nix               # Servidor Atuin (:8889 na wt0) + PostgreSQL para sync do shell
+            ├── beszel.nix              # Beszel Hub (:8090 / metrics.darkgui.com.br) + agente local
             ├── forgejo.nix             # Forgejo nativo (:3000) + MariaDB (:3306 socket), LFS, dump diário e Runner CI
-            ├── gatus.nix               # Gatus nativo (:3001 / status.darkgui.com.br) — monitoramento HTTP, TLS, SSH e DNS
-            ├── harmonia.nix            # Harmonia binary cache (:5000 restrito à malha NetBird wt0)
-            ├── netbird.nix             # Bridge Podman `netbird` + Technitium DNS, netbird-server, dashboard e proxy
+            ├── gatus.nix               # Gatus nativo (:3001 / status.darkgui.com.br) com alertas ntfy
+            ├── glance.nix              # Dashboard Glance (:8091 / home.darkgui.com.br)
+            ├── harmonia.nix            # Harmonia binary cache (:5000 na wt0) + harmonia-gc
+            ├── netbird.nix             # Bridge Podman `netbird` + Technitium DNS, netbird-server, dashboard, proxy + backup Dropbox
+            ├── ntfy.nix                # Servidor push ntfy-sh (:2586 / ntfy.darkgui.com.br + wt0)
             ├── podman.nix              # Podman + virtualisation.oci-containers + podman-auto-update.timer
             ├── searxng.nix             # SearXNG nativo (:8888) + Valkey/Redis local
-            ├── traefik.nix             # Traefik nativo (80/443, ACME Let's Encrypt, rate-limit, gRPC h2c e TCP passthrough NetBird)
+            ├── traefik.nix             # Traefik nativo (80/443, ACME, accessLog + Fail2ban `traefik-auth`, gRPC, passthrough)
             └── vaultwarden.nix         # Vaultwarden nativo (:8080) com secrets SOPS + backup automatizado (SQLite + Dropbox)
 ```
 

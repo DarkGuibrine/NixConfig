@@ -19,7 +19,12 @@
       };
 
     home =
-      { inputs, pkgs, ... }:
+      {
+        inputs,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         inherit (pkgs.stdenv.hostPlatform) system;
         antigravityPkgs = inputs.antigravity-nix.packages.${system};
@@ -51,8 +56,53 @@
             enable = true;
             nix-direnv.enable = true;
           };
-          zed-editor.enable = true;
-          opencode.enable = true;
+
+          # Registro central de servidores MCP compartilhado entre Zed e OpenCode
+          mcp = {
+            enable = true;
+            servers = {
+              nixos = {
+                command = lib.getExe pkgs.mcp-nixos;
+              };
+            };
+          };
+
+          zed-editor = {
+            enable = true;
+            enableMcpIntegration = true;
+            userSettings = {
+              language_models.openai_compatible.llama-cpp-local = {
+                api_url = "http://127.0.0.1:8080/v1";
+                available_models = [
+                  {
+                    name = "qwen3:8b";
+                    display_name = "Qwen3 8B (Local Vulkan)";
+                    max_tokens = 32768;
+                  }
+                  {
+                    name = "qwen2.5-coder:14b";
+                    display_name = "Qwen2.5 Coder 14B (Local Vulkan)";
+                    max_tokens = 32768;
+                  }
+                  {
+                    name = "qwen2.5-coder:7b";
+                    display_name = "Qwen2.5 Coder 7B (Local Vulkan)";
+                    max_tokens = 32768;
+                  }
+                  {
+                    name = "qwen2.5-coder:3b";
+                    display_name = "Qwen2.5 Coder 3B (Local Vulkan)";
+                    max_tokens = 32768;
+                  }
+                ];
+              };
+            };
+          };
+
+          opencode = {
+            enable = true;
+            enableMcpIntegration = true;
+          };
         };
       };
   };

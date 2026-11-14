@@ -1,7 +1,15 @@
 {
   hosts.Alfa.nixos =
-    { config, pkgs, ... }:
     {
+      config,
+      inventory,
+      pkgs,
+      ...
+    }:
+    {
+      # Ferramenta interativa estilo Time Machine para explorar e restaurar snapshots ZFS do Sanoid
+      environment.systemPackages = [ pkgs.httm ];
+
       boot = {
         zfs = {
           package = pkgs.zfs_cachyos;
@@ -24,7 +32,11 @@
         zfs = {
           autoScrub.enable = true;
           trim.enable = true;
-          zed.settings.ZED_NOTIFY_VERBOSE = true;
+          zed.settings = {
+            ZED_NOTIFY_VERBOSE = true;
+            ZED_NTFY_TOPIC = "infra-alerts";
+            ZED_NTFY_URL = "http://${inventory.netbirdIps.omega}:2586";
+          };
         };
 
         sanoid = {
@@ -41,6 +53,16 @@
             recursive = true;
           };
         };
+
+        # Replicação incremental ZFS (habilite e ajuste o target quando conectar disco/servidor de backup)
+        # syncoid = {
+        #   enable = true;
+        #   interval = "daily";
+        #   commands."zpool/home" = {
+        #     target = "backup-pool/alfa-home";
+        #     recursive = true;
+        #   };
+        # };
       };
 
       # Aplica propriedades recomendadas pela Wiki do NixOS de forma idempotente (sem formatar)

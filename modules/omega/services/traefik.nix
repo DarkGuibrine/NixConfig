@@ -14,7 +14,11 @@
         enable = true;
         staticConfigOptions = {
           log.level = "INFO";
-          accessLog = { };
+          accessLog = {
+            filePath = "/var/log/traefik/access.log";
+            bufferingSize = 100;
+            filters.statusCodes = [ "400-499" ];
+          };
           entryPoints = {
             web = {
               address = ":80";
@@ -135,6 +139,30 @@
                 tls.certResolver = "letsencrypt";
                 priority = 10;
               };
+              ntfy = {
+                entryPoints = [ "websecure" ];
+                rule = "Host(`ntfy.${domain}`)";
+                service = "ntfy";
+                middlewares = defaultMiddlewares;
+                tls.certResolver = "letsencrypt";
+                priority = 10;
+              };
+              beszel = {
+                entryPoints = [ "websecure" ];
+                rule = "Host(`metrics.${domain}`)";
+                service = "beszel";
+                middlewares = defaultMiddlewares;
+                tls.certResolver = "letsencrypt";
+                priority = 10;
+              };
+              glance = {
+                entryPoints = [ "websecure" ];
+                rule = "Host(`home.${domain}`)";
+                service = "glance";
+                middlewares = defaultMiddlewares;
+                tls.certResolver = "letsencrypt";
+                priority = 10;
+              };
             };
             services = {
               netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
@@ -145,9 +173,38 @@
               searxng.loadBalancer.servers = [ { url = "http://127.0.0.1:8888"; } ];
               forgejo.loadBalancer.servers = [ { url = "http://127.0.0.1:3000"; } ];
               gatus.loadBalancer.servers = [ { url = "http://127.0.0.1:3001"; } ];
+              ntfy.loadBalancer.servers = [ { url = "http://127.0.0.1:2586"; } ];
+              beszel.loadBalancer.servers = [ { url = "http://127.0.0.1:8090"; } ];
+              glance.loadBalancer.servers = [ { url = "http://127.0.0.1:8091"; } ];
             };
           };
         };
+      };
+
+      systemd = {
+        tmpfiles.rules = [ "d /var/log/traefik 0750 traefik adm -" ];
+        services.traefik.serviceConfig.ReadWritePaths = [
+          "/var/lib/traefik"
+          "/var/log/traefik"
+        ];
+      };
+
+      # Jail HTTP no Fail2ban lendo erros 401/403/429 do accessLog do Traefik
+      environment.etc."fail2ban/filter.d/traefik-auth.conf".text = ''
+        [Definition]
+        failregex = ^<HOST> - \S+ \[.*\] "[A-Z]+ .* HTTP/[^"]+" (401|403|429) \d+
+        ignoreregex =
+      '';
+
+      services.fail2ban.jails.traefik-auth.settings = {
+        enabled = true;
+        filter = "traefik-auth";
+        port = "http,https";
+        logpath = "/var/log/traefik/access.log";
+        backend = "auto";
+        findtime = 600;
+        bantime = 3600;
+        maxretry = 15;
       };
     };
 }

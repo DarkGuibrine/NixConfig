@@ -1,8 +1,27 @@
+{ config, ... }:
 {
   common.nixos =
     { lib, pkgs, ... }:
     {
       programs = {
+        # Atuin - Histórico de shell pesquisável e sincronizado via omega (NetBird wt0)
+        atuin = {
+          enable = true;
+          daemon.enable = false;
+          enableFishIntegration = true;
+          enableBashIntegration = true;
+          settings = {
+            auto_sync = true;
+            sync_frequency = "5m";
+            sync_address = "http://${config.inventory.netbirdIps.omega}:8889";
+            search_mode = "fuzzy";
+            filter_mode_shell_up_key_binding = "directory";
+            style = "compact";
+            inline_height = 20;
+            enter_accept = true;
+          };
+        };
+
         # Fish Shell - Shell interativo padrão em todas as máquinas
         fish = {
           enable = true;

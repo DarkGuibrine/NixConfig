@@ -8,7 +8,7 @@
         programs = {
           starship.enable = false;
           fish.shellAliases = {
-            gitupdate = "git add -A && git commit -m";
+            gs = "git status -s";
           };
         };
 
@@ -37,6 +37,7 @@
 
           # Utilitários base (fastfetch, fd, ripgrep, unrar) já vêm de `modules/common/base.nix`.
           packages = with pkgs; [
+            tea
             tree
             wlr-randr
           ];
@@ -95,6 +96,29 @@
           btop = {
             enable = true;
             extraConfig = builtins.readFile ./btop/btop.conf;
+          };
+
+          yazi = {
+            enable = true;
+            enableFishIntegration = true;
+            shellWrapperName = "y";
+            settings = {
+              mgr = {
+                show_hidden = false;
+                sort_by = "natural";
+                sort_dir_first = true;
+              };
+            };
+          };
+
+          zellij = {
+            enable = true;
+            settings = {
+              default_shell = "fish";
+              pane_frames = false;
+              simplified_ui = true;
+              copy_on_select = true;
+            };
           };
         };
       };

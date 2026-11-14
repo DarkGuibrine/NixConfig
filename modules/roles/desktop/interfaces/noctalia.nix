@@ -55,6 +55,7 @@ in
           sessionVariables.TERMINAL = "kitty";
 
           # Dependências de runtime de hooks, plugins e post-hooks de templates:
+          # - cliphist: histórico persistente de clipboard no Wayland
           # - ffmpeg-headless: extração de miniaturas e cores de vídeo no tadomika_ari/w-engine
           # - jq: post-hooks de antigravity, pear-desktop e fastfetch
           # - playerctl: hooks session_locked / session_unlocked
@@ -62,6 +63,7 @@ in
           # - linux-wallpaperengine: plugin tadomika_ari/w-engine
           # - wl-clipboard: utilitários de clipboard Wayland
           packages = with pkgs; [
+            cliphist
             ffmpeg-headless
             jq
             linux-wallpaperengine
@@ -69,6 +71,12 @@ in
             slurp
             wl-clipboard
           ];
+        };
+
+        # Mantém conteúdo copiado no Wayland disponível após fechar o app de origem
+        services.wl-clip-persist = {
+          enable = true;
+          clipboardType = "regular";
         };
 
         programs.noctalia = {

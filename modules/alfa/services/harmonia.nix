@@ -1,14 +1,21 @@
 {
-  hosts.Alfa.nixos = {
-    # Cache binário Nix (Harmonia) para x86_64-linux exposto apenas na malha NetBird (wt0)
-    services.harmonia.cache = {
-      enable = true;
-      settings.bind = "0.0.0.0:5000";
-      # Para assinar os NARs automaticamente, gere uma chave com:
-      #   nix-store --generate-binary-cache-key cache.alfa.internal /tmp/cache.sec /tmp/cache.pub
-      # e armazene a chave privada via sops-nix em `signKeyPaths`.
-    };
+  hosts.Alfa.nixos =
+    { lib, ... }:
+    {
+      # Cache binário Nix (Harmonia) para x86_64-linux exposto apenas na malha NetBird (wt0)
+      services.harmonia = {
+        cache = {
+          enable = true;
+          settings.bind = "0.0.0.0:5000";
+          # Para assinar os NARs automaticamente, gere uma chave com:
+          #   nix-store --generate-binary-cache-key cache.alfa.internal /var/lib/secrets/harmonia.sec /var/lib/secrets/harmonia.pub
+          # ou armazene a chave privada via sops-nix e registre a pública em `modules/common/caches.nix`.
+          signKeyPaths = lib.optional (builtins.pathExists "/var/lib/secrets/harmonia.sec") "/var/lib/secrets/harmonia.sec";
+        };
 
-    networking.firewall.interfaces.wt0.allowedTCPPorts = [ 5000 ];
-  };
+        gc.enable = true;
+      };
+
+      networking.firewall.interfaces.wt0.allowedTCPPorts = [ 5000 ];
+    };
 }

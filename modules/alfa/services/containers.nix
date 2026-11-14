@@ -6,14 +6,7 @@
       ...
     }:
     {
-      nix = {
-        settings = {
-          # Preserva dependências de devShells ativos durante GC automático
-          keep-outputs = true;
-          keep-derivations = true;
-        };
-        registry.home-manager.flake = inputs.home-manager;
-      };
+      nix.registry.home-manager.flake = inputs.home-manager;
 
       programs.appimage = {
         enable = true;

@@ -161,6 +161,8 @@ in
             bat.enable = true;
             lazygit.enable = true;
             opencode.enable = true;
+            yazi.enable = true;
+            zellij.enable = true;
             cava = {
               enable = true;
               rainbow.enable = true;
