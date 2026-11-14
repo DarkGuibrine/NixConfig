@@ -5,13 +5,27 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
     runs-on: nixos
+    timeout-minutes: 15
+    env:
+      NIX_CONFIG: "experimental-features = nix-command flakes"
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: https://github.com/actions/checkout@v4
+
+      - name: Verify flake.nix is in sync with inputs.nix
+        run: |
+          nix run .#write-flake
+          git diff --exit-code flake.nix
 
       - name: Check formatting (nixfmt + deadnix)
         run: nix fmt -- --ci
@@ -19,5 +33,15 @@ jobs:
       - name: Lint with statix
         run: statix check .
 
-      - name: Evaluate flake
+      - name: Evaluate flake checks
         run: nix flake check --no-build --all-systems
+
+      - name: Dry-run build for Alfa and omega
+        run: >
+          nix build
+          .#nixosConfigurations.Alfa.config.system.build.toplevel
+          .#nixosConfigurations.omega.config.system.build.toplevel
+          --dry-run
+
+      - name: Evaluate nix-topology
+        run: nix eval .#topology.x86_64-linux.config.output.drvPath
