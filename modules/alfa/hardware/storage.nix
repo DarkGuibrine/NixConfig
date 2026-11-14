@@ -1,6 +1,6 @@
 {
   hosts.Alfa.nixos =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       boot = {
         zfs = {
@@ -24,6 +24,7 @@
         zfs = {
           autoScrub.enable = true;
           trim.enable = true;
+          zed.settings.ZED_NOTIFY_VERBOSE = true;
         };
 
         sanoid = {
@@ -39,6 +40,40 @@
             useTemplate = [ "default" ];
             recursive = true;
           };
+        };
+      };
+
+      # Aplica propriedades recomendadas pela Wiki do NixOS de forma idempotente (sem formatar)
+      systemd.services.zfs-dataset-tuning = {
+        description = "Ensure recommended ZFS dataset properties on zpool";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "zfs-import.target" ];
+        path = [ config.boot.zfs.package ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = pkgs.writeShellScript "zfs-dataset-tuning" ''
+            set -euo pipefail
+            if ! zpool list -H -o name zpool >/dev/null 2>&1; then
+              exit 0
+            fi
+
+            ensure_prop() {
+              local prop="$1"
+              local target="$2"
+              local current
+              current=$(zfs get -H -o value "$prop" zpool)
+              if [ "$current" != "$target" ]; then
+                echo "Ajustando zpool $prop: $current -> $target"
+                zfs set "$prop=$target" zpool
+              fi
+            }
+
+            ensure_prop compression zstd
+            ensure_prop atime off
+            ensure_prop xattr sa
+            ensure_prop acltype posixacl
+          '';
         };
       };
 

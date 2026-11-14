@@ -22,26 +22,50 @@ jobs:
       - name: Checkout
         uses: https://github.com/actions/checkout@v4
 
+      - name: Show environment and commit context
+        run: |
+          echo "::group::Runner & Commit Info"
+          echo "Host: $(hostname) ($(uname -m))"
+          echo "Nix: $(nix --version)"
+          git log -1 --stat
+          echo "::endgroup::"
+
       - name: Verify flake.nix is in sync with inputs.nix
         run: |
           nix run .#write-flake
           git diff --exit-code flake.nix
+          echo "flake.nix está sincronizado com modules/flake/inputs.nix."
 
       - name: Check formatting (nixfmt + deadnix)
-        run: nix fmt -- --ci
+        run: |
+          echo "::group::treefmt (nixfmt + deadnix)"
+          nix fmt -- --ci --verbose
+          echo "::endgroup::"
 
       - name: Lint with statix
-        run: statix check .
+        run: |
+          echo "::group::statix check"
+          statix check .
+          echo "Nenhum aviso encontrado pelo statix."
+          echo "::endgroup::"
 
       - name: Evaluate flake checks
-        run: nix flake check --no-build --all-systems
+        run: |
+          echo "::group::nix flake check (--no-build --all-systems)"
+          nix flake check --no-build --all-systems --show-trace
+          echo "::endgroup::"
 
       - name: Dry-run build for Alfa and omega
-        run: >
-          nix build
-          .#nixosConfigurations.Alfa.config.system.build.toplevel
-          .#nixosConfigurations.omega.config.system.build.toplevel
-          --dry-run
+        run: |
+          echo "::group::Dry-run toplevel (Alfa & omega)"
+          nix build \
+            .#nixosConfigurations.Alfa.config.system.build.toplevel \
+            .#nixosConfigurations.omega.config.system.build.toplevel \
+            --dry-run --show-trace
+          echo "::endgroup::"
 
       - name: Evaluate nix-topology
-        run: nix eval .#topology.x86_64-linux.config.output.drvPath
+        run: |
+          echo "::group::nix-topology evaluation"
+          nix eval .#topology.x86_64-linux.config.output.drvPath
+          echo "::endgroup::"
