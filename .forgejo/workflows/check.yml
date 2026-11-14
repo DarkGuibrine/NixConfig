@@ -1,9 +1,10 @@
-name: NixOS Flake Check
+name: NixOS Check & Lint
 
 on:
   push:
     branches:
       - main
+      - master
   pull_request:
   workflow_dispatch:
 
@@ -12,60 +13,195 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  validate:
+    name: Format, Lint, SOPS Guard & Multi-Host Eval
     runs-on: nixos
     timeout-minutes: 15
     env:
-      NIX_CONFIG: "experimental-features = nix-command flakes"
-
+      HOME: /tmp/forgejo-ci-home
     steps:
-      - name: Checkout
-        uses: https://github.com/actions/checkout@v4
-
-      - name: Show environment and commit context
+      - name: Checkout repository (local loopback)
         run: |
-          echo "::group::Runner & Commit Info"
-          echo "Host: $(hostname) ($(uname -m))"
-          echo "Nix: $(nix --version)"
-          git log -1 --stat
-          echo "::endgroup::"
+          mkdir -p "$HOME"
+          rm -rf repo
+          git clone "http://oauth2:${GITHUB_TOKEN}@127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git checkout "${GITHUB_SHA}"
 
-      - name: Verify flake.nix is in sync with inputs.nix
+      - name: Inspect commit & changed files
+        id: changes
         run: |
-          nix run .#write-flake
-          git diff --exit-code flake.nix
-          echo "flake.nix está sincronizado com modules/flake/inputs.nix."
+          cd repo
+          BASE_REF=""
+          if [ -n "${GITHUB_BASE_REF:-}" ] && git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
+            BASE_REF=$(git merge-base "origin/${GITHUB_BASE_REF}" HEAD 2>/dev/null || echo "origin/${GITHUB_BASE_REF}")
+          elif [ -n "${GITHUB_EVENT_PATH:-}" ] && [ -f "$GITHUB_EVENT_PATH" ]; then
+            BEFORE=$(jq -r '.before // empty' "$GITHUB_EVENT_PATH" 2>/dev/null || true)
+            HEAD_SHA=$(git rev-parse HEAD)
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && [ "$BEFORE" != "$HEAD_SHA" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              BASE_REF="$BEFORE"
+            fi
+          fi
 
-      - name: Check formatting (nixfmt + deadnix)
-        run: |
-          echo "::group::treefmt (nixfmt + deadnix)"
-          nix fmt -- --ci --verbose
-          echo "::endgroup::"
+          if [ -z "$BASE_REF" ] && git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            BASE_REF="HEAD~1"
+          fi
 
-      - name: Lint with statix
+          if [ -n "$BASE_REF" ]; then
+            COMMITS=$(git log --oneline "${BASE_REF}..HEAD" || git log -1 --oneline HEAD)
+            CHANGED_STATUS=$(git diff --name-status "$BASE_REF" HEAD)
+            CHANGED_STAT=$(git diff --stat "$BASE_REF" HEAD)
+            CHANGED_FILES=$(git diff --name-only "$BASE_REF" HEAD)
+          else
+            COMMITS=$(git log -1 --oneline HEAD)
+            CHANGED_STATUS=$(git diff-tree --no-commit-id --name-status -r --root HEAD)
+            CHANGED_STAT=$(git show --stat --format="" HEAD)
+            CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r --root HEAD)
+          fi
+
+          INPUTS_MD=""
+          if printf '%s\n' "$CHANGED_FILES" | grep -qx 'flake.lock' && [ -f .forgejo/scripts/flake-lock-diff.sh ]; then
+            OLD_LOCK=$(mktemp)
+            if [ -n "$BASE_REF" ] && git cat-file -e "${BASE_REF}:flake.lock" 2>/dev/null; then
+              git show "${BASE_REF}:flake.lock" > "$OLD_LOCK"
+            fi
+            INPUTS_MD=$(bash .forgejo/scripts/flake-lock-diff.sh "$OLD_LOCK" flake.lock markdown || true)
+            rm -f "$OLD_LOCK"
+          fi
+
+          SUMMARY_FILE=$(mktemp)
+          {
+            echo "## O que mudou"
+            echo ""
+            echo "### Commit(s)"
+            echo '```'
+            printf '%s\n' "$COMMITS"
+            echo '```'
+            echo ""
+            echo "### Arquivos alterados"
+            echo '```'
+            printf '%s\n' "${CHANGED_STATUS:-Nenhum}"
+            if [ -n "$CHANGED_STAT" ]; then
+              echo ""
+              printf '%s\n' "$CHANGED_STAT"
+            fi
+            echo '```'
+            if [ -n "$INPUTS_MD" ]; then
+              echo ""
+              echo "### Inputs alterados no flake.lock"
+              printf '%s\n' "$INPUTS_MD"
+            fi
+          } > "$SUMMARY_FILE"
+
+          cat "$SUMMARY_FILE"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            cat "$SUMMARY_FILE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$SUMMARY_FILE"
+
+      - name: SOPS Guard (verify all secrets/*.yaml are encrypted)
+        id: sops
         run: |
-          echo "::group::statix check"
+          cd repo
+          if [ -d secrets ]; then
+            for f in secrets/*.yaml secrets/*.yml; do
+              [ -e "$f" ] || continue
+              echo "Checking encryption on $f..."
+              grep -q '^sops:' "$f" || { echo "::error file=$f::$f is missing the sops: metadata block!"; exit 1; }
+              grep -q 'ENC\[AES256_GCM,' "$f" || { echo "::error file=$f::$f does not contain SOPS-encrypted values!"; exit 1; }
+            done
+          fi
+
+      - name: Check Nix formatting (nixfmt)
+        id: nixfmt
+        run: |
+          cd repo
+          find . -name '*.nix' ! -name '*hardware-configuration.nix' -exec nixfmt --check {} +
+
+      - name: Check unused bindings (deadnix)
+        id: deadnix
+        run: |
+          cd repo
+          deadnix --fail .
+
+      - name: Lint Nix code (statix)
+        id: statix
+        run: |
+          cd repo
           statix check .
-          echo "Nenhum aviso encontrado pelo statix."
-          echo "::endgroup::"
 
-      - name: Evaluate flake checks
+      - name: Check flake.nix sync with modules/flake/inputs.nix (flake-file)
+        id: flake_sync
         run: |
-          echo "::group::nix flake check (--no-build --all-systems)"
-          nix flake check --no-build --all-systems --show-trace
-          echo "::endgroup::"
+          cd repo
+          nix run .#write-flake
+          git diff --exit-code flake.nix || {
+            echo "::error file=flake.nix::flake.nix está desatualizado em relação a modules/flake/inputs.nix! Rode 'nix run .#write-flake' (ou 'flakeadd')."
+            exit 1
+          }
 
-      - name: Dry-run build for Alfa and omega
+      - name: Dynamically evaluate all hosts in nixosConfigurations
+        id: eval_hosts
         run: |
-          echo "::group::Dry-run toplevel (Alfa & omega)"
-          nix build \
-            .#nixosConfigurations.Alfa.config.system.build.toplevel \
-            .#nixosConfigurations.omega.config.system.build.toplevel \
-            --dry-run --show-trace
-          echo "::endgroup::"
+          cd repo
+          HOSTS=$(nix eval .#nixosConfigurations --apply builtins.attrNames --json | jq -r '.[]')
+          HOST_SUMMARY=$(mktemp)
+          {
+            echo ""
+            echo "## Avaliação"
+          } > "$HOST_SUMMARY"
+          for host in $HOSTS; do
+            echo "==> Evaluating host: $host"
+            DRV=$(nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" --raw)
+            echo "    $host -> $DRV"
+            echo "- Host \`$host\`: \`$DRV\`" >> "$HOST_SUMMARY"
+          done
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            cat "$HOST_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$HOST_SUMMARY"
 
-      - name: Evaluate nix-topology
+      - name: Evaluate flake checks, Home Manager (Alfa) & nix-topology
+        id: flake_checks
         run: |
-          echo "::group::nix-topology evaluation"
-          nix eval .#topology.x86_64-linux.config.output.drvPath
-          echo "::endgroup::"
+          cd repo
+          nix flake check --no-build --all-systems
+          HM_DRV=$(nix eval .#nixosConfigurations.Alfa.config.home-manager.users.gui.home.activationPackage.drvPath --raw)
+          echo "==> Home Manager (Alfa/gui) -> $HM_DRV"
+          TOPO_DRV=$(nix eval .#topology.x86_64-linux.config.output.drvPath --raw)
+          echo "==> nix-topology (x86_64-linux) -> $TOPO_DRV"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            printf -- "- Home Manager (\`Alfa/gui\`): \`%s\`\n" "$HM_DRV" >> "$GITHUB_STEP_SUMMARY"
+            printf -- "- nix-topology (\`x86_64-linux\`): \`%s\`\n" "$TOPO_DRV" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Workflow summary
+        if: always()
+        env:
+          STATUS_SOPS: ${{ steps.sops.outcome }}
+          STATUS_NIXFMT: ${{ steps.nixfmt.outcome }}
+          STATUS_DEADNIX: ${{ steps.deadnix.outcome }}
+          STATUS_STATIX: ${{ steps.statix.outcome }}
+          STATUS_FLAKE_SYNC: ${{ steps.flake_sync.outcome }}
+          STATUS_EVAL_HOSTS: ${{ steps.eval_hosts.outcome }}
+          STATUS_FLAKE_CHECKS: ${{ steps.flake_checks.outcome }}
+        run: |
+          SUMMARY_TABLE=$(mktemp)
+          {
+            echo ""
+            echo "## Resultado dos checks"
+            echo "| Etapa | Status |"
+            echo "| :--- | :--- |"
+            echo "| SOPS Guard | ${STATUS_SOPS} |"
+            echo "| nixfmt | ${STATUS_NIXFMT} |"
+            echo "| deadnix | ${STATUS_DEADNIX} |"
+            echo "| statix | ${STATUS_STATIX} |"
+            echo "| flake.nix sync (write-flake) | ${STATUS_FLAKE_SYNC} |"
+            echo "| Host evaluations | ${STATUS_EVAL_HOSTS} |"
+            echo "| flake check, HM & topology | ${STATUS_FLAKE_CHECKS} |"
+          } > "$SUMMARY_TABLE"
+          cat "$SUMMARY_TABLE"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            cat "$SUMMARY_TABLE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$SUMMARY_TABLE"
