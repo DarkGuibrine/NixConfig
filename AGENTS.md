@@ -13,9 +13,10 @@ Este repositório gerencia a infraestrutura declarativa de **Alfa** (Desktop/Wor
      nix run .#write-flake
      ```
      *(No Fish do usuário existe o alias `flakeadd`, que também roda `nix flake lock`.)*
-2. **Preserve o `follows` dos inputs com cache próprio.**
+2. **Preserve o `follows` dos inputs com cache próprio e não atualize o `flake.lock` à toa.**
    - `nixpkgs` segue `chaotic/nixpkgs` (garante cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` e `Proton-CachyOS`).
    - Inputs como `niri`, `umbriel`, `noctalia` e `noctalia-greeter` intencionalmente **não** usam `follows = "nixpkgs"` para manter compatibilidade com seus caches no Cachix. Não adicione `follows` neles.
+   - Nunca rode `nix flake update` global sem pedido explícito; para atualizar apenas um input, use `nix flake update <input>`.
 3. **Arquivos novos precisam estar rastreados pelo Git.**
    - Como o flake lê a árvore Git, qualquer arquivo `.nix` novo criado precisa de `git add <arquivo>` antes de rodar `nix flake check`, `nix build` ou `nh os switch`.
 4. **Respeite o `import-tree` (padrão dendritic).**
@@ -45,6 +46,24 @@ A orquestração central fica em `modules/flake/hosts.nix`:
   - `docker`: daemon Docker com `autoPrune` e rotação de logs.
 - **`hosts.<nome>`** (`modules/alfa/`, `modules/omega/`): configurações exclusivas de hardware, boot, storage e serviços daquele host.
 
+### Onde colocar novos módulos (e formato *dendritic*)
+- **Todos os hosts (`Alfa` e `omega`)** → `modules/common/` (lembrando que `omega` é `aarch64-linux` headless com `homeUser = null`: não coloque dependências gráficas ou de `home` em `common`).
+- **Perfil reutilizável** (`desktop`, `dev`, `gaming`, `docker`) → `modules/roles/<role>/`.
+- **Exclusivo de uma máquina** → `modules/alfa/` ou `modules/omega/`.
+
+Todo `.nix` em `modules/` (sem prefixo `_`) é um módulo **flake-parts**, não um módulo NixOS direto. Esqueleto mínimo:
+```nix
+{ ... }:
+{
+  roles.desktop.nixos = { pkgs, ... }: {
+    # opções NixOS
+  };
+  roles.desktop.home = { pkgs, ... }: {
+    # opções Home Manager
+  };
+}
+```
+
 ### `specialArgs` / `extraSpecialArgs` disponíveis nos módulos
 Todos os módulos `nixos` e `home` recebem automaticamente:
 - `inputs`
@@ -66,6 +85,7 @@ Todos os módulos `nixos` e `home` recebem automaticamente:
 - **IA Local:** `llama.cpp` server Vulkan roda em `127.0.0.1:8080` (`modules/alfa/services/ai.nix`).
 
 ### Shell, Segurança & Rede (`common` e `omega`)
+- **Home Manager (`useGlobalPkgs = true`):** nunca defina `nixpkgs.config.*` ou `nixpkgs.overlays` dentro de módulos `home`; overlays e `allowUnfree` ficam apenas no nível `nixos`.
 - **Fish + Bash:** Fish é o shell interativo padrão. O `bash.interactiveShellInit` em `modules/common/shell.nix` só troca para Fish em sessões interativas fora de `IN_NIX_SHELL` e sem `BASH_EXECUTION_STRING` para não quebrar `scp`, `rsync`, `deploy-rs` e `nix develop`. Preserve essa guarda.
 - **Acesso & Firewall:** `sudo-rs` (`execWheelOnly`), OpenSSH apenas por chave (`PermitRootLogin = "no"`), Fail2ban com `ignoreIP` na malha NetBird (`100.64.0.0/10`). No `omega`, portas administrativas e DNS ficam restritas à interface `wt0` (NetBird).
 - **Mudanças de alto risco:** tenha cuidado extra ao alterar `_hardware-configuration.nix`, `_disk-config.nix`, `lanzaboote`/boot, regras de firewall, SSH ou interface `wt0` (NetBird), pois podem impedir o boot ou trancar o acesso remoto ao `omega`.
