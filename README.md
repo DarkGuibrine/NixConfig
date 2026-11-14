@@ -102,13 +102,14 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
 └── modules/                            # Padrão dendritic: todo .nix é módulo flake-parts auto-importado
     │                                   # via import-tree (arquivos com prefixo `_` são ignorados).
     ├── flake/                          # ⚙️ Infraestrutura do Flake
-    │   ├── inputs.nix                  # flake-file, inputs, systems, treefmt (nixfmt+deadnix) e devShell
-    │   └── hosts.nix                   # options.{common,roles,hosts} + nixosConfigurations, HM e deploy-rs
+    │   ├── inputs.nix                  # flake-file, inputs, systems, treefmt (nixfmt+deadnix), git-hooks e devShell
+    │   ├── hosts.nix                   # options.{common,roles,hosts} + nixosConfigurations, HM e deploy-rs
+    │   └── topology.nix                # nix-topology (diagramas automáticos de rede/infraestrutura)
     ├── common/                         # 🧩 Base compartilhada automática para todos os hosts
     │   ├── inventory.nix               # Chaves SSH centralizadas, CIDR NetBird e domínio
     │   ├── base.nix                    # Timezone, locale, kit CLI base, journald, oomd
     │   ├── caches.nix                  # Substituters core (`common`) e desktop (`roles.desktop`)
-    │   ├── nix.nix                     # Lix, nh, nix-ld, sops/age, allowUnfree, paralelismo e rede do Nix
+    │   ├── nix.nix                     # Lix, nh, nom, nvd, nix-tree, nix-ld, sops/age, allowUnfree, paralelismo e rede do Nix
     │   ├── security.nix                # OpenSSH hardenado, Fail2ban (ignoreIP NetBird), sudo-rs
     │   ├── services.nix                # NetBird (`common`) e firewall nftables base
     │   └── shell.nix                   # Fish, integração Bash->Fish, Starship e aliases (`upd`, `deploy-*`)
@@ -149,7 +150,7 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   ├── sops.nix                    # sops-nix no Alfa (`secrets/alfa.yaml` + chaves SSH host/gui)
     │   ├── hardware/                   # Kernel, Boot, Storage, GPU, Áudio, Periféricos e Tuning
     │   │   ├── _hardware-configuration.nix
-    │   │   ├── boot.nix                # Kernel CachyOS, Limine, Secure Boot e Memtest86+
+    │   │   ├── boot.nix                # Kernel CachyOS, Lanzaboote (systemd-boot + UKI + Secure Boot)
     │   │   ├── storage.nix             # ZFS (ARC 1–12 GiB, autoScrub, trim), Sanoid e ZRAM 40%
     │   │   ├── gpu.nix                 # Intel Arc B570 (xe, Mesa-git 64/32-bit, LACT, VA-API, VPL, Vulkan)
     │   │   ├── audio.nix               # PipeWire low-latency, Bluetooth, RTKit, PAM @audio, HDA
@@ -171,6 +172,7 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
         └── services/                   # Serviços do omega (nativos / podman)
             ├── forgejo.nix             # Forgejo nativo (:3000) + MariaDB (:3306 socket), LFS, dump diário e Runner CI
             ├── gatus.nix               # Gatus nativo (:3001 / status.darkgui.com.br) — monitoramento HTTP, TLS, SSH e DNS
+            ├── harmonia.nix            # Harmonia binary cache (:5000 restrito à malha NetBird wt0)
             ├── netbird.nix             # Bridge Podman `netbird` + Technitium DNS, netbird-server, dashboard e proxy
             ├── podman.nix              # Podman + virtualisation.oci-containers + podman-auto-update.timer
             ├── searxng.nix             # SearXNG nativo (:8888) + Valkey/Redis local
@@ -245,6 +247,9 @@ umbriel config validate -c ~/.config/umbriel/config.toml
 | `disko` | `modules/omega/default.nix` | Particionamento declarativo do `omega` |
 | `deploy-rs` | `modules/flake/hosts.nix` | Deploy remoto multi-host com `magicRollback` |
 | `sops-nix` | `modules/flake/hosts.nix` | Segredos criptografados com `age` |
+| `lanzaboote` | `modules/alfa/hardware/boot.nix` | Secure Boot com `systemd-boot` + UKI |
+| `git-hooks` | `modules/flake/inputs.nix` | Pre-commit hooks (`treefmt` + `statix`) |
+| `nix-topology` | `modules/flake/topology.nix` | Diagramas automáticos da infraestrutura |
 | `flake-parts` | `modules/flake/inputs.nix` | Orquestração modular do flake |
 | `flake-file` | `modules/flake/inputs.nix` | Geração declarativa do `flake.nix` |
 | `import-tree` | `modules/flake/inputs.nix` | Auto-import recursivo de `modules/` |

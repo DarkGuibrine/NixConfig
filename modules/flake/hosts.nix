@@ -203,6 +203,7 @@ in
           specialArgs = sharedSpecialArgs;
           modules = [
             inputs.sops-nix.nixosModules.sops
+            inputs.nix-topology.nixosModules.default
             config.common.nixos
           ]
           ++ roleNixosModules

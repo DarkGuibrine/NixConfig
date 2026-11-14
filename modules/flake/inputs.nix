@@ -1,10 +1,11 @@
 # Use `nix run .#write-flake` (ou o atalho `flakeadd`) quando alterar inputs aqui.
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   imports = [
     inputs.flake-file.flakeModules.dendritic
     inputs.treefmt-nix.flakeModule
-  ];
+  ]
+  ++ lib.optional (inputs ? git-hooks) inputs.git-hooks.flakeModule;
 
   systems = [
     "x86_64-linux"
@@ -65,6 +66,24 @@
       # Sops-nix (gerenciamento declarativo e seguro de segredos)
       sops-nix = {
         url = "github:Mic92/sops-nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      # Lanzaboote (Secure Boot com systemd-boot + UKI)
+      lanzaboote = {
+        url = "github:nix-community/lanzaboote";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      # Git-hooks.nix (pre-commit hooks integrados ao treefmt e statix)
+      git-hooks = {
+        url = "github:cachix/git-hooks.nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
+      # Nix-topology (diagramas automáticos de rede/infraestrutura)
+      nix-topology = {
+        url = "github:oddlama/nix-topology";
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
@@ -129,36 +148,53 @@
 
   perSystem =
     { config, pkgs, ... }:
-    {
-      # statix fica no devShell porque o caminho da config de lint no treefmt-nix
-      # muda entre versões. Rodar sob demanda: `nix develop -c statix check .`
-      treefmt = {
-        projectRootFile = "flake.nix";
-        programs = {
-          nixfmt.enable = true;
-          # Pega o que a revisão manual não pega: argumentos de função não usados.
-          deadnix.enable = true;
+    lib.mkMerge [
+      {
+        # statix fica no devShell porque o caminho da config de lint no treefmt-nix
+        # muda entre versões. Rodar sob demanda: `nix develop -c statix check .`
+        treefmt = {
+          projectRootFile = "flake.nix";
+          programs = {
+            nixfmt.enable = true;
+            # Pega o que a revisão manual não pega: argumentos de função não usados.
+            deadnix.enable = true;
+          };
+          settings.formatter.nixfmt.excludes = [
+            "**/*hardware-configuration.nix"
+          ];
         };
-        settings.formatter.nixfmt.excludes = [
-          "**/*hardware-configuration.nix"
-        ];
-      };
 
-      devShells.default = pkgs.mkShell {
-        packages = with pkgs; [
-          nh
-          deploy-rs
-          nil
-          nixd
-          nixfmt
-          deadnix
-          statix
-          config.treefmt.build.wrapper
-          mcp-nixos
-          sops
-          age
-          ssh-to-age
-        ];
-      };
-    };
+        devShells.default = pkgs.mkShell {
+          shellHook = lib.optionalString (inputs ? git-hooks) config.pre-commit.devShell.shellHook;
+          packages = with pkgs; [
+            nh
+            deploy-rs
+            nixos-anywhere
+            nix-output-monitor
+            nvd
+            nix-tree
+            nil
+            nixd
+            nixfmt
+            deadnix
+            statix
+            config.treefmt.build.wrapper
+            mcp-nixos
+            sops
+            age
+            ssh-to-age
+          ];
+        };
+      }
+      (lib.optionalAttrs (inputs ? git-hooks) {
+        # Git hooks automáticos (instala ao entrar no `nix develop` / `direnv`)
+        pre-commit = {
+          check.enable = true;
+          settings.hooks = {
+            treefmt.enable = true;
+            statix.enable = true;
+          };
+        };
+      })
+    ];
 }

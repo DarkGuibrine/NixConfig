@@ -43,6 +43,9 @@
       environment.systemPackages = with pkgs; [
         age
         deploy-rs
+        nix-output-monitor
+        nix-tree
+        nvd
         sops
         ssh-to-age
       ];
