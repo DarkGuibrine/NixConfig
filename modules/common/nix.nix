@@ -11,6 +11,7 @@
       # Configuração do Nix (Lix)
       nix = {
         package = pkgs.lixPackageSets.latest.lix;
+        channel.enable = false;
         nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
         registry.nixpkgs.flake = inputs.nixpkgs;
         settings = {
@@ -31,6 +32,12 @@
           warn-dirty = false;
           builders-use-substitutes = true;
           http-connections = 50;
+          connect-timeout = 5;
+          fallback = true;
+          log-lines = 25;
+          # Proteção contra disco cheio durante rebuilds/deploys
+          min-free = lib.mkDefault (2 * 1024 * 1024 * 1024);
+          max-free = lib.mkDefault (6 * 1024 * 1024 * 1024);
         };
       };
 

@@ -3,6 +3,12 @@
     nixos =
       { pkgs, ... }:
       {
+        # Mantém dependências de devShells (nix-direnv / nix develop) após `nh clean`
+        nix.settings = {
+          keep-outputs = true;
+          keep-derivations = true;
+        };
+
         environment.systemPackages = with pkgs; [
           cisco-packet-tracer_9
           gcc
