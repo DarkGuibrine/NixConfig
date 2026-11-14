@@ -40,21 +40,37 @@
     path = with pkgs; [
       coreutils
       findutils
+      gnugrep
       gnutar
       gzip
       rclone
+      util-linux
     ];
     serviceConfig = {
       Type = "oneshot";
       User = user;
       Group = group;
+      SupplementaryGroups = [ "rclone-backup" ];
+      UMask = "0007";
       EnvironmentFile = config.sops.templates.${templateName}.path;
       ExecStart = "${pkgs.writeShellScript serviceName ''
         set -euo pipefail
         ${prepareScript}
         ${localPruneScript}
-        ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/${remoteDir}/ || true
-        ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
+
+        RCLONE_CONF="/var/lib/rclone/rclone.conf"
+        if [ -s "$RCLONE_CONF" ] && grep -q '^\[proton\]' "$RCLONE_CONF"; then
+          (
+            flock -x 9
+            trap 'chmod 660 "$RCLONE_CONF" 2>/dev/null || true' EXIT
+            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age 30d proton:backups/${remoteDir}/ || true
+            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy ${sourcePathExpr} proton:backups/${remoteDir}/
+            chmod 660 "$RCLONE_CONF" 2>/dev/null || true
+          ) 9>/var/lib/rclone/rclone.lock
+        else
+          ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/${remoteDir}/ || true
+          ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
+        fi
       ''}";
     };
   };

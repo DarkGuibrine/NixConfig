@@ -55,6 +55,7 @@
         # Users (mutableUsers mantido para senha local do sudo-rs)
         users = {
           mutableUsers = true;
+          groups.rclone-backup = { };
           users.nixos = {
             isNormalUser = true;
             shell = pkgs.fish;
@@ -71,6 +72,8 @@
         systemd.tmpfiles.rules = [
           "d /etc/nixos 0775 nixos wheel -"
           "Z /etc/nixos - nixos wheel -"
+          "d /var/lib/rclone 2770 root rclone-backup -"
+          "z /var/lib/rclone/rclone.conf 0660 root rclone-backup -"
         ];
 
         # Template de alerta crítico quando qualquer rotina de backup/serviço falhar
