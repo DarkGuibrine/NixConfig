@@ -13,14 +13,38 @@
       recursionAcl = "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,${inventory.netbirdCidr},::1/128,fc00::/7,fe80::/10";
 
       blockListUrls = [
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt" # HaGeZi Multi PRO (Ads, Trackers, Telemetria)
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif-onlydomains.txt" # HaGeZi Threat Intelligence Feeds (Malware, C2, Phishing)
-        "https://big.oisd.nl/domainswild2" # OISD Big (Wildcard Domains para Technitium)
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/fake-onlydomains.txt" # HaGeZi Fake/Scam/Fraud
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/popupads-onlydomains.txt" # HaGeZi Pop-Up Ads
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt" # HaGeZi DoH Bypass (força apps a respeitarem o DNS local sem bloquear VPNs)
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/hoster-onlydomains.txt" # HaGeZi Badware Hosters
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/gambling-onlydomains.txt" # HaGeZi Gambling / Bets
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.plus-onlydomains.txt" # HaGeZi Multi PRO++ (Base principal + telemetria de SO/apps + fake + popupads)
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif-onlydomains.txt" # HaGeZi Threat Intelligence Feeds (Malware, phishing, C2, ransomware)
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt" # HaGeZi Encrypted DNS (Bloqueio de bypass via DoH/DoT públicos)
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/gambling-onlydomains.txt" # HaGeZi Gambling (Casas de apostas e cassinos)
+      ];
+
+      # Exceções (Allowed Zone) para evitar falsos positivos comuns do HaGeZi Multi PRO++
+      # em deep links mobile, resultados patrocinados de busca, histórico do YouTube e captive portals.
+      allowedZones = [
+        # Deep links mobile e atribuição de apps (bancos, entregas, varejo no Android/iOS)
+        "app.link"
+        "bnc.lt"
+        "onelink.me"
+        "adj.st"
+        "adjust.com"
+        "page.link"
+        "goo.gl"
+        "sng.link"
+        # Links patrocinados (Google Shopping / Search Ads) e redirecionadores sociais/e-mail
+        "googleadservices.com"
+        "adservice.google.com"
+        "t.co"
+        "click.redditmail.com"
+        # Histórico de exibição do YouTube
+        "s.youtube.com"
+        "video-stats.l.google.com"
+        # Verificação de conectividade (Captive Portal Android / Linux / Proton) e Auth Microsoft/Xbox
+        "connectivitycheck.gstatic.com"
+        "clients3.google.com"
+        "msftconnecttest.com"
+        "login.live.com"
+        "acctcdn.msauth.net"
       ];
 
       # Variáveis DNS_SERVER_* são lidas apenas no primeiro boot com /etc/dns vazio;
@@ -96,21 +120,28 @@
           --data-urlencode "dnsOverHttpPort=80" \
           --data-urlencode "dnsOverHttpRealIpHeader=X-Forwarded-For" \
           --data-urlencode "reverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8,::1/128" \
+          --data-urlencode "webServiceReverseProxyAddresses=172.30.0.1/32,127.0.0.0/8,::1/128" \
           --data-urlencode "dnsReverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8,::1/128" \
           --data-urlencode "webServiceRealIpHeader=X-Forwarded-For" \
           --data-urlencode "recursion=UseSpecifiedNetworkACL" \
           --data-urlencode "recursionNetworkACL=${recursionAcl}" \
           --data-urlencode "randomizeName=true" \
           --data-urlencode "qnameMinimization=true" \
+          --data-urlencode "locallyServedDnsZones=true" \
           --data-urlencode "dnssecValidation=true" \
           --data-urlencode "eDnsClientSubnet=false" \
           --data-urlencode "saveCache=true" \
+          --data-urlencode "cacheMaximumEntries=250000" \
           --data-urlencode "cacheMinimumRecordTtl=60" \
+          --data-urlencode "cacheMaximumRecordTtl=604800" \
           --data-urlencode "cacheNegativeRecordTtl=300" \
+          --data-urlencode "cacheFailureRecordTtl=10" \
           --data-urlencode "serveStale=true" \
           --data-urlencode "serveStaleTtl=259200" \
           --data-urlencode "serveStaleAnswerTtl=30" \
+          --data-urlencode "serveStaleResetTtl=30" \
           --data-urlencode "serveStaleMaxWaitTime=1800" \
+          --data-urlencode "enableCachePrefetch=true" \
           --data-urlencode "cachePrefetchEligibility=2" \
           --data-urlencode "cachePrefetchTrigger=9" \
           --data-urlencode "cachePrefetchSampleIntervalInMinutes=5" \
@@ -118,11 +149,21 @@
           --data-urlencode "forwarders=false" \
           --data-urlencode "resolverRetries=3" \
           --data-urlencode "resolverTimeout=1500" \
-          --data-urlencode "resolverConcurrency=2" \
+          --data-urlencode "resolverConcurrency=3" \
+          --data-urlencode "resolverMaxStackCount=16" \
+          --data-urlencode "maxConcurrentResolutionsPerCore=100" \
+          --data-urlencode "udpSendBufferSizeKB=2048" \
+          --data-urlencode "udpReceiveBufferSizeKB=2048" \
           --data-urlencode "enableBlocking=true" \
+          --data-urlencode "allowTxtBlockingReport=true" \
           --data-urlencode "blockingType=NxDomain" \
+          --data-urlencode "blockingAnswerTtl=30" \
           --data-urlencode "blockListUpdateIntervalHours=24" \
           --data-urlencode "blockListUrls=${lib.concatStringsSep "," blockListUrls}" >/dev/null
+
+        # Garante que os domínios de exceção (Allowed Zone) estejam presentes para o perfil Multi PRO++.
+        api_post "allowed/import" \
+          --data-urlencode "allowedZones=${lib.concatStringsSep "," allowedZones}" >/dev/null
 
         ZONES_RESP=$(api_post "zones/list")
         ZONE_TYPE=$(echo "$ZONES_RESP" | jq -r --arg z "${inventory.domain}" '.response.zones[]? | select(.name == $z) | .type // empty')
