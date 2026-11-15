@@ -168,11 +168,12 @@ jobs:
           nix flake check --no-build --all-systems
           HM_DRV=$(nix eval .#nixosConfigurations.Alfa.config.home-manager.users.gui.home.activationPackage.drvPath --raw)
           echo "==> Home Manager (Alfa/gui) -> $HM_DRV"
-          TOPO_DRV=$(nix eval .#topology.x86_64-linux.config.output.drvPath --raw)
-          echo "==> nix-topology (x86_64-linux) -> $TOPO_DRV"
+          TOPO_SYSTEM=$(nix eval --impure --raw --expr builtins.currentSystem)
+          TOPO_DRV=$(nix eval ".#topology.${TOPO_SYSTEM}.config.output.drvPath" --raw)
+          echo "==> nix-topology (${TOPO_SYSTEM}) -> $TOPO_DRV"
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
             printf -- "- Home Manager (\`Alfa/gui\`): \`%s\`\n" "$HM_DRV" >> "$GITHUB_STEP_SUMMARY"
-            printf -- "- nix-topology (\`x86_64-linux\`): \`%s\`\n" "$TOPO_DRV" >> "$GITHUB_STEP_SUMMARY"
+            printf -- "- nix-topology (\`%s\`): \`%s\`\n" "$TOPO_SYSTEM" "$TOPO_DRV" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Workflow summary
