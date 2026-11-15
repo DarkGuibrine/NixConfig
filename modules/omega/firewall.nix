@@ -13,6 +13,7 @@
 
     interfaces.wt0 = {
       allowedTCPPorts = [
+        53 # Technitium DNS (TCP para respostas grandes/DNSSEC)
         83 # Technitium DoH / HTTP
         222 # Forgejo (git@)
         444 # Technitium DoH

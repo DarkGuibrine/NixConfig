@@ -70,7 +70,7 @@ Todos os serviços públicos respondem no domínio `darkgui.com.br` com certific
 | Serviço | Link Público | Backend | Finalidade | Módulo |
 | :--- | :--- | :--- | :--- | :--- |
 | **NetBird** | https://netbird.darkgui.com.br | `omega` (Podman `172.30.0.2/3`) | Painel e coordenação da malha WireGuard (HTTP + gRPC) | [netbird.nix](modules/omega/services/netbird.nix) |
-| **Technitium DNS** | https://dns.darkgui.com.br | `omega` (Podman `172.30.0.53:5380`) | Painel web do servidor DNS recursivo e bloqueio | [netbird.nix](modules/omega/services/netbird.nix) |
+| **Technitium DNS** | https://dns.darkgui.com.br | `omega` (Podman `172.30.0.53:5380`) | Painel web, DoH (`/dns-query`), bloqueio e Split-Horizon DNS | [netbird.nix](modules/omega/services/netbird.nix) |
 | **Immich** | https://photos.darkgui.com.br | **Alfa** (`100.104.157.198:2283`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 | [immich.nix](modules/alfa/services/immich.nix) |
 
 ---

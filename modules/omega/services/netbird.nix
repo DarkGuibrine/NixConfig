@@ -7,6 +7,165 @@
       pkgs,
       ...
     }:
+    let
+      omegaSubdomains = [
+        "home"
+        "status"
+        "metrics"
+        "ntfy"
+        "vault"
+        "git"
+        "searxng"
+        "rss"
+        "links"
+        "dns"
+        "photos"
+        "omega"
+      ];
+
+      # Variáveis DNS_SERVER_* são lidas apenas no primeiro boot com /etc/dns vazio;
+      # este script aplica o estado completo via HTTP API para manter a configuração declarativa.
+      technitiumProvisionScript = pkgs.writeShellScript "technitium-provision" ''
+        set -euo pipefail
+
+        API_URL="http://172.30.0.53:5380/api"
+        ADMIN_PASS=$(< "${config.sops.secrets."technitium/admin_password".path}")
+
+        ready=0
+        for _ in $(seq 1 30); do
+          if curl -sS --max-time 2 "$API_URL/user/login" | jq -e '.status' >/dev/null 2>&1; then
+            ready=1
+            break
+          fi
+          sleep 2
+        done
+
+        if [ "$ready" -ne 1 ]; then
+          echo "Erro: API do Technitium DNS não respondeu em $API_URL após 60s." >&2
+          exit 1
+        fi
+
+        TOKEN=""
+        cleanup() {
+          if [ -n "$TOKEN" ]; then
+            curl -fsS -X POST "$API_URL/user/logout" \
+              -H "Authorization: Bearer $TOKEN" >/dev/null 2>&1 || true
+          fi
+        }
+        trap cleanup EXIT
+
+        LOGIN_RESP=$(curl -fsS -X POST "$API_URL/user/login" \
+          --data-urlencode "user=admin" \
+          --data-urlencode "pass=$ADMIN_PASS")
+
+        if [ "$(echo "$LOGIN_RESP" | jq -r '.status // empty')" != "ok" ]; then
+          echo "Erro ao autenticar no Technitium DNS: $LOGIN_RESP" >&2
+          exit 1
+        fi
+
+        TOKEN=$(echo "$LOGIN_RESP" | jq -r '.token // empty')
+        if [ -z "$TOKEN" ]; then
+          echo "Erro: token vazio retornado pelo Technitium DNS." >&2
+          exit 1
+        fi
+
+        api_post() {
+          local endpoint="$1"
+          shift
+          local resp
+          resp=$(curl -fsS -X POST "$API_URL/$endpoint" \
+            -H "Authorization: Bearer $TOKEN" \
+            "$@")
+          if [ "$(echo "$resp" | jq -r '.status // empty')" != "ok" ]; then
+            echo "Erro na API Technitium ($endpoint): $resp" >&2
+            return 1
+          fi
+          echo "$resp"
+        }
+
+        api_post "settings/set" \
+          --data-urlencode "dnsServerDomain=dns.${inventory.domain}" \
+          --data-urlencode "preferIPv6=false" \
+          --data-urlencode "enableLogging=true" \
+          --data-urlencode "logQueries=false" \
+          --data-urlencode "useLocalTime=true" \
+          --data-urlencode "maxLogFileDays=14" \
+          --data-urlencode "enableInMemoryStats=true" \
+          --data-urlencode "maxStatFileDays=30" \
+          --data-urlencode "enableDnsOverHttp=true" \
+          --data-urlencode "dnsOverHttpPort=80" \
+          --data-urlencode "webServiceRealIpHeader=X-Forwarded-For" \
+          --data-urlencode "recursion=UseSpecifiedNetworkACL" \
+          --data-urlencode "recursionNetworkACL=127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,${inventory.netbirdCidr}" \
+          --data-urlencode "randomizeName=true" \
+          --data-urlencode "qnameMinimization=true" \
+          --data-urlencode "dnssecValidation=true" \
+          --data-urlencode "saveCache=true" \
+          --data-urlencode "serveStale=true" \
+          --data-urlencode "cachePrefetchEligibility=2" \
+          --data-urlencode "cachePrefetchTrigger=9" \
+          --data-urlencode "cachePrefetchSampleIntervalInMinutes=5" \
+          --data-urlencode "cachePrefetchSampleEligibilityHitsPerHour=30" \
+          --data-urlencode "forwarderProtocol=Tls" \
+          --data-urlencode "forwarders=1.1.1.1 (one.one.one.one),1.0.0.1 (one.one.one.one),9.9.9.9 (dns.quad9.net),149.112.112.112 (dns.quad9.net)" \
+          --data-urlencode "concurrentForwarding=true" \
+          --data-urlencode "forwarderRetries=3" \
+          --data-urlencode "forwarderTimeout=1500" \
+          --data-urlencode "enableBlocking=true" \
+          --data-urlencode "blockListUpdateIntervalHours=24" \
+          --data-urlencode "blockListUrls=https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.txt,https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.txt,https://big.oisd.nl" >/dev/null
+
+        ZONES_RESP=$(api_post "zones/list")
+        ZONE_TYPE=$(echo "$ZONES_RESP" | jq -r --arg z "${inventory.domain}" '.response.zones[]? | select(.name == $z) | .type // empty')
+
+        if [ -n "$ZONE_TYPE" ] && [ "$ZONE_TYPE" != "Forwarder" ]; then
+          api_post "zones/delete" \
+            --data-urlencode "zone=${inventory.domain}" >/dev/null
+          ZONE_TYPE=""
+        fi
+
+        if [ -z "$ZONE_TYPE" ]; then
+          api_post "zones/create" \
+            --data-urlencode "zone=${inventory.domain}" \
+            --data-urlencode "type=Forwarder" \
+            --data-urlencode "initializeForwarder=true" \
+            --data-urlencode "protocol=Udp" \
+            --data-urlencode "forwarder=this-server" \
+            --data-urlencode "dnssecValidation=true" >/dev/null
+        fi
+
+        # Apex usa `this-server` para manter netbird.${inventory.domain} e registros públicos
+        # resolvendo normalmente sem quebrar o bootstrap do túnel WireGuard/NetBird.
+        api_post "zones/records/add" \
+          --data-urlencode "zone=${inventory.domain}" \
+          --data-urlencode "domain=${inventory.domain}" \
+          --data-urlencode "type=FWD" \
+          --data-urlencode "protocol=Udp" \
+          --data-urlencode "forwarder=this-server" \
+          --data-urlencode "dnssecValidation=true" \
+          --data-urlencode "overwrite=true" >/dev/null
+
+        for sub in ${lib.escapeShellArgs omegaSubdomains}; do
+          api_post "zones/records/add" \
+            --data-urlencode "zone=${inventory.domain}" \
+            --data-urlencode "domain=$sub.${inventory.domain}" \
+            --data-urlencode "type=A" \
+            --data-urlencode "ipAddress=${inventory.netbirdIps.omega}" \
+            --data-urlencode "ttl=300" \
+            --data-urlencode "overwrite=true" \
+            --data-urlencode "comments=Split-Horizon NetBird (NixOS)" >/dev/null
+        done
+
+        api_post "zones/records/add" \
+          --data-urlencode "zone=${inventory.domain}" \
+          --data-urlencode "domain=alfa.${inventory.domain}" \
+          --data-urlencode "type=A" \
+          --data-urlencode "ipAddress=${inventory.netbirdIps.alfa}" \
+          --data-urlencode "ttl=300" \
+          --data-urlencode "overwrite=true" \
+          --data-urlencode "comments=Split-Horizon NetBird (NixOS)" >/dev/null
+      '';
+    in
     lib.mkMerge [
       {
         sops = {
@@ -27,29 +186,57 @@
         };
 
         systemd = {
-          services."podman-network-netbird" = {
-            description = "Create Podman netbird bridge network";
-            wantedBy = [ "multi-user.target" ];
-            requiredBy = [
-              "podman-dns-server.service"
-              "podman-netbird-server.service"
-              "podman-netbird-dashboard.service"
-              "podman-netbird-proxy.service"
-            ];
-            before = [
-              "podman-dns-server.service"
-              "podman-netbird-server.service"
-              "podman-netbird-dashboard.service"
-              "podman-netbird-proxy.service"
-            ];
-            serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              ExecStart = pkgs.writeShellScript "create-netbird-network" ''
-                if ! ${pkgs.podman}/bin/podman network exists netbird; then
-                  ${pkgs.podman}/bin/podman network create --disable-dns --subnet 172.30.0.0/24 --gateway 172.30.0.1 netbird
-                fi
-              '';
+          tmpfiles.rules = [
+            "d /var/lib/technitium/dns 0750 root root -"
+            "d /var/log/technitium/dns 0750 root root -"
+          ];
+
+          services = {
+            "podman-network-netbird" = {
+              description = "Create Podman netbird bridge network";
+              wantedBy = [ "multi-user.target" ];
+              requiredBy = [
+                "podman-dns-server.service"
+                "podman-netbird-server.service"
+                "podman-netbird-dashboard.service"
+                "podman-netbird-proxy.service"
+              ];
+              before = [
+                "podman-dns-server.service"
+                "podman-netbird-server.service"
+                "podman-netbird-dashboard.service"
+                "podman-netbird-proxy.service"
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                ExecStart = pkgs.writeShellScript "create-netbird-network" ''
+                  if ! ${pkgs.podman}/bin/podman network exists netbird; then
+                    ${pkgs.podman}/bin/podman network create --disable-dns --subnet 172.30.0.0/24 --gateway 172.30.0.1 netbird
+                  fi
+                '';
+              };
+            };
+
+            technitium-provision = {
+              description = "Provision Technitium DNS settings, blocklists and Split-Horizon zone declaratively";
+              wantedBy = [ "multi-user.target" ];
+              after = [ "podman-dns-server.service" ];
+              requires = [ "podman-dns-server.service" ];
+              partOf = [ "podman-dns-server.service" ];
+              unitConfig.OnFailure = "backup-failure-notify@%n.service";
+              path = with pkgs; [
+                coreutils
+                curl
+                jq
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                Restart = "on-failure";
+                RestartSec = "10s";
+                ExecStart = technitiumProvisionScript;
+              };
             };
           };
 
@@ -82,8 +269,17 @@
               "83:80/tcp"
             ];
             environment = {
+              TZ = "America/Bahia";
               DNS_SERVER_DOMAIN = "dns.${inventory.domain}";
               DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
+              DNS_SERVER_LOG_USING_LOCAL_TIME = "true";
+              DNS_SERVER_PREFER_IPV6 = "false";
+              DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
+              DNS_SERVER_RECURSION_NETWORK_ACL = "127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, ${inventory.netbirdCidr}";
+              DNS_SERVER_ENABLE_BLOCKING = "true";
+              DNS_SERVER_FORWARDER_PROTOCOL = "Tls";
+              DNS_SERVER_FORWARDERS = "1.1.1.1 (one.one.one.one), 1.0.0.1 (one.one.one.one), 9.9.9.9 (dns.quad9.net), 149.112.112.112 (dns.quad9.net)";
+              DNS_SERVER_OPTIONAL_PROTOCOL_DNS_OVER_HTTP = "true";
             };
             environmentFiles = [
               config.sops.templates."technitium.env".path
