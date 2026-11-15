@@ -8,6 +8,10 @@
       ...
     }:
     let
+      # Inclui faixas IPv6 locais/ULA (::1, fc00::/7 do NetBird e fe80::/10) além das IPv4 privadas;
+      # preferIPv6 permanece false pois o egress IPv6 externo do omega sofre timeout.
+      recursionAcl = "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,${inventory.netbirdCidr},::1/128,fc00::/7,fe80::/10";
+
       blockListUrls = [
         "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt" # HaGeZi Multi PRO (Ads, Trackers, Telemetria)
         "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif-onlydomains.txt" # HaGeZi Threat Intelligence Feeds (Malware, C2, Phishing)
@@ -91,16 +95,22 @@
           --data-urlencode "enableDnsOverHttp=true" \
           --data-urlencode "dnsOverHttpPort=80" \
           --data-urlencode "dnsOverHttpRealIpHeader=X-Forwarded-For" \
-          --data-urlencode "reverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8" \
-          --data-urlencode "dnsReverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8" \
+          --data-urlencode "reverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8,::1/128" \
+          --data-urlencode "dnsReverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8,::1/128" \
           --data-urlencode "webServiceRealIpHeader=X-Forwarded-For" \
           --data-urlencode "recursion=UseSpecifiedNetworkACL" \
-          --data-urlencode "recursionNetworkACL=127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,${inventory.netbirdCidr}" \
+          --data-urlencode "recursionNetworkACL=${recursionAcl}" \
           --data-urlencode "randomizeName=true" \
           --data-urlencode "qnameMinimization=true" \
           --data-urlencode "dnssecValidation=true" \
+          --data-urlencode "eDnsClientSubnet=false" \
           --data-urlencode "saveCache=true" \
+          --data-urlencode "cacheMinimumRecordTtl=60" \
+          --data-urlencode "cacheNegativeRecordTtl=300" \
           --data-urlencode "serveStale=true" \
+          --data-urlencode "serveStaleTtl=259200" \
+          --data-urlencode "serveStaleAnswerTtl=30" \
+          --data-urlencode "serveStaleMaxWaitTime=1800" \
           --data-urlencode "cachePrefetchEligibility=2" \
           --data-urlencode "cachePrefetchTrigger=9" \
           --data-urlencode "cachePrefetchSampleIntervalInMinutes=5" \
@@ -110,6 +120,7 @@
           --data-urlencode "resolverTimeout=1500" \
           --data-urlencode "resolverConcurrency=2" \
           --data-urlencode "enableBlocking=true" \
+          --data-urlencode "blockingType=NxDomain" \
           --data-urlencode "blockListUpdateIntervalHours=24" \
           --data-urlencode "blockListUrls=${lib.concatStringsSep "," blockListUrls}" >/dev/null
 
@@ -162,12 +173,26 @@
           --data-urlencode "overwrite=true" \
           --data-urlencode "comments=Wildcard Split-Horizon NetBird (NixOS)" >/dev/null
 
+        # Registros explícitos para os hosts criam zonas PTR reversas automáticas (in-addr.arpa).
+        api_post "zones/records/add" \
+          --data-urlencode "zone=${inventory.domain}" \
+          --data-urlencode "domain=omega.${inventory.domain}" \
+          --data-urlencode "type=A" \
+          --data-urlencode "ipAddress=${inventory.netbirdIps.omega}" \
+          --data-urlencode "ttl=300" \
+          --data-urlencode "ptr=true" \
+          --data-urlencode "createPtrZone=true" \
+          --data-urlencode "overwrite=true" \
+          --data-urlencode "comments=Split-Horizon NetBird (NixOS)" >/dev/null
+
         api_post "zones/records/add" \
           --data-urlencode "zone=${inventory.domain}" \
           --data-urlencode "domain=alfa.${inventory.domain}" \
           --data-urlencode "type=A" \
           --data-urlencode "ipAddress=${inventory.netbirdIps.alfa}" \
           --data-urlencode "ttl=300" \
+          --data-urlencode "ptr=true" \
+          --data-urlencode "createPtrZone=true" \
           --data-urlencode "overwrite=true" \
           --data-urlencode "comments=Split-Horizon NetBird (NixOS)" >/dev/null
       '';
@@ -233,7 +258,7 @@
           DNS_SERVER_LOG_USING_LOCAL_TIME = "true";
           DNS_SERVER_PREFER_IPV6 = "false";
           DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
-          DNS_SERVER_RECURSION_NETWORK_ACL = "127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, ${inventory.netbirdCidr}";
+          DNS_SERVER_RECURSION_NETWORK_ACL = recursionAcl;
           DNS_SERVER_ENABLE_BLOCKING = "true";
           DNS_SERVER_OPTIONAL_PROTOCOL_DNS_OVER_HTTP = "true";
         };
