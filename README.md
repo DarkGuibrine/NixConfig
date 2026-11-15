@@ -19,7 +19,6 @@ Desde 22/07/2025
 ## 📑 Índice
 
 - [🖥️ Visão Geral dos Hosts](#️-visão-geral-dos-hosts)
-- [🗺️ Topologia & Fluxo de Rede](#️-topologia--fluxo-de-rede)
 - [🔗 Links dos Serviços Hospedados](#-links-dos-serviços-hospedados)
 - [🧩 Arquitetura Dendritic](#-arquitetura-dendritic)
 - [🎨 Desktop & Interfaces (Alfa)](#-desktop--interfaces-alfa)
@@ -35,38 +34,12 @@ Desde 22/07/2025
 
 A infraestrutura é composta por dois nós interligados pela malha WireGuard/NetBird (`wt0`, faixa `100.64.0.0/10`) definida em [inventory.nix](modules/common/inventory.nix):
 
-| Host | Arquitetura | Função | Usuário | IP NetBird (`wt0`) | Roles Ativos |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming / IA | `gui` | `100.104.157.198` | `desktop`, `dev`, `gaming`, `docker` |
-| **omega** | `aarch64-linux` | VPS Headless (Serviços nativos + Podman) | `nixos` | `100.104.151.223` | `—` |
+| Host | Arquitetura | Função | Usuário | IP NetBird (`wt0`) | Roles Ativos | Definição |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Alfa** | `x86_64-linux` | Desktop / Workstation / Gaming / IA | `gui` | `100.104.157.198` | `desktop`, `dev`, `gaming`, `docker` | [alfa/default.nix](modules/alfa/default.nix) |
+| **omega** | `aarch64-linux` | VPS Headless (Serviços nativos + Podman) | `nixos` | `100.104.151.223` | `—` | [omega/default.nix](modules/omega/default.nix) |
 
 > 💡 O **Alfa** habilita `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]` em [alfa/default.nix](modules/alfa/default.nix), permitindo avaliar e construir derivações ARM64 do **omega** localmente.
-
----
-
-## 🗺️ Topologia & Fluxo de Rede
-
-```mermaid
-flowchart LR
-  User(["🌐 Internet / Usuário"]) -->|"HTTPS :443 / :80"| Traefik["Traefik (omega)"]
-
-  subgraph omega ["☁️ VPS omega (100.104.151.223)"]
-    Traefik -->|"127.0.0.1"| WebApps["Glance · Gatus · Beszel · ntfy<br/>Vaultwarden · Forgejo · SearXNG<br/>Miniflux · Karakeep"]
-    Traefik -->|"Podman 172.30.0.x"| NetServices["NetBird Server/UI · Technitium DNS"]
-    OmegaPriv["🔒 Privado wt0<br/>Atuin :8889 · Syncthing :8384 · Harmonia :5000"]
-  end
-
-  subgraph alfa ["🖥️ Workstation Alfa (100.104.157.198)"]
-    Immich["Immich :2283<br/>(ML Intel Arc B570)"]
-    Llama["llama.cpp Vulkan<br/>:8080 (local) / :11434 (wt0)"]
-    OpenWebUI["Open-WebUI :3080 (local)"]
-    AlfaPriv["🔒 Privado wt0<br/>Harmonia :5000 · Beszel Agent :45876"]
-  end
-
-  Traefik -->|"Proxy via wt0 :2283"| Immich
-  WebApps -.->|"Karakeep auto-tag via wt0 :11434"| Llama
-  OpenWebUI -.->|"Busca web via HTTPS"| WebApps
-```
 
 ---
 
@@ -77,28 +50,28 @@ flowchart LR
 Todos os serviços públicos respondem no domínio `darkgui.com.br` com certificado Let's Encrypt automático, compressão, headers de segurança, rate-limit e proteção Fail2ban (`traefik-auth`) configurados em [traefik.nix](modules/omega/services/traefik.nix).
 
 #### 📊 Portais, Monitoramento & Alertas
-| Serviço | Link Público | Healthcheck | Backend | Finalidade |
-| :--- | :--- | :--- | :--- | :--- |
-| **Glance** | https://home.darkgui.com.br | `/` | `omega` (`127.0.0.1:8091`) | Dashboard pessoal e portal central de serviços |
-| **Gatus** | https://status.darkgui.com.br | `/` | `omega` (`127.0.0.1:3001`) | Status page e healthchecks com alertas no `ntfy` |
-| **Beszel** | https://metrics.darkgui.com.br | `/api/health` | `omega` (`127.0.0.1:8090`) | Hub de métricas (CPU, GPU, disco, ZFS, Docker) |
-| **ntfy** | https://ntfy.darkgui.com.br | `/v1/health` | `omega` (`127.0.0.1:2586`) | Servidor de notificações push (`infra-alerts`) |
+| Serviço | Link Público | Healthcheck | Backend | Finalidade | Módulo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Glance** | https://home.darkgui.com.br | `/` | `omega` (`127.0.0.1:8091`) | Dashboard pessoal e portal central de serviços | [glance.nix](modules/omega/services/glance.nix) |
+| **Gatus** | https://status.darkgui.com.br | `/` | `omega` (`127.0.0.1:3001`) | Status page e healthchecks com alertas no `ntfy` | [gatus.nix](modules/omega/services/gatus.nix) |
+| **Beszel** | https://metrics.darkgui.com.br | `/api/health` | `omega` (`127.0.0.1:8090`) | Hub de métricas (CPU, GPU, disco, ZFS, Docker) | [beszel.nix](modules/omega/services/beszel.nix) |
+| **ntfy** | https://ntfy.darkgui.com.br | `/v1/health` | `omega` (`127.0.0.1:2586`) | Servidor de notificações push (`infra-alerts`) | [ntfy.nix](modules/omega/services/ntfy.nix) |
 
 #### 🧰 Produtividade, Código & Busca
-| Serviço | Link Público | Healthcheck | Backend | Finalidade |
-| :--- | :--- | :--- | :--- | :--- |
-| **Vaultwarden** | https://vault.darkgui.com.br | `/alive` | `omega` (`127.0.0.1:8080`) | Cofre de senhas compatível com Bitwarden |
-| **Forgejo** | https://git.darkgui.com.br | `/api/healthz` | `omega` (`127.0.0.1:3000`) | Servidor Git self-hosted + MariaDB + Runner CI |
-| **SearXNG** | https://searxng.darkgui.com.br | `/healthz` | `omega` (`127.0.0.1:8888`) | Metabuscador privado (+ Valkey/Redis) |
-| **Miniflux** | https://rss.darkgui.com.br | `/healthcheck` | `omega` (`127.0.0.1:8092`) | Leitor de feeds RSS (+ PostgreSQL local) |
-| **Karakeep** | https://links.darkgui.com.br | `/` | `omega` (`127.0.0.1:3002`) | Bookmarks e read-later com auto-tag via `llama.cpp` |
+| Serviço | Link Público | Healthcheck | Backend | Finalidade | Módulo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Vaultwarden** | https://vault.darkgui.com.br | `/alive` | `omega` (`127.0.0.1:8080`) | Cofre de senhas compatível com Bitwarden | [vaultwarden.nix](modules/omega/services/vaultwarden.nix) |
+| **Forgejo** | https://git.darkgui.com.br | `/api/healthz` | `omega` (`127.0.0.1:3000`) | Servidor Git self-hosted + MariaDB + Runner CI | [forgejo.nix](modules/omega/services/forgejo.nix) |
+| **SearXNG** | https://searxng.darkgui.com.br | `/healthz` | `omega` (`127.0.0.1:8888`) | Metabuscador privado (+ Valkey/Redis) | [searxng.nix](modules/omega/services/searxng.nix) |
+| **Miniflux** | https://rss.darkgui.com.br | `/healthcheck` | `omega` (`127.0.0.1:8092`) | Leitor de feeds RSS (+ PostgreSQL local) | [miniflux.nix](modules/omega/services/miniflux.nix) |
+| **Karakeep** | https://links.darkgui.com.br | `/` | `omega` (`127.0.0.1:3002`) | Bookmarks e read-later com auto-tag via `llama.cpp` | [karakeep.nix](modules/omega/services/karakeep.nix) |
 
 #### 🌐 Rede, DNS & Mídia
-| Serviço | Link Público | Backend | Finalidade |
-| :--- | :--- | :--- | :--- |
-| **NetBird** | https://netbird.darkgui.com.br | `omega` (Podman `172.30.0.2/3`) | Painel e coordenação da malha WireGuard (HTTP + gRPC) |
-| **Technitium DNS** | https://dns.darkgui.com.br | `omega` (Podman `172.30.0.53:5380`) | Painel web do servidor DNS recursivo e bloqueio |
-| **Immich** | https://photos.darkgui.com.br | **Alfa** (`100.104.157.198:2283`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 |
+| Serviço | Link Público | Backend | Finalidade | Módulo |
+| :--- | :--- | :--- | :--- | :--- |
+| **NetBird** | https://netbird.darkgui.com.br | `omega` (Podman `172.30.0.2/3`) | Painel e coordenação da malha WireGuard (HTTP + gRPC) | [netbird.nix](modules/omega/services/netbird.nix) |
+| **Technitium DNS** | https://dns.darkgui.com.br | `omega` (Podman `172.30.0.53:5380`) | Painel web do servidor DNS recursivo e bloqueio | [netbird.nix](modules/omega/services/netbird.nix) |
+| **Immich** | https://photos.darkgui.com.br | **Alfa** (`100.104.157.198:2283`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 | [immich.nix](modules/alfa/services/immich.nix) |
 
 ---
 
@@ -163,21 +136,21 @@ hosts.<nome>.{nixos,home} ──┘
 ### Camada `modules/common/` (todos os hosts)
 | Módulo | Responsabilidade |
 | :--- | :--- |
-| `inventory.nix` | Chaves públicas SSH, IPs NetBird (`omega`, `alfa`), CIDR (`100.64.0.0/10`), chave Beszel e domínio `darkgui.com.br` |
-| `base.nix` | Timezone `America/Bahia`, locale `pt_BR`, kit CLI base, journald 500M, `timesyncd`, `systemd-oomd` |
-| `caches.nix` | Substituters core (`cache.nixos.org`, `nix-community`, `harmonia-alfa`, `harmonia-omega`) |
-| `nix.nix` | Lix, `experimental-features`, `nh` (`clean` 8d/7), `nix-ld`, `sops/age`, `allowUnfree` |
-| `security.nix` | OpenSSH hardenado (`PermitRootLogin = "no"`, só chave), Fail2ban, `sudo-rs` (`execWheelOnly`) |
-| `services.nix` | Cliente NetBird, `nixos-git-sync` e base do firewall `nftables` |
-| `shell.nix` | Atuin (sync via `omega`), Fish padrão, integração segura Bash→Fish, Starship (headless) e aliases |
+| [inventory.nix](modules/common/inventory.nix) | Chaves públicas SSH, IPs NetBird (`omega`, `alfa`), CIDR (`100.64.0.0/10`), chave Beszel e domínio `darkgui.com.br` |
+| [base.nix](modules/common/base.nix) | Timezone `America/Bahia`, locale `pt_BR`, kit CLI base, journald 500M, `timesyncd`, `systemd-oomd` |
+| [caches.nix](modules/common/caches.nix) | Substituters core (`cache.nixos.org`, `nix-community`, `harmonia-alfa`, `harmonia-omega`) |
+| [nix.nix](modules/common/nix.nix) | Lix, `experimental-features`, `nh` (`clean` 8d/7), `nix-ld`, `sops/age`, `allowUnfree` |
+| [security.nix](modules/common/security.nix) | OpenSSH hardenado (`PermitRootLogin = "no"`, só chave), Fail2ban, `sudo-rs` (`execWheelOnly`) |
+| [services.nix](modules/common/services.nix) | Cliente NetBird, `nixos-git-sync` e base do firewall `nftables` |
+| [shell.nix](modules/common/shell.nix) | Atuin (sync via `omega`), Fish padrão, integração segura Bash→Fish, Starship (headless) e aliases |
 
 ### Camada `modules/roles/` (perfis reutilizáveis)
-| Role | O que ativa |
-| :--- | :--- |
-| `desktop` | Interfaces Wayland/DEs, Stylix (Tokyo Night Moon), Noctalia, rede/Syncthing/LocalSend, Kitty, Zen Browser, Dolphin, mídia e apps sociais |
-| `dev` | `direnv` + `nix-direnv`, `programs.mcp` (`mcp-nixos`), Zed (integrado ao `llama.cpp`), Antigravity, OpenCode, LM Studio, Godot e LSPs |
-| `gaming` | Steam (Proton-GE + Proton-CachyOS), Gamescope, Gamemode, LatencyDevil, AAGL, MangoHud + MangoJuice |
-| `docker` | Daemon Docker com `autoPrune` e rotação de logs |
+| Role | O que ativa | Módulos principais |
+| :--- | :--- | :--- |
+| `desktop` | Interfaces Wayland/DEs, Stylix (Tokyo Night Moon), Noctalia, rede/Syncthing/LocalSend e apps | [network.nix](modules/roles/desktop/network.nix), [theme/default.nix](modules/roles/desktop/theme/default.nix), [interfaces/default.nix](modules/roles/desktop/interfaces/default.nix), [apps/cli.nix](modules/roles/desktop/apps/cli.nix), [apps/zen.nix](modules/roles/desktop/apps/zen.nix) |
+| `dev` | `direnv` + `nix-direnv`, `programs.mcp`, Zed (`llama.cpp`), Antigravity, OpenCode, LM Studio, Godot e LSPs | [dev/default.nix](modules/roles/dev/default.nix) |
+| `gaming` | Steam (Proton-GE + Proton-CachyOS), Gamescope, Gamemode, LatencyDevil, AAGL, MangoHud + MangoJuice | [gaming/default.nix](modules/roles/gaming/default.nix), [mangohud.nix](modules/roles/gaming/mangohud.nix) |
+| `docker` | Daemon Docker com `autoPrune` e rotação de logs | [docker/default.nix](modules/roles/docker/default.nix) |
 
 > **Como adicionar um 3º host (ex.: notebook `beta`):**
 > Crie `modules/beta/default.nix` definindo `hosts.beta = { system = "x86_64-linux"; homeUser = "gui"; roles = [ "desktop" "dev" ]; monitor = { ... }; ... };` — sem duplicar módulos de desktop ou editar `modules/common/`.
@@ -188,40 +161,41 @@ hosts.<nome>.{nixos,home} ──┘
 
 O seletor único fica em [interfaces/default.nix](modules/roles/desktop/interfaces/default.nix) (`options.desktop`). Apenas a interface selecionada é ativada no build (sem dependências cruzadas no closure):
 
-| Interface | Status | Display Manager / Sessão |
-| :--- | :--- | :--- |
-| **Umbriel (WM)** | ✅ **Ativo** | `noctalia-greeter` + Noctalia Shell (`noctalia.service`) |
-| **Hyprland (WM)** | ⏸️ Disponível | `noctalia-greeter` + UWSM + Noctalia Shell |
-| **Niri (WM)** | ⏸️ Disponível | `noctalia-greeter` + Noctalia Shell |
-| **Mango (WM)** | ⏸️ Disponível | `noctalia-greeter` + Noctalia Shell |
-| **KDE Plasma 6** | ⏸️ Disponível | `plasma-login-manager` |
-| **GNOME** | ⏸️ Disponível | GDM |
-| **COSMIC** | ⏸️ Disponível | `cosmic-greeter` |
+| Interface | Status | Display Manager / Sessão | Módulo |
+| :--- | :--- | :--- | :--- |
+| **Umbriel (WM)** | ✅ **Ativo** | `noctalia-greeter` + [Noctalia Shell](modules/roles/desktop/interfaces/noctalia.nix) (`noctalia.service`) | [umbriel.nix](modules/roles/desktop/interfaces/umbriel.nix) |
+| **Hyprland (WM)** | ⏸️ Disponível | `noctalia-greeter` + UWSM + Noctalia Shell | [hyprland.nix](modules/roles/desktop/interfaces/hyprland.nix) |
+| **Niri (WM)** | ⏸️ Disponível | `noctalia-greeter` + Noctalia Shell | [niri.nix](modules/roles/desktop/interfaces/niri.nix) |
+| **Mango (WM)** | ⏸️ Disponível | `noctalia-greeter` + Noctalia Shell | [mango.nix](modules/roles/desktop/interfaces/mango.nix) |
+| **KDE Plasma 6** | ⏸️ Disponível | `plasma-login-manager` | [kde.nix](modules/roles/desktop/interfaces/kde.nix) |
+| **GNOME** | ⏸️ Disponível | GDM | [gnome.nix](modules/roles/desktop/interfaces/gnome.nix) |
+| **COSMIC** | ⏸️ Disponível | `cosmic-greeter` | [cosmic.nix](modules/roles/desktop/interfaces/cosmic.nix) |
 
 ---
 
 ## 🛠️ Destaques Técnicos por Host
 
 ### 🖥️ Alfa (Workstation `x86_64-linux`)
-- **Kernel & Storage:** `linuxPackages_cachyos` + `zfs_cachyos` (`autoScrub`, `trim`, Sanoid em `zpool/home`, `httm`, ZED enviando alertas ao `ntfy`, ZFS ARC limitado entre `1 GiB` e `12 GiB`) + Lanzaboote (Secure Boot + UKI) + ZRAM `zstd` 40%.
-- **CPU & Áudio:** `amd_pstate=active`, `scx_lavd --autopilot` (sem `ananicy-cpp`), `ntsync`, THP `defer+madvise`, BBR TCP e PipeWire low-latency (`quantum = 512`, `32..1024`).
-- **GPU Intel Arc B570 (`xe`):** `chaotic.mesa-git` (64/32-bit), **LACT**, VA-API `iHD` zero-copy no MPV, VPL, Intel Compute Runtime e `xe.enable_dsb=0`.
+- **Kernel & Boot:** `linuxPackages_cachyos` + Lanzaboote (Secure Boot + UKI) em [boot.nix](modules/alfa/hardware/boot.nix).
+- **Storage:** `zfs_cachyos` (`autoScrub`, `trim`, Sanoid em `zpool/home`, `httm`, ZED alertando no `ntfy`, ZFS ARC limitado entre `1 GiB` e `12 GiB`) + ZRAM `zstd` 40% em [storage.nix](modules/alfa/hardware/storage.nix).
+- **CPU & Áudio:** `amd_pstate=active`, `scx_lavd --autopilot` (sem `ananicy-cpp`), `ntsync`, THP `defer+madvise`, BBR TCP em [tuning.nix](modules/alfa/hardware/tuning.nix) e PipeWire low-latency (`quantum = 512`, `32..1024`) em [audio.nix](modules/alfa/hardware/audio.nix).
+- **GPU Intel Arc B570 (`xe`):** `chaotic.mesa-git` (64/32-bit), **LACT**, VA-API `iHD` zero-copy no MPV, VPL, Intel Compute Runtime e `xe.enable_dsb=0` em [gpu.nix](modules/alfa/hardware/gpu.nix).
 
 ### ☁️ omega (VPS `aarch64-linux`)
-- **Disco & Sistema:** particionamento declarativo via **Disko** (`/boot` vfat `0077` + `/` ext4 `noatime`), `nix.optimise` diário às `03:45`, ZRAM `zstd` 50% e tuning BBR TCP.
-- **Containers:** Podman + `virtualisation.oci-containers` (`dockerCompat` + `podman-auto-update.timer` diário com alerta `OnFailure`).
+- **Disco & Sistema:** particionamento declarativo via **Disko** (`/boot` vfat `0077` + `/` ext4 `noatime`) em [_disk-config.nix](modules/omega/_disk-config.nix), `nix.optimise` diário às `03:45` e ZRAM `zstd` 50% em [omega/default.nix](modules/omega/default.nix) + tuning BBR TCP em [self-host.nix](modules/omega/self-host.nix).
+- **Containers:** Podman + `virtualisation.oci-containers` (`dockerCompat` + `podman-auto-update.timer` diário com alerta `OnFailure`) em [podman.nix](modules/omega/services/podman.nix).
 
 ---
 
 ## 🔐 Segurança, Firewall & Backups
 
-- **Acesso & Autenticação:** `sudo-rs` (`execWheelOnly`), OpenSSH apenas por chave pública (`PermitRootLogin = "no"`, `MaxAuthTries = 3`) e Fail2ban com `ignoreIP` na malha NetBird (`100.64.0.0/10`).
-- **Segredos (`sops-nix` + `age`):** armazenados em `secrets/alfa.yaml` e `secrets/omega.yaml` conforme `.sops.yaml` (`omega` não descriptografa segredos do `Alfa`).
-- **Firewall `omega`:** apenas `22`, `80`, `443`, `222` (Git SSH) e `3478/udp` (STUN) ficam públicos; serviços de gerência, DNS, Harmonia (`5000`), Atuin (`8889`) e Syncthing (`8384`/`22000`/`21027`) ficam restritos à `wt0`.
+- **Acesso & Autenticação:** `sudo-rs` (`execWheelOnly`), OpenSSH apenas por chave pública (`PermitRootLogin = "no"`, `MaxAuthTries = 3`) e Fail2ban com `ignoreIP` na malha NetBird (`100.64.0.0/10`) em [security.nix](modules/common/security.nix).
+- **Segredos (`sops-nix` + `age`):** configurados via [.sops.yaml](.sops.yaml), [alfa/sops.nix](modules/alfa/sops.nix) e [omega/sops.nix](modules/omega/sops.nix) (`omega` não descriptografa segredos do `Alfa`).
+- **Firewall `omega`:** configurado em [firewall.nix](modules/omega/firewall.nix) — apenas `22`, `80`, `443`, `222` (Git SSH) e `3478/udp` (STUN) ficam públicos; serviços de gerência, DNS, Harmonia (`5000`), Atuin (`8889`) e Syncthing (`8384`/`22000`/`21027`) ficam restritos à `wt0`.
 - **Backups (`omega`):**
-  - Rotinas automatizadas para **Proton Drive** e **Dropbox** (Forgejo, Vaultwarden, dump PostgreSQL do `Atuin`, NetBird e Technitium DNS).
-  - **Restic** deduplicado/criptografado (`restic-backups-proton` às `05:00`) para `proton:backups-restic`.
-  - Falhas disparam `backup-failure-notify@.service` diretamente para o **ntfy** (`infra-alerts`).
+  - Rotinas automatizadas para **Proton Drive** e **Dropbox** ([forgejo.nix](modules/omega/services/forgejo.nix), [vaultwarden.nix](modules/omega/services/vaultwarden.nix), [netbird.nix](modules/omega/services/netbird.nix)).
+  - **Restic** deduplicado/criptografado (`restic-backups-proton` às `05:00`) em [restic.nix](modules/omega/services/restic.nix).
+  - Falhas disparam `backup-failure-notify@.service` ([omega/default.nix](modules/omega/default.nix)) diretamente para o **ntfy** (`infra-alerts`).
 
 ---
 
@@ -320,27 +294,27 @@ umbriel config validate -c ~/.config/umbriel/config.toml
 
 ## 📋 Inputs do Flake
 
-> `flake.nix` é gerado automaticamente a partir de [inputs.nix](modules/flake/inputs.nix).
+> [flake.nix](flake.nix) é gerado automaticamente a partir de [inputs.nix](modules/flake/inputs.nix).
 
 | Input | Consumido em | Uso |
 | :--- | :--- | :--- |
-| `nixpkgs` (unstable) | `modules/flake/hosts.nix` | Canal principal (segue `chaotic`) |
-| `chaotic` (nyx) | `modules/alfa/default.nix` | Kernel CachyOS, ZFS CachyOS, Mesa-git, Proton-CachyOS |
-| `home-manager` | `modules/flake/hosts.nix` | Gestão declarativa do usuário (`gui`) |
-| `nix-index-database` | `modules/roles/desktop/apps/cli.nix` | Índice pré-gerado do nixpkgs + `comma` (`,`) |
-| `disko` | `modules/omega/default.nix` | Particionamento declarativo do `omega` |
-| `deploy-rs` | `modules/flake/hosts.nix` | Deploy remoto multi-host com `magicRollback` |
-| `sops-nix` | `modules/flake/hosts.nix` | Segredos criptografados com `age` |
-| `lanzaboote` | `modules/alfa/hardware/boot.nix` | Secure Boot com `systemd-boot` + UKI |
-| `flake-parts` / `flake-file` / `import-tree` | `modules/flake/` | Arquitetura dendritic e geração do `flake.nix` |
-| `treefmt-nix` / `git-hooks` | `modules/flake/inputs.nix` | Formatação (`nixfmt` + `deadnix`) e pre-commit (`statix`) |
-| `nix-topology` | `modules/flake/topology.nix` | Diagramas automáticos da infraestrutura |
-| `stylix` | `modules/roles/desktop/theme/default.nix` | Temas Base16, fontes, ícones e cursores |
-| `noctalia` / `noctalia-greeter` | `modules/roles/desktop/interfaces/` | Shell Wayland e Display Manager (`greetd`) |
-| `umbriel` / `niri` / `mangowm` | `modules/roles/desktop/interfaces/` | Compositores Wayland |
-| `aagl` / `latencydevil` / `optiscaler-client` | `modules/roles/gaming/default.nix` | Gaming e baixa latência |
-| `nixcord` / `zen-browser` | `modules/roles/desktop/apps/` | Equibop/Discord e Zen Browser |
-| `antigravity-nix` | `modules/roles/dev/default.nix` | Google Antigravity App, IDE e CLI (`agy`) |
+| `nixpkgs` (unstable) | [hosts.nix](modules/flake/hosts.nix) | Canal principal (segue `chaotic`) |
+| `chaotic` (nyx) | [alfa/default.nix](modules/alfa/default.nix) | Kernel CachyOS, ZFS CachyOS, Mesa-git, Proton-CachyOS |
+| `home-manager` | [hosts.nix](modules/flake/hosts.nix) | Gestão declarativa do usuário (`gui`) |
+| `nix-index-database` | [cli.nix](modules/roles/desktop/apps/cli.nix) | Índice pré-gerado do nixpkgs + `comma` (`,`) |
+| `disko` | [omega/default.nix](modules/omega/default.nix) | Particionamento declarativo do `omega` |
+| `deploy-rs` | [hosts.nix](modules/flake/hosts.nix) | Deploy remoto multi-host com `magicRollback` |
+| `sops-nix` | [hosts.nix](modules/flake/hosts.nix) | Segredos criptografados com `age` |
+| `lanzaboote` | [boot.nix](modules/alfa/hardware/boot.nix) | Secure Boot com `systemd-boot` + UKI |
+| `flake-parts` / `flake-file` / `import-tree` | [inputs.nix](modules/flake/inputs.nix) | Arquitetura dendritic e geração do `flake.nix` |
+| `treefmt-nix` / `git-hooks` | [inputs.nix](modules/flake/inputs.nix) | Formatação (`nixfmt` + `deadnix`) e pre-commit (`statix`) |
+| `nix-topology` | [topology.nix](modules/flake/topology.nix) | Diagramas automáticos da infraestrutura |
+| `stylix` | [theme/default.nix](modules/roles/desktop/theme/default.nix) | Temas Base16, fontes, ícones e cursores |
+| `noctalia` / `noctalia-greeter` | [noctalia.nix](modules/roles/desktop/interfaces/noctalia.nix) | Shell Wayland e Display Manager (`greetd`) |
+| `umbriel` / `niri` / `mangowm` | [interfaces/](modules/roles/desktop/interfaces/default.nix) | Compositores Wayland |
+| `aagl` / `latencydevil` / `optiscaler-client` | [gaming/default.nix](modules/roles/gaming/default.nix) | Gaming e baixa latência |
+| `nixcord` / `zen-browser` | [social.nix](modules/roles/desktop/apps/social.nix), [zen.nix](modules/roles/desktop/apps/zen.nix) | Equibop/Discord e Zen Browser |
+| `antigravity-nix` | [dev/default.nix](modules/roles/dev/default.nix) | Google Antigravity App, IDE e CLI (`agy`) |
 
 ---
 
