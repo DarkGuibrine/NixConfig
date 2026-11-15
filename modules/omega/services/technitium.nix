@@ -78,6 +78,9 @@
           --data-urlencode "maxStatFileDays=30" \
           --data-urlencode "enableDnsOverHttp=true" \
           --data-urlencode "dnsOverHttpPort=80" \
+          --data-urlencode "dnsOverHttpRealIpHeader=X-Forwarded-For" \
+          --data-urlencode "reverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8" \
+          --data-urlencode "dnsReverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8" \
           --data-urlencode "webServiceRealIpHeader=X-Forwarded-For" \
           --data-urlencode "recursion=UseSpecifiedNetworkACL" \
           --data-urlencode "recursionNetworkACL=127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,${inventory.netbirdCidr}" \
