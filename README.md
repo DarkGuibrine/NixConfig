@@ -110,14 +110,12 @@ Serviços vinculados apenas a `127.0.0.1` ou portas locais da workstation:
 <details>
 <summary>🤖 Presets de modelos configurados no <code>llama.cpp</code> (sob demanda via HuggingFace)</summary>
 
-Configurados em [ai.nix](modules/alfa/services/ai.nix) com offloading Vulkan na Intel Arc B570 (`fit-target = 8500`, `ctx-size = 32768`, `flash-attn = on`):
-- `qwen3-8b` (`Qwen/Qwen3-8B-GGUF`)
-- `qwen2.5-coder-14b` (`bartowski/Qwen2.5-Coder-14B-Instruct-GGUF`)
-- `qwen2.5-coder-7b`, `qwen2.5-coder-3b`, `qwen2.5-coder-1.5b` (`Qwen/Qwen2.5-Coder-*-Instruct-GGUF`)
-- `qwen2.5-3b` (`Qwen/Qwen2.5-3B-Instruct-GGUF`)
-- `deepseek-coder-1.3b` (`TheBloke/deepseek-coder-1.3b-instruct-GGUF`)
-- `granite-code-3b` (`CastawayEGR/granite-3b-code-base-gguf`)
-- `d1-omni-600M` (`LiquidAI/d1-omni-600M-GGUF`)
+Configurados em [ai.nix](modules/alfa/services/ai.nix) com offloading Vulkan na Intel Arc B570 (`fit = on`, `fit-target = 1280`, `ctx-size = 32768`, `flash-attn = on`, `jinja`, `reasoning-format = deepseek`):
+- **Uso geral & Agentes:** `qwen3.5-9b` (`unsloth/Qwen3.5-9B-GGUF`), `qwen3-14b` (`bartowski/Qwen_Qwen3-14B-GGUF`), `qwen3-8b` (`Qwen/Qwen3-8B-GGUF`), `qwen3.5-4b` (`unsloth/Qwen3.5-4B-GGUF`)
+- **Coding & Arquitetura:** `qwen3-coder-30b-a3b` (`ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF`, MoE híbrido), `qwen2.5-coder-14b` (`bartowski/Qwen2.5-Coder-14B-Instruct-GGUF`), `qwen2.5-coder-7b`, `qwen2.5-coder-3b`, `qwen2.5-coder-1.5b` (`Qwen/Qwen2.5-Coder-*-Instruct-GGUF`) com `spec-type = ngram-mod`
+- **Raciocínio Profundo:** `deepseek-r1-8b` (`bartowski/deepseek-ai_DeepSeek-R1-0528-Qwen3-8B-GGUF`)
+- **Multimodal & Escrita PT-BR:** `gemma4-12b` (`ggml-org/gemma-4-12B-it-GGUF`), `gemma4-e4b` (`ggml-org/gemma-4-E4B-it-GGUF`)
+- **Embeddings & RAG:** `qwen3-embedding-0.6b` (`Qwen/Qwen3-Embedding-0.6B-GGUF`)
 
 </details>
 
@@ -193,7 +191,7 @@ O seletor único fica em [interfaces/default.nix](modules/roles/desktop/interfac
 - **Segredos (`sops-nix` + `age`):** configurados via [.sops.yaml](.sops.yaml), [alfa/sops.nix](modules/alfa/sops.nix) e [omega/sops.nix](modules/omega/sops.nix) (`omega` não descriptografa segredos do `Alfa`).
 - **Firewall `omega`:** configurado em [firewall.nix](modules/omega/firewall.nix) — apenas `22`, `80`, `443`, `222` (Git SSH) e `3478/udp` (STUN) ficam públicos; serviços de gerência, DNS, Harmonia (`5000`), Atuin (`8889`) e Syncthing (`8384`/`22000`/`21027`) ficam restritos à `wt0`.
 - **Backups (`omega`):**
-  - Rotinas automatizadas para **Proton Drive** e **Dropbox** ([forgejo.nix](modules/omega/services/forgejo.nix), [vaultwarden.nix](modules/omega/services/vaultwarden.nix), [netbird.nix](modules/omega/services/netbird.nix)).
+  - Rotinas automatizadas para **Proton Drive** e **Dropbox** ([vaultwarden.nix](modules/omega/services/vaultwarden.nix), [netbird.nix](modules/omega/services/netbird.nix)) e **Proton Drive** ([forgejo.nix](modules/omega/services/forgejo.nix)).
   - **Restic** deduplicado/criptografado (`restic-backups-proton` às `05:00`) em [restic.nix](modules/omega/services/restic.nix).
   - Falhas disparam `backup-failure-notify@.service` ([omega/default.nix](modules/omega/default.nix)) diretamente para o **ntfy** (`infra-alerts`).
 

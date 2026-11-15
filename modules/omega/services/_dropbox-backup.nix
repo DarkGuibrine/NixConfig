@@ -1,4 +1,4 @@
-# Helper reutilizável para sincronização de backups com o Dropbox via rclone + sops.
+# Helper reutilizável para sincronização de backups com o Proton Drive e Dropbox via rclone + sops.
 # Arquivos com prefixo `_` são ignorados pelo import-tree e importados explicitamente.
 {
   config,
@@ -11,6 +11,9 @@
   sourcePathExpr,
   prepareScript ? "",
   localPruneScript ? "",
+  enableDropbox ? true,
+  dropboxRetention ? "7d",
+  protonRetention ? "30d",
 }:
 {
   sops = {
@@ -35,7 +38,11 @@
   };
 
   systemd.services.${serviceName} = {
-    description = "Upload ${serviceName} backup to Dropbox and prune old remote files";
+    description =
+      if enableDropbox then
+        "Upload ${serviceName} backup to Proton Drive and Dropbox and prune old remote files"
+      else
+        "Upload ${serviceName} backup to Proton Drive and prune old remote files";
     unitConfig.OnFailure = "backup-failure-notify@%n.service";
     path = with pkgs; [
       coreutils
@@ -68,22 +75,35 @@
           (
             flock -x 9
             trap 'chmod 660 "$RCLONE_CONF" 2>/dev/null || true' EXIT
-            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age 30d proton:backups/${remoteDir}/ || true
-            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy ${sourcePathExpr} proton:backups/${remoteDir}/
+            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age ${protonRetention} proton:backups/${remoteDir}/ || true
+            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy --protondrive-replace-existing-draft=true ${sourcePathExpr} proton:backups/${remoteDir}/
             chmod 660 "$RCLONE_CONF" 2>/dev/null || true
           ) 9>/var/lib/rclone/rclone.lock && PROTON_OK=1 || echo "Erro ao enviar backup para o Proton Drive" >&2
         fi
 
-        {
-          ${pkgs.rclone}/bin/rclone delete --min-age 30d dropbox:/backups/${remoteDir}/ || true
-          ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
-        } && DROPBOX_OK=1 || echo "Erro ao enviar backup para o Dropbox" >&2
+        ${
+          if enableDropbox then
+            ''
+              {
+                # Remove dumps legados do Forgejo no Dropbox para liberar cota da conta
+                ${pkgs.rclone}/bin/rclone purge dropbox:/backups/forgejo 2>/dev/null || true
+                ${pkgs.rclone}/bin/rclone delete --min-age ${dropboxRetention} dropbox:/backups/${remoteDir}/ || true
+                ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
+              } && DROPBOX_OK=1 || echo "Erro ao enviar backup para o Dropbox" >&2
 
-        if [ "$HAS_PROTON" -eq 1 ]; then
-          [ "$PROTON_OK" -eq 1 ] && [ "$DROPBOX_OK" -eq 1 ]
-        else
-          [ "$DROPBOX_OK" -eq 1 ]
-        fi
+              if [ "$HAS_PROTON" -eq 1 ]; then
+                [ "$PROTON_OK" -eq 1 ] && [ "$DROPBOX_OK" -eq 1 ]
+              else
+                [ "$DROPBOX_OK" -eq 1 ]
+              fi
+            ''
+          else
+            ''
+              # Garante limpeza de dumps antigos desta rotina caso existam no Dropbox
+              ${pkgs.rclone}/bin/rclone purge dropbox:/backups/${remoteDir} 2>/dev/null || true
+              [ "$HAS_PROTON" -eq 1 ] && [ "$PROTON_OK" -eq 1 ]
+            ''
+        }
       ''}";
     };
   };

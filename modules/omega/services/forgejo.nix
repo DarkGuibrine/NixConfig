@@ -164,7 +164,7 @@
             serviceConfig.SupplementaryGroups = [ "podman" ];
           };
 
-          # Ao concluir o dump local do Forgejo (04:31), envia para o Dropbox
+          # Ao concluir o dump local do Forgejo (04:31), envia para o Proton Drive
           forgejo-dump.unitConfig = {
             OnSuccess = "forgejo-dropbox-backup.service";
             OnFailure = "backup-failure-notify@%n.service";
@@ -177,7 +177,15 @@
         templateName = "forgejo-backup.env";
         user = "forgejo";
         remoteDir = "forgejo";
-        sourcePathExpr = ''"/var/backup/forgejo"'';
+        enableDropbox = false;
+        prepareScript = ''
+          LATEST_DUMP=$(${pkgs.findutils}/bin/find /var/backup/forgejo -maxdepth 1 -type f -name "forgejo-dump-*.zip" -printf '%T@ %p\n' | ${pkgs.coreutils}/bin/sort -nr | ${pkgs.coreutils}/bin/head -n 1 | ${pkgs.coreutils}/bin/cut -d' ' -f2-)
+          if [ -z "$LATEST_DUMP" ]; then
+            echo "Erro: nenhum dump do Forgejo encontrado em /var/backup/forgejo" >&2
+            exit 1
+          fi
+        '';
+        sourcePathExpr = ''"$LATEST_DUMP"'';
       })
     ];
 }
