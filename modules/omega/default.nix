@@ -50,6 +50,9 @@
           hostName = "omega";
           networkmanager.enable = true;
           enableIPv6 = true;
+          # Usa o Technitium local na bridge Podman para que serviços do próprio omega
+          # não dependam de DNS externo ou da VPS Oracle.
+          nameservers = [ "172.30.0.53" ];
         };
 
         # Users (mutableUsers mantido para senha local do sudo-rs)

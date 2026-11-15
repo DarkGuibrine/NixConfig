@@ -3,10 +3,22 @@
     {
       config,
       inventory,
+      lib,
       pkgs,
       ...
     }:
     let
+      blockListUrls = [
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt" # HaGeZi Multi PRO (Ads, Trackers, Telemetria)
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif-onlydomains.txt" # HaGeZi Threat Intelligence Feeds (Malware, C2, Phishing)
+        "https://big.oisd.nl/domainswild2" # OISD Big (Wildcard Domains para Technitium)
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/fake-onlydomains.txt" # HaGeZi Fake/Scam/Fraud
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/popupads-onlydomains.txt" # HaGeZi Pop-Up Ads
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt" # HaGeZi DoH Bypass (força apps a respeitarem o DNS local sem bloquear VPNs)
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/hoster-onlydomains.txt" # HaGeZi Badware Hosters
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/gambling-onlydomains.txt" # HaGeZi Gambling / Bets
+      ];
+
       # Variáveis DNS_SERVER_* são lidas apenas no primeiro boot com /etc/dns vazio;
       # este script aplica o estado completo via HTTP API para manter a configuração declarativa.
       technitiumProvisionScript = pkgs.writeShellScript "technitium-provision" ''
@@ -93,14 +105,13 @@
           --data-urlencode "cachePrefetchTrigger=9" \
           --data-urlencode "cachePrefetchSampleIntervalInMinutes=5" \
           --data-urlencode "cachePrefetchSampleEligibilityHitsPerHour=30" \
-          --data-urlencode "forwarderProtocol=Tls" \
-          --data-urlencode "forwarders=1.1.1.1 (one.one.one.one),1.0.0.1 (one.one.one.one),9.9.9.9 (dns.quad9.net),149.112.112.112 (dns.quad9.net)" \
-          --data-urlencode "concurrentForwarding=true" \
-          --data-urlencode "forwarderRetries=3" \
-          --data-urlencode "forwarderTimeout=1500" \
+          --data-urlencode "forwarders=false" \
+          --data-urlencode "resolverRetries=3" \
+          --data-urlencode "resolverTimeout=1500" \
+          --data-urlencode "resolverConcurrency=2" \
           --data-urlencode "enableBlocking=true" \
           --data-urlencode "blockListUpdateIntervalHours=24" \
-          --data-urlencode "blockListUrls=https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.txt,https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.txt,https://big.oisd.nl" >/dev/null
+          --data-urlencode "blockListUrls=${lib.concatStringsSep "," blockListUrls}" >/dev/null
 
         ZONES_RESP=$(api_post "zones/list")
         ZONE_TYPE=$(echo "$ZONES_RESP" | jq -r --arg z "${inventory.domain}" '.response.zones[]? | select(.name == $z) | .type // empty')
@@ -224,8 +235,6 @@
           DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
           DNS_SERVER_RECURSION_NETWORK_ACL = "127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, ${inventory.netbirdCidr}";
           DNS_SERVER_ENABLE_BLOCKING = "true";
-          DNS_SERVER_FORWARDER_PROTOCOL = "Tls";
-          DNS_SERVER_FORWARDERS = "1.1.1.1 (one.one.one.one), 1.0.0.1 (one.one.one.one), 9.9.9.9 (dns.quad9.net), 149.112.112.112 (dns.quad9.net)";
           DNS_SERVER_OPTIONAL_PROTOCOL_DNS_OVER_HTTP = "true";
         };
         environmentFiles = [
