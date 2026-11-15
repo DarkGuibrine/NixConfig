@@ -99,6 +99,22 @@
                           url = "https://dns.${domain}";
                           icon = "si:adguard";
                         }
+                        {
+                          title = "Miniflux";
+                          url = "https://rss.${domain}";
+                          check-url = "https://rss.${domain}/healthcheck";
+                          icon = "si:rss";
+                        }
+                        {
+                          title = "Karakeep";
+                          url = "https://links.${domain}";
+                          icon = "si:bookmark";
+                        }
+                        {
+                          title = "Immich";
+                          url = "https://photos.${domain}";
+                          icon = "si:immich";
+                        }
                       ];
                     }
                     {

@@ -96,6 +96,22 @@
               alerts = defaultAlerts;
             }
             {
+              name = "Miniflux (RSS)";
+              group = "Core Services";
+              url = "https://rss.${domain}/healthcheck";
+              interval = "1m";
+              conditions = httpsConditions;
+              alerts = defaultAlerts;
+            }
+            {
+              name = "Karakeep (Links)";
+              group = "Core Services";
+              url = "https://links.${domain}";
+              interval = "1m";
+              conditions = httpsConditions;
+              alerts = defaultAlerts;
+            }
+            {
               name = "NetBird Dashboard";
               group = "Rede & DNS";
               url = "https://netbird.${domain}";

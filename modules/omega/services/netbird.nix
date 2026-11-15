@@ -196,10 +196,13 @@
           TIMESTAMP=$(${pkgs.coreutils}/bin/date +"%Y-%m-%dT%H-%M-%S")
           ARCHIVE_PATH="$ARCHIVE_DIR/netbird-dns-backup-$TIMESTAMP.tar.gz"
 
+          ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump atuin > /var/backup/atuin/atuin.sql
+
           ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
             --ignore-failed-read \
             /var/lib/netbird \
-            /var/lib/technitium/dns
+            /var/lib/technitium/dns \
+            /var/backup/atuin
         '';
         sourcePathExpr = ''"$ARCHIVE_PATH"'';
         localPruneScript = ''

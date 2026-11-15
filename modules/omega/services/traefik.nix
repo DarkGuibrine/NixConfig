@@ -163,6 +163,30 @@
                 tls.certResolver = "letsencrypt";
                 priority = 10;
               };
+              miniflux = {
+                entryPoints = [ "websecure" ];
+                rule = "Host(`rss.${domain}`)";
+                service = "miniflux";
+                middlewares = defaultMiddlewares;
+                tls.certResolver = "letsencrypt";
+                priority = 10;
+              };
+              karakeep = {
+                entryPoints = [ "websecure" ];
+                rule = "Host(`links.${domain}`)";
+                service = "karakeep";
+                middlewares = defaultMiddlewares;
+                tls.certResolver = "letsencrypt";
+                priority = 10;
+              };
+              immich = {
+                entryPoints = [ "websecure" ];
+                rule = "Host(`photos.${domain}`)";
+                service = "immich";
+                middlewares = defaultMiddlewares;
+                tls.certResolver = "letsencrypt";
+                priority = 10;
+              };
             };
             services = {
               netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
@@ -176,6 +200,9 @@
               ntfy.loadBalancer.servers = [ { url = "http://127.0.0.1:2586"; } ];
               beszel.loadBalancer.servers = [ { url = "http://127.0.0.1:8090"; } ];
               glance.loadBalancer.servers = [ { url = "http://127.0.0.1:8091"; } ];
+              miniflux.loadBalancer.servers = [ { url = "http://127.0.0.1:8092"; } ];
+              karakeep.loadBalancer.servers = [ { url = "http://127.0.0.1:3002"; } ];
+              immich.loadBalancer.servers = [ { url = "http://${inventory.netbirdIps.alfa}:2283"; } ];
             };
           };
         };

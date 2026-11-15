@@ -5,7 +5,19 @@
       {
         networking = {
           networkmanager.enable = true;
-          firewall.trustedInterfaces = [ "wt0" ];
+          firewall = {
+            trustedInterfaces = [ "wt0" ];
+            allowedTCPPorts = [ 22000 ];
+            allowedUDPPorts = [
+              21027
+              22000
+            ];
+          };
+        };
+
+        programs.localsend = {
+          enable = true;
+          openFirewall = true;
         };
 
         services.netbird.ui.enable = true;
@@ -38,6 +50,8 @@
       { pkgs, ... }:
       {
         home.packages = [ pkgs.proton-vpn ];
+
+        services.syncthing.enable = true;
       };
   };
 }

@@ -72,7 +72,7 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
 - **CPU & Memória**: `amd_pstate=active`, `scx_lavd --autopilot` (sem conflito com `ananicy-cpp`), NTSync (`ntsync` + Proton), ZRAM `zstd` 40%, THP `defer+madvise` + shrinker, BBR TCP
 - **Áudio**: PipeWire low-latency (`quantum = 512`, `32..1024`), WirePlumber BlueZ codecs, RTKit, limites PAM `@audio`, `snd_hda_intel power_save=0`
 - **GPU Intel Arc B570 (Battlemage G21, driver `xe`)**: `chaotic.mesa-git` 64-bit e 32-bit, **LACT** (`services.lact`), VA-API `iHD` zero-copy no MPV, VPL, Intel Compute Runtime, `xe.enable_dsb=0`, telemetria via **Beszel Agent** (`intel_sysfs`)
-- **IA Local**: `llama.cpp` Vulkan multi-modelo (`presets.ini` sob demanda do HuggingFace, incluindo `Qwen3-8B`, `Qwen2.5-Coder-14B` e `Qwen2.5-Coder-7B`) em `127.0.0.1:8080`, com acesso DRM (`char-drm`), ICD Intel ANV isolado e integrado ao **Zed** + `programs.mcp` (`mcp-nixos`)
+- **IA Local & Mídia**: `llama.cpp` Vulkan multi-modelo (`presets.ini` sob demanda do HuggingFace, incluindo `Qwen3-8B`, `Qwen2.5-Coder-14B` e `Qwen2.5-Coder-7B`) em `127.0.0.1:8080` (com proxy NetBird na `wt0:11434` para o `Karakeep`), **Open-WebUI** (`127.0.0.1:3080` via OCI integrado ao `SearXNG`), **Immich** (`:2283` / `photos.darkgui.com.br` com ML acelerado na Arc B570), **Syncthing** + **LocalSend** no `roles.desktop`, integrado ao **Zed** + `programs.mcp` (`mcp-nixos`)
 - **Gaming & Streaming**: Steam (Proton-GE + Proton-CachyOS), Gamescope, Gamemode, LatencyDevil, MangoHUD, AAGL, Sunshine (VA-API AV1/HEVC) e GPU Screen Recorder
 
 ---
@@ -83,9 +83,9 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
 - Disco declarativo via Disko (`/boot` vfat `umask=0077` + `/` ext4 `noatime`) + ZRAM `zstd` 50%
 - Podman + OCI declarativo (`dockerCompat` + `podman-auto-update.timer` diário com alerta `OnFailure`) e tuning BBR TCP
 - NetBird (overlay `100.104.0.0/16`)
-- **Serviços nativos & OCI**: Traefik nativo (80/443 com ACME Let's Encrypt, rate-limit, accessLog para jail `traefik-auth` do Fail2ban, gRPC h2c e TCP passthrough), **Gatus** nativo (`:3001` / `status.darkgui.com.br` com alertas `ntfy`), **ntfy-sh** nativo (`:2586` / `ntfy.darkgui.com.br`), **Beszel Hub + Agent** nativo (`:8090` / `metrics.darkgui.com.br`), **Glance** dashboard nativo (`:8091` / `home.darkgui.com.br`), **Atuin** server nativo (`:8889` na `wt0`), Vaultwarden nativo (`:8080`), SearXNG nativo (`:8888` + Valkey/Redis), Forgejo nativo (`:3000` + MariaDB e Runner CI), **Harmonia** binary cache (`:5000` na `wt0`) e containers de apoio (Technitium DNS em `53` e `netbird-server`)
-- Backups automatizados para o Dropbox (Forgejo + Vaultwarden + estado do NetBird/Technitium DNS) com alerta push via `OnFailure` (`backup-failure-notify@.service` → `ntfy-sh`)
-- Firewall nftables: `22/80/443/222` públicos + portas de gerência, DNS, Harmonia (`5000`), Atuin (`8889`) e ntfy (`2586`) restritas à interface `wt0`
+- **Serviços nativos & OCI**: Traefik nativo (80/443 com ACME Let's Encrypt, rate-limit, accessLog para jail `traefik-auth` do Fail2ban, gRPC h2c, proxy HTTPS do `Immich` no Alfa via `wt0` e TCP passthrough), **Gatus** nativo (`:3001` / `status.darkgui.com.br` com alertas `ntfy`), **ntfy-sh** nativo (`:2586` / `ntfy.darkgui.com.br`), **Beszel Hub + Agent** nativo (`:8090` / `metrics.darkgui.com.br`), **Glance** dashboard nativo (`:8091` / `home.darkgui.com.br`), **Miniflux** RSS nativo (`:8092` / `rss.darkgui.com.br`), **Karakeep** bookmarks/read-later com Meilisearch + browser e auto-tag no `llama.cpp` do Alfa (`:3002` / `links.darkgui.com.br`), **Syncthing** P2P (`wt0:8384`), **Atuin** server nativo (`:8889` na `wt0`), Vaultwarden nativo (`:8080`), SearXNG nativo (`:8888` + Valkey/Redis), Forgejo nativo (`:3000` + MariaDB e Runner CI), **Harmonia** binary cache (`:5000` na `wt0`) e containers de apoio (Technitium DNS em `53` e `netbird-server`)
+- Backups automatizados para o Proton Drive + Dropbox (Forgejo, Vaultwarden, dump PostgreSQL do `Atuin` e estado do NetBird/Technitium DNS), além de backup deduplicado e criptografado via **Restic** (`restic-backups-proton` às `05:00`) para `proton:backups-restic`, com alerta push via `OnFailure` (`backup-failure-notify@.service` → `ntfy-sh`)
+- Firewall nftables: `22/80/443/222` públicos + portas de gerência, DNS, Harmonia (`5000`), Atuin (`8889`), Syncthing (`8384/22000/21027`) e ntfy (`2586`) restritas à interface `wt0`
 
 ---
 
@@ -115,7 +115,7 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   └── shell.nix                   # Atuin sync, Fish, integração Bash->Fish, Starship e aliases (`upd`, `flakeadd`)
     ├── roles/                          # 🎭 Perfis reutilizáveis (1 pasta por role)
     │   ├── desktop/                    # `roles.desktop` — Interface Gráfica, Temas, Compositores e Apps gerais
-    │   │   ├── network.nix             # NetworkManager, NetBird UI, firewall (wt0), PT-BR, XKB e ProtonVPN
+    │   │   ├── network.nix             # NetworkManager, NetBird UI, firewall (wt0/Syncthing), LocalSend, Syncthing HM, PT-BR, XKB e ProtonVPN
     │   │   ├── theme/                  # Stylix (system + HM), fontes Nerd/Noto, paletas e wallpaper
     │   │   │   ├── default.nix
     │   │   │   ├── tokyo-night-moon.yaml
@@ -157,9 +157,10 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
     │   │   ├── peripherals.nix         # OpenRGB, i2c, fwupd, Wake-on-LAN e udev (Attack Shark/Akko)
     │   │   └── tuning.nix              # AMD P-State, NTSync, Sysctl, THP, I/O udev e scx_lavd
     │   └── services/                   # Serviços específicos do hardware/storage do Alfa
-    │       ├── ai.nix                  # llama.cpp server Vulkan multi-modelo (:8080)
+    │       ├── ai.nix                  # llama.cpp server Vulkan (:8080 + proxy NetBird :11434) e Open-WebUI (:3080)
     │       ├── containers.nix          # Docker em ZFS (zpool/docker), Distrobox, Flatpak, AppImage
     │       ├── harmonia.nix            # Harmonia binary cache x86_64 (:5000 na wt0) + harmonia-gc
+    │       ├── immich.nix              # Immich (:2283) com aceleração Intel Arc B570 (/dev/dri/renderD128)
     │       ├── monitoring.nix          # Beszel Agent (:45876 na wt0) com GPU intel_sysfs + S.M.A.R.T.
     │       ├── streaming.nix           # Sunshine (VA-API) e GPU Screen Recorder
     │       └── virtualization.nix      # Libvirtd / QEMU-KVM, Virt-Manager, Wine Staging e Winboat
@@ -178,12 +179,16 @@ Qualquer host declarado em `hosts.<nome>` herda automaticamente `common.nixos` (
             ├── gatus.nix               # Gatus nativo (:3001 / status.darkgui.com.br) com alertas ntfy
             ├── glance.nix              # Dashboard Glance (:8091 / home.darkgui.com.br)
             ├── harmonia.nix            # Harmonia binary cache (:5000 na wt0) + harmonia-gc
-            ├── netbird.nix             # Bridge Podman `netbird` + Technitium DNS, netbird-server, dashboard, proxy + backup Dropbox
+            ├── karakeep.nix            # Karakeep (:3002 / links.darkgui.com.br) + Meilisearch + llama.cpp (Alfa)
+            ├── miniflux.nix            # Miniflux RSS (:8092 / rss.darkgui.com.br) + PostgreSQL local
+            ├── netbird.nix             # Bridge Podman `netbird` + Technitium DNS, netbird-server, proxy + backup Proton/Dropbox (com dump Atuin)
             ├── ntfy.nix                # Servidor push ntfy-sh (:2586 / ntfy.darkgui.com.br + wt0)
             ├── podman.nix              # Podman + virtualisation.oci-containers + podman-auto-update.timer
+            ├── restic.nix              # Backup Restic deduplicado/criptografado (`restic-backups-proton`) para Proton Drive
             ├── searxng.nix             # SearXNG nativo (:8888) + Valkey/Redis local
-            ├── traefik.nix             # Traefik nativo (80/443, ACME, accessLog + Fail2ban `traefik-auth`, gRPC, passthrough)
-            └── vaultwarden.nix         # Vaultwarden nativo (:8080) com secrets SOPS + backup automatizado (SQLite + Dropbox)
+            ├── syncthing.nix           # Syncthing P2P (wt0:8384/22000/21027) para sincronização com o Alfa
+            ├── traefik.nix             # Traefik nativo (80/443, ACME, accessLog + Fail2ban `traefik-auth`, gRPC, proxy Immich, passthrough)
+            └── vaultwarden.nix         # Vaultwarden nativo (:8080) com secrets SOPS + backup automatizado (SQLite + Proton/Dropbox)
 ```
 
 ---
