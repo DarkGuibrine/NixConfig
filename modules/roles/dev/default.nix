@@ -15,6 +15,7 @@
           gnumake
           mcp-nixos
           php
+          localsend
         ];
       };
 
