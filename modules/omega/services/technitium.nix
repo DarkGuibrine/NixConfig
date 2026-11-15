@@ -270,6 +270,10 @@
             RemainAfterExit = true;
             Restart = "on-failure";
             RestartSec = "10s";
+            NoNewPrivileges = true;
+            PrivateTmp = true;
+            ProtectHome = true;
+            ProtectSystem = "strict";
             ExecStart = technitiumProvisionScript;
           };
         };
@@ -288,9 +292,6 @@
         ports = [
           "53:53/udp"
           "53:53/tcp"
-          "444:443/udp"
-          "444:443/tcp"
-          "83:80/tcp"
         ];
         environment = {
           TZ = "America/Bahia";

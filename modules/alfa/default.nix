@@ -51,6 +51,7 @@
         services = {
           xserver.enable = false;
           printing.enable = false;
+          netbird.useRoutingFeatures = "client";
         };
 
         nixpkgs.config.problems.handlers.cups.broken = "warn";

@@ -133,7 +133,7 @@
               NB_PROXY_FORWARDED_PROTO = "https";
               NB_PROXY_PROXY_PROTOCOL = "true";
               NB_PROXY_PRIVATE = "true";
-              NB_PROXY_TRUSTED_PROXIES = "172.30.0.1,172.30.0.10";
+              NB_PROXY_TRUSTED_PROXIES = "172.30.0.0/24";
             };
             environmentFiles = [
               config.sops.templates."netbird-proxy.env".path
@@ -145,7 +145,7 @@
         };
       }
       (import ./_dropbox-backup.nix {
-        inherit config pkgs;
+        inherit config inventory pkgs;
         serviceName = "netbird-dns-dropbox-backup";
         templateName = "netbird-dns-backup.env";
         user = "root";

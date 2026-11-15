@@ -13,6 +13,13 @@
           KbdInteractiveAuthentication = false;
           X11Forwarding = false;
           MaxAuthTries = 3;
+          MaxSessions = 4;
+          LoginGraceTime = 30;
+          AllowTcpForwarding = "no";
+          AllowAgentForwarding = "no";
+          AllowStreamLocalForwarding = "no";
+          PermitTunnel = "no";
+          PermitUserEnvironment = false;
           ClientAliveInterval = 60;
           ClientAliveCountMax = 3;
         };

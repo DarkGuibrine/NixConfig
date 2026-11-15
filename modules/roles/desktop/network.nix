@@ -6,7 +6,16 @@
         networking = {
           networkmanager.enable = true;
           firewall = {
-            trustedInterfaces = [ "wt0" ];
+            interfaces.wt0 = {
+              allowedTCPPorts = [
+                22
+                22000
+              ];
+              allowedUDPPorts = [
+                21027
+                22000
+              ];
+            };
             allowedTCPPorts = [ 22000 ];
             allowedUDPPorts = [
               21027

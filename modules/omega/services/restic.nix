@@ -15,17 +15,24 @@
 
         paths = [
           "/var/backup/vaultwarden"
+          "/var/lib/vaultwarden"
           "/var/backup/forgejo"
           "/var/backup/atuin"
+          "/var/backup/miniflux"
+          "/var/lib/karakeep"
           "/var/lib/netbird"
           "/var/lib/technitium/dns"
+          "/var/lib/traefik"
         ];
 
         exclude = [
           "/var/backup/vaultwarden/archives"
           "/var/backup/vaultwarden/sends"
+          "/var/lib/vaultwarden/icon_cache"
           "/var/backup/netbird-dns/archives"
         ];
+
+        checkOpts = [ "--with-cache" ];
 
         timerConfig = {
           OnCalendar = "05:00";
@@ -40,8 +47,9 @@
         ];
 
         backupPrepareCommand = ''
-          mkdir -p /var/backup/atuin
+          mkdir -p /var/backup/atuin /var/backup/miniflux
           ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump atuin > /var/backup/atuin/atuin.sql
+          ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump miniflux > /var/backup/miniflux/miniflux.sql
         '';
 
         # Preserva acesso do grupo rclone-backup após eventual rotação de token do rclone

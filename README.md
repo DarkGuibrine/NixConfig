@@ -45,33 +45,33 @@ A infraestrutura é composta por dois nós interligados pela malha WireGuard/Net
 
 ## 🔗 Links dos Serviços Hospedados
 
-### 🌐 Acesso Público (HTTPS via Traefik no `omega`)
+### 🌐 Acesso HTTPS via Traefik no `omega`
 
-Todos os serviços públicos respondem no domínio `darkgui.com.br` com certificado Let's Encrypt automático, compressão, headers de segurança, rate-limit e proteção Fail2ban (`traefik-auth`) configurados em [traefik.nix](modules/omega/services/traefik.nix).
+Todos os serviços web respondem no domínio `darkgui.com.br` com certificado Let's Encrypt automático, TLS mínimo 1.2 (`sniStrict`), compressão, headers de segurança, rate-limit, rotação diária de logs (`logrotate`) e proteção Fail2ban (`traefik-auth`) configurados em [traefik.nix](modules/omega/services/traefik.nix). Serviços internos e administrativos usam o middleware `wt0-only` (`ipAllowList` restrito à malha NetBird `100.64.0.0/10` e loopback).
 
 #### 📊 Portais, Monitoramento & Alertas
-| Serviço | Link Público | Healthcheck | Backend | Finalidade | Módulo |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Glance** | https://home.darkgui.com.br | `/` | `omega` (`127.0.0.1:8091`) | Dashboard pessoal e portal central de serviços | [glance.nix](modules/omega/services/glance.nix) |
-| **Gatus** | https://status.darkgui.com.br | `/` | `omega` (`127.0.0.1:3001`) | Status page e healthchecks com alertas no `ntfy` | [gatus.nix](modules/omega/services/gatus.nix) |
-| **Beszel** | https://metrics.darkgui.com.br | `/api/health` | `omega` (`127.0.0.1:8090`) | Hub de métricas (CPU, GPU, disco, ZFS, Docker) | [beszel.nix](modules/omega/services/beszel.nix) |
-| **ntfy** | https://ntfy.darkgui.com.br | `/v1/health` | `omega` (`127.0.0.1:2586`) | Servidor de notificações push (`infra-alerts`) | [ntfy.nix](modules/omega/services/ntfy.nix) |
+| Serviço | Link HTTPS | Escopo | Healthcheck | Backend | Finalidade | Módulo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Glance** | https://home.darkgui.com.br | Público | `/` | `omega` (`127.0.0.1:8091`) | Dashboard pessoal e portal central de serviços | [glance.nix](modules/omega/services/glance.nix) |
+| **Gatus** | https://status.darkgui.com.br | Público | `/` | `omega` (`127.0.0.1:3001`) | Status page e healthchecks com alertas no `ntfy` | [gatus.nix](modules/omega/services/gatus.nix) |
+| **Beszel** | https://metrics.darkgui.com.br | 🔒 `wt0-only` | `/api/health` | `omega` (`127.0.0.1:8090`) | Hub de métricas (CPU, GPU, disco, ZFS, Docker) | [beszel.nix](modules/omega/services/beszel.nix) |
+| **ntfy** | https://ntfy.darkgui.com.br | 🔒 `wt0-only` | `/v1/health` | `omega` (`127.0.0.1:2586`) | Servidor de notificações push (`infra-alerts`) | [ntfy.nix](modules/omega/services/ntfy.nix) |
 
 #### 🧰 Produtividade, Código & Busca
-| Serviço | Link Público | Healthcheck | Backend | Finalidade | Módulo |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Vaultwarden** | https://vault.darkgui.com.br | `/alive` | `omega` (`127.0.0.1:8080`) | Cofre de senhas compatível com Bitwarden | [vaultwarden.nix](modules/omega/services/vaultwarden.nix) |
-| **Forgejo** | https://git.darkgui.com.br | `/api/healthz` | `omega` (`127.0.0.1:3000`) | Servidor Git self-hosted + MariaDB + Runner CI | [forgejo.nix](modules/omega/services/forgejo.nix) |
-| **SearXNG** | https://searxng.darkgui.com.br | `/healthz` | `omega` (`127.0.0.1:8888`) | Metabuscador privado (+ Valkey/Redis) | [searxng.nix](modules/omega/services/searxng.nix) |
-| **Miniflux** | https://rss.darkgui.com.br | `/healthcheck` | `omega` (`127.0.0.1:8092`) | Leitor de feeds RSS (+ PostgreSQL local) | [miniflux.nix](modules/omega/services/miniflux.nix) |
-| **Karakeep** | https://links.darkgui.com.br | `/` | `omega` (`127.0.0.1:3002`) | Bookmarks e read-later com auto-tag via `llama.cpp` | [karakeep.nix](modules/omega/services/karakeep.nix) |
+| Serviço | Link HTTPS | Escopo | Healthcheck | Backend | Finalidade | Módulo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Vaultwarden** | https://vault.darkgui.com.br | Público (`/admin` 🔒 `wt0-only`) | `/alive` | `omega` (`127.0.0.1:8080`) | Cofre de senhas compatível com Bitwarden | [vaultwarden.nix](modules/omega/services/vaultwarden.nix) |
+| **Forgejo** | https://git.darkgui.com.br | Público | `/api/healthz` | `omega` (`127.0.0.1:3000`) | Servidor Git self-hosted + MariaDB + Runner CI | [forgejo.nix](modules/omega/services/forgejo.nix) |
+| **SearXNG** | https://searxng.darkgui.com.br | 🔒 `wt0-only` | `/healthz` | `omega` (`127.0.0.1:8888`) | Metabuscador privado (+ Valkey/Redis) | [searxng.nix](modules/omega/services/searxng.nix) |
+| **Miniflux** | https://rss.darkgui.com.br | Público | `/healthcheck` | `omega` (`127.0.0.1:8092`) | Leitor de feeds RSS (+ PostgreSQL local) | [miniflux.nix](modules/omega/services/miniflux.nix) |
+| **Karakeep** | https://links.darkgui.com.br | Público | `/` | `omega` (`127.0.0.1:3002`) | Bookmarks e read-later com auto-tag via `llama.cpp` | [karakeep.nix](modules/omega/services/karakeep.nix) |
 
 #### 🌐 Rede, DNS & Mídia
-| Serviço | Link Público | Backend | Finalidade | Módulo |
-| :--- | :--- | :--- | :--- | :--- |
-| **NetBird** | https://netbird.darkgui.com.br | `omega` (Podman `172.30.0.2/3`) | Painel e coordenação da malha WireGuard (HTTP + gRPC) | [netbird.nix](modules/omega/services/netbird.nix) |
-| **Technitium DNS** | https://dns.darkgui.com.br | `omega` (Podman `172.30.0.53:5380`) | Painel web, DoH (`/dns-query`), bloqueio e Split-Horizon DNS | [technitium.nix](modules/omega/services/technitium.nix) |
-| **Immich** | https://photos.darkgui.com.br | **Alfa** (`100.104.157.198:2283`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 | [immich.nix](modules/alfa/services/immich.nix) |
+| Serviço | Link HTTPS | Escopo | Backend | Finalidade | Módulo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **NetBird** | https://netbird.darkgui.com.br | Público | `omega` (Podman `172.30.0.2/3`) | Painel e coordenação da malha WireGuard (HTTP + gRPC) | [netbird.nix](modules/omega/services/netbird.nix) |
+| **Technitium DNS** | https://dns.darkgui.com.br | 🔒 `wt0-only` | `omega` (Podman `172.30.0.53:5380`) | Painel web, DoH (`/dns-query`), bloqueio e Split-Horizon DNS | [technitium.nix](modules/omega/services/technitium.nix) |
+| **Immich** | https://photos.darkgui.com.br | Público | **Alfa** (`100.104.157.198:2283`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 | [immich.nix](modules/alfa/services/immich.nix) |
 
 ---
 
@@ -187,12 +187,13 @@ O seletor único fica em [interfaces/default.nix](modules/roles/desktop/interfac
 
 ## 🔐 Segurança, Firewall & Backups
 
-- **Acesso & Autenticação:** `sudo-rs` (`execWheelOnly`), OpenSSH apenas por chave pública (`PermitRootLogin = "no"`, `MaxAuthTries = 3`) e Fail2ban com `ignoreIP` na malha NetBird (`100.64.0.0/10`) em [security.nix](modules/common/security.nix).
+- **Acesso & Autenticação:** `sudo-rs` (`execWheelOnly`), OpenSSH apenas por chave pública (`PermitRootLogin = "no"`, `MaxAuthTries = 3`, sem TCP/Agent forwarding) e Fail2ban com `ignoreIP` na malha NetBird (`100.64.0.0/10`) em [security.nix](modules/common/security.nix).
+- **Rede & DNS:** `systemd-resolved` + NetworkManager (`dns = "systemd-resolved"`) em [services.nix](modules/common/services.nix), `services.netbird.useRoutingFeatures` por host e firewall granular em `wt0` no `Alfa` ([network.nix](modules/roles/desktop/network.nix)).
 - **Segredos (`sops-nix` + `age`):** configurados via [.sops.yaml](.sops.yaml), [alfa/sops.nix](modules/alfa/sops.nix) e [omega/sops.nix](modules/omega/sops.nix) (`omega` não descriptografa segredos do `Alfa`).
-- **Firewall `omega`:** configurado em [firewall.nix](modules/omega/firewall.nix) — apenas `22`, `80`, `443`, `222` (Git SSH) e `3478/udp` (STUN) ficam públicos; serviços de gerência, DNS, Harmonia (`5000`), Atuin (`8889`) e Syncthing (`8384`/`22000`/`21027`) ficam restritos à `wt0`.
+- **Firewall `omega`:** configurado em [firewall.nix](modules/omega/firewall.nix) — apenas `22`, `80`, `443`, `222` (Git SSH) e `3478/udp` (STUN) ficam públicos; a tabela `omega-dns-isolation` (`nftables`) bloqueia acessos externos ao container Technitium (`172.30.0.53`) antes do DNAT do Podman; serviços de gerência, DNS, Harmonia (`5000`), Atuin (`8889`) e Syncthing (`8384`/`22000`/`21027`) ficam restritos à `wt0`.
 - **Backups (`omega`):**
-  - Rotinas automatizadas para **Proton Drive** e **Dropbox** ([vaultwarden.nix](modules/omega/services/vaultwarden.nix), [netbird.nix](modules/omega/services/netbird.nix)) e **Proton Drive** ([forgejo.nix](modules/omega/services/forgejo.nix)).
-  - **Restic** deduplicado/criptografado (`restic-backups-proton` às `05:00`) em [restic.nix](modules/omega/services/restic.nix).
+  - Rotinas automatizadas criptografadas com **`age`** (`.tar.gz.age`) para **Proton Drive** e **Dropbox** ([_dropbox-backup.nix](modules/omega/services/_dropbox-backup.nix), [vaultwarden.nix](modules/omega/services/vaultwarden.nix), [netbird.nix](modules/omega/services/netbird.nix)) e **Proton Drive** ([forgejo.nix](modules/omega/services/forgejo.nix)).
+  - **Restic** deduplicado/criptografado (`restic-backups-proton` às `05:00`, incluindo Vaultwarden completo, dumps PostgreSQL Atuin/Miniflux, Karakeep, NetBird, Technitium e Traefik) em [restic.nix](modules/omega/services/restic.nix).
   - Falhas disparam `backup-failure-notify@.service` ([omega/default.nix](modules/omega/default.nix)) diretamente para o **ntfy** (`infra-alerts`).
 
 ---

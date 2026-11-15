@@ -172,7 +172,7 @@
         };
       }
       (import ./_dropbox-backup.nix {
-        inherit config pkgs;
+        inherit config inventory pkgs;
         serviceName = "forgejo-dropbox-backup";
         templateName = "forgejo-backup.env";
         user = "forgejo";

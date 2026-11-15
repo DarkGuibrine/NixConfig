@@ -98,7 +98,7 @@
         };
       }
       (import ./_dropbox-backup.nix {
-        inherit config pkgs;
+        inherit config inventory pkgs;
         serviceName = "vaultwarden-dropbox-backup";
         templateName = "vaultwarden-backup.env";
         user = "vaultwarden";

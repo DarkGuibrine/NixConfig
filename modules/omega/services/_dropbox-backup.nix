@@ -2,6 +2,7 @@
 # Arquivos com prefixo `_` são ignorados pelo import-tree e importados explicitamente.
 {
   config,
+  inventory,
   pkgs,
   serviceName,
   templateName,
@@ -45,6 +46,7 @@
         "Upload ${serviceName} backup to Proton Drive and prune old remote files";
     unitConfig.OnFailure = "backup-failure-notify@%n.service";
     path = with pkgs; [
+      age
       coreutils
       findutils
       gnugrep
@@ -65,6 +67,13 @@
         ${prepareScript}
         ${localPruneScript}
 
+        SOURCE_FILE=${sourcePathExpr}
+        ENCRYPTED_FILE="$SOURCE_FILE.age"
+        ${pkgs.age}/bin/age ${
+          builtins.concatStringsSep " " (map (k: "-r ${k}") inventory.ageKeys)
+        } -o "$ENCRYPTED_FILE" "$SOURCE_FILE"
+        trap 'rm -f "$ENCRYPTED_FILE"' EXIT
+
         RCLONE_CONF="/var/lib/rclone/rclone.conf"
         HAS_PROTON=0
         PROTON_OK=0
@@ -76,7 +85,7 @@
             flock -x 9
             trap 'chmod 660 "$RCLONE_CONF" 2>/dev/null || true' EXIT
             ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age ${protonRetention} proton:backups/${remoteDir}/ || true
-            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy --protondrive-replace-existing-draft=true ${sourcePathExpr} proton:backups/${remoteDir}/
+            ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy --protondrive-replace-existing-draft=true "$ENCRYPTED_FILE" proton:backups/${remoteDir}/
             chmod 660 "$RCLONE_CONF" 2>/dev/null || true
           ) 9>/var/lib/rclone/rclone.lock && PROTON_OK=1 || echo "Erro ao enviar backup para o Proton Drive" >&2
         fi
@@ -88,7 +97,7 @@
                 # Remove dumps legados do Forgejo no Dropbox para liberar cota da conta
                 ${pkgs.rclone}/bin/rclone purge dropbox:/backups/forgejo 2>/dev/null || true
                 ${pkgs.rclone}/bin/rclone delete --min-age ${dropboxRetention} dropbox:/backups/${remoteDir}/ || true
-                ${pkgs.rclone}/bin/rclone copy ${sourcePathExpr} dropbox:/backups/${remoteDir}/
+                ${pkgs.rclone}/bin/rclone copy "$ENCRYPTED_FILE" dropbox:/backups/${remoteDir}/
               } && DROPBOX_OK=1 || echo "Erro ao enviar backup para o Dropbox" >&2
 
               if [ "$HAS_PROTON" -eq 1 ]; then

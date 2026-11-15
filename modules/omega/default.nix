@@ -97,6 +97,9 @@
           };
         };
 
+        # NetBird Routing Features (server habilita ip_forward e regras de roteamento para Exit Node/rotas)
+        services.netbird.useRoutingFeatures = "server";
+
         # Getty & System Version
         services.getty.autologinUser = null;
         system.stateVersion = "25.11";
