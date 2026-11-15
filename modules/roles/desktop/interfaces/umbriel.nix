@@ -203,7 +203,7 @@ in
                 hide_when_typing = false;
                 follows_focus = false;
               };
-              focus.follows_mouse = false;
+              focus.follows_mouse = "off";
               drag_edge_scroll = {
                 enabled = true;
                 trigger_zone = 40;
