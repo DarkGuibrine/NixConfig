@@ -10,16 +10,36 @@
       proxyAddr = "127.0.0.1";
       serverPort = 8080;
 
-      # Parâmetros de sampling para coding
+      # Parâmetros de sampling e decoding especulativo para coding
       codingParams = {
         temp = "0.1";
         top-p = "0.95";
         top-k = "40";
         repeat-penalty = "1.1";
+        # Draftless n-gram speculative decoding: acelera refatoração/edição sem gastar VRAM extra
+        spec-type = "ngram-mod";
       };
 
       # Equivalentes GGUF baixados sob demanda do HuggingFace pelo router do llama-server
       modelsPreset = {
+        # --- Uso Geral, Agentes & Visão (100% VRAM) ---
+        "qwen3.5-9b" = {
+          hf-repo = "unsloth/Qwen3.5-9B-GGUF:Q4_K_M";
+          alias = "qwen3.5:9b";
+          temp = "0.6";
+          top-p = "0.95";
+          top-k = "20";
+          repeat-penalty = "1.05";
+        };
+        "qwen3-14b" = {
+          hf-repo = "bartowski/Qwen_Qwen3-14B-GGUF:IQ4_XS";
+          alias = "qwen3:14b";
+          ctx-size = "16384";
+          temp = "0.6";
+          top-p = "0.95";
+          top-k = "20";
+          repeat-penalty = "1.1";
+        };
         "qwen3-8b" = {
           hf-repo = "Qwen/Qwen3-8B-GGUF";
           hf-file = "Qwen3-8B-Q4_K_M.gguf";
@@ -29,6 +49,22 @@
           top-k = "20";
           repeat-penalty = "1.1";
         };
+        "qwen3.5-4b" = {
+          hf-repo = "unsloth/Qwen3.5-4B-GGUF:Q4_K_M";
+          alias = "qwen3.5:4b";
+          temp = "0.6";
+          top-p = "0.95";
+          top-k = "20";
+          repeat-penalty = "1.05";
+        };
+
+        # --- Coding & Arquitetura ---
+        # MoE híbrido (30.5B totais / 3.3B ativos por token): atenção na VRAM + experts na RAM DDR4
+        "qwen3-coder-30b-a3b" = {
+          hf-repo = "ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF:Q4_K_M";
+          alias = "qwen3-coder:30b-a3b";
+        }
+        // codingParams;
         "qwen2.5-coder-14b" = {
           hf-repo = "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF";
           hf-file = "Qwen2.5-Coder-14B-Instruct-IQ4_XS.gguf";
@@ -53,49 +89,65 @@
           alias = "qwen2.5-coder:1.5b";
         }
         // codingParams;
-        "deepseek-coder-1.3b" = {
-          hf-repo = "TheBloke/deepseek-coder-1.3b-instruct-GGUF";
-          hf-file = "deepseek-coder-1.3b-instruct.Q4_K_M.gguf";
-          alias = "deepseek-coder:1.3b";
-        }
-        // codingParams;
-        "granite-code-3b" = {
-          hf-repo = "CastawayEGR/granite-3b-code-base-gguf";
-          hf-file = "granite-3b-code-base.Q4_K_M.gguf";
-          alias = "granite-code:3b";
-        }
-        // codingParams;
-        d1-omni-600M = {
-          hf-repo = "LiquidAI/d1-omni-600M-GGUF";
-          hf-file = "d1-omni-600M-Q8_0.gguf";
-          alias = "d1-omni-600M";
+
+        # --- Raciocínio Profundo (Chain-of-Thought) ---
+        "deepseek-r1-8b" = {
+          hf-repo = "bartowski/deepseek-ai_DeepSeek-R1-0528-Qwen3-8B-GGUF:Q4_K_M";
+          alias = "deepseek-r1:8b";
           temp = "0.6";
           top-p = "0.95";
+          top-k = "20";
         };
-        "qwen2.5-3b" = {
-          hf-repo = "Qwen/Qwen2.5-3B-Instruct-GGUF";
-          hf-file = "qwen2.5-3b-instruct-q4_k_m.gguf";
-          alias = "qwen2.5:3b";
-          temp = "0.7";
+
+        # --- Multimodal (Visão/OCR) & Escrita PT-BR ---
+        "gemma4-12b" = {
+          hf-repo = "ggml-org/gemma-4-12B-it-GGUF:Q4_K_M";
+          alias = "gemma4:12b";
+          ctx-size = "16384";
+          temp = "1.0";
           top-p = "0.95";
-          top-k = "40";
-          repeat-penalty = "1.1";
+          top-k = "64";
+        };
+        "gemma4-e4b" = {
+          hf-repo = "ggml-org/gemma-4-E4B-it-GGUF:Q4_K_M";
+          alias = "gemma4:e4b";
+          temp = "1.0";
+          top-p = "0.95";
+          top-k = "64";
+        };
+
+        # --- Embeddings & RAG Semântico ---
+        "qwen3-embedding-0.6b" = {
+          hf-repo = "Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0";
+          alias = "qwen3-embedding:0.6b";
+          embeddings = "true";
+          ctx-size = "8192";
         };
       };
 
       presetFile = pkgs.writeText "models-preset.ini" ''
+        version = 1
+
         ${lib.concatStringsSep "\n" (
           lib.mapAttrsToList (
             name: params:
-            "[${name}]\n${lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${v}") params)}\n"
+            "[${name}]\n${
+              lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${toString v}") params)
+            }\n"
           ) modelsPreset
         )}
       '';
     in
     {
-      environment.systemPackages = with pkgs; [
-        llama-cpp-vulkan
-      ];
+      environment = {
+        systemPackages = with pkgs; [
+          llama-cpp-vulkan
+        ];
+        variables = {
+          # Compartilha o mesmo diretório de GGUFs entre o serviço e o CLI do usuário `gui`
+          LLAMA_CACHE = "/var/lib/llama-cpp/models";
+        };
+      };
 
       services.llama-cpp = {
         enable = true;
@@ -108,25 +160,36 @@
           # Multi-modelo via preset; o llama.cpp baixa do HF sob demanda
           models-preset = presetFile;
 
-          # --- GPU: Intel Arc B570 (10 GB VRAM) via Vulkan ---
-          fit-target = "8500"; # ~1.5 GB de folga pro compositor Wayland
-          gpu-layers = "999"; # offload total (o --fit reduz se faltar)
-          split-mode = "none"; # GPU única: sem split de camadas
-          main-gpu = "0";
+          # --- GPU: Intel Arc B570 (10 GB GDDR6 @ 380 GB/s) via Vulkan ---
+          # `fit-target` define a margem livre (headroom) reservada na GPU (~1.25 GB para o Wayland),
+          # deixando ~8.75 GB utilizáveis; não fixar `gpu-layers` para permitir auto-offload MoE/parcial.
+          fit = "on";
+          fit-target = 1280;
+          fit-ctx = 8192;
+          split-mode = "none";
+          main-gpu = 0;
+
+          # --- CPU & Batch (Ryzen 5 5500: 6C/12T + XMX SIMD32 da Arc B570) ---
+          threads = 6; # núcleos físicos para decode/offload híbrido sem contenção de SMT
+          threads-batch = 12; # threads totais para prompt processing paralelo
+          batch-size = 2048;
+          ubatch-size = 1024; # satura as unidades matriciais XMX da Battlemage no prefill
 
           # --- Contexto / paralelismo ---
           ctx-size = 32768;
           parallel = 2;
           kv-unified-per-slot = 16384;
 
-          # --- Cache ---
+          # --- Cache & Templates / Reasoning ---
           cache-type-k = "q8_0";
           cache-type-v = "q8_0";
           flash-attn = "on";
-          cache-reuse = "256";
+          cache-reuse = 256;
+          jinja = true;
+          reasoning-format = "deepseek";
 
           # --- Memória / carga ---
-          models-max = "1";
+          models-max = 1;
           sleep-idle-seconds = 600;
         };
       };
@@ -174,7 +237,11 @@
               ProtectProc = lib.mkForce "default";
               MemoryDenyWriteExecute = lib.mkForce false;
 
-              MemoryMax = "12G";
+              # Remove `LLAMA_CACHE` padrão do módulo upstream para evitar definição duplicada
+              Environment = lib.mkForce [ ];
+
+              MemoryHigh = "18G";
+              MemoryMax = "22G";
               MemorySwapMax = "4G";
 
               Restart = lib.mkForce "on-failure";
