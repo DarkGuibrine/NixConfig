@@ -44,8 +44,9 @@ let
   coreProviders = [
     "cache.nixos.org"
     "nix-community.cachix.org"
-    "harmonia-alfa"
-    "harmonia-omega"
+    # Desativados enquanto o Harmonia estiver desligado no Alfa e no omega
+    # "harmonia-alfa"
+    # "harmonia-omega"
   ];
 
   desktopProviders = [

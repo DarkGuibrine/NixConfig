@@ -84,14 +84,14 @@ Serviços expostos apenas na interface `wt0` (bloqueados para a internet públic
 | :--- | :--- | :--- | :--- | :--- |
 | **Syncthing** | `http://100.104.151.223:8384` | `8384` (TCP) | Interface web de sincronização P2P com o Alfa | [syncthing.nix](modules/omega/services/syncthing.nix) |
 | **Atuin Server** | `http://100.104.151.223:8889` | `8889` (TCP) | Sincronização criptografada de histórico do shell | [atuin.nix](modules/omega/services/atuin.nix) |
-| **Harmonia** | `http://100.104.151.223:5000` | `5000` (TCP) | Cache binário Nix (`aarch64-linux`) | [harmonia.nix](modules/omega/services/harmonia.nix) |
+| **Harmonia** *(desativado)* | `http://100.104.151.223:5000` | `5000` (TCP) | Cache binário Nix (`aarch64-linux`, desativado) | [harmonia.nix](modules/omega/services/harmonia.nix) |
 
 #### No `Alfa` (`100.104.157.198`)
 | Serviço | Endereço | Porta | Finalidade | Módulo |
 | :--- | :--- | :--- | :--- | :--- |
 | **Immich (direto)** | `http://100.104.157.198:2283` | `2283` (TCP) | Acesso direto pela VPN sem passar pelo Traefik | [immich.nix](modules/alfa/services/immich.nix) |
 | **llama.cpp (proxy)** | `http://100.104.157.198:11434` | `11434` (TCP) | Proxy `systemd` para o `llama.cpp` (consumido pelo Karakeep) | [ai.nix](modules/alfa/services/ai.nix) |
-| **Harmonia** | `http://100.104.157.198:5000` | `5000` (TCP) | Cache binário Nix (`x86_64-linux`) | [harmonia.nix](modules/alfa/services/harmonia.nix) |
+| **Harmonia** *(desativado)* | `http://100.104.157.198:5000` | `5000` (TCP) | Cache binário Nix (`x86_64-linux`, desativado) | [harmonia.nix](modules/alfa/services/harmonia.nix) |
 | **Beszel Agent** | `100.104.157.198:45876` | `45876` (TCP) | Agente de métricas (GPU `intel_sysfs`, S.M.A.R.T., ZFS) | [monitoring.nix](modules/alfa/services/monitoring.nix) |
 
 ---
@@ -136,7 +136,7 @@ hosts.<nome>.{nixos,home} ──┘
 | :--- | :--- |
 | [inventory.nix](modules/common/inventory.nix) | Chaves públicas SSH, IPs NetBird (`omega`, `alfa`), CIDR (`100.64.0.0/10`), chave Beszel e domínio `darkgui.com.br` |
 | [base.nix](modules/common/base.nix) | Timezone `America/Bahia`, locale `pt_BR`, kit CLI base, journald 500M, `timesyncd`, `systemd-oomd` |
-| [caches.nix](modules/common/caches.nix) | Substituters core (`cache.nixos.org`, `nix-community`, `harmonia-alfa`, `harmonia-omega`) |
+| [caches.nix](modules/common/caches.nix) | Substituters core (`cache.nixos.org`, `nix-community`; `harmonia-*` desativados) |
 | [nix.nix](modules/common/nix.nix) | Lix, `experimental-features`, `nh` (`clean` 8d/7), `nix-ld`, `sops/age`, `allowUnfree` |
 | [security.nix](modules/common/security.nix) | OpenSSH hardenado (`PermitRootLogin = "no"`, só chave), Fail2ban, `sudo-rs` (`execWheelOnly`) |
 | [services.nix](modules/common/services.nix) | Cliente NetBird, `nixos-git-sync` e base do firewall `nftables` |
