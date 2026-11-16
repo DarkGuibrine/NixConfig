@@ -17,6 +17,7 @@
           jellyfin-desktop
           pear-desktop
           qbittorrent
+          ytmdesktop
           #shiru
           vlc
 
