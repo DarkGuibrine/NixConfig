@@ -3,6 +3,7 @@
     { pkgs, ... }:
     {
       virtualisation = {
+        waydroid.enable = true;
         libvirtd = {
           enable = true;
           qemu = {
@@ -14,6 +15,9 @@
         };
         spiceUSBRedirection.enable = true;
       };
+
+      # Permite DHCP/DNS e tráfego da bridge do Waydroid no firewall nftables
+      networking.firewall.trustedInterfaces = [ "waydroid0" ];
 
       programs.virt-manager.enable = true;
 
