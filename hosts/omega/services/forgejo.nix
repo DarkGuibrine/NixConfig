@@ -184,9 +184,15 @@
           };
 
           # Ao concluir o dump local do Forgejo (04:31), envia para o Proton Drive
-          forgejo-dump.unitConfig = {
-            OnSuccess = "forgejo-dropbox-backup.service";
-            OnFailure = "backup-failure-notify@%n.service";
+          forgejo-dump = {
+            after = [
+              "systemd-tmpfiles-setup.service"
+              "systemd-tmpfiles-resetup.service"
+            ];
+            unitConfig = {
+              OnSuccess = "forgejo-dropbox-backup.service";
+              OnFailure = "backup-failure-notify@%n.service";
+            };
           };
         };
       }

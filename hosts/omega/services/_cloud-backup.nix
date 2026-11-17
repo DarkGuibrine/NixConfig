@@ -66,6 +66,7 @@
         set -euo pipefail
         ${prepareScript}
         ${localPruneScript}
+        umask 0007
 
         SOURCE_FILE=${sourcePathExpr}
         ENCRYPTED_FILE="$SOURCE_FILE.age"
@@ -75,6 +76,7 @@
         trap 'rm -f "$ENCRYPTED_FILE"' EXIT
 
         RCLONE_CONF="/var/lib/rclone/rclone.conf"
+        RCLONE_LOCK="/var/lib/rclone/rclone.lock"
         HAS_PROTON=0
         PROTON_OK=0
         DROPBOX_OK=0
@@ -83,11 +85,11 @@
           HAS_PROTON=1
           (
             flock -x 9
-            trap 'chmod 660 "$RCLONE_CONF" 2>/dev/null || true' EXIT
+            trap 'chmod 660 "$RCLONE_CONF" "$RCLONE_LOCK" 2>/dev/null || true' EXIT
             ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age ${protonRetention} proton:backups/${remoteDir}/ || true
             ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy --protondrive-replace-existing-draft=true "$ENCRYPTED_FILE" proton:backups/${remoteDir}/
-            chmod 660 "$RCLONE_CONF" 2>/dev/null || true
-          ) 9>/var/lib/rclone/rclone.lock && PROTON_OK=1 || echo "Erro ao enviar backup para o Proton Drive" >&2
+            chmod 660 "$RCLONE_CONF" "$RCLONE_LOCK" 2>/dev/null || true
+          ) 9>"$RCLONE_LOCK" && PROTON_OK=1 || echo "Erro ao enviar backup para o Proton Drive" >&2
         fi
 
         ${

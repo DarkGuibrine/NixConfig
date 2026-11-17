@@ -78,6 +78,7 @@
             "Z /etc/nixos - nixos wheel -"
             "d /var/lib/rclone 2770 root rclone-backup -"
             "z /var/lib/rclone/rclone.conf 0660 root rclone-backup -"
+            "z /var/lib/rclone/rclone.lock 0660 root rclone-backup -"
           ];
 
           # Template de alerta crítico quando qualquer rotina de backup/serviço falhar

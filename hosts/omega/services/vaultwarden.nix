@@ -71,10 +71,16 @@
             OnCalendar = "*-*-* 00,06,12,18:00:00";
           };
 
-          # Ao concluir o dump SQLite local com sucesso, dispara o empacotamento e sincronização com a nuvem
-          services.backup-vaultwarden.unitConfig = {
-            OnSuccess = "vaultwarden-dropbox-backup.service";
-            OnFailure = "backup-failure-notify@%n.service";
+          # Garante ajuste prévio do systemd-tmpfiles em ativações e encadeia upload para a nuvem
+          services.backup-vaultwarden = {
+            after = [
+              "systemd-tmpfiles-setup.service"
+              "systemd-tmpfiles-resetup.service"
+            ];
+            unitConfig = {
+              OnSuccess = "vaultwarden-dropbox-backup.service";
+              OnFailure = "backup-failure-notify@%n.service";
+            };
           };
         };
 

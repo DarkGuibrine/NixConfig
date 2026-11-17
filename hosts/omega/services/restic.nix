@@ -6,12 +6,19 @@
       ...
     }:
     {
-      # Garante permissões restritas (0700) nos diretórios de dumps SQL locais
+      # /var/backup precisa de 0755 para permitir travessia aos usuários de sistema
+      # (vaultwarden e forgejo) até seus subdiretórios isolados (0770/0750), mantendo
+      # 0700 estrito apenas nos diretórios de dumps gerados como root.
       systemd = {
         tmpfiles.rules = [
-          "d /var/backup 0700 root root -"
+          "d /var/backup 0755 root root -"
+          "z /var/backup 0755 root root -"
           "d /var/backup/atuin 0700 root root -"
+          "z /var/backup/atuin 0700 root root -"
           "d /var/backup/miniflux 0700 root root -"
+          "z /var/backup/miniflux 0700 root root -"
+          "d /var/backup/netbird-dns 0700 root root -"
+          "z /var/backup/netbird-dns 0700 root root -"
         ];
 
         services.restic-backups-proton.unitConfig.OnFailure = "backup-failure-notify@%n.service";
