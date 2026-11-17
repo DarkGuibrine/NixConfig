@@ -1,4 +1,4 @@
-name: NixOS Check & Lint
+name: NixOS Security, Lint, Eval & Dry-Build
 
 on:
   push:
@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   validate:
-    name: Format, Lint, SOPS Guard & Multi-Host Eval
+    name: Secrets Guard, Lint, Flake Check & Host Dry-Builds
     runs-on: nixos
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       HOME: /tmp/forgejo-ci-home
     steps:
@@ -99,20 +99,42 @@ jobs:
           fi
           rm -f "$SUMMARY_FILE"
 
-      - name: SOPS Guard (verify all secrets/*.yaml are encrypted)
+      - name: Security & Secrets Guard (SOPS, private keys & artifacts)
         id: sops
         run: |
           cd repo
+          echo "==> Checking SOPS encryption integrity on secrets/*.yaml..."
           if [ -d secrets ]; then
             for f in secrets/*.yaml secrets/*.yml; do
               [ -e "$f" ] || continue
-              echo "Checking encryption on $f..."
-              grep -q '^sops:' "$f" || { echo "::error file=$f::$f is missing the sops: metadata block!"; exit 1; }
-              grep -q 'ENC\[AES256_GCM,' "$f" || { echo "::error file=$f::$f does not contain SOPS-encrypted values!"; exit 1; }
+              echo "  -> Inspecting $f"
+              grep -q '^sops:' "$f" || { echo "::error file=$f::$f não possui bloco de metadados sops:!"; exit 1; }
+              grep -q 'ENC\[AES256_GCM,' "$f" || { echo "::error file=$f::$f não contém valores criptografados ENC[AES256_GCM,...]!"; exit 1; }
+              # Garante que nenhuma chave escalar antes de `^sops:` ficou em texto plano
+              PLAIN_LINES=$(awk '/^sops:/{exit} /^[[:space:]]*($|#)/{next} /^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*$/{next} !/ENC\[AES256_GCM,/{print NR ":" $0}' "$f")
+              if [ -n "$PLAIN_LINES" ]; then
+                echo "::error file=$f::Valor potencialmente descriptografado detectado em $f: $PLAIN_LINES"
+                exit 1
+              fi
             done
           fi
 
-      - name: Check Nix formatting (nixfmt)
+          echo "==> Scanning tracked files for leaked private keys or forbidden files..."
+          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)(\.env|result|result-.*|id_rsa|id_ed25519|.*\.(pem|key|sec))$' || true)
+          if [ -n "$FORBIDDEN_FILES" ]; then
+            echo "::error::Arquivos sensíveis ou artefatos temporários rastreados no Git:"
+            printf '%s\n' "$FORBIDDEN_FILES"
+            exit 1
+          fi
+
+          LEAKED_KEYS=$(git grep -I -n -E 'BEGIN (OPENSSH|RSA|DSA|EC|PGP|AGE) PRIVATE KEY|AGE-SECRET-KEY-1[A-Z0-9]{50,}' -- . ':!.forgejo/workflows/*' || true)
+          if [ -n "$LEAKED_KEYS" ]; then
+            echo "::error::Chave privada em texto plano detectada no repositório!"
+            printf '%s\n' "$LEAKED_KEYS"
+            exit 1
+          fi
+
+      - name: Check Nix formatting (nixfmt-rfc-style)
         id: nixfmt
         run: |
           cd repo
@@ -124,7 +146,7 @@ jobs:
           cd repo
           deadnix --fail .
 
-      - name: Lint Nix code (statix)
+      - name: Lint Nix anti-patterns (statix)
         id: statix
         run: |
           cd repo
@@ -140,41 +162,51 @@ jobs:
             exit 1
           }
 
-      - name: Dynamically evaluate all hosts in nixosConfigurations
-        id: eval_hosts
+      - name: Flake check across all systems
+        id: flake_checks
+        run: |
+          cd repo
+          nix flake check --no-build --all-systems
+
+      - name: Evaluate & Dry-Build all hosts, Home Manager, custom pkgs & topology
+        id: dry_build
         run: |
           cd repo
           HOSTS=$(nix eval .#nixosConfigurations --apply builtins.attrNames --json | jq -r '.[]')
           HOST_SUMMARY=$(mktemp)
           {
             echo ""
-            echo "## Avaliação"
+            echo "## Avaliação & Dry-Build"
           } > "$HOST_SUMMARY"
+
           for host in $HOSTS; do
-            echo "==> Evaluating host: $host"
+            echo "==> Evaluating & dry-building host: $host"
             DRV=$(nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" --raw)
-            echo "    $host -> $DRV"
-            echo "- Host \`$host\`: \`$DRV\`" >> "$HOST_SUMMARY"
+            nix build ".#nixosConfigurations.${host}.config.system.build.toplevel" --dry-run --no-link
+            echo "    $host -> $DRV (dry-build OK)"
+            echo "- Host \`$host\`: \`$DRV\` *(dry-build OK)*" >> "$HOST_SUMMARY"
           done
+
+          HM_DRV=$(nix eval .#nixosConfigurations.Alfa.config.home-manager.users.gui.home.activationPackage.drvPath --raw)
+          echo "==> Home Manager (Alfa/gui) -> $HM_DRV"
+          printf -- "- Home Manager (\`Alfa/gui\`): \`%s\`\n" "$HM_DRV" >> "$HOST_SUMMARY"
+
+          CUR_SYSTEM=$(nix eval --impure --raw --expr builtins.currentSystem)
+          PKGS_LIST=$(nix eval ".#packages.${CUR_SYSTEM}" --apply builtins.attrNames --json | jq -r '.[]')
+          for pkg in $PKGS_LIST; do
+            PKG_DRV=$(nix eval ".#packages.${CUR_SYSTEM}.${pkg}.drvPath" --raw)
+            echo "==> Custom pkg (${CUR_SYSTEM}/${pkg}) -> $PKG_DRV"
+          done
+          printf -- "- Custom \`pkgs/\` (\`%s\`): \`%s\`\n" "$CUR_SYSTEM" "$(echo "$PKGS_LIST" | tr '\n' ' ')" >> "$HOST_SUMMARY"
+
+          TOPO_DRV=$(nix eval ".#topology.${CUR_SYSTEM}.config.output.drvPath" --raw)
+          echo "==> nix-topology (${CUR_SYSTEM}) -> $TOPO_DRV"
+          printf -- "- nix-topology (\`%s\`): \`%s\`\n" "$CUR_SYSTEM" "$TOPO_DRV" >> "$HOST_SUMMARY"
+
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
             cat "$HOST_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
           fi
           rm -f "$HOST_SUMMARY"
-
-      - name: Evaluate flake checks, Home Manager (Alfa) & nix-topology
-        id: flake_checks
-        run: |
-          cd repo
-          nix flake check --no-build --all-systems
-          HM_DRV=$(nix eval .#nixosConfigurations.Alfa.config.home-manager.users.gui.home.activationPackage.drvPath --raw)
-          echo "==> Home Manager (Alfa/gui) -> $HM_DRV"
-          TOPO_SYSTEM=$(nix eval --impure --raw --expr builtins.currentSystem)
-          TOPO_DRV=$(nix eval ".#topology.${TOPO_SYSTEM}.config.output.drvPath" --raw)
-          echo "==> nix-topology (${TOPO_SYSTEM}) -> $TOPO_DRV"
-          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-            printf -- "- Home Manager (\`Alfa/gui\`): \`%s\`\n" "$HM_DRV" >> "$GITHUB_STEP_SUMMARY"
-            printf -- "- nix-topology (\`%s\`): \`%s\`\n" "$TOPO_SYSTEM" "$TOPO_DRV" >> "$GITHUB_STEP_SUMMARY"
-          fi
 
       - name: Workflow summary
         if: always()
@@ -184,22 +216,22 @@ jobs:
           STATUS_DEADNIX: ${{ steps.deadnix.outcome }}
           STATUS_STATIX: ${{ steps.statix.outcome }}
           STATUS_FLAKE_SYNC: ${{ steps.flake_sync.outcome }}
-          STATUS_EVAL_HOSTS: ${{ steps.eval_hosts.outcome }}
           STATUS_FLAKE_CHECKS: ${{ steps.flake_checks.outcome }}
+          STATUS_DRY_BUILD: ${{ steps.dry_build.outcome }}
         run: |
           SUMMARY_TABLE=$(mktemp)
           {
             echo ""
-            echo "## Resultado dos checks"
-            echo "| Etapa | Status |"
+            echo "## Resultado das camadas de validação"
+            echo "| Camada | Status |"
             echo "| :--- | :--- |"
-            echo "| SOPS Guard | ${STATUS_SOPS} |"
-            echo "| nixfmt | ${STATUS_NIXFMT} |"
-            echo "| deadnix | ${STATUS_DEADNIX} |"
-            echo "| statix | ${STATUS_STATIX} |"
-            echo "| flake.nix sync (write-flake) | ${STATUS_FLAKE_SYNC} |"
-            echo "| Host evaluations | ${STATUS_EVAL_HOSTS} |"
-            echo "| flake check, HM & topology | ${STATUS_FLAKE_CHECKS} |"
+            echo "| Security & Secrets Guard (SOPS / Keys) | ${STATUS_SOPS} |"
+            echo "| Formatação (nixfmt-rfc-style) | ${STATUS_NIXFMT} |"
+            echo "| Bindings não usados (deadnix) | ${STATUS_DEADNIX} |"
+            echo "| Linting Nix (statix) | ${STATUS_STATIX} |"
+            echo "| Sincronia flake-file (write-flake) | ${STATUS_FLAKE_SYNC} |"
+            echo "| Flake Check (all-systems) | ${STATUS_FLAKE_CHECKS} |"
+            echo "| Multi-Host Dry-Build + HM + Pkgs + Topology | ${STATUS_DRY_BUILD} |"
           } > "$SUMMARY_TABLE"
           cat "$SUMMARY_TABLE"
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then

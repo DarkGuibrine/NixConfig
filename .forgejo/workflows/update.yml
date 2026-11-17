@@ -8,8 +8,9 @@ on:
 
 jobs:
   flake-update:
-    name: Update flake.lock & Verify All Hosts
+    name: Update flake.lock, Dry-Build & Verify All Hosts
     runs-on: nixos
+    timeout-minutes: 25
     env:
       HOME: /tmp/forgejo-ci-home
     steps:
@@ -93,24 +94,35 @@ jobs:
           fi
           rm -f "$SUMMARY_BODY"
 
-      - name: Evaluate all NixOS hosts and flake checks with new flake.lock
+      - name: Lint, Flake Check & Dry-Build all NixOS hosts with new flake.lock
         if: steps.check_diff.outputs.changed == 'true'
         run: |
           cd repo
+          find . -name '*.nix' ! -name '*hardware-configuration.nix' -exec nixfmt --check {} +
+          deadnix --fail .
+          statix check .
           nix flake check --no-build --all-systems
+
           HOSTS=$(nix eval .#nixosConfigurations --apply builtins.attrNames --json | jq -r '.[]')
           EVAL_SUMMARY=$(mktemp)
           {
             echo ""
             echo "## Verificação pós-atualização"
+            echo "- \`nixfmt\` / \`deadnix\` / \`statix\`: OK"
             echo "- \`nix flake check --no-build --all-systems\`: OK"
           } > "$EVAL_SUMMARY"
+
           for host in $HOSTS; do
-            echo "==> Testing evaluation of host '$host' after flake update..."
+            echo "==> Dry-building host '$host' after flake update..."
             DRV=$(nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" --raw)
-            echo "    $host -> $DRV"
-            echo "- Host \`$host\`: \`$DRV\`" >> "$EVAL_SUMMARY"
+            nix build ".#nixosConfigurations.${host}.config.system.build.toplevel" --dry-run --no-link
+            echo "    $host -> $DRV (dry-build OK)"
+            echo "- Host \`$host\`: \`$DRV\` *(dry-build OK)*" >> "$EVAL_SUMMARY"
           done
+
+          HM_DRV=$(nix eval .#nixosConfigurations.Alfa.config.home-manager.users.gui.home.activationPackage.drvPath --raw)
+          echo "- Home Manager (\`Alfa/gui\`): \`$HM_DRV\`" >> "$EVAL_SUMMARY"
+
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
             cat "$EVAL_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
           fi

@@ -20,6 +20,8 @@ let
     };
   };
 
+  repoOverlays = import ../../overlays { inherit inputs; };
+
   # Usa o binário pré-compilado `pkgs.deploy-rs` do nixpkgs (cache.nixos.org)
   # combinado com a `lib` do input `deploy-rs`, evitando compilar Rust do zero.
   deployLibFor =
@@ -202,6 +204,7 @@ in
           inherit (host) system;
           specialArgs = sharedSpecialArgs;
           modules = [
+            { nixpkgs.overlays = [ repoOverlays ]; }
             inputs.sops-nix.nixosModules.sops
             inputs.nix-topology.nixosModules.default
             config.common.nixos

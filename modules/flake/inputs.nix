@@ -16,7 +16,13 @@
     description = "NixConfig - Desktop Alfa + VPS omega";
 
     outputs = ''
-      inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules)
+      inputs:
+      inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+        imports = [
+          (inputs.import-tree ./modules)
+          (inputs.import-tree ./hosts)
+        ];
+      }
     '';
 
     inputs = {
@@ -27,7 +33,10 @@
       };
 
       # Chaotic-Nyx (kernel CachyOS, ZFS CachyOS, Mesa-git, Proton-CachyOS…)
-      chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+      chaotic = {
+        url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+        inputs.home-manager.follows = "home-manager";
+      };
 
       # Home Manager & CLI Index
       home-manager = {
@@ -72,7 +81,10 @@
       # Lanzaboote (Secure Boot com systemd-boot + UKI)
       lanzaboote = {
         url = "github:nix-community/lanzaboote";
-        inputs.nixpkgs.follows = "nixpkgs";
+        inputs = {
+          nixpkgs.follows = "nixpkgs";
+          pre-commit.follows = "git-hooks";
+        };
       };
 
       # Git-hooks.nix (pre-commit hooks integrados ao treefmt e statix)
@@ -84,7 +96,10 @@
       # Nix-topology (diagramas automáticos de rede/infraestrutura)
       nix-topology = {
         url = "github:oddlama/nix-topology";
-        inputs.nixpkgs.follows = "nixpkgs";
+        inputs = {
+          flake-parts.follows = "flake-parts";
+          nixpkgs.follows = "nixpkgs";
+        };
       };
 
       # Ambientes gráficos / Window managers (mantêm seu nixpkgs quando usam Cachix próprio)
@@ -130,6 +145,8 @@
           nixpkgs.follows = "nixpkgs";
           nixpkgs-packages.follows = "nixpkgs";
           nixpkgs-ci.follows = "nixpkgs";
+          home-manager.follows = "home-manager";
+          treefmt-nix.follows = "treefmt-nix";
         };
       };
       zen-browser = {
@@ -150,6 +167,8 @@
     { config, pkgs, ... }:
     lib.mkMerge [
       {
+        packages = import ../../pkgs pkgs;
+
         # statix fica no devShell porque o caminho da config de lint no treefmt-nix
         # muda entre versões. Rodar sob demanda: `nix develop -c statix check .`
         treefmt = {

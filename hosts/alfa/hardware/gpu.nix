@@ -1,0 +1,51 @@
+{
+  hosts.Alfa.nixos =
+    { pkgs, ... }:
+    {
+      # Intel Arc B570 (Battlemage G21) - Driver xe
+      chaotic.mesa-git = {
+        enable = true;
+        extraPackages = with pkgs; [
+          intel-media-driver
+          vpl-gpu-rt
+          intel-compute-runtime
+          mangohud_git
+          gamescope-wsi_git
+        ];
+        extraPackages32 = with pkgs; [
+          pkgsi686Linux.intel-media-driver
+          mangohud32_git
+          gamescope-wsi32_git
+        ];
+        fallbackSpecialisation = true;
+      };
+
+      environment = {
+        sessionVariables = {
+          LIBVA_DRIVER_NAME = "iHD";
+          ANV_SYS_MEM_LIMIT = "50";
+        };
+
+        variables = {
+          MESA_SHADER_CACHE_MAX_SIZE = "12G";
+          GSK_RENDERER = "ngl";
+        };
+
+        systemPackages = with pkgs; [
+          intel-gpu-tools
+          nvtopPackages.full
+          mesa-demos
+          vulkan-tools
+          libva-utils
+          vulkan-utility-libraries
+          zink-run
+        ];
+      };
+
+      # LACT - Monitoramento, telemetria, curvas de fan e power limits para GPU (suporte ao driver xe)
+      services.lact.enable = true;
+
+      # Desativa Display State Buffer para evitar flicker com VRR no driver xe
+      boot.kernelParams = [ "xe.enable_dsb=0" ];
+    };
+}

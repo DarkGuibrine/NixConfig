@@ -1,0 +1,115 @@
+# Starship configuration optimized for Stylix theming
+# This file is managed by NixOS - edit via configuration.nix
+
+# Disable the newline at the start of the prompt
+add_newline = false
+
+# Default format
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$rust\
+$python\
+$nodejs\
+$golang\
+$docker_context\
+$package\
+$memory_usage\
+$cmd_duration\
+$line_break\
+$character"""
+
+# Username module
+[username]
+style_user = "bold base0E"
+style_root = "bold base08"
+format = "[$user]($style) "
+show_always = false
+disabled = false
+
+# Hostname module
+[hostname]
+ssh_only = true
+format = "@[$hostname](bold base0D) "
+disabled = false
+
+# Directory module
+[directory]
+style = "bold base0D"
+format = "[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncation_symbol = "…/"
+
+# Git branch
+[git_branch]
+symbol = " "
+format = "on [$symbol$branch]($style) "
+style = "base0A"
+
+# Git status
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+style = "base08"
+conflicted = "="
+ahead = "↑"
+behind = "↓"
+diverged = "↕"
+untracked = "?"
+stashed = "$"
+modified = "!"
+deleted = "×"
+renamed = "»"
+typechanged = ""
+
+# Command duration
+[cmd_duration]
+min_time = 2000
+format = "took [$duration]($style) "
+style = "base0B"
+disabled = false
+
+# Line break
+[line_break]
+disabled = false
+
+# Character (prompt symbol)
+[character]
+success_symbol = "[❯](bold base0B)"
+error_symbol = "[❯](bold base08)"
+vicmd_symbol = "[❮](bold base0E)"
+
+# Language & context modules - only shown when relevant
+[rust]
+format = "via [$symbol$version]($style) "
+style = "base09"
+
+[python]
+format = "via [$symbol$version]($style) "
+style = "base0A"
+
+[nodejs]
+format = "via [$symbol$version]($style) "
+style = "base0B"
+
+[golang]
+format = "via [$symbol$version]($style) "
+style = "base0D"
+
+[docker_context]
+format = "via [$symbol$context]($style) "
+style = "base0D"
+
+# Package version
+[package]
+format = "via [$symbol$version]($style) "
+style = "base0C"
+
+# Memory usage
+[memory_usage]
+format = "[$symbol$ram]($style) "
+style = "base0E"
+threshold = 70
+disabled = false
