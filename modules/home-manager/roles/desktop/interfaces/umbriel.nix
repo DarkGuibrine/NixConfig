@@ -230,7 +230,8 @@
               repeat = false;
             };
             "Mod+E" = {
-              action = "spawn dolphin";
+              #action = "spawn dolphin";
+              action = "spawn luciole";
               repeat = false;
             };
             "Mod+Ctrl+E" = {
