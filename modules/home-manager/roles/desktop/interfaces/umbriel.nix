@@ -233,6 +233,10 @@
               action = "spawn dolphin";
               repeat = false;
             };
+            "Mod+Ctrl+E" = {
+              action = "spawn luciole";
+              repeat = false;
+            };
 
             "Mod+D" = "spawn noctalia msg panel-toggle launcher";
             "Mod+S" = "spawn noctalia msg panel-toggle control-center";

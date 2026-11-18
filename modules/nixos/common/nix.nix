@@ -50,6 +50,9 @@
       environment.systemPackages = with pkgs; [
         age
         deploy-rs
+        dix
+        lixPackageSets.latest.nix-eval-jobs
+        lixPackageSets.latest.nix-fast-build
         nix-output-monitor
         nix-tree
         nvd

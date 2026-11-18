@@ -75,6 +75,7 @@
           binds = {
             "Mod+T".spawn = [ "kitty" ];
             "Mod+E".spawn = [ "dolphin" ];
+            "Mod+Ctrl+E".spawn = [ "luciole" ];
 
             "Mod+D".spawn-sh = "noctalia msg panel-toggle launcher";
             "Mod+S".spawn-sh = "noctalia msg panel-toggle control-center";

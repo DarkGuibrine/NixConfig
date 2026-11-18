@@ -36,6 +36,13 @@
         direnv = {
           enable = true;
           nix-direnv.enable = true;
+          # Atualiza o mtime dos GC roots em `.direnv/` ao entrar no projeto para integração com `services.angrr`
+          stdlib = ''
+            if command -v angrr >/dev/null 2>&1; then
+              source "${pkgs.angrr}/share/direnv/lib/angrr.sh"
+              _angrr_auto_use "$@"
+            fi
+          '';
         };
 
         # Registro central de servidores MCP compartilhado entre Zed e OpenCode

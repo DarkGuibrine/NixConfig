@@ -13,7 +13,10 @@
       xdg.portal = {
         extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
         config = {
-          common."org.freedesktop.impl.portal.FileChooser" = "gtk";
+          common."org.freedesktop.impl.portal.FileChooser" = [
+            "luciole"
+            "gtk"
+          ];
           hyprland."org.freedesktop.impl.portal.ScreenCast" = "hyprland";
         };
       };

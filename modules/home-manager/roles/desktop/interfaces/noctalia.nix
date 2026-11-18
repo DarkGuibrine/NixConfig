@@ -256,6 +256,7 @@ in
             show_dots = true;
             launcher_position = "none";
             pinned = [
+              "dev.noctalia.luciole"
               "org.kde.dolphin"
               "dev.zed.Zed"
               "antigravity"
@@ -431,7 +432,7 @@ in
               enable_community_templates = true;
               # Preferência estrita ao Stylix: tudo que possui módulo no Stylix fica no Stylix;
               # aqui entram apenas os apps instalados exclusivos do Noctalia.
-              builtin_ids = lib.optional isUmbriel "umbriel";
+              builtin_ids = [ "luciole" ] ++ lib.optional isUmbriel "umbriel";
               community_ids = [
                 "antigravity"
                 "fastfetch"

@@ -5,9 +5,10 @@
     {
       programs = {
         # Atuin - Histórico de shell pesquisável e sincronizado via omega (NetBird wt0)
+        # `daemon.enable = true` grava comandos via Unix socket assíncrono sem travar o prompt em locks SQLite
         atuin = {
           enable = true;
-          daemon.enable = false;
+          daemon.enable = true;
           enableFishIntegration = true;
           enableBashIntegration = true;
           settings = {

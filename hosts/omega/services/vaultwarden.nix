@@ -84,31 +84,31 @@
           };
         };
 
-        # Sem `--label=io.containers.autoupdate=registry` e com `pull = "missing"` para evitar
+        # Sem `autoUpdate = "registry"` e com `pull = "missing"` para evitar
         # pull automático cego em container externo que manipula credenciais do cofre.
-        virtualisation.oci-containers.containers.vault-mirror = {
-          image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
-          pull = "missing";
+        virtualisation.quadlet.containers.vault-mirror = {
           autoStart = true;
-          extraOptions = [
-            "--cap-drop=ALL"
-            "--security-opt=no-new-privileges:true"
-          ];
-          cmd = [ "daemon" ];
-          environment = {
-            SOURCE_SERVER = "https://vault.${inventory.domain}";
-            DEST_SERVER = "https://vault.canine.tools";
-            SCHEDULE = "0 3 * * *";
-            RUST_LOG = "info";
-            TZ = "America/Bahia";
+          containerConfig = {
+            image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
+            pull = "missing";
+            dropCapabilities = [ "ALL" ];
+            noNewPrivileges = true;
+            exec = [ "daemon" ];
+            environments = {
+              SOURCE_SERVER = "https://vault.${inventory.domain}";
+              DEST_SERVER = "https://vault.canine.tools";
+              SCHEDULE = "0 3 * * *";
+              RUST_LOG = "info";
+              TZ = "America/Bahia";
+            };
+            environmentFiles = [
+              config.sops.templates."vault-mirror.env".path
+            ];
+            volumes = [
+              "/var/lib/vault-mirror/backups:/app/backups"
+              "/etc/localtime:/etc/localtime:ro"
+            ];
           };
-          environmentFiles = [
-            config.sops.templates."vault-mirror.env".path
-          ];
-          volumes = [
-            "/var/lib/vault-mirror/backups:/app/backups"
-            "/etc/localtime:/etc/localtime:ro"
-          ];
         };
       }
       (import ./_cloud-backup.nix {

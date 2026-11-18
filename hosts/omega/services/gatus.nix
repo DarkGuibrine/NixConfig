@@ -112,6 +112,14 @@
               alerts = defaultAlerts;
             }
             {
+              name = "Pocket ID (SSO / Passkeys)";
+              group = "Core Services";
+              url = "https://auth.${domain}";
+              interval = "1m";
+              conditions = httpsConditions;
+              alerts = defaultAlerts;
+            }
+            {
               name = "NetBird Dashboard";
               group = "Rede & DNS";
               url = "https://netbird.${domain}";

@@ -242,6 +242,14 @@
                   tls.certResolver = "letsencrypt";
                   priority = 10;
                 };
+                pocket-id = {
+                  entryPoints = [ "websecure" ];
+                  rule = "Host(`auth.${domain}`)";
+                  service = "pocket-id";
+                  middlewares = [ "auth-rate-limit" ] ++ defaultMiddlewares;
+                  tls.certResolver = "letsencrypt";
+                  priority = 10;
+                };
               };
               services = {
                 netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
@@ -258,6 +266,7 @@
                 glance.loadBalancer.servers = [ { url = "http://127.0.0.1:8091"; } ];
                 miniflux.loadBalancer.servers = [ { url = "http://127.0.0.1:8092"; } ];
                 karakeep.loadBalancer.servers = [ { url = "http://127.0.0.1:3002"; } ];
+                pocket-id.loadBalancer.servers = [ { url = "http://127.0.0.1:1411"; } ];
                 immich.loadBalancer.servers = [ { url = "http://${inventory.netbirdIps.alfa}:2283"; } ];
               };
             };
@@ -292,7 +301,10 @@
       };
 
       systemd = {
-        tmpfiles.rules = [ "d /var/log/traefik 0750 traefik adm -" ];
+        tmpfiles.rules = [
+          "d /var/log/traefik 0750 traefik adm -"
+          "f /var/log/traefik/access.log 0640 traefik adm -"
+        ];
         services.traefik.serviceConfig.ReadWritePaths = [
           "/var/lib/traefik"
           "/var/log/traefik"

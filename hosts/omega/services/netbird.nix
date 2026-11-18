@@ -7,6 +7,9 @@
       pkgs,
       ...
     }:
+    let
+      netbirdNet = config.virtualisation.quadlet.networks.netbird.ref;
+    in
     lib.mkMerge [
       {
         sops = {
@@ -17,129 +20,111 @@
           '';
         };
 
-        systemd = {
-          services."podman-network-netbird" = {
-            description = "Create Podman netbird bridge network";
-            wantedBy = [ "multi-user.target" ];
-            requiredBy = [
-              "podman-dns-server.service"
-              "podman-netbird-server.service"
-              "podman-netbird-dashboard.service"
-              "podman-netbird-proxy.service"
-            ];
-            before = [
-              "podman-dns-server.service"
-              "podman-netbird-server.service"
-              "podman-netbird-dashboard.service"
-              "podman-netbird-proxy.service"
-            ];
-            serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              ExecStart = pkgs.writeShellScript "create-netbird-network" ''
-                if ! ${pkgs.podman}/bin/podman network exists netbird; then
-                  ${pkgs.podman}/bin/podman network create --disable-dns --subnet 172.30.0.0/24 --gateway 172.30.0.1 netbird
-                fi
-              '';
-            };
-          };
-
-          timers.netbird-dns-dropbox-backup = {
-            description = "Daily backup of NetBird Server and Technitium DNS state to Proton Drive and Dropbox";
-            wantedBy = [ "timers.target" ];
-            timerConfig = {
-              OnCalendar = "04:15";
-              Persistent = true;
-            };
+        systemd.timers.netbird-dns-dropbox-backup = {
+          description = "Daily backup of NetBird Server and Technitium DNS state to Proton Drive and Dropbox";
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "04:15";
+            Persistent = true;
           };
         };
 
-        virtualisation.oci-containers.containers = {
+        virtualisation.quadlet.containers = {
           netbird-server = {
-            image = "docker.io/netbirdio/netbird-server:latest";
-            pull = "missing";
             autoStart = true;
-            dependsOn = [ "dns-server" ];
-            extraOptions = [
-              "--label=io.containers.autoupdate=registry"
-              "--network=netbird"
-              "--ip=172.30.0.2"
-              "--dns=172.30.0.53"
-            ];
-            ports = [
-              "3478:3478/udp"
-            ];
-            cmd = [
-              "--config"
-              "/etc/netbird/config.yaml"
-            ];
-            volumes = [
-              "/var/lib/netbird/data:/var/lib/netbird"
-              "/var/lib/netbird/config.yaml:/etc/netbird/config.yaml:ro"
-            ];
+            unitConfig = {
+              After = [ "dns-server.service" ];
+              Requires = [ "dns-server.service" ];
+            };
+            containerConfig = {
+              image = "docker.io/netbirdio/netbird-server:latest";
+              pull = "missing";
+              autoUpdate = "registry";
+              networks = [ netbirdNet ];
+              ip = "172.30.0.2";
+              dns = [ "172.30.0.53" ];
+              publishPorts = [ "3478:3478/udp" ];
+              exec = [
+                "--config"
+                "/etc/netbird/config.yaml"
+              ];
+              volumes = [
+                "/var/lib/netbird/data:/var/lib/netbird"
+                "/var/lib/netbird/config.yaml:/etc/netbird/config.yaml:ro"
+              ];
+            };
           };
 
           netbird-dashboard = {
-            image = "docker.io/netbirdio/dashboard:latest";
-            pull = "missing";
             autoStart = true;
-            dependsOn = [ "dns-server" ];
-            extraOptions = [
-              "--label=io.containers.autoupdate=registry"
-              "--network=netbird"
-              "--ip=172.30.0.3"
-              "--dns=172.30.0.53"
-            ];
-            environment = {
-              NETBIRD_MGMT_API_ENDPOINT = "https://netbird.${inventory.domain}";
-              NETBIRD_MGMT_GRPC_API_ENDPOINT = "https://netbird.${inventory.domain}";
-              AUTH_AUDIENCE = "netbird-dashboard";
-              AUTH_CLIENT_ID = "netbird-dashboard";
-              AUTH_CLIENT_SECRET = "";
-              AUTH_AUTHORITY = "https://netbird.${inventory.domain}/oauth2";
-              USE_AUTH0 = "false";
-              AUTH_SUPPORTED_SCOPES = "openid profile email groups";
-              AUTH_REDIRECT_URI = "/nb-auth";
-              AUTH_SILENT_REDIRECT_URI = "/nb-silent-auth";
-              NGINX_SSL_PORT = "443";
-              LETSENCRYPT_DOMAIN = "none";
+            unitConfig = {
+              After = [ "dns-server.service" ];
+              Requires = [ "dns-server.service" ];
+            };
+            containerConfig = {
+              image = "docker.io/netbirdio/dashboard:latest";
+              pull = "missing";
+              autoUpdate = "registry";
+              networks = [ netbirdNet ];
+              ip = "172.30.0.3";
+              dns = [ "172.30.0.53" ];
+              environments = {
+                NETBIRD_MGMT_API_ENDPOINT = "https://netbird.${inventory.domain}";
+                NETBIRD_MGMT_GRPC_API_ENDPOINT = "https://netbird.${inventory.domain}";
+                AUTH_AUDIENCE = "netbird-dashboard";
+                AUTH_CLIENT_ID = "netbird-dashboard";
+                AUTH_CLIENT_SECRET = "";
+                AUTH_AUTHORITY = "https://netbird.${inventory.domain}/oauth2";
+                USE_AUTH0 = "false";
+                AUTH_SUPPORTED_SCOPES = "openid profile email groups";
+                AUTH_REDIRECT_URI = "/nb-auth";
+                AUTH_SILENT_REDIRECT_URI = "/nb-silent-auth";
+                NGINX_SSL_PORT = "443";
+                LETSENCRYPT_DOMAIN = "none";
+              };
             };
           };
 
           netbird-proxy = {
-            image = "docker.io/netbirdio/reverse-proxy:latest";
-            pull = "missing";
             autoStart = true;
-            dependsOn = [
-              "netbird-server"
-              "dns-server"
-            ];
-            extraOptions = [
-              "--label=io.containers.autoupdate=registry"
-              "--network=netbird"
-              "--ip=172.30.0.5"
-              "--dns=172.30.0.53"
-            ];
-            environment = {
-              NB_PROXY_DEBUG_LOGS = "false";
-              NB_PROXY_MANAGEMENT_ADDRESS = "http://172.30.0.2:80";
-              NB_PROXY_ALLOW_INSECURE = "true";
-              NB_PROXY_DOMAIN = inventory.domain;
-              NB_PROXY_ADDRESS = ":8443";
-              NB_PROXY_CERTIFICATE_DIRECTORY = "/certs";
-              NB_PROXY_ACME_CERTIFICATES = "true";
-              NB_PROXY_ACME_CHALLENGE_TYPE = "tls-alpn-01";
-              NB_PROXY_FORWARDED_PROTO = "https";
-              NB_PROXY_PROXY_PROTOCOL = "true";
-              NB_PROXY_PRIVATE = "true";
-              NB_PROXY_TRUSTED_PROXIES = "172.30.0.0/24";
+            unitConfig = {
+              After = [
+                "dns-server.service"
+                "netbird-server.service"
+              ];
+              Requires = [
+                "dns-server.service"
+                "netbird-server.service"
+              ];
             };
-            environmentFiles = [
-              config.sops.templates."netbird-proxy.env".path
-            ];
-            volumes = [
-              "/var/lib/netbird/proxy-certs:/certs"
-            ];
+            containerConfig = {
+              image = "docker.io/netbirdio/reverse-proxy:latest";
+              pull = "missing";
+              autoUpdate = "registry";
+              networks = [ netbirdNet ];
+              ip = "172.30.0.5";
+              dns = [ "172.30.0.53" ];
+              environments = {
+                NB_PROXY_DEBUG_LOGS = "false";
+                NB_PROXY_MANAGEMENT_ADDRESS = "http://172.30.0.2:80";
+                NB_PROXY_ALLOW_INSECURE = "true";
+                NB_PROXY_DOMAIN = inventory.domain;
+                NB_PROXY_ADDRESS = ":8443";
+                NB_PROXY_CERTIFICATE_DIRECTORY = "/certs";
+                NB_PROXY_ACME_CERTIFICATES = "true";
+                NB_PROXY_ACME_CHALLENGE_TYPE = "tls-alpn-01";
+                NB_PROXY_FORWARDED_PROTO = "https";
+                NB_PROXY_PROXY_PROTOCOL = "true";
+                NB_PROXY_PRIVATE = "true";
+                NB_PROXY_TRUSTED_PROXIES = "172.30.0.0/24";
+              };
+              environmentFiles = [
+                config.sops.templates."netbird-proxy.env".path
+              ];
+              volumes = [
+                "/var/lib/netbird/proxy-certs:/certs"
+              ];
+            };
           };
         };
       }

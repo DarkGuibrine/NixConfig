@@ -254,6 +254,21 @@ in
               config.flake.nixosConfigurations.${name};
         }) (lib.filterAttrs (_: host: host.deploy.enable) config.hosts);
       };
+
+      # Alvos multi-arquitetura planos para avaliação paralela (`nix-eval-jobs --flake .#hydraJobs`)
+      hydraJobs =
+        (lib.mapAttrs' (
+          name: _:
+          lib.nameValuePair "nixos-${name}"
+            config.flake.nixosConfigurations.${name}.config.system.build.toplevel
+        ) config.hosts)
+        // (lib.concatMapAttrs (
+          name: host:
+          lib.optionalAttrs (host.homeUser != null) {
+            "home-${name}-${host.homeUser}" =
+              config.flake.nixosConfigurations.${name}.config.home-manager.users.${host.homeUser}.home.activationPackage;
+          }
+        ) config.hosts);
     };
   };
 }

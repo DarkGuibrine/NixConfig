@@ -169,11 +169,11 @@
           split-mode = "none";
           main-gpu = 0;
 
-          # --- CPU & Batch (Ryzen 5 5500: 6C/12T + XMX SIMD32 da Arc B570) ---
+          # --- CPU & Batch (Ryzen 5 5500: 6C/12T + 144 motores XMX SIMD32 da Arc B570) ---
           threads = 6; # núcleos físicos para decode/offload híbrido sem contenção de SMT
           threads-batch = 12; # threads totais para prompt processing paralelo
-          batch-size = 2048;
-          ubatch-size = 1024; # satura as unidades matriciais XMX da Battlemage no prefill
+          batch-size = 4096;
+          ubatch-size = 2048; # satura as unidades matriciais XMX Xe2 da Battlemage em prompts longos de código
 
           # --- Contexto / paralelismo (KV Cache unificado compartilhado entre os 2 slots) ---
           ctx-size = 32768;

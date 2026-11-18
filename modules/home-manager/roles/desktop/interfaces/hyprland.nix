@@ -122,6 +122,7 @@
               (bind "ALT + T" (exec "kitty"))
               (bind "ALT + Return" (exec "kitty"))
               (bind "ALT + E" (exec "dolphin"))
+              (bind "ALT + CTRL + E" (exec "luciole"))
 
               (bind "ALT + D" (exec "noctalia msg panel-toggle launcher"))
               (bind "ALT + S" (exec "noctalia msg panel-toggle control-center"))

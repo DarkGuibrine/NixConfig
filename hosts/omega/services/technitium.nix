@@ -246,9 +246,9 @@
         services.technitium-provision = {
           description = "Provision Technitium DNS settings, blocklists and Split-Horizon zone declaratively";
           wantedBy = [ "multi-user.target" ];
-          after = [ "podman-dns-server.service" ];
-          requires = [ "podman-dns-server.service" ];
-          partOf = [ "podman-dns-server.service" ];
+          after = [ "dns-server.service" ];
+          requires = [ "dns-server.service" ];
+          partOf = [ "dns-server.service" ];
           unitConfig.OnFailure = "backup-failure-notify@%n.service";
           path = with pkgs; [
             coreutils
@@ -271,38 +271,38 @@
 
       # `pull = "missing"` evita deadlock de DNS no boot (o `podman-auto-update.timer`
       # já atualiza a imagem às 04:00 enquanto o próprio Technitium está no ar).
-      virtualisation.oci-containers.containers.dns-server = {
-        image = "docker.io/technitium/dns-server:latest";
-        pull = "missing";
+      virtualisation.quadlet.containers.dns-server = {
         autoStart = true;
-        extraOptions = [
-          "--label=io.containers.autoupdate=registry"
-          "--network=netbird"
-          "--ip=172.30.0.53"
-          "--sysctl=net.ipv4.ip_local_port_range=1024 65535"
-        ];
-        ports = [
-          "53:53/udp"
-          "53:53/tcp"
-        ];
-        environment = {
-          TZ = "America/Bahia";
-          DNS_SERVER_DOMAIN = "dns.${inventory.domain}";
-          DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
-          DNS_SERVER_LOG_USING_LOCAL_TIME = "true";
-          DNS_SERVER_PREFER_IPV6 = "false";
-          DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
-          DNS_SERVER_RECURSION_NETWORK_ACL = recursionAcl;
-          DNS_SERVER_ENABLE_BLOCKING = "true";
-          DNS_SERVER_OPTIONAL_PROTOCOL_DNS_OVER_HTTP = "true";
+        containerConfig = {
+          image = "docker.io/technitium/dns-server:latest";
+          pull = "missing";
+          autoUpdate = "registry";
+          networks = [ config.virtualisation.quadlet.networks.netbird.ref ];
+          ip = "172.30.0.53";
+          sysctl."net.ipv4.ip_local_port_range" = "1024 65535";
+          publishPorts = [
+            "53:53/udp"
+            "53:53/tcp"
+          ];
+          environments = {
+            TZ = "America/Bahia";
+            DNS_SERVER_DOMAIN = "dns.${inventory.domain}";
+            DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
+            DNS_SERVER_LOG_USING_LOCAL_TIME = "true";
+            DNS_SERVER_PREFER_IPV6 = "false";
+            DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
+            DNS_SERVER_RECURSION_NETWORK_ACL = recursionAcl;
+            DNS_SERVER_ENABLE_BLOCKING = "true";
+            DNS_SERVER_OPTIONAL_PROTOCOL_DNS_OVER_HTTP = "true";
+          };
+          environmentFiles = [
+            config.sops.templates."technitium.env".path
+          ];
+          volumes = [
+            "/var/lib/technitium/dns:/etc/dns"
+            "/var/log/technitium/dns:/var/log/technitium/dns"
+          ];
         };
-        environmentFiles = [
-          config.sops.templates."technitium.env".path
-        ];
-        volumes = [
-          "/var/lib/technitium/dns:/etc/dns"
-          "/var/log/technitium/dns:/var/log/technitium/dns"
-        ];
       };
     };
 }

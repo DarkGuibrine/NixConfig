@@ -26,10 +26,10 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 > O **`Alfa`** habilita `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]`, permitindo avaliar e construir derivações ARM64 do **`omega`** diretamente na workstation.
 
 ### Stack Técnica Principal
-- **Núcleo Nix:** **Lix**, `flake-parts`, `import-tree`, `flake-file` (`flake.nix` gerado automaticamente), `nh`, `nix-output-monitor`, `nvd` e `nix-topology`.
-- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, Sanoid + `httm`).
-- **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
-- **Segurança & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban, segredos `sops-nix` + `age`, snapshots deduplicados **Restic** e arquivos `.tar.gz.age` enviados ao **Proton Drive** e **Dropbox** com alertas de falha via **ntfy**.
+- **Núcleo Nix:** **Lix**, `flake-parts`, `import-tree`, `flake-file` (`flake.nix` gerado automaticamente), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
+- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, Sanoid em `zpool/home` + `zpool/var` + `httm`).
+- **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
+- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), **Pocket ID** (OIDC SSO com Passkeys), containers Podman declarativos via **`quadlet-nix`**, segredos `sops-nix` + `age`, snapshots **Restic** e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
 
 ---
 
@@ -96,12 +96,13 @@ flowchart LR
 | **Glance** | `https://home.darkgui.com.br` | Público | `omega:8091` | Portal central e monitoramento rápido |
 | **Gatus** | `https://status.darkgui.com.br` | Público | `omega:3001` | Status page e healthchecks integrados ao `ntfy` |
 | **Vaultwarden** | `https://vault.darkgui.com.br` | Público (`/admin` 🔒 `wt0`) | `omega:8080` | Cofre de senhas Bitwarden + espelhamento cifrado |
+| **Pocket ID** | `https://auth.darkgui.com.br` | Público | `omega:1411` | Provedor OIDC / SSO passwordless com WebAuthn Passkeys |
 | **Forgejo** | `https://git.darkgui.com.br` | Público (SSH `:222`) | `omega:3000` | Git self-hosted, LFS e Forgejo Actions Runner |
 | **Miniflux** | `https://rss.darkgui.com.br` | Público | `omega:8092` | Leitor RSS minimalista sobre PostgreSQL |
 | **Karakeep** | `https://links.darkgui.com.br` | Público | `omega:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
-| **NetBird** | `https://netbird.darkgui.com.br` | Público | Podman `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |
+| **NetBird** | `https://netbird.darkgui.com.br` | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |
 | **Immich** | `https://photos.darkgui.com.br` | Público | `Alfa:2283` (`wt0`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 |
-| **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Podman `172.30.0.53` | Adblock (HaGeZi PRO++), DoH (`/dns-query`) e Split-Horizon |
+| **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` | Adblock (HaGeZi PRO++), DoH (`/dns-query`) e Split-Horizon |
 | **SearXNG** | `https://searxng.darkgui.com.br` | 🔒 `wt0-only` | `omega:8888` | Metabuscador privado (+ RAG web search do Open-WebUI) |
 | **Beszel** | `https://metrics.darkgui.com.br` | 🔒 `wt0-only` | `omega:8090` | Métricas históricas de CPU, GPU, S.M.A.R.T., ZFS e containers |
 | **ntfy** | `https://ntfy.darkgui.com.br` | 🔒 `wt0-only` | `omega:2586` | Alertas push da infraestrutura (`infra-alerts`) |
@@ -155,7 +156,10 @@ sops updatekeys secrets/omega.yaml  # Re-criptografa após alterar chaves destin
 nix fmt                                                                      # Formata Nix (nixfmt) e limpa código morto (deadnix)
 nix develop -c statix check .                                                # Verifica boas práticas e anti-patterns Nix
 nix flake check --no-build --all-systems                                     # Valida avaliação de x86_64 + aarch64 e deployChecks
+nix-eval-jobs --workers 4 --flake .#hydraJobs                                # Avaliação multi-core paralela de Alfa, omega e Home Manager
 nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --dry-run  # Simula plano de build do Alfa
+dix /run/current-system /nix/var/nix/profiles/system                         # Diff detalhado de closures/pacotes entre gerações
+angrr status                                                                 # Inspeciona políticas de retenção de GC roots (.direnv/result*)
 kerver                                                                       # Inspeciona kernel, CPU, I/O e sched_ext no Alfa
 topmem                                                                       # Consumo de RAM, ZRAM e KSM por processo no Alfa
 ```

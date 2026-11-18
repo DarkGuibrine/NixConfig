@@ -52,9 +52,16 @@
             autoprune = true;
             autosnap = true;
           };
-          datasets."zpool/home" = {
-            useTemplate = [ "default" ];
-            recursive = true;
+          datasets = {
+            "zpool/home" = {
+              useTemplate = [ "default" ];
+              recursive = true;
+            };
+            # Protege /var/lib/sbctl (chaves Secure Boot do Lanzaboote), /var/lib/open-webui, VMs e bancos locais
+            "zpool/var" = {
+              useTemplate = [ "default" ];
+              recursive = true;
+            };
           };
         };
       };
@@ -75,21 +82,29 @@
             fi
 
             ensure_prop() {
-              local prop="$1"
-              local target="$2"
+              local ds="$1"
+              local prop="$2"
+              local target="$3"
               local current
-              current=$(zfs get -H -o value "$prop" zpool)
+              if ! zfs list -H -o name "$ds" >/dev/null 2>&1; then
+                return 0
+              fi
+              current=$(zfs get -H -o value "$prop" "$ds")
               if [ "$current" != "$target" ]; then
-                echo "Ajustando zpool $prop: $current -> $target"
-                zfs set "$prop=$target" zpool
+                echo "Ajustando $ds $prop: $current -> $target"
+                zfs set "$prop=$target" "$ds"
               fi
             }
 
-            ensure_prop compression zstd
-            ensure_prop atime off
-            ensure_prop xattr sa
-            ensure_prop dnodesize auto
-            ensure_prop acltype posixacl
+            ensure_prop zpool compression zstd
+            ensure_prop zpool atime off
+            ensure_prop zpool xattr sa
+            ensure_prop zpool dnodesize auto
+            ensure_prop zpool acltype posixacl
+
+            # Ajusta `recordsize` por carga caso os datasets filhos dedicados existam (sem montar sobre diretórios cheios)
+            ensure_prop zpool/var/lib/postgresql recordsize 16K
+            ensure_prop zpool/var/lib/llama-cpp recordsize 1M
           '';
         };
       };

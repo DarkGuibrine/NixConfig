@@ -9,6 +9,19 @@
         keep-derivations = true;
       };
 
+      # Poda automática de GC roots temporários (`.direnv/` e symlinks `result*`) sem uso há 14 dias
+      services.angrr = {
+        enable = true;
+        period = "14d";
+        timer.enable = true;
+      };
+
+      # Garante que o `angrr` remova symlinks órfãos antes da coleta de lixo agendada do `nh`
+      systemd.services.angrr = {
+        wantedBy = [ "nh-clean.service" ];
+        before = [ "nh-clean.service" ];
+      };
+
       environment.systemPackages = with pkgs; [
         cisco-packet-tracer_9
         gcc

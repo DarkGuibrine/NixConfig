@@ -45,7 +45,10 @@
       # LACT - Monitoramento, telemetria, curvas de fan e power limits para GPU (suporte ao driver xe)
       services.lact.enable = true;
 
-      # Desativa Display State Buffer para evitar flicker com VRR no driver xe
-      boot.kernelParams = [ "xe.enable_dsb=0" ];
+      # Early KMS (carrega o driver `xe` já no initrd na resolução/144Hz nativa) e desativa DSB para evitar flicker com VRR
+      boot = {
+        initrd.kernelModules = [ "xe" ];
+        kernelParams = [ "xe.enable_dsb=0" ];
+      };
     };
 }

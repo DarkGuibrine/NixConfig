@@ -23,7 +23,10 @@
         extraPortals = [ pkgs.xdg-desktop-portal-wlr ];
         config.common = {
           default = "*";
-          "org.freedesktop.impl.portal.FileChooser" = "gtk";
+          "org.freedesktop.impl.portal.FileChooser" = [
+            "luciole"
+            "gtk"
+          ];
         };
       };
 

@@ -66,6 +66,9 @@
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
+      # Quadlet-nix (containers e redes Podman declarativos via systemd Quadlets no omega)
+      quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
+
       # Deploy-rs (deploy remoto multi-host com auto-rollback)
       deploy-rs = {
         url = "github:serokell/deploy-rs";
@@ -123,6 +126,8 @@
       };
       noctalia.url = "github:noctalia-dev/noctalia/cachix";
       noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+      # Mantém o nixpkgs próprio do Luciole (gdk-pixbuf pinado para Glycin 2.1 + Cachix noctalia)
+      luciole.url = "github:noctalia-dev/luciole";
 
       # Gaming & Otimizações
       aagl = {
@@ -189,7 +194,10 @@
             nh
             deploy-rs
             nixos-anywhere
+            lixPackageSets.latest.nix-eval-jobs
+            lixPackageSets.latest.nix-fast-build
             nix-output-monitor
+            dix
             nvd
             nix-tree
             nil

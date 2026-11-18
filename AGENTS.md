@@ -17,7 +17,7 @@ Qualquer agente de IA ou automação operando neste repositório **DEVE** seguir
      *(No Fish existe o alias `flakeadd`, que executa `nix run .#write-flake && nix flake lock`.)*
 2. **Preserve a estratégia de cache binário nos inputs (`follows`).**
    - `nixpkgs` segue `chaotic/nixpkgs` (garante cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` e `Proton-CachyOS`).
-   - Inputs com Cachix dedicado (`niri`, `umbriel`, `noctalia`, `noctalia-greeter`) **NÃO** devem usar `inputs.nixpkgs.follows = "nixpkgs"`, caso contrário perderão compatibilidade binária e compilarão do zero.
+   - Inputs com Cachix dedicado ou pinagem estrita de bibliotecas (`niri`, `umbriel`, `noctalia`, `noctalia-greeter`, `luciole`) **NÃO** devem usar `inputs.nixpkgs.follows = "nixpkgs"`, caso contrário perderão compatibilidade binária/API (ex.: `gdk-pixbuf` + `glycin` no `luciole`) e compilarão do zero.
    - Demais inputs auxiliares (`home-manager`, `flake-parts`, `treefmt-nix`, `git-hooks`) devem seguir as instâncias raiz para evitar duplicatas no `flake.lock`.
    - Nunca execute `nix flake update` global sem solicitação explícita; atualize inputs específicos com `nix flake update <input>`.
 3. **Respeite o auto-import do `import-tree` e o rastreamento Git.**
@@ -68,9 +68,9 @@ A composição central ocorre em `modules/flake/hosts.nix`, unindo três camadas
 │       ├── packages.nix
 │       ├── sops.nix
 │       ├── sysctl.nix
-│       └── services/               # _cloud-backup, atuin, beszel, forgejo, gatus, glance, harmonia, karakeep,
-│                                   # miniflux, netbird, ntfy, podman, postgres, restic, searxng, syncthing,
-│                                   # technitium, traefik, vaultwarden
+│       └── services/               # _cloud-backup, atuin, beszel, crowdsec, forgejo, gatus, glance, harmonia,
+│                                   # karakeep, miniflux, netbird, ntfy, pocket-id, podman, postgres, restic,
+│                                   # searxng, syncthing, technitium, traefik, vaultwarden
 └── modules/
     ├── flake/                      # Núcleo flake-parts: inputs.nix, hosts.nix, inventory.nix, topology.nix
     ├── nixos/                      # Módulos puros do sistema operacional (NixOS)
@@ -143,8 +143,8 @@ Antes de modificar áreas críticas, avalie obrigatoriamente os impactos abaixo:
 
 | Domínio Crítico | Regra de Segurança Operacional |
 | :--- | :--- |
-| **SSH & Firewall (`omega`)** | O `omega` hospeda o próprio servidor de coordenação NetBird. **Mantenha a porta `22/tcp` pública aberta** em `hosts/omega/firewall.nix` (protegida por chave ed25519 + Fail2ban): fechá-la trancará o acesso SSH caso o container NetBird falhe. |
-| **DNS no `omega` (`172.30.0.53`)** | `omega` usa o container `dns-server` (Technitium) como resolver primário. **Nunca** configure `pull = "newer"` ou `pull = "always"` em `dns-server` / `netbird-*` (use `pull = "missing"` e deixe o `podman-auto-update.timer` atualizar com o DNS rodando) e preserve a tabela `nftables` `omega-dns-isolation`. |
+| **SSH & Firewall (`omega`)** | O `omega` hospeda o próprio servidor de coordenação NetBird. **Mantenha a porta `22/tcp` pública aberta** em `hosts/omega/firewall.nix` (protegida por chave ed25519 + Fail2ban + CrowdSec): fechá-la trancará o acesso SSH caso o container NetBird falhe. No CrowdSec (`hosts/omega/services/crowdsec.nix`), mantenha a LAPI em `127.0.0.1:8085` (evitando colisão com o Vaultwarden em `:8080`) e preserve a whitelist de `127.0.0.0/8`, `172.30.0.0/24` e `100.64.0.0/10`. |
+| **DNS & Quadlets no `omega` (`172.30.0.53`)** | `omega` gerencia containers e a bridge `netbird` via `quadlet-nix` (`dns-server.service`, `netbird-*.service`, `netbird-network.service`) e usa `dns-server` (Technitium) como resolver primário. **Nunca** configure `pull = "newer"` ou `pull = "always"` em `dns-server` / `netbird-*` (use `pull = "missing"` e deixe o `podman-auto-update.timer` atualizar com o DNS rodando) e preserve a tabela `nftables` `omega-dns-isolation`. |
 | **Binds em IPs da `wt0`** | Serviços vinculados diretamente aos IPs `100.104.x.x` (`Immich`, `Atuin`, `Syncthing`, `Beszel Agent`) dependem de `"net.ipv4.ip_nonlocal_bind" = 1` (ou `FreeBind = true` em sockets `systemd`) para subir no boot antes do handshake WireGuard. |
 | **Boot, Disco & ZFS** | Extrema cautela em `_hardware-configuration.nix`, `_disk-config.nix`, `lanzaboote` (`/var/lib/sbctl`) e datasets ZFS. No `Alfa`, o Docker usa `overlay2` (nativo no OpenZFS 2.2+) com `bindsTo = [ "zfs-mount.service" ]`. |
 | **CPU Scheduler (`Alfa`)** | `scx_lavd` (`scx-loader`, modo `Auto`) e `amd_pstate=active` estão ativos. **Não** ative `ananicy-cpp`, `system76-scheduler` nem `renice`/`governor` manual no `gamemode` (use `game-performance` para alternar o `power-profiles-daemon`). |
