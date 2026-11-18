@@ -61,12 +61,6 @@
                           icon = "si:bitwarden";
                         }
                         {
-                          title = "Pocket ID";
-                          url = "https://auth.${domain}";
-                          check-url = "https://auth.${domain}";
-                          icon = "si:openid";
-                        }
-                        {
                           title = "Forgejo";
                           url = "https://git.${domain}";
                           check-url = "https://git.${domain}/api/healthz";

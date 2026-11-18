@@ -38,7 +38,6 @@
           "/var/backup/atuin"
           "/var/backup/miniflux"
           "/var/lib/karakeep"
-          "/var/lib/pocket-id"
           "/var/lib/netbird"
           "/var/lib/technitium/dns"
           "/var/lib/traefik"

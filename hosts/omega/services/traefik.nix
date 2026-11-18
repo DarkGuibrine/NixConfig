@@ -242,14 +242,6 @@
                   tls.certResolver = "letsencrypt";
                   priority = 10;
                 };
-                pocket-id = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`auth.${domain}`)";
-                  service = "pocket-id";
-                  middlewares = [ "auth-rate-limit" ] ++ defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
               };
               services = {
                 netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
@@ -266,7 +258,6 @@
                 glance.loadBalancer.servers = [ { url = "http://127.0.0.1:8091"; } ];
                 miniflux.loadBalancer.servers = [ { url = "http://127.0.0.1:8092"; } ];
                 karakeep.loadBalancer.servers = [ { url = "http://127.0.0.1:3002"; } ];
-                pocket-id.loadBalancer.servers = [ { url = "http://127.0.0.1:1411"; } ];
                 immich.loadBalancer.servers = [ { url = "http://${inventory.netbirdIps.alfa}:2283"; } ];
               };
             };

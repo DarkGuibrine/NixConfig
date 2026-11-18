@@ -179,7 +179,6 @@
                 "/run/secrets"
                 "/run/secrets.d"
                 "-/var/backup"
-                "-/var/lib/pocket-id"
                 "-/var/lib/vaultwarden"
                 "-/var/lib/rclone"
               ];

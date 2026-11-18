@@ -69,8 +69,8 @@ A composição central ocorre em `modules/flake/hosts.nix`, unindo três camadas
 │       ├── sops.nix
 │       ├── sysctl.nix
 │       └── services/               # _cloud-backup, atuin, beszel, crowdsec, forgejo, gatus, glance, harmonia,
-│                                   # karakeep, miniflux, netbird, ntfy, pocket-id, podman, postgres, restic,
-│                                   # searxng, syncthing, technitium, traefik, vaultwarden
+│                                   # karakeep, miniflux, netbird, ntfy, podman, postgres, restic, searxng,
+│                                   # syncthing, technitium, traefik, vaultwarden
 └── modules/
     ├── flake/                      # Núcleo flake-parts: inputs.nix, hosts.nix, inventory.nix, topology.nix
     ├── nixos/                      # Módulos puros do sistema operacional (NixOS)
