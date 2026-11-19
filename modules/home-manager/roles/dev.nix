@@ -30,6 +30,7 @@
         lmstudio
         opencode-desktop
         wordcraft
+        aseprite
       ];
 
       programs = {
