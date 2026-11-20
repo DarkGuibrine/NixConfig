@@ -10,7 +10,12 @@
     let
       inherit (pkgs.stdenv.hostPlatform) system;
       antigravityPkgs = inputs.antigravity-nix.packages.${system};
-      aiMemoryBin = "${inputs.ai-memory.packages.${system}.default}/bin/ai-memory";
+      #aiMemoryBin = "${inputs.ai-memory.packages.${system}.default}/bin/ai-memory";
+      aiMemoryPkg = inputs.ai-memory.packages.${system}.default.overrideAttrs (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.pkg-config ];
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.oniguruma ];
+      });
+      aiMemoryBin = "${aiMemoryPkg}/bin/ai-memory";
       gitBin = lib.getExe pkgs.git;
     in
     {
