@@ -150,6 +150,7 @@ Antes de modificar áreas críticas, avalie obrigatoriamente os impactos abaixo:
 | **CPU Scheduler (`Alfa`)** | `scx_lavd` (`scx-loader`, modo `Auto`) e `amd_pstate=active` estão ativos. **Não** ative `ananicy-cpp`, `system76-scheduler` nem `renice`/`governor` manual no `gamemode` (use `game-performance` para alternar o `power-profiles-daemon`). |
 | **Wayland, Noctalia & Greeter** | Altere a interface gráfica apenas via `options.desktop` em `modules/nixos/roles/desktop/interfaces/default.nix`. O `noctalia.service` sobe via systemd HM (sem `autostart` duplicado nos compositores), e `greeter.toml` não deve fixar `wallpaper`/`theme_mode` para preservar o `sync.toml`. |
 | **Shell Fish + Bash** | Preserve a guarda `[[ $- == *i* && -z "${BASH_EXECUTION_STRING:-}" && -z "${IN_NIX_SHELL:-}" ]]` em `modules/nixos/common/shell.nix` para não quebrar `deploy-rs`, `scp`, `rsync` e `nix develop`. |
+| **IA, `ai-memory` & Antigravity (`Alfa`)** | `modules/home-manager/roles/dev.nix` gerencia apenas `systemd.user.services.ai-memory`, `ai-memory-wiki-backup.timer`, `programs.mcp.servers` (Zed/OpenCode) e `home.file.".gemini/AGENTS.md"`. **Não** gerencie `~/.gemini/config/` via `home.file` para preservar a edição automática pelo Antigravity (`mcp_config.json`, `hooks.json`, `plugins/`). |
 
 ---
 
