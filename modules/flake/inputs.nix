@@ -161,10 +161,6 @@
           home-manager.follows = "home-manager";
         };
       };
-      ai-memory = {
-        url = "github:akitaonrails/ai-memory";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
       antigravity-nix = {
         url = "github:jacopone/antigravity-nix";
         inputs.nixpkgs.follows = "nixpkgs";

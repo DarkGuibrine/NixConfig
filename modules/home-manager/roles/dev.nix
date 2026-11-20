@@ -10,12 +10,7 @@
     let
       inherit (pkgs.stdenv.hostPlatform) system;
       antigravityPkgs = inputs.antigravity-nix.packages.${system};
-      #aiMemoryBin = "${inputs.ai-memory.packages.${system}.default}/bin/ai-memory";
-      aiMemoryPkg = inputs.ai-memory.packages.${system}.default.overrideAttrs (old: {
-        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.pkg-config ];
-        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.oniguruma ];
-      });
-      aiMemoryBin = "${aiMemoryPkg}/bin/ai-memory";
+      aiMemoryBin = "${config.home.homeDirectory}/.local/bin/ai-memory";
       gitBin = lib.getExe pkgs.git;
     in
     {
@@ -40,7 +35,6 @@
           yq-go
 
           # --- IDEs, Agentes IA & Engines ---
-          inputs.ai-memory.packages.${system}.default
           antigravity-acp
           antigravityPkgs.default # Google Antigravity 2.0 Base App
           antigravityPkgs.google-antigravity-cli # Google Antigravity CLI (agy)
