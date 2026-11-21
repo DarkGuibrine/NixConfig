@@ -7,3 +7,10 @@ skill-*
 skill
 skills-*
 skills
+
+# Graphify: índice/derivados regeneráveis (~grafo, HTML, relatório, caches)
+graphify-out/
+
+# Obsidian: estado de workspace do cofre `brain/` (nunca versionar)
+.obsidian/workspace*.json
+brain/.obsidian/workspace*.json

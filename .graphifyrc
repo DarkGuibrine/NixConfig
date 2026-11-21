@@ -1,0 +1,16 @@
+# Configuração do Graphify para este repositório.
+#
+# O Graphify 0.9.x não possui extrator tree-sitter para Nix (`.nix` não está em
+# CODE_EXTENSIONS). Por isso o grafo estrutural deste repositório é produzido
+# por `nix run .#graphify-nix` (ver `pkgs/graphify-nix.py`), que emite
+# `graphify-out/graph.json` no formato node-link e em seguida roda
+# `graphify cluster-only` para comunidades + relatório.
+#
+# Uso típico:
+#   nix run .#graphify-nix                 # reindexa e clusteriza
+#   graphify query "quais módulos habilitam traefik"
+#   graphify path --undirected "host:Alfa" "service:immich"
+#
+# Limite de nós por comunidade no HTML/relatório (baked nos git hooks do
+# graphify, não afeta a extração).
+viz_node_limit=150

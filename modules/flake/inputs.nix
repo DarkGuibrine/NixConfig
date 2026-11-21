@@ -165,6 +165,13 @@
         url = "github:jacopone/antigravity-nix";
         inputs.nixpkgs.follows = "nixpkgs";
       };
+
+      # Skill & CLI do Project Nox (temporariamente no branch do PR #14;
+      # voltar para `github:ProjectNox-org/nox-extension-developer` após o merge)
+      nox-extension-developer = {
+        url = "github:DarkGuibrine/nox-extension-developer/feat/nix-flake";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
     };
   };
 
@@ -210,6 +217,10 @@
             sops
             age
             ssh-to-age
+
+            # Grafo estrutural do repositório (AGENTS.md § Protocolo de Contexto)
+            graphify
+            config.packages.graphify-nix
           ];
         };
       }
