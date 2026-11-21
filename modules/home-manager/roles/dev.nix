@@ -14,6 +14,8 @@
       gitBin = lib.getExe pkgs.git;
     in
     {
+      imports = [ inputs.nox-extension-developer.homeModules.default ];
+
       home = {
         packages = with pkgs; [
           # --- Linguagens, Toolchains & LSPs ---
@@ -44,6 +46,12 @@
           opencode-desktop
           wordcraft
           aseprite
+
+          # --- Conhecimento, Docs & Grafos ---
+          defuddle
+          graphify
+          obsidian
+          obsidian-headless
         ];
 
         file = {
@@ -69,17 +77,34 @@
               3. **Projetos reais**: código, testes e dependências de repositórios reais permanecem no respectivo repositório. Nunca usar o `Nox-Workspace` como depósito de código de usuário.
               4. **Respeitar NixOS e diretórios nativos**:
                  - Este host roda **NixOS**. Pacotes declarativos, serviços base (`ai-memory`, `llama-cpp`) e `programs.mcp.servers` (Zed/OpenCode) pertencem a `/etc/nixos/`.
-                 - Consulte o MCP `nixos` (`mcp-nixos`) antes de assumir nomes de opções NixOS/Home Manager ou pacotes.
+                 - Consulte o MCP `nixos` (`mcp-nixos`) para opções NixOS/Home Manager e o `Context7` para documentação atualizada de libs/frameworks.
                  - `~/.gemini/config/` (`mcp_config.json`, `hooks.json`, `plugins/`) é gerido automaticamente pelo Antigravity; respeitar `~/.gemini/`, `~/.config/`, `~/.local/bin/`, XDG, caches e credenciais.
                  - Nunca expor tokens, chaves ou segredos em logs ou relatórios.
               5. **Memória persistente (`ai-memory`)**:
                  - O sistema de memória ativo é o `akitaonrails/ai-memory` (`http://127.0.0.1:49374`, dados em `~/.local/share/ai-memory/`), rodando como serviço systemd do usuário e conectado ao `llama-cpp` local (`127.0.0.1:8080/v1`, `qwen3.5-9b`), com backup diário da wiki em `Nox-Workspace/backups/ai-memory-wiki.bundle`.
                  - Use as skills `ai-memory-*` para recuperação, handoffs e páginas duráveis; não duplique vaults ou bancos.
               6. **Skills, Context Budget e Eficiência**:
-                 - Evite instalar packs massivos de nicho diretamente em `~/.gemini/config/skills/` para não estourar o limite de ~170 skills no prompt; arquive packs ociosos em `Nox-Workspace/dependencias/skills-archive/`.
+                 - Mantenha o catálogo global enxuto (< ~170 skills) para não estourar o contexto do prompt. Arquive packs ociosos em `Nox-Workspace/dependencias/skills-archive/` e vincule skills específicas de stack (ex.: `godot-*`) apenas no `.gemini/skills/` e `.agents/skills/` do projeto alvo (ignoradas via `.git/info/exclude`).
                  - `context-mode` (MCP de economia/busca de contexto), `ponytail` (simplicidade/YAGNI), `caveman` (concisão) e `rtk` (otimização de CLI) atuam de forma complementar. Nunca suprima erros, evidências de testes ou achados de segurança.
               7. **Segurança e alterações destrutivas**:
                  - Nunca executar `rm -rf` amplo, `chmod -R` indiscriminado ou alterações destrutivas sem inventário prévio e confirmação.
+            '';
+          };
+
+          # O pacote Nix do graphify não expõe o interpretador com o módulo
+          # `graphify` no sys.path. Este wrapper permite `python -c "import graphify"`,
+          # que a skill usa nas etapas 2+.
+          ".local/bin/graphify-python" = {
+            executable = true;
+            text = ''
+              #!/bin/sh
+              set -eu
+              bin=$(command -v graphify || true)
+              [ -n "$bin" ] || { echo "graphify nao encontrado no PATH" >&2; exit 1; }
+              dir=$(dirname "$(realpath "$bin")")
+              site=$(echo "$dir/../lib"/python*/site-packages)
+              py=$(head -n1 "$dir/.graphify-wrapped" | sed 's/^#! *//')
+              PYTHONPATH="$site''${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$@"
             '';
           };
         };
@@ -261,6 +286,19 @@
             mode = "system";
           };
           validateFiles.cli = true;
+        };
+
+        nox-extension-developer = {
+          enable = true;
+          installCli = true;
+          targets = {
+            opencode = true;
+            # Mantém ~/.gemini/config/ fora do Home Manager (AGENTS.md) e disponibiliza
+            # a skill atualizada em skills-archive para symlink por projeto de extensão.
+            extraPaths = [
+              ".local/share/antigravity/Nox-Workspace/dependencias/skills-archive/nox-extension-developer"
+            ];
+          };
         };
       };
     };

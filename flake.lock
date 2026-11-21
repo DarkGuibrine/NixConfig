@@ -754,6 +754,27 @@
         "type": "github"
       }
     },
+    "nox-extension-developer": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795296592,
+        "narHash": "sha256-wpwDC4PWhvE3fsu62+pX2VQO+6wLHXHs2HbB4oIvTQQ=",
+        "owner": "DarkGuibrine",
+        "repo": "nox-extension-developer",
+        "rev": "7c1802547c2e2a2bb6e44b1c1865415d30f53ec5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DarkGuibrine",
+        "ref": "feat/nix-flake",
+        "repo": "nox-extension-developer",
+        "type": "github"
+      }
+    },
     "nur": {
       "inputs": {
         "flake-parts": [
@@ -841,6 +862,7 @@
         ],
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
+        "nox-extension-developer": "nox-extension-developer",
         "optiscaler-client": "optiscaler-client",
         "quadlet-nix": "quadlet-nix",
         "sops-nix": "sops-nix",
