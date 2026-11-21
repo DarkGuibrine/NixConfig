@@ -259,7 +259,7 @@ in
               "dev.noctalia.luciole"
               "org.kde.dolphin"
               "dev.zed.Zed"
-              "antigravity"
+              "opencode-desktop"
               "org.telegram.desktop"
               "kitty"
               "com.github.th-ch.youtube-music"
