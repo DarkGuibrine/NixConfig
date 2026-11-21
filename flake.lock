@@ -761,16 +761,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1795296592,
-        "narHash": "sha256-wpwDC4PWhvE3fsu62+pX2VQO+6wLHXHs2HbB4oIvTQQ=",
-        "owner": "DarkGuibrine",
+        "lastModified": 1795300156,
+        "narHash": "sha256-6Lg9POZbyJlu9Lr8ZRLl3hHnL1Ntbp42hVKqgad5KSs=",
+        "owner": "ProjectNox-org",
         "repo": "nox-extension-developer",
-        "rev": "7c1802547c2e2a2bb6e44b1c1865415d30f53ec5",
+        "rev": "2b766270683af83c731bc6d335ef51f2a59d7456",
         "type": "github"
       },
       "original": {
-        "owner": "DarkGuibrine",
-        "ref": "feat/nix-flake",
+        "owner": "ProjectNox-org",
         "repo": "nox-extension-developer",
         "type": "github"
       }

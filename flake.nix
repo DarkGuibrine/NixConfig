@@ -95,7 +95,7 @@
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
     nox-extension-developer = {
-      url = "github:DarkGuibrine/nox-extension-developer/feat/nix-flake";
+      url = "github:ProjectNox-org/nox-extension-developer";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     optiscaler-client = {
