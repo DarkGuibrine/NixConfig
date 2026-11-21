@@ -128,6 +128,13 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `modules/home-manager/roles/dev.nix` (serviço `ai-memory`, `mcp.servers.ai-memory`), `brain/`.
 * **Como respeitar:** não duplique vaults Obsidian; `brain/` é pasta de notas do repo (compatível com Obsidian, sem `.obsidian/` versionado).
 
+## ADR-019 · Retenção do sanoid só semanal (~1 mês)
+
+* **Decisão:** `hosts/alfa/hardware/storage.nix` usa `weekly = 4` e `hourly/daily/monthly = 0` no `templates.default`.
+* **Porquê:** snapshots hourly+daily+monthly retinham ~368 GB de dados já sobrescritos (updates de jogos, `data.img` de VMs). `weekly = 4` cobre ~28 dias, que é o horizonte de rollback realmente usado.
+* **Evidência:** `zfs list -o space` (`usedsnap` 368G em `zpool/home` com pool em 81 %); `services.sanoid.templates.<n>` é submodule *freeform*, então `weekly` é aceito mesmo sem opção tipada no módulo NixOS.
+* **Como respeitar:** `hourly`/`daily`/`monthly` em `0` fazem o autoprune apagar snapshots desses tipos (inclusive legados); não reintroduza `monthly` sem revisar o custo em espaço. Conferir com `zfs list -t snapshot -o name,used -r zpool/home`.
+
 ---
 
 ## Padrões de código

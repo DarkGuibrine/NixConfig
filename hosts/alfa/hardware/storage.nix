@@ -45,10 +45,18 @@
 
         sanoid = {
           enable = true;
+          # Retenção semanal: 4 snapshots (~28 dias). O sanoid toma um snapshot por
+          # semana na segunda 23:30 (weekly_wday/weekly_hour do sanoid.defaults.conf).
+          # `weekly` não é opção tipada no módulo NixOS, mas o submodule é freeform e
+          # repassa a chave para o sanoid.conf.
+          # hourly/daily/monthly = 0: o autoprune descarta qualquer snapshot desses
+          # tipos (inclusive os legados já criados antes desta mudança), deixando só
+          # a janela semanal de ~1 mês.
           templates.default = {
-            hourly = 24;
-            daily = 7;
-            monthly = 1;
+            weekly = 4;
+            hourly = 0;
+            daily = 0;
+            monthly = 0;
             autoprune = true;
             autosnap = true;
           };
