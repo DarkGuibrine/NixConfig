@@ -169,7 +169,7 @@
       # Skill & CLI do Project Nox (temporariamente no branch do PR #14;
       # voltar para `github:ProjectNox-org/nox-extension-developer` após o merge)
       nox-extension-developer = {
-        url = "github:DarkGuibrine/nox-extension-developer/feat/nix-flake";
+        url = "github:ProjectNox-org/nox-extension-developer";
         inputs.nixpkgs.follows = "nixpkgs";
       };
     };
