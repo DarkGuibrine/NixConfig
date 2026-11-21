@@ -1,0 +1,174 @@
+# 02 · Módulos, Padrões e Decisões (ADRs)
+
+Voltar ao [[00-INDEX]]. Topologia → [[01-ARQUITETURA-E-HOSTS]]. Regressões → [[03-BUGS-E-WORKAROUNDS]].
+
+Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte uma decisão sem atualizar esta nota.
+
+---
+
+## ADR-001 · `nixpkgs` segue `chaotic/nixpkgs`
+
+* **Decisão:** `nixpkgs.follows = "chaotic/nixpkgs"` (não o contrário).
+* **Porquê:** garante cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` e `Proton-CachyOS`. Inverter isso recompila kernel/Mesa do zero.
+* **Evidência:** `modules/flake/inputs.nix` (bloco `nixpkgs`), comentário na linha 29.
+* **Como respeitar:** nunca `nix flake update nixpkgs` isolado sem checar o custo; prefira `nix flake update <input>`.
+
+## ADR-002 · Inputs com Cachix próprio mantêm seu `nixpkgs`
+
+* **Decisão:** `niri`, `umbriel`, `noctalia`, `noctalia-greeter`, `luciole` **não** usam `inputs.nixpkgs.follows`.
+* **Porquê:** perda de compatibilidade binária/API — caso concreto: `luciole` precisa de `gdk-pixbuf` pinado para Glycin 2.1.
+* **Evidência:** `modules/flake/inputs.nix` linhas 108–130.
+* **Como respeitar:** não “uniformize” `follows` nesses inputs; se um deles quebrar, atualize o input isolado.
+
+## ADR-003 · `flake.nix` é gerado (`flake-file`)
+
+* **Decisão:** inputs e `outputs` vivem em `modules/flake/inputs.nix`; `flake.nix` é artefato.
+* **Evidência:** cabeçalho `DO-NOT-EDIT` em `flake.nix`; CI `flake_sync` roda `nix run .#write-flake` e falha em diff.
+* **Como respeitar:** editar `inputs.nix` → `nix run .#write-flake` (alias Fish `flakeadd` adiciona `nix flake lock`). **Nunca** editar `flake.nix` manualmente.
+
+## ADR-004 · `import-tree` + convenção `_`
+
+* **Decisão:** `./modules` e `./hosts` são auto-importados; arquivos com prefixo `_` são ignorados.
+* **Evidência:** `flake.nix` (`inputs.import-tree ./modules`), `hosts/*/_hardware-configuration.nix`, `_disk-config.nix`, `_cloud-backup.nix`.
+* **Como respeitar:** arquivo novo em `modules/`/`hosts/` já é módulo `flake-parts`; se for artefato (hardware, disko, script de backup), prefixe com `_` e importe explicitamente. Todo arquivo novo precisa de `git add` antes de `nix flake check`.
+
+## ADR-005 · DSL `hosts.<nome>` em vez de `nixosConfigurations` à mão
+
+* **Decisão:** hosts declaram `system`, `roles`, `homeUser`, `monitor`, `deploy`, `nixos`, `home`; a orquestração fica em `modules/flake/hosts.nix`.
+* **Porquê:** um único caminho de composição gera `nixosConfigurations`, `deploy.nodes`, `checks` e `hydraJobs` coerentes.
+* **Evidência:** `modules/flake/hosts.nix` (opções + `flake.nixosConfigurations` + `deploy` + `hydraJobs`).
+* **Como respeitar:** novo host = `hosts/<nome>/default.nix` com `hosts.<Nome> = { ... }`; não crie `nixosSystem` paralelo.
+
+## ADR-006 · Roles como `deferredModule`
+
+* **Decisão:** `roles.<nome> = { nixos = <módulo>; home = <módulo>; }` com `lib.types.deferredModule`.
+* **Porquê:** permite compor o mesmo perfil em vários hosts sem avaliar `config` durante `imports` (evita *infinite recursion*).
+* **Evidência:** `modules/flake/hosts.nix` (`roleModuleType`), `modules/nixos/roles/*.nix`.
+* **Como respeitar:** módulos de role usam `roles.<nome>.nixos = { pkgs, ... }: { ... }`; nunca importe `config` dentro de `imports`.
+
+## ADR-007 · Firewall do omega é anti-lockout
+
+* **Decisão:** manter `22/tcp` **público** no `omega` mesmo com NetBird no mesmo host.
+* **Porquê:** se o container `netbird-server` falhar, o SSH pela malha morre; a porta pública é o acesso de emergência (protegida por chave ed25519 + Fail2ban + CrowdSec).
+* **Evidência:** `hosts/omega/firewall.nix`; CrowdSec LAPI em `127.0.0.1:8085` (não `:8080`, colide com Vaultwarden).
+* **Como respeitar:** nunca remova `22` de `allowedTCPPorts`; preserve whitelist de `127.0.0.0/8`, `172.30.0.0/24` e `netbirdCidr` no CrowdSec/Fail2ban.
+
+## ADR-008 · Quadlets com `pull = "missing"` + auto-update
+
+* **Decisão:** containers NetBird/DNS usam `pull = "missing"` e `autoUpdate = "registry"`; `podman-auto-update` roda 04:00.
+* **Porquê:** `pull = "always"/"newer"` no boot pode subir container antes do DNS/Technitium, quebrando a resolução interna do próprio `omega`.
+* **Evidência:** `hosts/omega/services/netbird.nix`, `podman.nix`.
+* **Como respeitar:** não mude para `always`/`newer`; mantenha `After/Requires = dns-server.service`.
+
+## ADR-009 · Bind em IP da `wt0` exige `ip_nonlocal_bind`
+
+* **Decisão:** `net.ipv4.ip_nonlocal_bind = 1` nos hosts que escutam em `100.104.x.x`.
+* **Porquê:** serviços sobem antes do handshake WireGuard; sem a flag o bind falha e o serviço entra em restart loop.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/omega/sysctl.nix`; consumidores: Immich, Beszel agent, Syncthing, llama-cpp socket (`FreeBind = true`).
+* **Como respeitar:** ao criar serviço em IP `wt0`, use a flag (ou `FreeBind` em socket systemd) e libere a porta em `firewall.interfaces.wt0`.
+
+## ADR-010 · Docker sobre ZFS com `overlay2` e `bindsTo`
+
+* **Decisão:** `virtualisation.docker.storageDriver = "overlay2"` e `systemd.services.docker.bindsTo = [ "zfs-mount.service" ]`.
+* **Porquê:** OpenZFS ≥ 2.2 suporta overlayfs nativo (evita centenas de clones ZFS); `bindsTo` impede escrita no diretório de fallback se o pool estiver desmontado.
+* **Evidência:** `hosts/alfa/services/containers.nix`.
+* **Como respeitar:** não volte para o driver `zfs` nem troque `bindsTo` por `requires`.
+
+## ADR-011 · Scheduler: `scx_lavd`, sem `ananicy-cpp`
+
+* **Decisão:** `scx-loader` com `scx_lavd` (`Auto`), `amd_pstate=active`; `ananicy.enable = false`; `gamemode` com `enableRenice = false`.
+* **Porquê:** heurística de virtual deadline já cuida de jogos; `ananicy`/`renice`/governor manual conflitam e reintroduzem stutter.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/nixos/roles/gaming.nix`.
+* **Como respeitar:** use o pacote `game-performance` (alterna `power-profiles-daemon`); não adicione daemons de prioridade.
+
+## ADR-012 · Greeter não fixa wallpaper/tema
+
+* **Decisão:** `displayManager.noctalia-greeter.settings` omite `wallpaper` e `theme_mode`.
+* **Porquê:** `greeter.toml` tem precedência sobre `sync.toml`; fixar valores quebra o `greeter_sync.auto_sync` do Noctalia.
+* **Evidência:** `modules/nixos/roles/desktop/interfaces/default.nix` (comentário nas linhas 82–84).
+* **Como respeitar:** para mudar aparência, altere Stylix/Noctalia — não o greeter.
+
+## ADR-013 · Bash troca para Fish só em sessão interativa
+
+* **Decisão:** guarda de teste Bash (`$-` contém `i`, sem `BASH_EXECUTION_STRING`, sem `IN_NIX_SHELL`) antes do `exec fish`.
+* **Porquê:** sem a guarda, `deploy-rs`, `scp`, `rsync` e `nix develop` quebram (bash não-interativo viraria fish).
+* **Evidência:** `modules/nixos/common/shell.nix`.
+* **Como respeitar:** não simplifique a condição.
+
+## ADR-014 · deploy-rs usa binário do nixpkgs + `lib` do input
+
+* **Decisão:** ativação usa `pkgs.deploy-rs` (cache) e apenas `lib` vem de `inputs.deploy-rs`.
+* **Evidência:** `modules/flake/hosts.nix` (`deployLibFor`).
+* **Como respeitar:** `omega` tem `remoteBuild = true` (aarch64); `Alfa` usa `hostname = localhost` e `fastConnection = true`.
+
+## ADR-015 · `desktop` é uma opção enum única
+
+* **Decisão:** `options.desktop` (`kde|gnome|cosmic|niri|mango|umbriel|hyprland`, default `umbriel`) controla sessão, greeter e caches.
+* **Evidência:** `modules/nixos/roles/desktop/interfaces/default.nix`, `modules/nixos/common/caches.nix` (caches condicionais ao `config.desktop`).
+* **Como respeitar:** não habilite dois compositores ao mesmo tempo; adicione novo ambiente no enum + `shellSessions` + módulo `interfaces/<nome>.nix`.
+
+## ADR-016 · Segredos só via `sops.templates` em arquivos de ambiente
+
+* **Decisão:** serviços que precisam de `.env` (containers, Miniflux, SearXNG, Vaultwarden, rclone) recebem `environmentFile` apontando para `config.sops.templates."<nome>.env".path`.
+* **Porquê:** interpolar segredo em `environment = { ... }` grava texto plano em `/nix/store`, legível por qualquer usuário local.
+* **Evidência:** `sops.templates."{netbird-proxy,searxng,vaultwarden,technitium,miniflux-admin,vault-mirror}.env"`.
+* **Como respeitar:** nunca `export VAR=${config.sops...}` em `environment`; nunca `sops -d`.
+
+## ADR-017 · Índice estrutural próprio para o Graphify
+
+* **Decisão:** `pkgs/graphify-nix.py` extrai a estrutura Nix e grava `graphify-out/graph.json`; `graphify cluster-only` gera comunidades/relatório.
+* **Porquê:** Graphify 0.9.91 não tem gramática Nix (`.nix` fora de `CODE_EXTENSIONS`); `.graphifyrc` só remapeia extensões para linguagens já suportadas. Sem isso, `graphify query` ignoraria 100 % dos módulos.
+* **Evidência:** `pkgs/graphify-nix.py`, `.graphifyrc`, `graphify-out/graph.json` (gerado/ignorado no Git).
+* **Como respeitar:** reindexe após mudanças estruturais; ajuste o extrator quando criar novas convenções (nova opção, novo tipo de serviço).
+
+## ADR-018 · Duas memórias com papéis distintos
+
+* **Decisão:** `ai-memory` (wiki de sessão em `~/.local/share/ai-memory`, serviço systemd do usuário) e `brain/` (Markdown versionado no repo) coexistem.
+* **Porquê:** sessão/handoff é volátil e por máquina; arquitetura/decisão precisa viajar com o commit e sobreviver a compactação.
+* **Evidência:** `modules/home-manager/roles/dev.nix` (serviço `ai-memory`, `mcp.servers.ai-memory`), `brain/`.
+* **Como respeitar:** não duplique vaults Obsidian; `brain/` é pasta de notas do repo (compatível com Obsidian, sem `.obsidian/` versionado).
+
+---
+
+## Padrões de código
+
+### Módulo `flake-parts` (arquivo novo em `modules/` ou `hosts/`)
+
+```nix
+{
+  roles.exemplo.nixos = { pkgs, ... }: {
+    # apenas opções NixOS
+  };
+}
+```
+
+### Opção customizada
+
+```nix
+options.desktop = lib.mkOption {
+  type = lib.types.enum [ "umbriel" "niri" ];
+  default = "umbriel";
+  description = "Desktop ativo nos hosts com role desktop.";  # PT-BR
+};
+```
+
+Preferir `lib.mkOption`/`lib.types` + `deferredModule` para módulos compostos. `lib.mkForce` só com justificativa em comentário (ex.: `systemd-boot.enable = lib.mkForce false` por causa do Lanzaboote).
+
+### Pacote local
+
+1. `pkgs/<nome>.nix` recebendo apenas dependências explícitas (`callPackage`).
+2. Registrar em `pkgs/default.nix`.
+3. `overlays/default.nix` já expõe `pkgs.<nome>` e `.#packages.<system>.<nome>`.
+
+### Segregação de camadas
+
+| Camada | Pode | Não pode |
+| :--- | :--- | :--- |
+| `modules/nixos/` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
+| `modules/home-manager/` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
+| `hosts/<host>/` | hardware, serviços exclusivos do host | acoplar lógica de outro host |
+| `pkgs/` + `overlays/` | derivações puras | módulos `flake-parts` |
+
+### Comentários e commits
+
+Comentários em PT-BR focados no **porquê** (workaround, constraint de hardware). Commits: `<tipo>(<escopo>): <imperativo>`; sem `--no-verify`, `--amend` publicado ou `rebase` sem pedido.

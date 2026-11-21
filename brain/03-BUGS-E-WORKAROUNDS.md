@@ -1,0 +1,216 @@
+# 03 · Bugs, Regressões e Workarounds
+
+Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões → [[02-MODULOS-E-DECISOES]].
+
+> Regra: se um workaround for removido, atualize esta nota **e** o comentário no código.
+> Formato: **Sintoma → Causa → Correção → Evidência**.
+
+---
+
+## Tooling / CI
+
+### `graphify cluster-only` falha com “No module named graphify”
+
+* **Sintoma:** `graphify cluster-only .` (ou `extract`/`update`) aborta com `python3.x: No module named graphify`.
+* **Causa:** comandos que fixam `PYTHONHASHSEED` fazem `os.execvpe(sys.executable, "-m graphify")`; o wrapper do nixpkgs injeta `sys.path` via bootstrap, que se perde no re-exec.
+* **Correção:** exportar `PYTHONHASHSEED=0` antes da chamada (o graphify não re-executa) — já feito em `pkgs/graphify-nix.nix`. Alternativa manual: wrapper `graphify-python` gerado em `modules/home-manager/roles/dev.nix` (`~/.local/bin/graphify-python`).
+* **Evidência:** `pkgs/graphify-nix.nix`, `modules/home-manager/roles/dev.nix`.
+
+### Graphify ignora arquivos `.nix`
+
+* **Sintoma:** grafo só com `README.md`/workflows; nenhum módulo Nix.
+* **Causa:** `graphify/detect.py` não lista `.nix` em `CODE_EXTENSIONS`; `.graphifyrc` só remapeia para linguagens já suportadas (não existe alias `nix`).
+* **Correção:** `pkgs/graphify-nix.py` faz a extração estrutural e escreve `graphify-out/graph.json`; `graphify cluster-only` só clusteriza. Não tente `language.nix=.md`/`.json` (gera lixo).
+* **Evidência:** `.graphifyrc`, `pkgs/graphify-nix.py`.
+
+### `nix flake check` “não vê” arquivo novo
+
+* **Sintoma:** módulo novo é ignorado ou `path ... does not exist in Git`.
+* **Causa:** o avaliador de flakes copia apenas arquivos rastreados; `warn-dirty = false` esconde o aviso.
+* **Correção:** `git add -N <arquivo>` (ou `git add`) antes de avaliar. Idem para `brain/`, `pkgs/graphify-nix.*`, `.graphifyrc`.
+* **Evidência:** `modules/nixos/common/nix.nix` (`warn-dirty = false`), CI `check.yml`.
+
+### `nix fmt` reclama de `_hardware-configuration.nix`
+
+* **Sintoma:** `nixfmt` reescreve hardware config e polui o diff.
+* **Causa:** arquivo gerado por `nixos-generate-config`.
+* **Correção:** `treefmt.settings.formatter.nixfmt.excludes = [ "**/*hardware-configuration.nix" ]` (já configurado).
+* **Evidência:** `modules/flake/inputs.nix`.
+
+### Arquivo `.pre-commit-config.yaml` é um symlink para o store
+
+* **Sintoma:** aparece como modificado/untracked.
+* **Causa:** `git-hooks.nix` materializa o arquivo no `nix develop`.
+* **Correção:** está no `.gitignore` — nunca versione.
+* **Evidência:** `.gitignore`, `flake.nix` (git-hooks).
+
+---
+
+## Kernel / GPU / Desktop (Alfa)
+
+### Flicker/VRR instável na Arc B570
+
+* **Sintoma:** cintilação em 144 Hz com VRR.
+* **Causa:** DSB do driver `xe` no Battlemage.
+* **Correção:** `xe.enable_dsb=0` + Early KMS (`initrd.kernelModules = [ "xe" ]`) para resolução nativa no initrd.
+* **Evidência:** `hosts/alfa/hardware/gpu.nix`.
+
+### `MESA_SHADER_CACHE` crescendo sem limite
+
+* **Sintoma:** `/var/cache` inflado por shaders.
+* **Correção:** `MESA_SHADER_CACHE_MAX_SIZE = "12G"`; `ANV_SYS_MEM_LIMIT = "50"`.
+* **Evidência:** `hosts/alfa/hardware/gpu.nix`.
+
+### Stutter e OOM em jogos/VMs/llama.cpp
+
+* **Causa:** ARC do ZFS crescia até ~30 GiB em 32 GB de RAM; dirty pages e compactação proativa.
+* **Correção:** `zfs_arc_min=1 GiB`, `zfs_arc_max=12 GiB`; `vm.dirty_bytes=256M`, `dirty_background_bytes=64M`, `dirty_writeback_centisecs=1500`, `watermark_boost_factor=0`, `compaction_proactiveness=0`, `min_free_kbytes=256M`, `max_map_count≈2^31`.
+* **Evidência:** `hosts/alfa/hardware/storage.nix`, `hosts/alfa/hardware/tuning.nix`.
+
+### ZRAM não funciona como esperado
+
+* **Causa:** `zswap` competindo com ZRAM; swap readahead inadequado.
+* **Correção:** `zswap.enabled=0`, `vm.swappiness=150`, `vm.page-cluster=0`; ZRAM 40 % `zstd` no Alfa (50 % no omega).
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/alfa/hardware/storage.nix`.
+
+### Penalidade em split locks / watchdog consumindo PMU
+
+* **Correção:** `kernel.split_lock_mitigate=0` (Wine/Proton), blacklist `iTCO_wdt` e `sp5100_tco`, `nowatchdog`, `kernel.nmi_watchdog=0`.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`.
+
+### `scx_lavd` + `ananicy-cpp` = prioridades conflitantes
+
+* **Sintoma:** stutter imprevisível em jogos.
+* **Correção:** `ananicy.enable = false`; `gamemode.enableRenice = false`; nada de `renice`/governor manual. Use `game-performance` para alternar `power-profiles-daemon`.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/nixos/roles/gaming.nix`.
+
+### Docker escrevendo em fallback ZFS com pool desmontado
+
+* **Sintoma:** camadas Docker em diretório errado após falha de import do pool.
+* **Correção:** `bindsTo = [ "zfs-mount.service" ]` (não `requires`) + `storageDriver = "overlay2"`.
+* **Evidência:** `hosts/alfa/services/containers.nix`.
+
+### GStreamer/GTK renderer
+
+* **Decisão:** `GSK_RENDERER = "ngl"` para GTK4 em Wayland.
+* **Evidência:** `hosts/alfa/hardware/gpu.nix`.
+
+### Greeter “esquece” papel de parede / tema
+
+* **Causa:** `greeter.toml` fixa `wallpaper`/`theme_mode` e sobrepõe `sync.toml`.
+* **Correção:** não definir esses campos (ver ADR-012).
+* **Evidência:** `modules/nixos/roles/desktop/interfaces/default.nix`.
+
+### `scp`/`rsync`/`deploy-rs` abrem fish e falham
+
+* **Causa:** `bash.interactiveShellInit` executando `exec fish` em shell não-interativo.
+* **Correção:** guarda de interatividade em Bash (`$-` contém `i`, `BASH_EXECUTION_STRING` vazio, `IN_NIX_SHELL` vazio).
+* **Evidência:** `modules/nixos/common/shell.nix`.
+
+### `cups` quebrado no canal unstable
+
+* **Sintoma:** avaliação falha por pacote `cups` marcado como broken.
+* **Correção:** `nixpkgs.config.problems.handlers.cups.broken = "warn"` no `Alfa` (impressão desligada).
+* **Evidência:** `hosts/alfa/default.nix`.
+
+---
+
+## Rede / DNS / Containers (omega)
+
+### Serviço em IP `wt0` não sobe no boot
+
+* **Sintoma:** `cannot assign requested address` antes do handshake NetBird.
+* **Correção:** `net.ipv4.ip_nonlocal_bind = 1` (ambos hosts) e, para sockets systemd, `FreeBind = true` (ex.: `llama-cpp-netbird.socket`).
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/omega/sysctl.nix`, `hosts/alfa/services/ai.nix`.
+
+### DNS do omega quebrado após reinício
+
+* **Causa:** `nameservers = [ "172.30.0.53" ]` aponta para container; ordem de boot e `pull` importam.
+* **Correção:** `dns-server.service` primeiro; containers NetBird com `After/Requires = dns-server.service`; `pull = "missing"`; fallback `services.resolved` (Quad9/Cloudflare).
+* **Evidência:** `hosts/omega/default.nix`, `hosts/omega/services/netbird.nix`, `podman.nix`.
+
+### CrowdSec derrubando Vaultwarden / auto-ban na malha
+
+* **Causa:** LAPI em `:8080` colidia com Vaultwarden; IPs da `wt0` eram banidos.
+* **Correção:** LAPI em `127.0.0.1:8085`; whitelist `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` (Fail2ban `ignoreIP` idem).
+* **Evidência:** `hosts/omega/services/crowdsec.nix`, `modules/nixos/common/security.nix`.
+
+### Logs do Technitium mostram IP errado (Exit Node)
+
+* **Causa:** fwmark do Exit Node do NetBird no roteamento.
+* **Correção:** chain `prerouting-mangle` limpa `meta mark` para tráfego `wt0` → `172.30.0.53`.
+* **Evidência:** `hosts/omega/firewall.nix`.
+
+### DNS vazando para a internet pública
+
+* **Correção:** tabela nftables `omega-dns-isolation` libera DNS apenas de `lo`, `wt0`, `podman*`, `netbird*`.
+* **Evidência:** `hosts/omega/firewall.nix`.
+
+### IPv6 externo do omega dá timeout
+
+* **Correção:** Technitium com `preferIPv6 = false` (comentário no módulo), embora ACL inclua ULA/link-local.
+* **Evidência:** `hosts/omega/services/technitium.nix`.
+
+### Waydroid exposto ao host
+
+* **Correção:** firewall da bridge `waydroid0` libera só DNS/DHCP (`53/tcp`, `53/udp`, `67/udp`).
+* **Evidência:** `hosts/alfa/services/virtualization.nix`.
+
+### Sunshine acessível em LAN não confiável
+
+* **Correção:** `openFirewall = false`; portas liberadas apenas em `firewall.interfaces.wt0`.
+* **Evidência:** `hosts/alfa/services/streaming.nix`.
+
+### Immich sem aceleração / permissão de GPU
+
+* **Correção:** `accelerationDevices = [ "/dev/dri/renderD128" ]` e usuário `immich` nos grupos `video` e `render`.
+* **Evidência:** `hosts/alfa/services/immich.nix`.
+
+---
+
+## Segredos / Sops
+
+### `sops-install-secrets` falha no deploy
+
+* **Causa provável:** chave referenciada em `sops.secrets`/`sops.placeholder` inexistente no YAML do host, ou `defaultSopsFile` ausente.
+* **Correção:** conferir **nomes** em `secrets/<host>.yaml` (sem descriptografar) e em `.sops.yaml`; `sops updatekeys` após mudar destinatários. A chave de boot é sempre `/etc/ssh/ssh_host_ed25519_key`.
+* **Evidência:** `hosts/{alfa,omega}/sops.nix`, `modules/nixos/common/nix.nix`.
+
+### `secrets/common.yaml` citado mas inexistente
+
+* **Sintoma:** confusão ao procurar segredos compartilhados.
+* **Estado:** `.sops.yaml` tem regra para `secrets/common.yaml` e `AGENTS.md`/`README.md` o mencionam, mas o arquivo **não existe** hoje. Nenhum módulo atual referencia chave `common/...`.
+* **Correção:** ver [[04-ROADMAP-E-AUDITORIA]] (decidir criar o arquivo com chaves reais ou remover as menções).
+
+### Rotação de senha do backup quebra Restic e Vaultwarden mirror
+
+* **Causa:** ambos usam `vault_mirror/backup_passphrase`.
+* **Correção:** rotacionar juntos (Restic `passwordFile`, `vault-mirror.env`).
+* **Evidência:** `hosts/omega/services/restic.nix`, `hosts/omega/services/vaultwarden.nix`.
+
+---
+
+## Build / Deploy
+
+### `omega` não constrói no `omega`
+
+* **Causa:** VPS ARM64 sem capacidade de build.
+* **Correção:** `remoteBuild = true` (deploy-rs) + `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]` no Alfa para avaliar/construir localmente.
+* **Evidência:** `hosts/{alfa,omega}/default.nix`, `modules/flake/hosts.nix`.
+
+### `deploy` sem rollback em falha
+
+* **Correção:** `magicRollback = true` e `autoRollback = true` globais; `interactiveSudo = true` pede senha do `sudo-rs`.
+* **Evidência:** `modules/flake/hosts.nix`.
+
+### Harmonia “ligada” mas sem cache
+
+* **Causa:** `cache.enable = false` nos dois hosts (economia de RAM) e as linhas `harmonia-*` estão comentadas em `caches.nix`.
+* **Correção:** reativar os dois lados juntos e prover `signKeyPaths` (hoje `builtins.pathExists` retorna falso e o cache sobe sem assinatura).
+* **Evidência:** `hosts/{alfa,omega}/services/harmonia.nix`, `modules/nixos/common/caches.nix`.
+
+### `zfs-dataset-tuning` falha em host novo
+
+* **Causa:** datasets opcionais (`zpool/var/lib/postgresql`, `zpool/var/lib/llama-cpp`) podem não existir.
+* **Correção:** o script já ignora datasets ausentes (`ensure_prop` checa `zfs list`); não crie datasets automaticamente.
+* **Evidência:** `hosts/alfa/hardware/storage.nix`.

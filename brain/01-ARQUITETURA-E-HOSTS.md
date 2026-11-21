@@ -1,0 +1,136 @@
+# 01 · Arquitetura e Hosts
+
+Voltar ao [[00-INDEX]]. Decisões → [[02-MODULOS-E-DECISOES]]. Armadilhas → [[03-BUGS-E-WORKAROUNDS]].
+
+## Topologia
+
+```mermaid
+flowchart LR
+  subgraph Mesh["Malha NetBird (wt0 · 100.64.0.0/10)"]
+    Alfa["Alfa · 100.104.157.198\nworkstation x86_64"]
+    Omega["omega · 100.104.151.223\nVPS ARM64"]
+  end
+
+  Alfa -->|"Immich :2283 · Beszel agent :45876\nllama.cpp :11434 · Sunshine :47984+"| Omega
+  Omega -->|"HTTPS públicas (Traefik 80/443)\nDNS 53 · Atty :8889 · Syncthing :8384"| Alfa
+  Net["Internet"] -->|"22, 80, 443, 222/tcp · 3478/udp"| Omega
+  Alfa -.->|"deploy-rs (localhost)"| Alfa
+  Omega -.->|"deploy-rs (remoteBuild aarch64)"| Omega
+```
+
+`omega` hospeda o **coordenador NetBird** (`netbird-server`, `.2`), o **dashboard** (`.3`) e o **reverse proxy** (`.5`). Se a malha cair, o acesso de emergência é o SSH público na `22/tcp` (ver [[02-MODULOS-E-DECISOES]] ADR-007).
+
+## Fluxo de composição de módulos
+
+`modules/flake/inputs.nix` gera `flake.nix` (flake-file) → `flake-parts.mkFlake` importa `./modules` e `./hosts` via `import-tree` → `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
+
+1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `roles`, `homeUser`, `monitor{name,width,height,refresh,mode}`, `deploy{...}`, `nixos`, `home`.
+2. Para cada host, `nixosSystem` recebe:
+   - `specialArgs = { inputs; inventory; hostMonitor; hostUser; }`
+   - módulos: `nixpkgs.overlays = [ repoOverlays ]` → `sops-nix` → `nix-topology` → `config.common.nixos` → `roles.<r>.nixos` (na ordem de `hosts.<h>.roles`) → `hosts.<h>.nixos`.
+   - se `homeUser != null`: `home-manager.nixosModules.home-manager` com `useGlobalPkgs = true`, `useUserPackages = true`, `extraSpecialArgs` iguais e `users.<user>.imports = [ common.home ] ++ roles.<r>.home ++ [ host.home ]`.
+3. `deploy.nodes.<host>` é montado a partir de `hosts.<h>.deploy` (padrões: `user = root`, `magicRollback = true`).
+4. `hydraJobs` expõe `nixos-<host>` (toplevel) e `home-<host>-<user>` (activationPackage) para avaliação paralela.
+
+Consequências práticas:
+- `common.nixos`/`common.home` são as **camadas 1**; `roles.*` são **camadas 2**; `hosts/<host>/` é a **camada 3**.
+- `_hardware-configuration.nix`, `_disk-config.nix`, `_cloud-backup.nix` começam com `_`, **não** são auto-importados; precisam de `imports = [ ./_arquivo.nix ]`.
+- `hostMonitor` e `hostUser` são injetados: telas e sessões gráficas dependem deles (ver `modules/nixos/roles/desktop/interfaces/default.nix`).
+
+## `inventory` (fonte única de rede/chaves)
+
+`modules/flake/inventory.nix`: `domain = "darkgui.com.br"`, `netbirdCidr = "100.64.0.0/10"`, `netbirdIps.{omega,alfa}`, `sshKeys` (nomes: `darkgui`, `phone`, `admin`, `gui_alfa`, `omega_root`), `authorizedKeys.{all,workstation,server}`, `beszelKey`, `ageKeys` (5 chaves públicas).
+Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os consumidores como `reads_option`).
+
+## Alfa — workstation
+
+| Domínio | Detalhe |
+| :--- | :--- |
+| Plataforma | `x86_64-linux`, `hostName = "Alfa"`, `hostId = "8425e349"`, `binfmt.emulatedSystems = [ aarch64-linux ]` |
+| CPU/RAM | Ryzen 5 5500 (6C/12T), 32 GB, ZRAM 40 % (`zstd`), `vm.swappiness = 150` |
+| GPU | Intel Arc B570 (Battlemage G21) — driver `xe`, Early KMS (`initrd.kernelModules = [ "xe" ]`), `xe.enable_dsb=0`, `chaotic.mesa-git`, VA-API `iHD`, LACT, OpenCL (`intel-compute-runtime`) |
+| Kernel | `linuxPackages_cachyos`; `tcp_bbr`, `ntsync`; blacklist `iTCO_wdt`, `sp5100_tco`; `amd_pstate=active`, `zswap.enabled=0` |
+| Boot | Lanzaboote (UKI assinada, `pkiBundle = /var/lib/sbctl`), `systemd-boot` **desligado** por `mkForce` |
+| FS | OpenZFS (`zfs_cachyos`): `zpool/root`, `zpool/nix`, `zpool/var`, `zpool/home`; `/boot` vfat |
+| ZFS ops | ARC 1–12 GiB, Sanoid 24h/7d/1m em `zpool/home` e `zpool/var`, autoScrub, TRIM, ZED → ntfy `infra-alerts`, tuning de datasets (`compression=zstd`, `atime=off`, `xattr=sa`, `acltype=posixacl`) |
+| Scheduler | `scx-loader` com `scx_lavd` (modo `Auto`); `ananicy` desligado de propósito |
+| Desktop | `desktop = "umbriel"` (default), Noctalia Shell + `noctalia-greeter`, Luciole, Stylix, PipeWire; perfis alternativos: hyprland, niri, mango, kde, gnome, cosmic |
+| Docker | `storageDriver = "overlay2"` (OpenZFS ≥ 2.2), `bindsTo = [ zfs-mount.service ]` |
+| VMs | `libvirtd` (QEMU sem root, swtpm), Waydroid, winboat |
+| IA local | `services.llama-cpp` (Vulkan, `127.0.0.1:8080`, preset multi-modelo em `/var/lib/llama-cpp/models`) + socket `llama-cpp-netbird` em `100.104.157.198:11434` + Open-WebUI (container, `127.0.0.1:3080`, RAG via SearXNG do omega) |
+| Fotos | Immich em `inventory.netbirdIps.alfa:2283`, `/dev/dri/renderD128`, mídia em `/var/lib/immich` |
+| Streaming | Sunshine restrito a `wt0` (47984/47989/47990/48010 TCP; 47998–48000, 48002, 48010 UDP) |
+| Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART) |
+| Cache Nix | Harmonia do Alfa **desligada** (`services.harmonia.cache.enable = false`) |
+| Usuário | `gui`: `wheel`, `docker`, `libvirtd`, `video`, `render`, `audio`, `gamemode`, `agents`, `i2c`, `networkmanager`; `linger = true` |
+
+## omega — VPS headless
+
+| Domínio | Detalhe |
+| :--- | :--- |
+| Plataforma | `aarch64-linux`, `hostName = "omega"`, **sem Home Manager** (`homeUser = null`) |
+| Boot/FS | `systemd-boot` (10 gerações), Disko em `/dev/sda` com `ext4`; `tmp.useTmpfs`; ZRAM 50 % `zstd`; `nix.optimise` 03:45 |
+| Rede | `nameservers = [ "172.30.0.53" ]` (Technitium local na bridge Podman), fallback `9.9.9.9`/`1.1.1.1`, `netbird.useRoutingFeatures = "server"` |
+| Containers | Podman + `quadlet-nix`; rede `netbird` `172.30.0.0/24` (`disableDns = true`); `pull = "missing"` + `autoUpdate` 04:00 |
+| IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` |
+| Firewall | público TCP `22,80,443,222`; UDP `3478`; `wt0` TCP `53,222`, UDP `53`; `allowPing = false` |
+| DNS | Technitium: recursão para `127.0.0.0/8`, RFC1918, `netbirdCidr`, ULA/link-local IPv6; blocklists HaGeZi (PRO++, TIF, DoH, gambling); DoH em `/dns-query` |
+| Usuário | `nixos` (`wheel`, `podman`); `mutableUsers = true` (senha local do `sudo-rs`) |
+
+### Serviços do omega (via Traefik `*.darkgui.com.br`)
+
+| Serviço | Rota | Backend | Exposição |
+| :--- | :--- | :--- | :--- |
+| Glance | `home.*` | `127.0.0.1:8091` | pública |
+| Gatus | `status.*` | `127.0.0.1:3001` | pública |
+| Vaultwarden | `vault.*` | `127.0.0.1:8080` | pública (`/admin` só `wt0`) |
+| Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública |
+| Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
+| Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
+| Immich | `photos.*` | `100.104.157.198:2283` | pública → Alfa |
+| NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
+| Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
+| SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
+| Beszel | `metrics.*` | `127.0.0.1:8090` | `wt0-only` |
+| ntfy | `ntfy.*` | `127.0.0.1:2586` | `wt0-only` |
+
+Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harmonia `:5000` (**desligado**), CrowdSec LAPI `127.0.0.1:8085`, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+
+### DNS e isolamento
+
+- `nftables.tables.omega-dns-isolation` (`hosts/omega/firewall.nix`) dropa DNS vindo de interfaces fora de `lo`, `wt0`, `podman*`, `netbird*` e limpa o fwmark do Exit Node para preservar o IP real do peer no Technitium.
+- Containers NetBird têm `After/Requires = dns-server.service` — ordem de boot importa (ver [[03-BUGS-E-WORKAROUNDS]]).
+
+## Segredos (`sops-nix`) — nomes apenas
+
+- Arquivos: `secrets/alfa.yaml`, `secrets/omega.yaml`; `defaultSopsFile` por host (`hosts/alfa/sops.nix`, `hosts/omega/sops.nix`).
+- Descriptografia no boot: exclusivamente `/etc/ssh/ssh_host_ed25519_key` (`0600 root:root`).
+- `.sops.yaml` define destinatários por arquivo, incluindo regra para `secrets/common.yaml` — **esse arquivo não existe no repositório** (ver [[04-ROADMAP-E-AUDITORIA]]).
+- Chaves lógicas declaradas: `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/proxy_token`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`.
+- **Nunca** ler/descriptografar `secrets/*.yaml` nem colar valores em notas, commits ou logs.
+
+## Backups e alertas
+
+| Rotina | Onde | Detalhe |
+| :--- | :--- | :--- |
+| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`), `keep-daily 7`, `weekly 4`, `monthly 6`, `OnFailure` → ntfy |
+| Cloud backup `.tar.gz.age` | `hosts/omega/services/_cloud-backup.nix` | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
+| NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |
+| Vaultwarden mirror | `hosts/omega/services/vaultwarden.nix` | quadlet `vault-mirror`, `/var/lib/vault-mirror/backups` |
+| Snapshots ZFS | `hosts/alfa/hardware/storage.nix` | Sanoid (`zpool/home`, `zpool/var`), `httm` para restaurar |
+| Podman auto-update | `hosts/omega/services/podman.nix` | 04:00; falha → `backup-failure-notify@%n` |
+
+## Onde cada coisa mora (mapa rápido)
+
+| Precisa mudar… | Vá para |
+| :--- | :--- |
+| Host/roles/monitor/deploy | `hosts/<host>/default.nix` + `modules/flake/hosts.nix` |
+| Rede, IPs, chaves, domínio | `modules/flake/inventory.nix` |
+| SO base de todos os hosts | `modules/nixos/common/` |
+| Perfil compartilhado (desktop/dev/gaming/docker) | `modules/nixos/roles/` |
+| Usuário (gui) | `modules/home-manager/roles/` |
+| Hardware/driver/boot/ZFS do Alfa | `hosts/alfa/hardware/` |
+| Serviços do Alfa | `hosts/alfa/services/` |
+| Serviços da VPS | `hosts/omega/services/` |
+| Firewall/DNS do omega | `hosts/omega/firewall.nix`, `hosts/omega/services/technitium.nix` |
+| Pacote/script local | `pkgs/<nome>.nix` + registro em `pkgs/default.nix` |

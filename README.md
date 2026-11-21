@@ -69,9 +69,12 @@ flowchart LR
 ├── flake.lock                      # Versões travadas dos inputs
 ├── .sops.yaml                      # Regras de criptografia age por host/escopo
 ├── AGENTS.md                       # Regras estritas de arquitetura e segurança para IAs
+├── AGENT.md                        # Ponto de entrada + protocolo de contexto/grafo
+├── .graphifyrc                     # Configuração do Graphify
+├── brain/                          # Memória técnica (Markdown + wikilinks): arquitetura, ADRs, bugs, roadmap
 ├── .forgejo/workflows/             # CI/CD: Secrets Guard, nixfmt, deadnix, statix & dry-build
 ├── secrets/                        # Segredos criptografados (alfa.yaml, omega.yaml)
-├── pkgs/                           # Pacotes customizados (topmem, kerver, game-performance, zink-run)
+├── pkgs/                           # Pacotes customizados (topmem, kerver, game-performance, zink-run, graphify-nix)
 ├── overlays/                       # Overlay centralizado do repositório
 ├── hosts/                          # Configurações específicas por máquina
 │   ├── alfa/                       # Workstation Desktop (boot, ZFS, GPU Arc, áudio, tuning, IA, Immich, VMs)
@@ -163,7 +166,22 @@ kerver                                                                       # I
 topmem                                                                       # Consumo de RAM, ZRAM e KSM por processo no Alfa
 ```
 
-### 6. Como Adicionar um Novo Host (Ex.: Notebook `beta`)
+### 6. Memória Técnica e Grafo Estrutural
+O repositório mantém duas camadas de contexto para agentes/IA:
+
+- **`brain/`** — cofre Markdown versionado (compatível com Obsidian) com topologia, ADRs, bugs/workarounds e roadmap. Comece por `brain/00-INDEX.md`.
+- **Graphify** — grafo estrutural de módulos, opções (`options.*`), hosts, roles, serviços, inputs e segredos (apenas nomes). O Graphify não tem gramática Nix; o extrator próprio `pkgs/graphify-nix.py` gera `graphify-out/graph.json` e o `graphify cluster-only` adiciona comunidades/relatório.
+
+```bash
+nix run .#graphify-nix                              # reindexa módulos/workflows e clusteriza
+graphify query "quem usa option:inventory.netbirdIps" --budget 800
+graphify path --undirected "host:Alfa" "service:immich"
+graphify explain "input:chaotic"
+```
+
+`graphify` e `graphify-nix` estão no `devShells.default`. Artefatos (`graphify-out/`) e estado do Obsidian (`.obsidian/workspace*.json`) são ignorados pelo Git.
+
+### 7. Como Adicionar um Novo Host (Ex.: Notebook `beta`)
 Crie `hosts/beta/default.nix` declarando `hosts.beta` com `system`, `homeUser`, `roles = [ "desktop" "dev" ]` e `monitor`, adicione `_hardware-configuration.nix` em `hosts/beta/` e execute `git add hosts/beta` — toda a base comum, temas e perfis serão herdados automaticamente.
 
 ---

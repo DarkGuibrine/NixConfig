@@ -150,11 +150,13 @@ Antes de modificar áreas críticas, avalie obrigatoriamente os impactos abaixo:
 | **CPU Scheduler (`Alfa`)** | `scx_lavd` (`scx-loader`, modo `Auto`) e `amd_pstate=active` estão ativos. **Não** ative `ananicy-cpp`, `system76-scheduler` nem `renice`/`governor` manual no `gamemode` (use `game-performance` para alternar o `power-profiles-daemon`). |
 | **Wayland, Noctalia & Greeter** | Altere a interface gráfica apenas via `options.desktop` em `modules/nixos/roles/desktop/interfaces/default.nix`. O `noctalia.service` sobe via systemd HM (sem `autostart` duplicado nos compositores), e `greeter.toml` não deve fixar `wallpaper`/`theme_mode` para preservar o `sync.toml`. |
 | **Shell Fish + Bash** | Preserve a guarda `[[ $- == *i* && -z "${BASH_EXECUTION_STRING:-}" && -z "${IN_NIX_SHELL:-}" ]]` em `modules/nixos/common/shell.nix` para não quebrar `deploy-rs`, `scp`, `rsync` e `nix develop`. |
-| **IA, `ai-memory` & Antigravity (`Alfa`)** | `modules/home-manager/roles/dev.nix` gerencia apenas `systemd.user.services.ai-memory`, `ai-memory-wiki-backup.timer`, `programs.mcp.servers` (Zed/OpenCode) e `home.file.".gemini/AGENTS.md"`. **Não** gerencie `~/.gemini/config/` via `home.file` para preservar a edição automática pelo Antigravity (`mcp_config.json`, `hooks.json`, `plugins/`). |
+| **IA, `ai-memory` & Antigravity (`Alfa`)** | `modules/home-manager/roles/dev.nix` gerencia apenas `systemd.user.services.ai-memory`, `ai-memory-wiki-backup.timer`, `programs.mcp.servers` (Zed/OpenCode) e `home.file.".gemini/AGENTS.md"`. **Não** gerencie `~/.gemini/config/` via `home.file` para preservar a edição automática pelo Antigravity (`mcp_config.json`, `hooks.json`, `plugins/`). Skills de nicho ficam em `Nox-Workspace/dependencias/skills-archive/` e só entram via symlink em `.gemini/skills/` / `.agents/skills/` do projeto alvo (listadas em `.git/info/exclude`). |
 
 ---
 
 ## 5. Checklist Obrigatório de Validação (Antes de Sugerir ou Commitar)
+
+> **Teto de Custo na Iteração:** Durante edições intermediárias, use apenas checks leves (`nix-instantiate --parse <arquivo>`, `nix fmt` e `statix check`). Reserve `nix flake check --no-build --all-systems` e `dry-build` para a validação final antes do commit.
 
 Execute sempre na raiz `/etc/nixos` nesta ordem exata:
 
@@ -195,8 +197,37 @@ Execute sempre na raiz `/etc/nixos` nesta ordem exata:
 ## 6. Convenções de Código Nix & Política de Git
 
 - **Idioma e Comentários:** Comentários e `description` de opções em **Português (PT-BR)**, concisos e focados no *porquê* técnico (ex.: razão de um `lib.mkForce` ou workaround de kernel/driver).
-- **Estilo Declarativo:** Prefira `lib.mkIf`, `lib.mkMerge`, `lib.mkDefault` e dados centralizados de `inventory`, `hostMonitor` e `hostUser` em vez de strings mágicas repetidas; use `lib.mkForce` apenas quando estritamente necessário e documentado.
+- **Estilo Declarativo & Lix:** Prefira `lib.mkIf`, `lib.mkMerge`, `lib.mkDefault`, módulos `programs.<tool>.enable` (quando aplicável no Home Manager) e dados centralizados de `inventory`, `hostMonitor` e `hostUser` em vez de strings mágicas repetidas; use `lib.mkForce` apenas quando estritamente necessário e documentado. Nunca avalie `config` dentro de `imports` (evita *infinite recursion*) e não rode `nix build` sem `--dry-run --no-link` em derivações pesadas durante revisão.
 - **Commits Atômicos (Conventional Commits):**
   - Formato: `<tipo>(<escopo>): <descrição curta no imperativo>` (`feat`, `fix`, `refactor`, `perf`, `security`, `ci`, `docs`, `chore`).
   - Adicione ao stage apenas os arquivos pertinentes à tarefa; **nunca** use `git commit --no-verify`, `git push`, `git reset --hard`, `git rebase` ou `git commit --amend` em commits publicados sem pedido explícito.
   - Sempre que adicionar/remover hosts, roles, serviços ou alterar fluxos operacionais, mantenha o `README.md` sincronizado.
+
+---
+
+## 7. Protocolo de Contexto, Memória (Obsidian) e Grafo (Graphify)
+
+> Esta seção é **obrigatória** para qualquer agente. Objetivo: sobreviver à compactação de contexto e reduzir leitura cega de arquivos.
+
+1. **Antes de editar módulos ou gerar planos:** leia `brain/00-INDEX.md` e `brain/01-ARQUITETURA-E-HOSTS.md` (e as notas vinculadas: `[[02-MODULOS-E-DECISOES]]`, `[[03-BUGS-E-WORKAROUNDS]]`, `[[04-ROADMAP-E-AUDITORIA]]`) para confirmar hosts afetados, constraints de hardware/rede e decisões já tomadas. Isso vale **especialmente após compactação de contexto** — não presuma que o resumo da conversa preservou essas decisões.
+
+2. **Rastreamento de impacto (Graphify):** antes de alterar opções compartilhadas (`common.*`, `roles.*`, `options.*`), inputs do flake ou módulos base, consulte o grafo em vez de ler arquivos completos aleatoriamente:
+   ```bash
+   nix run .#graphify-nix                          # reindexa (obrigatório após mudança estrutural)
+   graphify query "quem usa option:inventory.netbirdIps" --budget 800
+   graphify path --undirected "host:Alfa" "service:immich"
+   graphify explain "input:chaotic"
+   ```
+   Prefixos de id: `nix:` (arquivo), `doc:` (nota/workflow), `host:`, `role:`, `option:`, `input:`, `service:`, `container:`, `unit:`, `secret:`.
+   Artefatos ficam em `graphify-out/` (gitignored); config em `.graphifyrc`; extrator em `pkgs/graphify-nix.py`.
+
+3. **Regra do Flake Git-Tracked:** o avaliador de flakes ignora arquivos não rastreados pelo Git (`warn-dirty = false` esconde o aviso). Sempre que criar arquivos `.nix`, notas em `brain/` ou artefatos de tooling, rode `git add -N <arquivo>` (ou `git add`) **antes** de `nix flake check`, `nix build` ou `nh`.
+
+4. **Pós-alteração / pré-compactação:** ao adicionar serviço, mudar arquitetura de rede/sistema, aplicar workaround ou resolver falha de build/boot, documente imediatamente na nota correspondente:
+   - topologia/hardware/serviços → `[[01-ARQUITETURA-E-HOSTS]]`;
+   - nova decisão/padrão/opção → `[[02-MODULOS-E-DECISOES]]` (ADR numerado);
+   - bug/regressão/workaround → `[[03-BUGS-E-WORKAROUNDS]]`;
+   - pendência/hardening → `[[04-ROADMAP-E-AUDITORIA]]`.
+   Atualize também links a partir de `brain/00-INDEX.md` quando criar nota nova.
+
+5. **Limites de segurança da memória:** `brain/` nunca contém segredos, chaves privadas, valores descriptografados ou dumps de `secrets/*.yaml` — apenas nomes de chaves/paths. O cofre canônico do Obsidian do usuário continua em `~/Documentos/Obsidian Vault`; `brain/` é uma pasta de notas do repositório (não crie um segundo vault nem versione `.obsidian/`).
