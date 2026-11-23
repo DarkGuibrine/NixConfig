@@ -281,9 +281,6 @@
           ip = "172.30.0.53";
           sysctl = {
             "net.ipv4.ip_local_port_range" = "1024 65535";
-            # Sem elevar o teto do kernel, o buffer de 4096 KB pedido abaixo é truncado.
-            "net.core.rmem_max" = "8388608";
-            "net.core.wmem_max" = "8388608";
           };
           publishPorts = [
             "53:53/udp"

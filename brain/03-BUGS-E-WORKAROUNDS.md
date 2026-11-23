@@ -169,6 +169,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Pendência:** no VCN route table adicionar `::/0 → Internet Gateway`; na security list/NSG adicionar egress `::/0` (All). Validar com `ping -6 2606:4700:4700::1111` e `curl -6 https://api64.ipify.org`.
 * **Evidência:** `hosts/omega/sysctl.nix`; `http://169.254.169.254/opc/v2/vnics/`; `ip -6 route`; `sysctl net.ipv6.conf.enp0s6.accept_ra`.
 
+### dns-server não sobe: `crun: open /proc/sys/net/core/rmem_max: Permission denied`
+
+* **Causa:** `net.core.rmem_max`/`wmem_max` não são namespaced o suficiente para o Podman/crun aplicarem via `--sysctl`; o container falha com status 126.
+* **Impacto:** `dns-server` entra em `start-limit-hit`; `technitium-provision` e os containers NetBird (`Requires=dns-server.service`) não sobem; HTTPS do Traefik pode responder 504/timeout.
+* **Correção:** não declare `net.core.*` no `containerConfig.sysctl`; aplique em `boot.kernel.sysctl` no host (`hosts/omega/sysctl.nix`). `net.ipv4.ip_local_port_range` continua válido no container.
+* **Evidência:** `journalctl -u dns-server`; `hosts/omega/services/technitium.nix`; `hosts/omega/sysctl.nix`.
+
 ### Waydroid exposto ao host
 
 * **Correção:** firewall da bridge `waydroid0` libera só DNS/DHCP (`53/tcp`, `53/udp`, `67/udp`).

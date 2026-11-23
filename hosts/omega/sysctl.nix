@@ -16,6 +16,10 @@
 
         # Otimizações de rede, bind antecipado na wt0 & ZRAM para VPS
         "net.core.default_qdisc" = "fq";
+        # net.core.* é global (não por netns): elevar aqui permite que o
+        # Technitium use buffers UDP de 4096 KB dentro do container.
+        "net.core.rmem_max" = 8388608;
+        "net.core.wmem_max" = 8388608;
         "net.ipv4.tcp_congestion_control" = "bbr";
         "net.ipv4.tcp_mtu_probing" = 1;
         "net.ipv4.ip_nonlocal_bind" = 1;
