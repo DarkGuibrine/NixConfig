@@ -1,6 +1,10 @@
 {
   hosts.omega.nixos =
-    { inventory, ... }:
+    {
+      config,
+      inventory,
+      ...
+    }:
     let
       inherit (inventory) domain;
       defaultMiddlewares = [
@@ -8,6 +12,8 @@
         "compress"
         "sec-headers"
       ];
+      # A rota do Suwayomi só vira pública quando o secret de basic auth foi declarado.
+      hasSuwayomiAuth = config.sops.secrets ? "suwayomi/admin_password";
     in
     {
       services = {
@@ -242,6 +248,16 @@
                   tls.certResolver = "letsencrypt";
                   priority = 10;
                 };
+                suwayomi = {
+                  entryPoints = [ "websecure" ];
+                  rule = "Host(`manga.${domain}`)";
+                  service = "suwayomi";
+                  # Sem basic auth configurado o acesso fica restrito à malha `wt0`.
+                  middlewares =
+                    (if hasSuwayomiAuth then [ "auth-rate-limit" ] else [ "wt0-only" ]) ++ defaultMiddlewares;
+                  tls.certResolver = "letsencrypt";
+                  priority = 10;
+                };
               };
               services = {
                 netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
@@ -259,6 +275,7 @@
                 miniflux.loadBalancer.servers = [ { url = "http://127.0.0.1:8092"; } ];
                 karakeep.loadBalancer.servers = [ { url = "http://127.0.0.1:3002"; } ];
                 immich.loadBalancer.servers = [ { url = "http://${inventory.netbirdIps.alfa}:2283"; } ];
+                suwayomi.loadBalancer.servers = [ { url = "http://127.0.0.1:8093"; } ];
               };
             };
           };

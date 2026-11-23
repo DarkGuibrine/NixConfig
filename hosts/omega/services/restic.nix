@@ -41,6 +41,7 @@
           "/var/lib/netbird"
           "/var/lib/technitium/dns"
           "/var/lib/traefik"
+          "/var/lib/suwayomi-server"
         ];
 
         exclude = [
@@ -48,6 +49,8 @@
           "/var/backup/vaultwarden/sends"
           "/var/lib/vaultwarden/icon_cache"
           "/var/backup/netbird-dns/archives"
+          # Capítulos baixados são re-obtíveis e crescem sem limite.
+          "/var/lib/suwayomi-server/downloads"
         ];
 
         checkOpts = [ "--with-cache" ];

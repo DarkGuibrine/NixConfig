@@ -111,6 +111,11 @@
                           icon = "si:bookmark";
                         }
                         {
+                          title = "Suwayomi";
+                          url = "https://manga.${domain}";
+                          icon = "di:suwayomi";
+                        }
+                        {
                           title = "Immich";
                           url = "https://photos.${domain}";
                           icon = "si:immich";
