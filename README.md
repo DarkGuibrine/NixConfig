@@ -102,7 +102,7 @@ flowchart LR
 | **Forgejo** | `https://git.darkgui.com.br` | Público (SSH `:222`) | `omega:3000` | Git self-hosted, LFS e Forgejo Actions Runner |
 | **Miniflux** | `https://rss.darkgui.com.br` | Público | `omega:8092` | Leitor RSS minimalista sobre PostgreSQL |
 | **Karakeep** | `https://links.darkgui.com.br` | Público | `omega:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
-| **Suwayomi** | `https://manga.darkgui.com.br` | Público (basic auth) | `omega:8093` | Leitor de mangá self-hosted compatível com Mihon/Tachiyomi |
+| **Suwayomi** | `https://manga.darkgui.com.br` | Público (basic auth) | Quadlet `127.0.0.1:8093` | Leitor de mangá self-hosted compatível com Mihon/Tachiyomi |
 | **NetBird** | `https://netbird.darkgui.com.br` | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |
 | **Immich** | `https://photos.darkgui.com.br` | Público | `Alfa:2283` (`wt0`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 |
 | **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` | Adblock (HaGeZi PRO++), DoH (`/dns-query`) e Split-Horizon |
