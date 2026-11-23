@@ -162,12 +162,14 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 ### IPv6 externo do omega dá timeout
 
-* **Sintoma:** há GUA `2603:c021:c00e:a8d1:.../128` aprendida por RA e default route via `fe80::200:17ff:fe19:2df6`, mas `ping6`/`curl -6` para a internet dão 100% loss. O metadata do VNIC confirma IPv6 GUA e o virtual router do Oracle.
-* **Causa 1 (host):** `net.ipv6.conf.all.forwarding=1` (NetBird) faz o kernel zerar `accept_ra` em `enp0s6`; o endereço/rota dinâmicos deixam de renovar e expiram.
+* **Sintoma:** havia GUA `2603:c021:c00e:a8d1:.../128` aprendida por RA e default route via `fe80::200:17ff:fe19:2df6`, mas `ping6`/`curl -6` para a internet davam 100% loss. O metadata do VNIC confirmava IPv6 GUA e o virtual router do Oracle.
+* **Causa 1 (host):** `net.ipv6.conf.all.forwarding=1` (NetBird) faz o kernel zerar `accept_ra` em `enp0s6`; o endereço/rota dinâmicos deixavam de renovar e expiravam.
 * **Correção 1:** `net.ipv6.conf.enp0s6.accept_ra=2` + `accept_ra_defrtr=1` em `hosts/omega/sysctl.nix`.
-* **Causa 2 (OCI):** falta rota `::/0` para o Internet Gateway e/ou egress `::/0` na security list/NSG. A instance principal do host não tem `read virtual-network-family` (testado via OCI CLI), então não é possível inspecionar/corrigir daqui.
-* **Pendência:** no VCN route table adicionar `::/0 → Internet Gateway`; na security list/NSG adicionar egress `::/0` (All). Validar com `ping -6 2606:4700:4700::1111` e `curl -6 https://api64.ipify.org`.
-* **Evidência:** `hosts/omega/sysctl.nix`; `http://169.254.169.254/opc/v2/vnics/`; `ip -6 route`; `sysctl net.ipv6.conf.enp0s6.accept_ra`.
+* **Causa 2 (OCI):** a route table já tinha `::/0 → Internet Gateway`, mas a **egress** da security list só tinha `0.0.0.0/0`. Além disso, a regra “IPv6 egress all” havia sido criada como **ingress `::/0` all** nas security lists pública e privada, abrindo todo o inbound IPv6.
+* **Correção 2 (via instance principal temporária):** adicionado egress `::/0` (All, stateful) na security list pública; removido o ingress `::/0` indevido das duas security lists; restaurado TCP 22 público (estava ausente); removidos TCP 53 duplicado, UDP 40000/41641/24454/7777, TCP 25565/7777 e ICMP all genérico sem listener no host.
+* **Validação:** `curl -6 https://api64.ipify.org` retorna o GUA do omega; `dig @2606:4700:4700::1111` e `ping6` funcionam; NetBird/DNS/HTTPS seguem 200.
+* **Evidência:** `hosts/omega/sysctl.nix`; metadata `http://169.254.169.254/opc/v2/vnics/`; OCI security list `Default Security List for darkgui-vps` e security list da sub-rede privada; `ip -6 route`.
+* **Pendência operacional:** remover o dynamic group `dg-omega-net-fix` e a policy `omega-net-fix` criados temporariamente para o reparo.
 
 ### dns-server não sobe: `crun: open /proc/sys/net/core/rmem_max: Permission denied`
 
