@@ -87,7 +87,6 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública |
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
 | Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
-| Suwayomi | `manga.*` | Quadlet `127.0.0.1:8093` → `4567` (basic auth via sops) | pública (cai para `wt0-only` sem o secret) |
 | Immich | `photos.*` | `100.104.157.198:2283` | pública → Alfa |
 | NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
