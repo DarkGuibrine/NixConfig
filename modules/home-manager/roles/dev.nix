@@ -17,6 +17,14 @@
       imports = [ inputs.nox-extension-developer.homeModules.default ];
 
       home = {
+        sessionVariables = {
+          # O `sops` 3.13 não casa a chave SSH via `SOPS_AGE_SSH_PRIVATE_KEY_FILE`;
+          # converter a ed25519 do usuário (recipient `gui_alfa`) em identidade age sob demanda.
+          SOPS_AGE_KEY_CMD = "ssh-to-age -private-key -i $HOME/.ssh/id_ed25519";
+          # Editor dedicado do sops; `EDITOR`/`VISUAL` continuam `vim` para o resto do sistema.
+          SOPS_EDITOR = "nano";
+        };
+
         packages = with pkgs; [
           # --- Linguagens, Toolchains & LSPs ---
           ast-grep

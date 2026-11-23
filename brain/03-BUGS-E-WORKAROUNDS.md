@@ -51,6 +51,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** está no `.gitignore` — nunca versione.
 * **Evidência:** `.gitignore`, `flake.nix` (git-hooks).
 
+### `sops` não encontra a identidade age do usuário
+
+* **Sintoma:** `Failed to get the data key required to decrypt the SOPS file` / `no identity matched any of the recipients`.
+* **Causa:** não existe `~/.config/sops/age/keys.txt` e a `id_ed25519` do `gui` só é aceita quando convertida; `SOPS_AGE_SSH_PRIVATE_KEY_FILE` não funciona com o `sops` 3.13 empacotado (testado: falha mesmo com a chave correta).
+* **Correção:** `SOPS_AGE_KEY_CMD="ssh-to-age -private-key -i $HOME/.ssh/id_ed25519"` (definido em `home.sessionVariables`) e `SOPS_EDITOR=nano` para editar com o `nano`.
+* **Evidência:** `modules/home-manager/roles/dev.nix`, `.sops.yaml` (recipient `gui_alfa` = `age16epccp…`), decriptação validada com saída para `/dev/null`.
+
 ---
 
 ## Kernel / GPU / Desktop (Alfa)
