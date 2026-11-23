@@ -74,7 +74,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Containers | Podman + `quadlet-nix`; rede `netbird` `172.30.0.0/24` (`disableDns = true`); `pull = "missing"` + `autoUpdate` 04:00 |
 | IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` |
 | Firewall | público TCP `22,80,443,222`; UDP `3478`; `wt0` TCP `53,222`, UDP `53`; `allowPing = false` |
-| DNS | Technitium: recursão para `127.0.0.0/8`, RFC1918, `netbirdCidr`, ULA/link-local IPv6; blocklists HaGeZi (PRO++, TIF, DoH, gambling); DoH em `/dns-query` |
+| DNS | Technitium: recursão nativa só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled` (usa sem preferir); DNSSEC + QNAME min + serve stale/prefetch; blocklists HaGeZi (PRO++, TIF, DoH, gambling); DoH em `/dns-query` só via `wt0` |
 | Usuário | `nixos` (`wheel`, `podman`); `mutableUsers = true` (senha local do `sudo-rs`) |
 
 ### Serviços do omega (via Traefik `*.darkgui.com.br`)

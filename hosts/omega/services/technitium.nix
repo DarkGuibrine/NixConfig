@@ -8,9 +8,10 @@
       ...
     }:
     let
-      # Inclui faixas IPv6 locais/ULA (::1, fc00::/7 do NetBird e fe80::/10) além das IPv4 privadas;
-      # preferIPv6 permanece false pois o egress IPv6 externo do omega sofre timeout.
-      recursionAcl = "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,${inventory.netbirdCidr},::1/128,fc00::/7,fe80::/10";
+      # Apenas loopback, bridge Podman e malha NetBird. Não inclua 10/8, 172.16/12
+      # ou 192.168/16: numa VPS isso pode abrir recursão para a rede interna do provedor.
+      # IPv6 fica em modo Enabled (usa quando necessário, sem preferir) — ver ipv6Mode.
+      recursionAcl = "127.0.0.0/8,172.30.0.0/24,${inventory.netbirdCidr},::1/128,fc00::/7,fe80::/10";
 
       blockListUrls = [
         "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.plus-onlydomains.txt" # HaGeZi Multi PRO++
@@ -104,19 +105,18 @@
 
         api_post "settings/set" \
           --data-urlencode "dnsServerDomain=dns.${inventory.domain}" \
-          --data-urlencode "preferIPv6=false" \
-          --data-urlencode "enableLogging=true" \
+          --data-urlencode "ipv6Mode=Enabled" \
+          --data-urlencode "loggingType=File" \
           --data-urlencode "logQueries=false" \
           --data-urlencode "useLocalTime=true" \
           --data-urlencode "maxLogFileDays=14" \
-          --data-urlencode "enableInMemoryStats=true" \
+          --data-urlencode "enableInMemoryStats=false" \
           --data-urlencode "maxStatFileDays=30" \
           --data-urlencode "enableDnsOverHttp=true" \
           --data-urlencode "dnsOverHttpPort=80" \
           --data-urlencode "dnsOverHttpRealIpHeader=X-Forwarded-For" \
-          --data-urlencode "reverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8,::1/128" \
-          --data-urlencode "webServiceReverseProxyAddresses=172.30.0.1/32,127.0.0.0/8,::1/128" \
           --data-urlencode "dnsReverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8,::1/128" \
+          --data-urlencode "webServiceReverseProxyAddresses=172.30.0.1/32,127.0.0.0/8,::1/128" \
           --data-urlencode "webServiceRealIpHeader=X-Forwarded-For" \
           --data-urlencode "recursion=UseSpecifiedNetworkACL" \
           --data-urlencode "recursionNetworkACL=${recursionAcl}" \
@@ -127,28 +127,28 @@
           --data-urlencode "eDnsClientSubnet=false" \
           --data-urlencode "saveCache=true" \
           --data-urlencode "cacheMaximumEntries=250000" \
-          --data-urlencode "cacheMinimumRecordTtl=60" \
-          --data-urlencode "cacheMaximumRecordTtl=604800" \
+          --data-urlencode "cacheMinimumRecordTtl=30" \
+          --data-urlencode "cacheMaximumRecordTtl=86400" \
           --data-urlencode "cacheNegativeRecordTtl=300" \
-          --data-urlencode "cacheFailureRecordTtl=10" \
+          --data-urlencode "cacheFailureRecordTtl=60" \
           --data-urlencode "serveStale=true" \
           --data-urlencode "serveStaleTtl=259200" \
           --data-urlencode "serveStaleAnswerTtl=30" \
           --data-urlencode "serveStaleResetTtl=30" \
-          --data-urlencode "serveStaleMaxWaitTime=1800" \
+          --data-urlencode "serveStaleMaxWaitTime=200" \
           --data-urlencode "enableCachePrefetch=true" \
-          --data-urlencode "cachePrefetchEligibility=2" \
-          --data-urlencode "cachePrefetchTrigger=9" \
-          --data-urlencode "cachePrefetchSampleIntervalInMinutes=5" \
-          --data-urlencode "cachePrefetchSampleEligibilityHitsPerHour=30" \
+          --data-urlencode "cachePrefetchEligibility=10" \
+          --data-urlencode "cachePrefetchTrigger=30" \
           --data-urlencode "forwarders=false" \
           --data-urlencode "resolverRetries=3" \
-          --data-urlencode "resolverTimeout=1500" \
-          --data-urlencode "resolverConcurrency=3" \
+          --data-urlencode "resolverTimeout=2000" \
+          --data-urlencode "resolverConcurrency=2" \
           --data-urlencode "resolverMaxStackCount=16" \
           --data-urlencode "maxConcurrentResolutionsPerCore=100" \
-          --data-urlencode "udpSendBufferSizeKB=2048" \
-          --data-urlencode "udpReceiveBufferSizeKB=2048" \
+          --data-urlencode "clientTimeout=4000" \
+          --data-urlencode "udpSendBufferSizeKB=4096" \
+          --data-urlencode "udpReceiveBufferSizeKB=4096" \
+          --data-urlencode "dnsAppsEnableAutomaticUpdate=false" \
           --data-urlencode "enableBlocking=true" \
           --data-urlencode "allowTxtBlockingReport=true" \
           --data-urlencode "blockingType=NxDomain" \
@@ -269,27 +269,39 @@
         };
       };
 
-      # `pull = "missing"` evita deadlock de DNS no boot (o `podman-auto-update.timer`
-      # já atualiza a imagem às 04:00 enquanto o próprio Technitium está no ar).
+      # `pull = "missing"` evita deadlock de DNS no boot. A tag fica pinada para
+      # impedir que o auto-update pule de major sem revisão do changelog.
       virtualisation.quadlet.containers.dns-server = {
         autoStart = true;
         containerConfig = {
-          image = "docker.io/technitium/dns-server:latest";
+          image = "docker.io/technitium/dns-server:15.6.2";
           pull = "missing";
           autoUpdate = "registry";
           networks = [ config.virtualisation.quadlet.networks.netbird.ref ];
           ip = "172.30.0.53";
-          sysctl."net.ipv4.ip_local_port_range" = "1024 65535";
+          sysctl = {
+            "net.ipv4.ip_local_port_range" = "1024 65535";
+            # Sem elevar o teto do kernel, o buffer de 4096 KB pedido abaixo é truncado.
+            "net.core.rmem_max" = "8388608";
+            "net.core.wmem_max" = "8388608";
+          };
           publishPorts = [
             "53:53/udp"
             "53:53/tcp"
           ];
+          healthCmd = "curl -fsS http://127.0.0.1:5380/api/dnsClient/healthCheck | grep -q '\"status\":\"ok\"'";
+          healthInterval = "30s";
+          healthTimeout = "10s";
+          healthRetries = 3;
+          healthStartPeriod = "15s";
+          healthOnFailure = "restart";
           environments = {
             TZ = "America/Bahia";
             DNS_SERVER_DOMAIN = "dns.${inventory.domain}";
             DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
             DNS_SERVER_LOG_USING_LOCAL_TIME = "true";
-            DNS_SERVER_PREFER_IPV6 = "false";
+            # Enabled = usa IPv6 quando necessário, sem preferi-lo.
+            DNS_SERVER_IPV6_MODE = "Enabled";
             DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
             DNS_SERVER_RECURSION_NETWORK_ACL = recursionAcl;
             DNS_SERVER_ENABLE_BLOCKING = "true";

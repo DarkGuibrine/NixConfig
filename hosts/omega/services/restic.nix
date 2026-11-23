@@ -48,6 +48,8 @@
           "/var/backup/vaultwarden/sends"
           "/var/lib/vaultwarden/icon_cache"
           "/var/backup/netbird-dns/archives"
+          # Cache DNS persistente: regenera sozinho e infla o snapshot sem valor de restore.
+          "/var/lib/technitium/dns/cache.bin"
         ];
 
         checkOpts = [ "--with-cache" ];

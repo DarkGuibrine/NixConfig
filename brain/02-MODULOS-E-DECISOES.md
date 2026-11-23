@@ -135,6 +135,13 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `zfs list -o space` (`usedsnap` 368G em `zpool/home` com pool em 81 %); `services.sanoid.templates.<n>` é submodule *freeform*, então `weekly` é aceito mesmo sem opção tipada no módulo NixOS.
 * **Como respeitar:** `hourly`/`daily`/`monthly` em `0` fazem o autoprune apagar snapshots desses tipos (inclusive legados); não reintroduza `monthly` sem revisar o custo em espaço. Conferir com `zfs list -t snapshot -o name,used -r zpool/home`.
 
+## ADR-020 · Tuning do Technitium com ACL estreita, cache previsível e imagem pinada
+
+* **Decisão:** `hosts/omega/services/technitium.nix` usa ACL de recursão só de loopback + `172.30.0.0/24` + `netbirdCidr` + IPv6 local, `ipv6Mode=Enabled`, TTL mínimo 30 s / máximo 1 dia / falha 60 s, `serveStaleMaxWaitTime=200`, prefetch `10/30`, `enableInMemoryStats=false`, buffers UDP de 4096 KB com `rmem_max/wmem_max=8 MB`, healthcheck em `/api/dnsClient/healthCheck` e imagem pinada em `15.6.2`.
+* **Porquê:** RFC1918 amplo numa VPS pode abrir recursão para a rede do provedor; TTL máximo de 7 dias e falha de 10 s prendem IP antigo ou criam tempestade de retries; `enableInMemoryStats=true` apagava o histórico do dashboard; buffer UDP sem elevar o teto do kernel é truncado; tag `latest` pode pular major (a 15.5 removeu Auto Prefetch).
+* **Evidência:** `hosts/omega/services/technitium.nix`, `hosts/omega/services/restic.nix` (exclui `cache.bin`), API 15.6 (`ipv6Mode`, `clientTimeout`, `loggingType`) e discussão upstream #2084.
+* **Como respeitar:** não reintroduza `10/8`, `172.16/12` ou `192.168/16` na ACL; remova `cachePrefetchSample*` (não existem mais); mantenha `DNS_SERVER_IPV6_MODE=Enabled` (não `Preferred`) enquanto o egress IPv6 externo do `omega` falhar; ao subir de versão, leia o changelog e ajuste a tag manualmente.
+
 ---
 
 ## Padrões de código
