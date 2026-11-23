@@ -8,6 +8,12 @@
         "net.ipv6.conf.all.forwarding" = true;
         "net.ipv6.conf.default.forwarding" = true;
 
+        # O forwarding faz o kernel zerar accept_ra nas interfaces. No uplink do
+        # Oracle isso descartaria os Router Advertisements e o IPv6 global/rota
+        # default expiraria; 2 mantém o SLAAC mesmo com forwarding ligado.
+        "net.ipv6.conf.enp0s6.accept_ra" = 2;
+        "net.ipv6.conf.enp0s6.accept_ra_defrtr" = 1;
+
         # Otimizações de rede, bind antecipado na wt0 & ZRAM para VPS
         "net.core.default_qdisc" = "fq";
         "net.ipv4.tcp_congestion_control" = "bbr";
