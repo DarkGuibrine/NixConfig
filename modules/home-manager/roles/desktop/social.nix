@@ -55,7 +55,7 @@
             crashHandler.enable = true;
             disableDeepLinks.enable = true;
             equicordHelper.enable = true;
-            fakeNitro.enable = true;
+            fakeNitro.enable = false; # ate durar o nitro
             fixFileExtensions.enable = true;
             fixImagesQuality.enable = true;
             forceOwnerCrown.enable = true;
