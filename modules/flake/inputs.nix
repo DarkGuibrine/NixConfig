@@ -86,7 +86,11 @@
           check.enable = true;
           settings.hooks = {
             treefmt.enable = true;
-            statix.enable = true;
+            statix = {
+              enable = true;
+              # `.tack/default.nix` é gerado pelo tack e não deve ser lintado.
+              settings.ignore = [ ".tack/**" ];
+            };
           };
         };
       })
