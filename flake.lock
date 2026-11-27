@@ -523,6 +523,26 @@
         "type": "github"
       }
     },
+    "ncro": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795736255,
+        "narHash": "sha256-/GfBBuzvXaig8wzanDsqyHyYuY50dVF4FeGVJV/DK8Y=",
+        "owner": "manic-systems",
+        "repo": "ncro",
+        "rev": "6dc8f953a0fea52ca36d9e11387eb235f9987492",
+        "type": "github"
+      },
+      "original": {
+        "owner": "manic-systems",
+        "repo": "ncro",
+        "type": "github"
+      }
+    },
     "niri": {
       "inputs": {
         "nixpkgs": "nixpkgs_3"
@@ -851,6 +871,7 @@
         "latencydevil": "latencydevil",
         "luciole": "luciole",
         "mangowm": "mangowm",
+        "ncro": "ncro",
         "niri": "niri",
         "nix-index-database": "nix-index-database",
         "nix-topology": "nix-topology",

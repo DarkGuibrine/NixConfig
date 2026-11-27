@@ -75,6 +75,12 @@
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
+      # ncro (proxy de cache binário: roteia narinfos para o upstream mais rápido)
+      ncro = {
+        url = "github:manic-systems/ncro";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
       # Sops-nix (gerenciamento declarativo e seguro de segredos)
       sops-nix = {
         url = "github:Mic92/sops-nix";

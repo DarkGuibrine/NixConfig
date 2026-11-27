@@ -7,39 +7,98 @@
 let
   inherit (config) inventory;
 
-  # Chaves públicas organizadas por provedor
-  cacheKeys = {
-    "cache.nixos.org" = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
-    "nix-community.cachix.org" =
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
-    "harmonia-alfa" = "cache.alfa.internal:2BqbbpXC4W+ZQEe5h5rIIk/6ef/zHgJRuX1HjXDNetc=";
-    "harmonia-omega" = "cache.omega.internal:U2LpUOcacKQYMCC9O/tMhl84lebqCTaX5g1kKeP7mJg=";
-    "chaotic" = inputs.chaotic.nixConfig."extra-trusted-public-keys" or [ ];
-    "niri-nix.cachix.org" = "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=";
-    "noctalia.cachix.org" = "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=";
-    "umbriel.cachix.org" = "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw=";
-    "aagl" = inputs.aagl.nixConfig."extra-trusted-public-keys" or [ ];
-    "zen-browser.cachix.org" = "zen-browser.cachix.org-1:2/Hu8hpvyIC0twnuq02kMQjeWAmhE8upbPn2+nP2jyQ=";
+  # Catálogo único de caches binários. `urls`/`keys` são listas porque alguns
+  # inputs (chaotic, aagl) expõem mais de um substituter. `priority` (menor =
+  # preferido) vale tanto para o Nix quanto para o roteamento do ncro.
+  cacheProviders = {
+    "cache.nixos.org" = {
+      urls = [ "https://cache.nixos.org/" ];
+      keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
+      priority = 10;
+    };
+    "nix-community.cachix.org" = {
+      urls = [ "https://nix-community.cachix.org" ];
+      keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
+      priority = 20;
+    };
+    "chaotic" = {
+      urls = inputs.chaotic.nixConfig."extra-substituters" or [ ];
+      keys = inputs.chaotic.nixConfig."extra-trusted-public-keys" or [ ];
+      priority = 30;
+    };
+    "niri-nix.cachix.org" = {
+      urls = [ "https://niri-nix.cachix.org" ];
+      keys = [ "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=" ];
+      priority = 40;
+    };
+    "noctalia.cachix.org" = {
+      urls = [ "https://noctalia.cachix.org" ];
+      keys = [ "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" ];
+      priority = 40;
+    };
+    "umbriel.cachix.org" = {
+      urls = [ "https://umbriel.cachix.org" ];
+      keys = [ "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw=" ];
+      priority = 40;
+    };
+    "aagl" = {
+      urls = inputs.aagl.nixConfig."extra-substituters" or [ ];
+      keys = inputs.aagl.nixConfig."extra-trusted-public-keys" or [ ];
+      priority = 40;
+    };
+    "zen-browser.cachix.org" = {
+      urls = [ "https://zen-browser.cachix.org" ];
+      keys = [ "zen-browser.cachix.org-1:2/Hu8hpvyIC0twnuq02kMQjeWAmhE8upbPn2+nP2jyQ=" ];
+      priority = 40;
+    };
+    # Harmonia local na malha NetBird (hoje desligado nos dois hosts).
+    "harmonia-alfa" = {
+      urls = [ "http://${inventory.netbirdIps.alfa}:5000" ];
+      keys = [ "cache.alfa.internal:2BqbbpXC4W+ZQEe5h5rIIk/6ef/zHgJRuX1HjXDNetc=" ];
+      priority = 5;
+    };
+    "harmonia-omega" = {
+      urls = [ "http://${inventory.netbirdIps.omega}:5000" ];
+      keys = [ "cache.omega.internal:U2LpUOcacKQYMCC9O/tMhl84lebqCTaX5g1kKeP7mJg=" ];
+      priority = 5;
+    };
   };
 
-  # Substituters organizados por provedor
-  cacheSubstituters = {
-    "cache.nixos.org" = "https://cache.nixos.org/";
-    "nix-community.cachix.org" = "https://nix-community.cachix.org";
-    "harmonia-alfa" = "http://${inventory.netbirdIps.alfa}:5000?priority=30";
-    "harmonia-omega" = "http://${inventory.netbirdIps.omega}:5000?priority=30";
-    "chaotic" = inputs.chaotic.nixConfig."extra-substituters" or [ ];
-    "niri-nix.cachix.org" = "https://niri-nix.cachix.org";
-    "noctalia.cachix.org" = "https://noctalia.cachix.org";
-    "umbriel.cachix.org" = "https://umbriel.cachix.org";
-    "aagl" = inputs.aagl.nixConfig."extra-substituters" or [ ];
-    "zen-browser.cachix.org" = "https://zen-browser.cachix.org";
-  };
+  # Substituters/trusted keys do Nix a partir dos provedores habilitados.
+  settingsFor =
+    providers:
+    let
+      providerUrls =
+        name:
+        map (
+          url: "${url}?priority=${toString cacheProviders.${name}.priority}"
+        ) cacheProviders.${name}.urls;
+    in
+    {
+      substituters = lib.concatMap providerUrls providers;
+      trusted-public-keys = lib.concatMap (name: cacheProviders.${name}.keys) providers;
+    };
 
-  mkCacheSettings = providers: {
-    substituters = lib.flatten (map (p: cacheSubstituters.${p}) providers);
-    trusted-public-keys = lib.flatten (map (p: cacheKeys.${p}) providers);
-  };
+  stripQuery = url: lib.head (lib.splitString "?" url);
+
+  # Upstreams do ncro derivados dos substituters realmente ativos no host
+  # (core + role desktop). O próprio proxy e as querystrings são ignorados.
+  ncroUpstreamsFor =
+    substituters:
+    lib.concatMap
+      (
+        name:
+        map (url: {
+          inherit url;
+          inherit (cacheProviders.${name}) priority;
+          public_keys = cacheProviders.${name}.keys;
+        }) cacheProviders.${name}.urls
+      )
+      (
+        lib.filter (
+          name: lib.any (url: builtins.elem url (map stripQuery substituters)) cacheProviders.${name}.urls
+        ) (lib.attrNames cacheProviders)
+      );
 
   coreProviders = [
     "cache.nixos.org"
@@ -48,6 +107,8 @@ let
     # "harmonia-alfa"
     # "harmonia-omega"
   ];
+
+  coreSettings = settingsFor coreProviders;
 
   # Inclui apenas os caches dos compositores/shells realmente ativos em `config.desktop`,
   # evitando round-trips HTTP desnecessários em cada cache miss durante rebuilds.
@@ -67,8 +128,53 @@ let
 in
 {
   # Todos os hosts recebem automaticamente os caches essenciais multi-arquitetura
-  common.nixos.nix.settings = mkCacheSettings coreProviders;
+  common.nixos =
+    { config, ... }:
+    {
+      nix.settings = coreSettings // {
+        # O proxy fica na frente dos substituters diretos, que continuam na lista
+        # como failover caso o daemon pare.
+        substituters =
+          lib.optional config.services.ncro.enable "http://127.0.0.1:${toString config.services.ncro.port}?priority=1"
+          ++ coreSettings.substituters;
+      };
+
+      # ncro (Nix Cache Route Optimizer): proxy local que corre os HEADs dos
+      # narinfos em paralelo, guarda a rota vencedora em SQLite e encaminha cada
+      # requisição para o upstream mais rápido. Não armazena NARs.
+      imports = [ inputs.ncro.nixosModules.ncro ];
+
+      services.ncro = {
+        enable = lib.mkDefault true;
+        addUpstreamPublicKeys = false; # as chaves já vêm de `coreSettings`
+        settings = {
+          server = {
+            listen = "127.0.0.1:${toString config.services.ncro.port}";
+            cache_priority = 1;
+            want_mass_query = true;
+          };
+          upstreams = ncroUpstreamsFor config.nix.settings.substituters;
+          cache = {
+            max_entries = 100000;
+            ttl = "1h";
+            negative_ttl = "10m";
+            latency_alpha = 0.3;
+          };
+          logging = {
+            level = "info";
+            format = "json";
+            timestamps = false;
+          };
+          # Último recurso quando todos os upstreams normais falham.
+          fallback_cache = {
+            enabled = true;
+            url = "https://cache.nixos.org";
+            public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
+          };
+        };
+      };
+    };
 
   # Hosts com o role `desktop` adicionam os caches gráficos/Chaotic ativos
-  roles.desktop.nixos.nix.settings = mkCacheSettings desktopProviders;
+  roles.desktop.nixos.nix.settings = settingsFor desktopProviders;
 }

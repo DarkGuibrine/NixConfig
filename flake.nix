@@ -66,6 +66,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    ncro = {
+      url = "github:manic-systems/ncro";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     niri.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";

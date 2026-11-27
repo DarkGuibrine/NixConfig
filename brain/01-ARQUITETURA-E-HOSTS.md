@@ -127,6 +127,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 | Host/roles/monitor/deploy | `hosts/<host>/default.nix` + `modules/flake/hosts.nix` |
 | Rede, IPs, chaves, domínio | `modules/flake/inventory.nix` |
 | SO base de todos os hosts | `modules/nixos/common/` |
+| Caches binários / proxy `ncro` | `modules/nixos/common/caches.nix` |
 | Perfil compartilhado (desktop/dev/gaming/docker) | `modules/nixos/roles/` |
 | Usuário (gui) | `modules/home-manager/roles/` |
 | Hardware/driver/boot/ZFS do Alfa | `hosts/alfa/hardware/` |

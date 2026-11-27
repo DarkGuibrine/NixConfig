@@ -142,6 +142,13 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `hosts/omega/services/technitium.nix`, `hosts/omega/services/restic.nix` (exclui `cache.bin`), API 15.6 (`ipv6Mode`, `clientTimeout`, `loggingType`) e discussão upstream #2084.
 * **Como respeitar:** não reintroduza `10/8`, `172.16/12` ou `192.168/16` na ACL; remova `cachePrefetchSample*` (não existem mais); mantenha `DNS_SERVER_IPV6_MODE=Enabled` (não `Preferred`) enquanto o egress IPv6 externo do `omega` falhar; ao subir de versão, leia o changelog e ajuste a tag manualmente.
 
+## ADR-021 · `ncro` na frente dos substituters
+
+* **Decisão:** `modules/nixos/common/caches.nix` mantém um catálogo único de provedores (`urls`, `keys`, `priority`) e sobe o `ncro` (`github:manic-systems/ncro`) em `127.0.0.1:8080` como substituter de `priority=1`. Os upstreams do proxy são derivados de `config.nix.settings.substituters` do próprio host (core + role desktop), e os caches diretos continuam na lista como failover.
+* **Porquê:** com 6–8 caches configurados, o Nix consulta cada substituter em sequência por path; o ncro corre os HEADs de narinfo em paralelo, persiste a rota vencedora em SQLite (EMA de latência) e faz streaming do NAR sem armazenar em disco. `fallback_cache` cobre a indisponibilidade de todos os upstreams.
+* **Evidência:** `modules/nixos/common/caches.nix`; `/nix/store/*-ncro.toml` gerado e validado por `ncro --check` no build; `services.ncro.settings.upstreams` confirmado em Alfa (7) e omega (2).
+* **Como respeitar:** não defina `services.ncro.settings.upstreams` em outro módulo (o tipo TOML não mescla listas); se adicionar um provedor de cache, faça-o no `cacheProviders` para que substituer, chave e upstream do ncro fiquem coerentes; `addUpstreamPublicKeys` fica `false` porque as chaves já vêm de `coreSettings`; não habilite `mesh` sem antes revisar firewall/porta.
+
 ---
 
 ## Padrões de código
