@@ -222,6 +222,7 @@ nixpkgs = "nixpkgs"
 # CLI do tack pinada (mesma versão que gera o resolver .tack/default.nix)
 [inputs.tack]
 url = "github:manic-systems/tack"
+frozen = "673997981720feebb3870645932b6cfe6657db9f"
 
 [inputs.flake-utils]
 url = "github:numtide/flake-utils"

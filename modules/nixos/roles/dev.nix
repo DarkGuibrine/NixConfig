@@ -27,6 +27,7 @@
         gcc
         gnumake
         mcp-nixos
+        nixpkgs-review
         php
       ];
     };
