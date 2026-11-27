@@ -8,7 +8,7 @@ on:
 
 jobs:
   flake-update:
-    name: Update flake.lock, Dry-Build & Verify All Hosts
+    name: Update tack pins, Dry-Build & Verify All Hosts
     runs-on: nixos
     timeout-minutes: 25
     env:
@@ -22,11 +22,14 @@ jobs:
           cd repo
           git checkout "${GITHUB_REF_NAME}"
 
-      - name: Regenerate flake.nix and update flake.lock
+      - name: Update tack pins
+        env:
+          # Token do GitHub para resolver pins de branch (evita rate limit da API).
+          GH_TOKEN: ${{ secrets.TACK_GITHUB_TOKEN }}
         run: |
           cd repo
-          nix run .#write-flake
-          nix flake update
+          unset GITHUB_TOKEN
+          nix run .#tack -- update
 
       - name: Inspect updated inputs & changes
         id: check_diff
@@ -38,11 +41,11 @@ jobs:
             fi
           }
 
-          if git diff --quiet flake.nix flake.lock; then
+          if git diff --quiet .tack/pins.lock.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Nenhuma atualização disponível em flake.nix ou flake.lock."
-            append_summary "## Automated Flake Update"
-            append_summary "Nenhuma atualização disponível em \`flake.nix\` ou \`flake.lock\`."
+            echo "Nenhuma atualização disponível em .tack/pins.lock.json."
+            append_summary "## Automated Tack Update"
+            append_summary "Nenhuma atualização disponível em \`.tack/pins.lock.json\`."
             exit 0
           fi
 
@@ -50,36 +53,28 @@ jobs:
 
           INPUTS_MD=""
           INPUTS_SUBJECT=""
-          if ! git diff --quiet flake.lock; then
+          if ! git diff --quiet .tack/pins.lock.json; then
             OLD_LOCK=$(mktemp)
-            git show HEAD:flake.lock > "$OLD_LOCK"
-            INPUTS_MD=$(bash .forgejo/scripts/flake-lock-diff.sh "$OLD_LOCK" flake.lock markdown || true)
-            INPUTS_SUBJECT=$(bash .forgejo/scripts/flake-lock-diff.sh "$OLD_LOCK" flake.lock subject || true)
+            git show HEAD:.tack/pins.lock.json > "$OLD_LOCK"
+            INPUTS_MD=$(bash .forgejo/scripts/pins-lock-diff.sh "$OLD_LOCK" .tack/pins.lock.json markdown || true)
+            INPUTS_SUBJECT=$(bash .forgejo/scripts/pins-lock-diff.sh "$OLD_LOCK" .tack/pins.lock.json subject || true)
             rm -f "$OLD_LOCK"
           fi
 
           if [ -n "$INPUTS_SUBJECT" ]; then
-            COMMIT_TITLE="chore(flake): update ${INPUTS_SUBJECT}"
+            COMMIT_TITLE="chore(tack): update ${INPUTS_SUBJECT}"
           else
-            COMMIT_TITLE="chore(flake): regenerate flake.nix"
+            COMMIT_TITLE="chore(tack): update pins"
           fi
 
           MSG_FILE="${HOME}/commit-msg-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}.txt"
           SUMMARY_BODY=$(mktemp)
           {
-            echo "## Inputs atualizados no flake.lock"
+            echo "## Pins atualizados (.tack/pins.lock.json)"
             if [ -n "$INPUTS_MD" ]; then
               printf '%s\n' "$INPUTS_MD"
             else
-              echo "- Nenhuma alteração detectada em \`flake.lock\`."
-            fi
-
-            if ! git diff --quiet flake.nix; then
-              echo ""
-              echo "## Alterações em flake.nix"
-              echo '```diff'
-              git diff flake.nix
-              echo '```'
+              echo "- Nenhuma alteração detectada em \`.tack/pins.lock.json\`."
             fi
           } > "$SUMMARY_BODY"
 
@@ -94,13 +89,13 @@ jobs:
           fi
           rm -f "$SUMMARY_BODY"
 
-      - name: Lint, Flake Check & Dry-Build all NixOS hosts with new flake.lock
+      - name: Lint, Flake Check & Dry-Build all NixOS hosts with new pins
         if: steps.check_diff.outputs.changed == 'true'
         run: |
           cd repo
-          find . -name '*.nix' ! -name '*hardware-configuration.nix' -exec nixfmt --check {} +
-          deadnix --fail .
-          statix check .
+          find . -name '*.nix' ! -name '*hardware-configuration.nix' ! -path './.tack/*' -exec nixfmt --check {} +
+          deadnix --fail --exclude '.tack/**' .
+          statix check -i '.tack/**' .
           nix flake check --no-build --all-systems
 
           EVAL_SUMMARY=$(mktemp)
@@ -138,13 +133,13 @@ jobs:
           fi
           rm -f "$EVAL_SUMMARY"
 
-      - name: Commit & Push updated flake.lock
+      - name: Commit & Push updated pins
         if: steps.check_diff.outputs.changed == 'true'
         run: |
           cd repo
           git config user.name "Forgejo CI"
           git config user.email "noreply@localhost"
-          git add flake.nix flake.lock
+          git add .tack/pins.lock.json
           MSG_FILE="${HOME}/commit-msg-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}.txt"
           git commit -F "$MSG_FILE"
           rm -f "$MSG_FILE"

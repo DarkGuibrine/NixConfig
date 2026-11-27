@@ -26,7 +26,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 > O **`Alfa`** habilita `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]`, permitindo avaliar e construir derivações ARM64 do **`omega`** diretamente na workstation.
 
 ### Stack Técnica Principal
-- **Núcleo Nix:** **Lix**, `flake-parts`, `import-tree`, `flake-file` (`flake.nix` gerado automaticamente), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
+- **Núcleo Nix:** **Lix**, `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
 - **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, Sanoid em `zpool/home` + `zpool/var` + `httm`).
 - **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
 - **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`**, segredos `sops-nix` + `age`, snapshots **Restic** e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
@@ -38,7 +38,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 ```mermaid
 flowchart LR
   subgraph Flake["modules/flake/"]
-    Inputs["inputs.nix\n(flake-file)"]
+    Inputs["pins.toml\n(tack)"]
     Inventory["inventory.nix\n(IPs, chaves, domínio)"]
     Orch["hosts.nix\n(Orquestrador)"]
   end
@@ -65,8 +65,8 @@ flowchart LR
 
 ```text
 /etc/nixos/
-├── flake.nix                       # Gerado automaticamente (`nix run .#write-flake`)
-├── flake.lock                      # Versões travadas dos inputs
+├── flake.nix                       # Wrapper estável que avalia `import ./.tack`
+├── .tack/                          # Pins (pins.toml + pins.lock.json) e resolver gerado
 ├── .sops.yaml                      # Regras de criptografia age por host/escopo
 ├── AGENTS.md                       # Regras estritas de arquitetura e segurança para IAs
 ├── AGENT.md                        # Ponto de entrada + protocolo de contexto/grafo
@@ -136,14 +136,17 @@ deploy /etc/nixos                   # Deploy em todos os nós ativos (atalho: de
 upda                                # Alias Fish: nh os switch no Alfa + deploy no omega
 ```
 
-### 3. Gerenciamento de Inputs do Flake
+### 3. Gerenciamento de Inputs do Flake (tack)
 > [!WARNING]
-> Nunca edite `flake.nix` diretamente. Altere os inputs em `modules/flake/inputs.nix` e regenere o arquivo.
+> Nunca edite `flake.nix` nem `.tack/default.nix` diretamente. Declare pins em `.tack/pins.toml` e atualize o lock com `tack`.
 
 ```bash
-nix run .#write-flake               # Regenera flake.nix a partir de modules/flake/inputs.nix
-flakeadd                            # Alias Fish: regenera flake.nix + atualiza flake.lock
-nix flake update <nome-do-input>    # Atualiza apenas um input específico (ex.: stylix, chaotic)
+nix run .#tack -- look                    # Mostra drift dos pins sem alterar o lock
+nix run .#tack -- update                  # Atualiza todos os pins (pins.lock.json)
+nix run .#tack -- update stylix chaotic   # Atualiza apenas pins específicos
+nix run .#tack -- add <nome> <url>        # Adiciona um pin
+nix run .#tack -- rm <nome>               # Remove um pin
+pinupd                                    # Alias Fish: `tack update` na raiz do repo
 ```
 
 ### 4. Gerenciamento de Segredos (`sops-nix` + `age`)

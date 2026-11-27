@@ -35,14 +35,14 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** `nixfmt` reescreve hardware config e polui o diff.
 * **Causa:** arquivo gerado por `nixos-generate-config`.
 * **Correção:** `treefmt.settings.formatter.nixfmt.excludes = [ "**/*hardware-configuration.nix" ]` (já configurado).
-* **Evidência:** `modules/flake/inputs.nix`.
+* **Evidência:** `.tack/pins.toml`.
 
 ### Sandbox Nix cega o `security-audit` do nox
 
 * **Sintoma:** `nox security-audit` retorna `PASS` sem inspecionar `*.gradle`/fontes quando o repositório auditado está sob um caminho com `build` (ex.: `/build/...` na sandbox de build do Nix); `nox build`/`nox bisect` retornam `BLOCKED` no NixOS mesmo com `bubblewrap` no `PATH`.
 * **Causa:** o filtro de diretórios ignorados comparava `Path.parts` do caminho absoluto (o prefixo `/build` casava com o diretório ignorado `build`); o sandbox do Bubblewrap só montava `/usr`, `/bin`, `/sbin`, `/lib` e `/lib64` — sem `/nix/store` — e o probe executava `/usr/bin/env`, inexistente no NixOS.
 * **Correção:** comparar `relative_to(root).parts` no audit; montar `/nix/store` read-only e sondar com `/bin/sh` (o perfil `$HOME/.nix-profile` fica de fora de propósito para não reexpor `$HOME`). Corrigido no upstream (PR #14, commits `ce3b8ee` e `7c18025`); o `flake.nix` do input não usa mais `postPatch`.
-* **Evidência:** `modules/flake/inputs.nix` (`nox-extension-developer`), checks `skill-layout`, `cli-smoke` e `upstream-suite` do flake.
+* **Evidência:** `.tack/pins.toml` (`nox-extension-developer`), checks `skill-layout`, `cli-smoke` e `upstream-suite` do flake.
 
 ### Arquivo `.pre-commit-config.yaml` é um symlink para o store
 

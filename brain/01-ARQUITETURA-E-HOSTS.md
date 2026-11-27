@@ -22,7 +22,7 @@ flowchart LR
 
 ## Fluxo de composição de módulos
 
-`modules/flake/inputs.nix` gera `flake.nix` (flake-file) → `flake-parts.mkFlake` importa `./modules` e `./hosts` via `import-tree` → `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
+`flake.nix` avalia `import ./.tack` (pins em `.tack/pins.toml`) → `flake-parts.mkFlake` importa `./modules` e `./hosts` via `import-tree` → `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
 
 1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `roles`, `homeUser`, `monitor{name,width,height,refresh,mode}`, `deploy{...}`, `nixos`, `home`.
 2. Para cada host, `nixosSystem` recebe:

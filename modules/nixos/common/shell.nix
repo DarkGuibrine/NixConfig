@@ -28,7 +28,8 @@
           enable = true;
           shellAliases = {
             upd = "nh os switch -a";
-            flakeadd = "pushd /etc/nixos && nix run .#write-flake && nix flake lock && popd";
+            pinupd = "pushd /etc/nixos && nix run .#tack -- update && popd";
+            pinlook = "pushd /etc/nixos && nix run .#tack -- look && popd";
           };
         };
 

@@ -41,7 +41,7 @@ Domínio: `darkgui.com.br` · Malha: NetBird `100.64.0.0/10` · State version: `
 
 ## Outputs do flake
 
-Gerado por `flake-file` a partir de `modules/flake/inputs.nix` (nunca edite `flake.nix`).
+Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pins.lock.json` (nunca edite `flake.nix`).
 
 | Output | Origem |
 | :--- | :--- |
@@ -54,10 +54,10 @@ Gerado por `flake-file` a partir de `modules/flake/inputs.nix` (nunca edite `fla
 | `formatter` | `treefmt-nix` (`nixfmt` + `deadnix`) |
 | `topology.<system>` | `nix-topology` (`modules/flake/topology.nix`) |
 
-## Inputs principais (`modules/flake/inputs.nix`)
+## Inputs principais (`.tack/pins.toml`)
 
 - **Base:** `nixpkgs` (segue `chaotic/nixpkgs`), `chaotic` (kernel/ZFS/Mesa/Proton CachyOS), `home-manager/master`.
-- **Núcleo do flake:** `flake-parts`, `flake-file`, `import-tree`, `treefmt-nix`, `git-hooks`.
+- **Núcleo do flake:** `flake-parts`, `tack` (CLI pinada), `import-tree`, `treefmt-nix`, `git-hooks`.
 - **Infra:** `disko`, `quadlet-nix`, `deploy-rs`, `sops-nix`, `lanzaboote`, `nix-topology`, `nix-index-database`.
 - **Desktop/Wayland:** `niri` (niri-nix), `umbriel`, `mangowm`, `stylix`, `noctalia`, `noctalia-greeter`, `luciole`.
 - **Apps/Gaming:** `aagl`, `latencydevil`, `optiscaler-client`, `nixcord`, `zen-browser`, `antigravity-nix`, `nox-extension-developer`.
@@ -67,12 +67,12 @@ Gerado por `flake-file` a partir de `modules/flake/inputs.nix` (nunca edite `fla
 
 ```text
 /etc/nixos
-├── flake.nix / flake.lock      # gerado por flake-file / lockfile
+├── flake.nix · .tack/          # wrapper + pins (pins.toml/pins.lock.json/resolver)
 ├── AGENTS.md · AGENT.md        # regras para agentes (+ protocolo de contexto)
 ├── README.md                   # operação e catálogo de serviços
 ├── .graphifyrc                 # config do Graphify
 ├── brain/                      # esta memória (Markdown + wikilinks)
-├── .forgejo/{workflows,scripts}# CI: check.yml, update.yml, flake-lock-diff.sh
+├── .forgejo/{workflows,scripts}# CI: check.yml, update.yml, pins-lock-diff.sh
 ├── secrets/{alfa,omega}.yaml   # sops + age (NUNCA ler/descriptografar)
 ├── modules/
 │   ├── flake/                  # inputs.nix, hosts.nix, inventory.nix, topology.nix
@@ -87,5 +87,5 @@ Gerado por `flake-file` a partir de `modules/flake/inputs.nix` (nunca edite `fla
 
 1. Leia esta nota + [[01-ARQUITETURA-E-HOSTS]] e consulte o grafo para o alvo.
 2. `git add -N`/`git add` de qualquer arquivo novo **antes** de `nix flake check` (flake avalia só o que está no Git).
-3. Alterou input? `nix run .#write-flake`. Alterou serviço/arquitetura? atualize a nota correspondente.
-4. Validação: `nix fmt` → `nix develop -c statix check .` → `deadnix --fail .` → `nix flake check --no-build --all-systems` → dry-build dos dois hosts.
+3. Alterou input? `nix run .#tack -- update`. Alterou serviço/arquitetura? atualize a nota correspondente.
+4. Validação: `nix fmt` → `nix develop -c statix check -i '.tack/**' .` → `deadnix --fail --exclude '.tack/**' .` → `nix flake check --no-build --all-systems` → dry-build dos dois hosts.

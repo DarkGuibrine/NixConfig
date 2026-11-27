@@ -6,7 +6,7 @@
 
 ## Regras invioláveis (resumo)
 
-1. **Nunca edite `flake.nix` à mão.** Altere `modules/flake/inputs.nix` e rode `nix run .#write-flake`.
+1. **Nunca edite `flake.nix` à mão.** Os inputs vivem em `.tack/pins.toml`; use `nix run .#tack -- add|rm|update`.
 2. **Preserve os `follows` dos inputs.** `nixpkgs` segue `chaotic/nixpkgs`; `niri`, `umbriel`, `noctalia`,
    `noctalia-greeter` e `luciole` mantêm o próprio `nixpkgs` (cache/compatibilidade binária).
 3. **Respeite `import-tree`:** só `./modules` e `./hosts` são auto-importados; arquivos com prefixo `_`

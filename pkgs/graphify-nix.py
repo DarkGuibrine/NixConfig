@@ -365,7 +365,7 @@ def index_nix(path: Path, root: Path, known_inputs: set[str]) -> None:
             f"input:{input_name}",
             f"input:{input_name}",
             "concept",
-            "modules/flake/inputs.nix",
+            ".tack/pins.toml",
             kind="flake_input",
         )
         add_edge(file_id, f"input:{input_name}", "uses_input", relpath)
@@ -466,7 +466,14 @@ def index_document(path: Path, root: Path) -> None:
 # --------------------------------------------------------------------------
 
 
-def read_flake_inputs(flake_path: Path) -> set[str]:
+def read_flake_inputs(root: Path) -> set[str]:
+    """Inputs declarados em `.tack/pins.toml` (ou no bloco `inputs` do flake antigo)."""
+    pins_path = root / ".tack" / "pins.toml"
+    if pins_path.is_file():
+        text = read_text(pins_path)
+        return set(re.findall(r"^\[inputs\.([A-Za-z0-9_-]+)\]", text, re.M))
+
+    flake_path = root / "flake.nix"
     text = read_text(flake_path)
     match = re.search(r"^\s{2}inputs\s*=\s*\{(.*?)^\s{2}\};", text, re.S | re.M)
     if not match:
@@ -514,7 +521,7 @@ def main() -> int:
         print(f"[graphify-nix] {root} não parece ser a raiz do flake.", file=sys.stderr)
         return 2
 
-    known_inputs = read_flake_inputs(root / "flake.nix")
+    known_inputs = read_flake_inputs(root)
     files = iter_files(root)
 
     for path in files:
@@ -529,7 +536,7 @@ def main() -> int:
             f"input:{input_name}",
             f"input:{input_name}",
             "concept",
-            "modules/flake/inputs.nix",
+            ".tack/pins.toml",
             kind="flake_input",
         )
 

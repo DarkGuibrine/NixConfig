@@ -8,23 +8,24 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-001 · `nixpkgs` segue `chaotic/nixpkgs`
 
-* **Decisão:** `nixpkgs.follows = "chaotic/nixpkgs"` (não o contrário).
+* **Decisão:** o pin `nixpkgs` é um follows-pin (`[inputs.nixpkgs] follows = "chaotic/nixpkgs"`, sem `url`), não o contrário.
 * **Porquê:** garante cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` e `Proton-CachyOS`. Inverter isso recompila kernel/Mesa do zero.
-* **Evidência:** `modules/flake/inputs.nix` (bloco `nixpkgs`), comentário na linha 29.
-* **Como respeitar:** nunca `nix flake update nixpkgs` isolado sem checar o custo; prefira `nix flake update <input>`.
+* **Evidência:** `.tack/pins.toml` (bloco `[inputs.nixpkgs]`); `(import ./.tack {}).nixpkgs.outPath` é idêntico a `...chaotic.inputs.nixpkgs.outPath`.
+* **Como respeitar:** nunca troque esse follows por uma URL própria do nixpkgs; atualize `chaotic` (o nixpkgs vem dele).
 
 ## ADR-002 · Inputs com Cachix próprio mantêm seu `nixpkgs`
 
 * **Decisão:** `niri`, `umbriel`, `noctalia`, `noctalia-greeter`, `luciole` **não** usam `inputs.nixpkgs.follows`.
 * **Porquê:** perda de compatibilidade binária/API — caso concreto: `luciole` precisa de `gdk-pixbuf` pinado para Glycin 2.1.
-* **Evidência:** `modules/flake/inputs.nix` linhas 108–130.
-* **Como respeitar:** não “uniformize” `follows` nesses inputs; se um deles quebrar, atualize o input isolado.
+* **Evidência:** `.tack/pins.toml` (blocos sem `nixpkgs` em `follows`).
+* **Como respeitar:** não “uniformize” `follows` nesses inputs (nem use `[all_follow]` global, que reintroduziria o follows); se um deles quebrar, atualize o pin isolado.
 
-## ADR-003 · `flake.nix` é gerado (`flake-file`)
+## ADR-003 · Inputs pinados pelo `tack` (substitui `flake-file`)
 
-* **Decisão:** inputs e `outputs` vivem em `modules/flake/inputs.nix`; `flake.nix` é artefato.
-* **Evidência:** cabeçalho `DO-NOT-EDIT` em `flake.nix`; CI `flake_sync` roda `nix run .#write-flake` e falha em diff.
-* **Como respeitar:** editar `inputs.nix` → `nix run .#write-flake` (alias Fish `flakeadd` adiciona `nix flake lock`). **Nunca** editar `flake.nix` manualmente.
+* **Decisão:** `flake.nix` é um wrapper estável que faz `inputs = (import ./.tack) { ... }`; a declaração dos inputs vive em `.tack/pins.toml` e o lock em `.tack/pins.lock.json`. `flake.lock` não existe mais e `flake-file` foi removido.
+* **Porquê:** o `tack` traz `look`/`update`/`undo`/`dedup` por pin, `follows` declarativo e lock único; `flake-file` só reescrevia `flake.nix` a partir de um attrset e ainda exigia `nix flake update` global.
+* **Evidência:** `flake.nix`, `.tack/{pins.toml,pins.lock.json,default.nix}`; CLI pinada em `[inputs.tack]` e exposta como `nix run .#tack`.
+* **Como respeitar:** editar pins com `tack add/rm`, atualizar com `nix run .#tack -- update` (alias Fish `pinupd`), **nunca** editar `flake.nix`/`.tack/default.nix` à mão. `nix flake update` não se aplica. Em CI, `TACK_GITHUB_TOKEN` evita rate limit da API do GitHub em pins de branch.
 
 ## ADR-004 · `import-tree` + convenção `_`
 

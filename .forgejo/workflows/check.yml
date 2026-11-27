@@ -60,12 +60,12 @@ jobs:
           fi
 
           INPUTS_MD=""
-          if printf '%s\n' "$CHANGED_FILES" | grep -qx 'flake.lock' && [ -f .forgejo/scripts/flake-lock-diff.sh ]; then
+          if printf '%s\n' "$CHANGED_FILES" | grep -qx '.tack/pins.lock.json' && [ -f .forgejo/scripts/pins-lock-diff.sh ]; then
             OLD_LOCK=$(mktemp)
-            if [ -n "$BASE_REF" ] && git cat-file -e "${BASE_REF}:flake.lock" 2>/dev/null; then
-              git show "${BASE_REF}:flake.lock" > "$OLD_LOCK"
+            if [ -n "$BASE_REF" ] && git cat-file -e "${BASE_REF}:.tack/pins.lock.json" 2>/dev/null; then
+              git show "${BASE_REF}:.tack/pins.lock.json" > "$OLD_LOCK"
             fi
-            INPUTS_MD=$(bash .forgejo/scripts/flake-lock-diff.sh "$OLD_LOCK" flake.lock markdown || true)
+            INPUTS_MD=$(bash .forgejo/scripts/pins-lock-diff.sh "$OLD_LOCK" .tack/pins.lock.json markdown || true)
             rm -f "$OLD_LOCK"
           fi
 
@@ -88,7 +88,7 @@ jobs:
             echo '```'
             if [ -n "$INPUTS_MD" ]; then
               echo ""
-              echo "### Inputs alterados no flake.lock"
+              echo "### Pins alterados (.tack/pins.lock.json)"
               printf '%s\n' "$INPUTS_MD"
             fi
           } > "$SUMMARY_FILE"
@@ -148,29 +148,36 @@ jobs:
         id: nixfmt
         run: |
           cd repo
-          find . -name '*.nix' ! -name '*hardware-configuration.nix' -exec nixfmt --check {} +
+          find . -name '*.nix' ! -name '*hardware-configuration.nix' ! -path './.tack/*' -exec nixfmt --check {} +
 
       - name: Check unused bindings (deadnix)
         id: deadnix
         run: |
           cd repo
-          deadnix --fail .
+          deadnix --fail --exclude '.tack/**' .
 
       - name: Lint Nix anti-patterns (statix)
         id: statix
         run: |
           cd repo
-          statix check .
+          statix check -i '.tack/**' .
 
-      - name: Check flake.nix sync with modules/flake/inputs.nix (flake-file)
-        id: flake_sync
+      - name: Check every tack pin is locked
+        id: tack_lock
         run: |
           cd repo
-          nix run .#write-flake
-          git diff --exit-code flake.nix || {
-            echo "::error file=flake.nix::flake.nix está desatualizado em relação a modules/flake/inputs.nix! Rode 'nix run .#write-flake' (ou 'flakeadd')."
+          NEEDED=$(nix eval --impure --raw --expr '
+            let pins = builtins.fromTOML (builtins.readFile ./.tack/pins.toml);
+            in builtins.concatStringsSep "\n"
+                 (builtins.filter (n: pins.inputs.${n} ? url) (builtins.attrNames pins.inputs))
+          ' | sort)
+          LOCKED=$(jq -r 'keys[] | select(startswith("$") | not)' .tack/pins.lock.json | sort)
+          MISSING=$(comm -23 <(printf '%s\n' "$NEEDED") <(printf '%s\n' "$LOCKED"))
+          if [ -n "$MISSING" ]; then
+            echo "::error file=.tack/pins.toml::Pins sem entrada no pins.lock.json: $(echo "$MISSING" | tr '\n' ' ')— rode 'tack update' (ou 'nix run .#tack -- update')."
             exit 1
-          }
+          fi
+          echo "Todos os pins com URL estão travados em .tack/pins.lock.json."
 
       - name: Flake check across all systems
         id: flake_checks
@@ -235,7 +242,7 @@ jobs:
           STATUS_NIXFMT: ${{ steps.nixfmt.outcome }}
           STATUS_DEADNIX: ${{ steps.deadnix.outcome }}
           STATUS_STATIX: ${{ steps.statix.outcome }}
-          STATUS_FLAKE_SYNC: ${{ steps.flake_sync.outcome }}
+          STATUS_TACK_LOCK: ${{ steps.tack_lock.outcome }}
           STATUS_FLAKE_CHECKS: ${{ steps.flake_checks.outcome }}
           STATUS_DRY_BUILD: ${{ steps.dry_build.outcome }}
         run: |
@@ -250,7 +257,7 @@ jobs:
             echo "| Formatação (nixfmt-rfc-style) | ${STATUS_NIXFMT} |"
             echo "| Bindings não usados (deadnix) | ${STATUS_DEADNIX} |"
             echo "| Linting Nix (statix) | ${STATUS_STATIX} |"
-            echo "| Sincronia flake-file (write-flake) | ${STATUS_FLAKE_SYNC} |"
+            echo "| Pins travados (.tack/pins.lock.json) | ${STATUS_TACK_LOCK} |"
             echo "| Flake Check (all-systems) | ${STATUS_FLAKE_CHECKS} |"
             echo "| Multi-Host Dry-Build + HM + Pkgs + Topology | ${STATUS_DRY_BUILD} |"
           } > "$SUMMARY_TABLE"

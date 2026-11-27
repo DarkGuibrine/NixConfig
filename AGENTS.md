@@ -1,6 +1,6 @@
 # AGENTS.md — Guia Estrito de Arquitetura, Segurança e Operação (`/etc/nixos`)
 
-Este repositório gerencia declarativamente a infraestrutura multi-host de **Alfa** (Workstation Desktop/Dev/Gaming/IA `x86_64-linux`) e **omega** (VPS Headless `aarch64-linux`) utilizando **Lix**, **flake-parts**, **import-tree** e **flake-file**.
+Este repositório gerencia declarativamente a infraestrutura multi-host de **Alfa** (Workstation Desktop/Dev/Gaming/IA `x86_64-linux`) e **omega** (VPS Headless `aarch64-linux`) utilizando **Lix**, **flake-parts**, **import-tree** e **tack**.
 
 Qualquer agente de IA ou automação operando neste repositório **DEVE** seguir integralmente todas as diretrizes abaixo antes de propor ou editar qualquer arquivo.
 
@@ -9,17 +9,21 @@ Qualquer agente de IA ou automação operando neste repositório **DEVE** seguir
 ## 1. Regras Invioláveis (Leia Antes de Qualquer Ação)
 
 1. **NUNCA edite `flake.nix` manualmente.**
-   - `flake.nix` é gerado automaticamente pelo `flake-file` a partir de `modules/flake/inputs.nix`.
-   - Sempre que alterar inputs ou outputs em `modules/flake/inputs.nix`, regenere com:
+   - O `flake.nix` é um wrapper estável que avalia `import ./.tack`; os inputs vivem em `.tack/pins.toml` (declaração) e `.tack/pins.lock.json` (lock).
+   - Para adicionar/remover/atualizar inputs use o CLI pinado do próprio flake:
      ```bash
-     nix run .#write-flake
+     nix run .#tack -- add <nome> <url>   # adiciona um pin
+     nix run .#tack -- rm <nome>          # remove um pin
+     nix run .#tack -- look               # mostra drift sem tocar no lock
+     nix run .#tack -- update [nome…]     # atualiza o lock
      ```
-     *(No Fish existe o alias `flakeadd`, que executa `nix run .#write-flake && nix flake lock`.)*
+     *(No Fish existe o alias `pinupd`, que roda `nix run .#tack -- update`.)*
+   - `.tack/default.nix` é gerado pelo `tack` (`init --resolver`); não edite. `flake.lock` não existe mais.
 2. **Preserve a estratégia de cache binário nos inputs (`follows`).**
    - `nixpkgs` segue `chaotic/nixpkgs` (garante cache binário para `linuxPackages_cachyos`, `zfs_cachyos`, `chaotic.mesa-git` e `Proton-CachyOS`).
-   - Inputs com Cachix dedicado ou pinagem estrita de bibliotecas (`niri`, `umbriel`, `noctalia`, `noctalia-greeter`, `luciole`) **NÃO** devem usar `inputs.nixpkgs.follows = "nixpkgs"`, caso contrário perderão compatibilidade binária/API (ex.: `gdk-pixbuf` + `glycin` no `luciole`) e compilarão do zero.
-   - Demais inputs auxiliares (`home-manager`, `flake-parts`, `treefmt-nix`, `git-hooks`) devem seguir as instâncias raiz para evitar duplicatas no `flake.lock`.
-   - Nunca execute `nix flake update` global sem solicitação explícita; atualize inputs específicos com `nix flake update <input>`.
+   - Inputs com Cachix dedicado ou pinagem estrita de bibliotecas (`niri`, `umbriel`, `noctalia`, `noctalia-greeter`, `luciole`) **NÃO** declaram `follows` de `nixpkgs` em `.tack/pins.toml`, caso contrário perderão compatibilidade binária/API (ex.: `gdk-pixbuf` + `glycin` no `luciole`) e compilarão do zero. O mesmo vale para `quadlet-nix`.
+   - Demais inputs auxiliares (`home-manager`, `flake-parts`, `treefmt-nix`, `git-hooks`) seguem explicitamente `nixpkgs = "nixpkgs"` no próprio bloco para evitar duplicatas no `pins.lock.json`. **Não** use `[all_follow]` global: ele reintroduziria o follows nos inputs acima.
+   - Nunca execute `tack update` sem alvo sem solicitação explícita; atualize pins específicos com `nix run .#tack -- update <pin>` e confira o custo com `nix run .#tack -- look` antes.
 3. **Respeite o auto-import do `import-tree` e o rastreamento Git.**
    - Apenas `./modules` e `./hosts` são auto-importados pelo `import-tree` como módulos `flake-parts`.
    - Todo arquivo ou pasta com prefixo `_` (`_hardware-configuration.nix`, `_disk-config.nix`, `_cloud-backup.nix`) é **ignorado** pelo `import-tree` e deve ser importado explicitamente onde for usado.
@@ -47,8 +51,8 @@ A composição central ocorre em `modules/flake/hosts.nix`, unindo três camadas
 
 ```text
 /etc/nixos/
-├── flake.nix                       # GERADO — `nix run .#write-flake`
-├── flake.lock                      # Lockfile de versões dos inputs
+├── flake.nix                       # Wrapper estável: avalia `import ./.tack`
+├── .tack/                          # Pins do tack: pins.toml, pins.lock.json e default.nix (resolver)
 ├── .sops.yaml                      # Políticas de chaves age por arquivo de segredo
 ├── .forgejo/workflows/             # Pipelines CI/CD (check.yml e update.yml)
 ├── secrets/                        # Segredos criptografados (alfa.yaml, omega.yaml)
@@ -110,7 +114,7 @@ Todo arquivo `.nix` sem prefixo `_` em `modules/` ou `hosts/` é um módulo `fla
 
 ### Argumentos Injetados Automaticamente (`specialArgs` / `extraSpecialArgs`)
 Todos os submódulos `nixos` e `home` recebem:
-- `inputs`: todos os flake inputs declarados em `modules/flake/inputs.nix`.
+- `inputs`: todos os flake inputs declarados em `.tack/pins.toml`.
 - `inventory`: domínio (`darkgui.com.br`), faixa NetBird (`100.64.0.0/10`), IPs (`omega`, `alfa`), chaves SSH e chaves `age` (`modules/flake/inventory.nix`).
 - `hostMonitor`: `{ name, width, height, refresh, mode }` do output principal do host.
 - `hostUser`: string do usuário principal (`"gui"` no `Alfa`) ou `null` em hosts headless (`omega`).
@@ -160,9 +164,9 @@ Antes de modificar áreas críticas, avalie obrigatoriamente os impactos abaixo:
 
 Execute sempre na raiz `/etc/nixos` nesta ordem exata:
 
-1. **Sincronizar `flake.nix`** *(se alterou `modules/flake/inputs.nix`)*:
+1. **Sincronizar os pins do tack** *(se alterou `.tack/pins.toml`)*:
    ```bash
-   nix run .#write-flake
+   nix run .#tack -- update
    ```
 2. **Rastrear novos arquivos no Git** *(obrigatório para avaliação de Flakes)*:
    ```bash
@@ -174,8 +178,8 @@ Execute sempre na raiz `/etc/nixos` nesta ordem exata:
    ```
 4. **Executar análise estática (`statix` e `deadnix` estrito — esperado: 0 avisos)**:
    ```bash
-   nix develop -c statix check .
-   nix develop -c deadnix --fail .
+   nix develop -c statix check -i '.tack/**' .
+   nix develop -c deadnix --fail --exclude '.tack/**' .
    ```
 5. **Auditar segurança de segredos e árvore Git**:
    - Verifique `git status -s` (ausência de `result*`, `.env`, chaves privadas ou segredos descriptografados).
