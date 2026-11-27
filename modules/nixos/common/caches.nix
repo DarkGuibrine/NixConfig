@@ -146,6 +146,10 @@ in
 
       services.ncro = {
         enable = lib.mkDefault true;
+        # 8080 já é do llama-cpp no Alfa e do Vaultwarden no omega; o ncro
+        # precisa de uma porta só dele em loopback (o `server.listen` e o
+        # substituter derivam desta opção).
+        port = lib.mkDefault 8081;
         # O `nix/package.nix` upstream usa um `src` de fileset (snapshot criado
         # durante a avaliação) como base do `cargoLock.lockFile`. Em máquinas
         # onde esse snapshot não existe — o CI, por exemplo — o

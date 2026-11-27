@@ -257,6 +257,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** usar a chave publicada pelo Cachix (`zen-browser.cachix.org-1:z/QLGrEkiBYF/7zoHX1Hpuv0B26QrmbVBSy9yDD2tSs=` — `https://cachix.org/api/v1/cache/zen-browser`).
 * **Evidência:** `modules/nixos/common/caches.nix`.
 
+### `ncro.service` em loop: `bind 127.0.0.1:8080 … Address already in use`
+
+* **Sintoma:** `ncro` reinicia a cada 5 s (`Error: bind 127.0.0.1:8080`) e o `switch-to-configuration` aborta com `status 4/NOPERMISSION` (código 4 = alguma unit não subiu, não é permissão).
+* **Causa:** a porta padrão 8080 do ncro colide com o `llama-cpp` no Alfa e com o Vaultwarden (`ROCKET_PORT`) no omega.
+* **Correção:** `services.ncro.port = 8081` em `caches.nix` (o `server.listen` e o substituter derivam da opção).
+* **Evidência:** `modules/nixos/common/caches.nix`, `hosts/alfa/services/ai.nix`, `hosts/omega/services/vaultwarden.nix`.
+
 ### `zfs-dataset-tuning` falha em host novo
 
 * **Causa:** datasets opcionais (`zpool/var/lib/postgresql`, `zpool/var/lib/llama-cpp`) podem não existir.
