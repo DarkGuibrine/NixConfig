@@ -121,6 +121,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** guarda de interatividade em Bash (`$-` contém `i`, `BASH_EXECUTION_STRING` vazio, `IN_NIX_SHELL` vazio).
 * **Evidência:** `modules/nixos/common/shell.nix`.
 
+### `home-manager-gui.service` falha: `settings.json.bak` seria sobrescrito (Equibop)
+
+* **Sintoma:** `Existing file '/home/gui/.config/equibop/settings.json.bak' would be clobbered by backing up .../settings.json`.
+* **Causa:** o Equibop reescreve `settings.json` em runtime; o Home Manager tenta fazer backup com `backupFileExtension = "bak"` e falha porque o backup anterior nunca é removido.
+* **Correção:** `force = true` nos `home.file` de `equibop/settings.json` e `equibop/settings/settings.json` (`modules/home-manager/roles/desktop/social.nix`) e remoção do `.bak` obsoleto.
+* **Evidência:** `modules/home-manager/roles/desktop/social.nix`, `modules/home-manager/common/default.nix`.
+
 ### `cups` quebrado no canal unstable
 
 * **Sintoma:** avaliação falha por pacote `cups` marcado como broken.
@@ -203,6 +210,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** conferir **nomes** em `secrets/<host>.yaml` (sem descriptografar) e em `.sops.yaml`; `sops updatekeys` após mudar destinatários. A chave de boot é sempre `/etc/ssh/ssh_host_ed25519_key`.
 * **Evidência:** `hosts/{alfa,omega}/sops.nix`, `modules/nixos/common/nix.nix`.
 
+### `sops-install-secrets: Error getting data key: 0 successful groups required, got 0`
+
+* **Sintoma:** ativação falha em `setupSecrets`; o log mostra a chave do host importada (`age1ssjz77…`) mas nenhum grupo descriptografa.
+* **Causa:** `.sops.yaml` só listava `gui_alfa` (age da chave **do usuário** `~/.ssh/id_ed25519`, usada no `SOPS_AGE_KEY_CMD` interativo). `sops-nix` no boot usa exclusivamente `/etc/ssh/ssh_host_ed25519_key`, que não era destinatário.
+* **Correção:** alias `&alfa_host` (`age1ssjz77…`, derivado de `/etc/ssh/ssh_host_ed25519_key.pub`) incluído na regra de `secrets/alfa.yaml` + `sops updatekeys secrets/alfa.yaml`. Conferir com `ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub`. Não adicione essa chave em `inventory.ageKeys` (é usada pelo backup Restic do `omega`).
+* **Evidência:** `.sops.yaml`, `hosts/alfa/sops.nix`.
+
 ### `secrets/common.yaml` citado mas inexistente
 
 * **Sintoma:** confusão ao procurar segredos compartilhados.
@@ -235,6 +249,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Causa:** `cache.enable = false` nos dois hosts (economia de RAM) e as linhas `harmonia-*` estão comentadas em `caches.nix`.
 * **Correção:** reativar os dois lados juntos e prover `signKeyPaths` (hoje `builtins.pathExists` retorna falso e o cache sobe sem assinatura).
 * **Evidência:** `hosts/{alfa,omega}/services/harmonia.nix`, `modules/nixos/common/caches.nix`.
+
+### `ncro.service` em loop: `invalid upstream public key … invalid Ed25519 encoding`
+
+* **Sintoma:** `ncro` reinicia a cada 5 s e o proxy do cache fica fora do ar.
+* **Causa:** a chave de `zen-browser.cachix.org` em `caches.nix` estava corrompida (`2/Hu8hpvy…`); o Nix só valida a assinatura no uso, então o erro só apareceu no `ncro`.
+* **Correção:** usar a chave publicada pelo Cachix (`zen-browser.cachix.org-1:z/QLGrEkiBYF/7zoHX1Hpuv0B26QrmbVBSy9yDD2tSs=` — `https://cachix.org/api/v1/cache/zen-browser`).
+* **Evidência:** `modules/nixos/common/caches.nix`.
 
 ### `zfs-dataset-tuning` falha em host novo
 

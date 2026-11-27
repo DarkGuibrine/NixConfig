@@ -3,6 +3,9 @@ keys:
   - &u0_a369 age1jmd04juk32yc90j8zflmccuggu48a00hwsmjruslddudl6hzyyhsepmphz
   - &key3 age1q3aq029lpej4ns2d6f0ze3h5j6jk333mqlfyav087kw8sn5a0g6s5cqpdx
   - &gui_alfa age16epccpnqed636fdhcegh2ty67f5vuyvlapl227x9c0t7rzp7c9rqf7dekc
+  # Identidade age derivada de /etc/ssh/ssh_host_ed25519_key do Alfa: é a única
+  # chave disponível no boot, quando `sops-nix` descriptografa antes de /home montar.
+  - &alfa_host age1ssjz77fw5at4hslgr89ns5tux89nv6k9ecfrqa4un452c4dlydxqn4ft08
   - &omega age1xf9zad0h6qw8w47z7dzwx7ja2awvk7346hcpqhz28v3rh9nvys9savrx5n
 
 creation_rules:
@@ -24,6 +27,7 @@ creation_rules:
           - *u0_a369
           - *key3
           - *gui_alfa
+          - *alfa_host
 
   # Segredos compartilhados entre todas as máquinas da malha (ex.: setup-key do NetBird)
   - path_regex: secrets/common\.yaml$

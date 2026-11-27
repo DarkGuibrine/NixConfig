@@ -207,5 +207,13 @@
           };
         };
       };
+
+      # O Equibop reescreve `settings.json` em runtime; o backup `*.bak` do
+      # Home Manager falha quando o `.bak` anterior já existe e derruba o
+      # `home-manager-gui.service`. `force` sobrescreve sem tentar backup.
+      home.file = {
+        "${config.home.homeDirectory}/.config/equibop/settings.json".force = true;
+        "${config.home.homeDirectory}/.config/equibop/settings/settings.json".force = true;
+      };
     };
 }
