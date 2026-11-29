@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.home = lib.mkIf (config.desktop == "kde") (
+  home.desktop-kde = lib.mkIf (config.desktop == "kde") (
     { pkgs, ... }:
     let
       inherit (pkgs.kdePackages) karousel;

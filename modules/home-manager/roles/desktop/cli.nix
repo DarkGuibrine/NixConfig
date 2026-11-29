@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  roles.desktop.home =
+  home.desktop-cli =
     {
       config,
       inputs,

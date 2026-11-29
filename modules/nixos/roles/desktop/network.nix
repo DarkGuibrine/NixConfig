@@ -1,5 +1,5 @@
 {
-  roles.desktop.nixos =
+  nixos.desktop-network =
     { pkgs, ... }:
     {
       networking = {

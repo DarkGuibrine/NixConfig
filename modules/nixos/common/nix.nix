@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  common.nixos =
+  nixos.nix =
     {
       config,
       lib,

@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { inventory, ... }:
     let
       inherit (inventory) domain;

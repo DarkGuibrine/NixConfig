@@ -1,5 +1,5 @@
 {
-  roles.desktop.home =
+  home.desktop-network =
     { pkgs, ... }:
     {
       home.packages = [ pkgs.proton-vpn ];

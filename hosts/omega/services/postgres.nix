@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos = {
+  nixos.omega = {
     # Reindexa e atualiza a versão de collation do glibc (ex.: 2.42 -> 2.44)
     # APENAS nos bancos PostgreSQL onde a versão registrada divergir da versão atual do SO,
     # evitando reconstrução pesada de índices B-Tree em boots comuns.

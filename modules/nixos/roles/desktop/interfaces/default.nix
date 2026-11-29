@@ -24,7 +24,7 @@ in
     description = "Desktop environment / window manager ativo nos hosts com role desktop.";
   };
 
-  config.roles.desktop.nixos = lib.mkMerge [
+  config.nixos.desktop-greeter = lib.mkMerge [
     (lib.mkIf isShellDesktop (
       {
         config,

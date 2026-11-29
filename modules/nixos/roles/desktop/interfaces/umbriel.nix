@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos = lib.mkIf (config.desktop == "umbriel") (
+  nixos.desktop-umbriel = lib.mkIf (config.desktop == "umbriel") (
     { inputs, ... }:
     {
       imports = [ inputs.umbriel.nixosModules.default ];

@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { inventory, ... }:
     {
       # Motor IPS comportamental (complementa o Fail2ban com cenários HTTP/SSH e reputação de IPs)

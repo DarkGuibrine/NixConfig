@@ -1,5 +1,5 @@
 _: {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     { pkgs, ... }:
     {
       environment.systemPackages = with pkgs; [

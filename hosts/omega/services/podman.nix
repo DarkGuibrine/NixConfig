@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  hosts.omega.nixos = {
+  nixos.omega = {
     imports = [ inputs.quadlet-nix.nixosModules.quadlet ];
 
     virtualisation = {

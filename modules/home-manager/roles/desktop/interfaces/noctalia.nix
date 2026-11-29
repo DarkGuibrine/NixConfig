@@ -12,7 +12,7 @@ let
   ];
 in
 {
-  roles.desktop.home = lib.mkIf isNoctaliaDesktop (
+  home.desktop-noctalia = lib.mkIf isNoctaliaDesktop (
     {
       config,
       hostMonitor,

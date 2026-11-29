@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos = lib.mkIf (config.desktop == "kde") (
+  nixos.desktop-kde = lib.mkIf (config.desktop == "kde") (
     { pkgs, ... }:
     {
       services = {

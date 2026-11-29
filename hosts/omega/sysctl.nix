@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos = {
+  nixos.omega = {
     boot = {
       kernelModules = [ "tcp_bbr" ];
       kernel.sysctl = {

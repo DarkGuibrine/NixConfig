@@ -1,5 +1,5 @@
 {
-  disko.devices = {
+  nixos.omega.disko.devices = {
     disk = {
       main = {
         type = "disk";

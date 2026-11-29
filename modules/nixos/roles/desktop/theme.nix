@@ -9,7 +9,7 @@ let
   isGnome = desktop == "gnome";
 in
 {
-  roles.desktop.nixos =
+  nixos.desktop-theme =
     {
       config,
       pkgs,

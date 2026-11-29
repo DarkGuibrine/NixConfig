@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { inventory, ... }:
     {
       # Servidor Atuin para sincronização criptografada de histórico do shell restrito à malha NetBird (wt0)

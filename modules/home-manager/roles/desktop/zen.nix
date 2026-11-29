@@ -7,7 +7,7 @@ let
   inherit (config) desktop;
 in
 {
-  roles.desktop.home =
+  home.desktop-zen =
     { inputs, pkgs, ... }:
     {
       imports = [ inputs.zen-browser.homeModules.default ];

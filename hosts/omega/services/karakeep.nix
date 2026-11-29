@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { inventory, ... }:
     {
       # Bookmarks / Read-Later com busca Meilisearch e auto-tag via llama.cpp do Alfa (NetBird)

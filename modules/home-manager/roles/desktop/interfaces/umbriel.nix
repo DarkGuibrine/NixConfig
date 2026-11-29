@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.home = lib.mkIf (config.desktop == "umbriel") (
+  home.desktop-umbriel = lib.mkIf (config.desktop == "umbriel") (
     {
       config,
       hostMonitor,

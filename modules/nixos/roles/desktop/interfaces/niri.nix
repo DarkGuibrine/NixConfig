@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos = lib.mkIf (config.desktop == "niri") (
+  nixos.desktop-niri = lib.mkIf (config.desktop == "niri") (
     {
       inputs,
       pkgs,

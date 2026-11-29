@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     {
       inventory,
       lib,

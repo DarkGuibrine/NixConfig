@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     {
       lib,
       pkgs,

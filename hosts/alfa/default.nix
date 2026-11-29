@@ -3,7 +3,8 @@
   hosts.Alfa = {
     system = "x86_64-linux";
     homeUser = "gui";
-    roles = [
+    bundles = [
+      "base"
       "desktop"
       "dev"
       "gaming"
@@ -22,61 +23,58 @@
       interactiveSudo = true;
       fastConnection = true;
     };
-    nixos =
-      { pkgs, ... }:
-      {
-        imports = [
-          ./hardware/_hardware-configuration.nix
-          inputs.chaotic.nixosModules.default
-        ];
+  };
 
-        # Permite compilar e avaliar derivações ARM64 (ex.: VPS omega) localmente no Alfa
-        boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+  # Conteúdo específico do Alfa (identidade, usuário, overrides locais).
+  nixos.alfa = { pkgs, ... }: {
+    imports = [ inputs.chaotic.nixosModules.default ];
 
-        networking = {
-          hostId = "8425e349";
-          hostName = "Alfa";
-        };
+    # Permite compilar e avaliar derivações ARM64 (ex.: VPS omega) localmente no Alfa
+    boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
-        hardware.enableRedistributableFirmware = true;
+    networking = {
+      hostId = "8425e349";
+      hostName = "Alfa";
+    };
 
-        programs.fish.shellAliases = {
-          updo = "deploy /etc/nixos#omega";
-          upda = "nh os switch -a && deploy /etc/nixos#omega";
-          deploy-all = "deploy /etc/nixos";
-          deploy-omega = "deploy /etc/nixos#omega";
-          deploy-alfa = "deploy /etc/nixos#Alfa";
-        };
+    hardware.enableRedistributableFirmware = true;
 
-        services = {
-          xserver.enable = false;
-          printing.enable = false;
-          netbird.useRoutingFeatures = "client";
-        };
+    services = {
+      xserver.enable = false;
+      printing.enable = false;
+      netbird.useRoutingFeatures = "client";
+    };
 
-        nixpkgs.config.problems.handlers.cups.broken = "warn";
+    nixpkgs.config.problems.handlers.cups.broken = "warn";
 
-        users.users.gui = {
-          isNormalUser = true;
-          description = "Gui";
-          linger = true;
-          shell = pkgs.fish;
-          extraGroups = [
-            "networkmanager"
-            "wheel"
-            "i2c"
-            "libvirtd"
-            "docker"
-            "video"
-            "render"
-            "audio"
-            "gamemode"
-            "agents"
-          ];
-          openssh.authorizedKeys.keys = config.inventory.authorizedKeys.workstation;
-        };
+    programs.fish.shellAliases = {
+      updo = "deploy /etc/nixos#omega";
+      upda = "nh os switch -a && deploy /etc/nixos#omega";
+      deploy-all = "deploy /etc/nixos";
+      deploy-omega = "deploy /etc/nixos#omega";
+      deploy-alfa = "deploy /etc/nixos#Alfa";
+    };
 
-        system.stateVersion = "25.11";
-      };
+    users.users.gui = {
+      isNormalUser = true;
+      description = "Gui";
+      linger = true;
+      shell = pkgs.fish;
+      extraGroups = [
+        "networkmanager"
+        "wheel"
+        "i2c"
+        "libvirtd"
+        "docker"
+        "video"
+        "render"
+        "audio"
+        "gamemode"
+        "agents"
+      ];
+      openssh.authorizedKeys.keys = config.inventory.authorizedKeys.workstation;
+    };
+
+    system.stateVersion = "25.11";
   };
 }

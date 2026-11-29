@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  common.nixos =
+  nixos.shell =
     { lib, pkgs, ... }:
     {
       programs = {

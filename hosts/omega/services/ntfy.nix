@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { inventory, ... }:
     {
       # Servidor de notificações push ntfy-sh para alertas da infraestrutura

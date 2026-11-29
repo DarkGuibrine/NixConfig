@@ -8,7 +8,7 @@ let
   ];
 in
 {
-  roles.desktop.nixos = lib.mkIf isNoctaliaDesktop (
+  nixos.noctalia = lib.mkIf isNoctaliaDesktop (
     {
       inputs,
       pkgs,

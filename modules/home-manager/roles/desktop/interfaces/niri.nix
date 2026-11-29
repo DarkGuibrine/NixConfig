@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.home = lib.mkIf (config.desktop == "niri") (
+  home.desktop-niri = lib.mkIf (config.desktop == "niri") (
     {
       config,
       hostMonitor,

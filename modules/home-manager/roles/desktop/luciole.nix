@@ -8,7 +8,7 @@ let
   ];
 in
 {
-  roles.desktop.home = lib.mkIf isNoctaliaDesktop (
+  home.desktop-luciole = lib.mkIf isNoctaliaDesktop (
     { inputs, ... }:
     {
       imports = [ inputs.luciole.homeModules.default ];

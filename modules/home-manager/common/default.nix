@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  common.home = {
+  home.base = {
     home = {
       stateVersion = lib.mkDefault "25.11";
       fileOverlapResolution = lib.mkDefault "override";

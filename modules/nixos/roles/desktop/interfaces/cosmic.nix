@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos = lib.mkIf (config.desktop == "cosmic") (
+  nixos.desktop-cosmic = lib.mkIf (config.desktop == "cosmic") (
     { config, pkgs, ... }:
     {
       services = {

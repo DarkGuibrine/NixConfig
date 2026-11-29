@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos =
+  nixos.desktop-apps =
     { pkgs, ... }:
     {
       # No perfil `desktop`, o Starship fica no Home Manager (integrado ao Stylix)

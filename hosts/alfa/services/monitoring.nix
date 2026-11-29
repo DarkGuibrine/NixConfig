@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     { inventory, ... }:
     {
       # Agente Beszel com coleta de GPU Intel Arc B570 (xe -> intel_sysfs), S.M.A.R.T., ZFS, Docker e systemd

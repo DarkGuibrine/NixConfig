@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { config, inventory, ... }:
     {
       sops = {

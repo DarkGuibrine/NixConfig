@@ -1,5 +1,5 @@
 {
-  roles.gaming.nixos =
+  nixos.gaming =
     { inputs, pkgs, ... }:
     {
       imports = [ inputs.aagl.nixosModules.default ];

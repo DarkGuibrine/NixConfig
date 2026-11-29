@@ -1,5 +1,5 @@
 {
-  roles.gaming.home =
+  home.gaming =
     {
       config,
       lib,

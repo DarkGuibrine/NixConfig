@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     { pkgs, ... }:
     {
       hardware.i2c.enable = true;

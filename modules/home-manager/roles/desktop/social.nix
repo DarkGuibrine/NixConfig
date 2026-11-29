@@ -1,5 +1,5 @@
 {
-  roles.desktop.home =
+  home.desktop-social =
     {
       config,
       inputs,

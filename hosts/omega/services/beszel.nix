@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { inventory, ... }:
     {
       # Hub de observabilidade Beszel + agente local do omega

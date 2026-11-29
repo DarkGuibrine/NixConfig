@@ -1,5 +1,5 @@
 {
-  roles.dev.nixos =
+  nixos.dev =
     { pkgs, ... }:
     {
       # Com nix-direnv criando GC roots por projeto, mantemos apenas .drv leves para inspeção

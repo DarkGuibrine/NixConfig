@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos = lib.mkIf (config.desktop == "hyprland") (
+  nixos.desktop-hyprland = lib.mkIf (config.desktop == "hyprland") (
     { pkgs, ... }:
     {
       programs.hyprland = {

@@ -24,7 +24,7 @@ let
   ];
 in
 {
-  roles.desktop.home =
+  home.desktop-theme =
     { pkgs, ... }:
     {
       stylix = {

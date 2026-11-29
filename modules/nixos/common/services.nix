@@ -1,6 +1,6 @@
 {
   # Serviços base presentes em absolutamente todas as máquinas
-  common.nixos =
+  nixos.services =
     { hostUser, pkgs, ... }:
     let
       syncUser = if hostUser != null then hostUser else "nixos";

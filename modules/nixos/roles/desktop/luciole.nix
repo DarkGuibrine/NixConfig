@@ -8,7 +8,7 @@ let
   ];
 in
 {
-  roles.desktop.nixos = lib.mkIf isNoctaliaDesktop (
+  nixos.luciole = lib.mkIf isNoctaliaDesktop (
     {
       config,
       inputs,

@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos = lib.mkIf (config.desktop == "mango") (
+  nixos.desktop-mango = lib.mkIf (config.desktop == "mango") (
     {
       hostMonitor,
       inputs,

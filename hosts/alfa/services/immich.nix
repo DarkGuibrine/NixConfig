@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     { inventory, ... }:
     {
       # Galeria de fotos/vídeos com ML acelerado via VA-API/OpenCL na GPU Intel Arc B570

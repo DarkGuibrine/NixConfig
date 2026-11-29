@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  common.nixos = {
+  nixos.security = {
     services = {
       # SSH Hardening
       openssh = {

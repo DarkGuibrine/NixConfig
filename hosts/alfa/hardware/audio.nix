@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.nixos = {
+  nixos.alfa = {
     # Codec HDA: desativa powersave para eliminar estalos/cliques e latência
     boot.extraModprobeConfig = ''
       options snd_hda_intel power_save=0 power_save_controller=N

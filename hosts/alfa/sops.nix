@@ -3,7 +3,7 @@ let
   secretsFile = ../../secrets/alfa.yaml;
 in
 {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     { config, ... }:
     let
       tackToken = config.sops.secrets."github/tack_token".path;

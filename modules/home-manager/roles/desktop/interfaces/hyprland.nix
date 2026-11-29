@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.home = lib.mkIf (config.desktop == "hyprland") (
+  home.desktop-hyprland = lib.mkIf (config.desktop == "hyprland") (
     {
       config,
       hostMonitor,

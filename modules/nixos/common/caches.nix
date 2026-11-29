@@ -128,7 +128,7 @@ let
 in
 {
   # Todos os hosts recebem automaticamente os caches essenciais multi-arquitetura
-  common.nixos =
+  nixos.caches =
     { config, pkgs, ... }:
     {
       nix.settings = coreSettings // {
@@ -188,5 +188,5 @@ in
     };
 
   # Hosts com o role `desktop` adicionam os caches gráficos/Chaotic ativos
-  roles.desktop.nixos.nix.settings = settingsFor desktopProviders;
+  nixos.desktop-caches.nix.settings = settingsFor desktopProviders;
 }

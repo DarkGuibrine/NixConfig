@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { inventory, ... }:
     {
       # Sincronização P2P com o Alfa restrita à malha NetBird (wt0)

@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.nixos = lib.mkIf (config.desktop == "gnome") (
+  nixos.desktop-gnome = lib.mkIf (config.desktop == "gnome") (
     { pkgs, ... }:
     {
       services = {

@@ -1,5 +1,5 @@
 {
-  roles.desktop.home =
+  home.desktop-media =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [

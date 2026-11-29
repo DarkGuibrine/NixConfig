@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  common.nixos = {
+  nixos.linuxtoys = {
     imports = [ inputs.linuxtoys.nixosModules.default ];
 
     # LinuxToys (catálogo de apps/tweaks/scripts) em modo declarativo: o módulo do

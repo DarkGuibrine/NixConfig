@@ -1,5 +1,5 @@
 {
-  hosts.Alfa.nixos =
+  nixos.alfa =
     { lib, ... }:
     {
       # Cache binário Nix (Harmonia) para x86_64-linux exposto apenas na malha NetBird (wt0)

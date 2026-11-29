@@ -1,5 +1,5 @@
 {
-  common.nixos =
+  nixos.base =
     { lib, pkgs, ... }:
     {
       # Locale & Timezone

@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  roles.desktop.home = lib.mkIf (config.desktop == "mango") (
+  home.desktop-mango = lib.mkIf (config.desktop == "mango") (
     {
       config,
       hostMonitor,

@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { pkgs, ... }:
     {
       # Utilitários base (btop, fastfetch, ripgrep, fd, jq, ncdu, dig, unzip, unrar)

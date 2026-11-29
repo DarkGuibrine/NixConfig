@@ -1,5 +1,5 @@
 {
-  hosts.omega.nixos =
+  nixos.omega =
     { lib, ... }:
     {
       # Cache binário Nix (Harmonia) exposto apenas na malha privada NetBird (wt0)

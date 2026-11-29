@@ -1,5 +1,5 @@
 {
-  roles.dev.home =
+  home.dev =
     {
       config,
       inputs,

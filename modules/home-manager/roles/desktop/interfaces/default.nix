@@ -8,7 +8,7 @@ let
   ];
 in
 {
-  roles.desktop.home = lib.mkIf isShellDesktop {
+  home.desktop-shell = lib.mkIf isShellDesktop {
     home.sessionVariables = {
       NIXOS_OZONE_WL = "1";
       ELECTRON_OZONE_PLATFORM_HINT = "auto";
