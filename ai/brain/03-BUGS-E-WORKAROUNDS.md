@@ -20,8 +20,8 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** grafo só com `README.md`/workflows; nenhum módulo Nix.
 * **Causa:** `graphify/detect.py` não lista `.nix` em `CODE_EXTENSIONS`; `.graphifyrc` só remapeia para linguagens já suportadas (não existe alias `nix`).
-* **Correção:** `pkgs/graphify-nix.py` faz a extração estrutural e escreve `graphify-out/graph.json`; `graphify cluster-only` só clusteriza. Não tente `language.nix=.md`/`.json` (gera lixo).
-* **Evidência:** `.graphifyrc`, `pkgs/graphify-nix.py`.
+* **Correção:** `ai/graphify-nix.py` faz a extração estrutural e escreve `graphify-out/graph.json`; `graphify cluster-only` só clusteriza. Não tente `language.nix=.md`/`.json` (gera lixo).
+* **Evidência:** `.graphifyrc`, `ai/graphify-nix.py`.
 
 ### `nix flake check` “não vê” arquivo novo
 

@@ -23,7 +23,7 @@ writeShellApplication {
       exit 2
     fi
 
-    python3 ${./graphify-nix.py} "$root"
+    python3 ${../ai/graphify-nix.py} "$root"
 
     # Reclusteriza e regenera GRAPH_REPORT.md/HTML a partir do graph.json.
     # `PYTHONHASHSEED=0` evita o re-exec interno do graphify (que perde o

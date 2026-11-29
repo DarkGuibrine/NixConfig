@@ -117,9 +117,9 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-017 · Índice estrutural próprio para o Graphify
 
-* **Decisão:** `pkgs/graphify-nix.py` extrai a estrutura Nix e grava `graphify-out/graph.json`; `graphify cluster-only` gera comunidades/relatório.
+* **Decisão:** `ai/graphify-nix.py` extrai a estrutura Nix e grava `graphify-out/graph.json`; `graphify cluster-only` gera comunidades/relatório.
 * **Porquê:** Graphify 0.9.91 não tem gramática Nix (`.nix` fora de `CODE_EXTENSIONS`); `.graphifyrc` só remapeia extensões para linguagens já suportadas. Sem isso, `graphify query` ignoraria 100 % dos módulos.
-* **Evidência:** `pkgs/graphify-nix.py`, `.graphifyrc`, `graphify-out/graph.json` (gerado/ignorado no Git).
+* **Evidência:** `ai/graphify-nix.py`, `.graphifyrc`, `graphify-out/graph.json` (gerado/ignorado no Git).
 * **Como respeitar:** reindexe após mudanças estruturais; ajuste o extrator quando criar novas convenções (nova opção, novo tipo de serviço).
 
 ## ADR-018 · Duas memórias com papéis distintos

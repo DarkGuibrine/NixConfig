@@ -189,7 +189,7 @@ topmem                                                                       # C
 O repositório mantém duas camadas de contexto para agentes/IA:
 
 - **`ai/brain/`** — cofre Markdown versionado (compatível com Obsidian) com topologia, ADRs, bugs/workarounds e roadmap. Comece por `ai/brain/00-INDEX.md`.
-- **Graphify** — grafo estrutural de módulos, opções (`options.*`), hosts, roles, serviços, inputs e segredos (apenas nomes). O Graphify não tem gramática Nix; o extrator próprio `pkgs/graphify-nix.py` gera `graphify-out/graph.json` e o `graphify cluster-only` adiciona comunidades/relatório.
+- **Graphify** — grafo estrutural de módulos, opções (`options.*`), hosts, roles, serviços, inputs e segredos (apenas nomes). O Graphify não tem gramática Nix; o extrator próprio `ai/graphify-nix.py` gera `graphify-out/graph.json` e o `graphify cluster-only` adiciona comunidades/relatório.
 
 ```bash
 nix run .#graphify-nix                              # reindexa módulos/workflows e clusteriza

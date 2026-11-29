@@ -26,7 +26,7 @@ graphify explain "option:inventory.netbirdIps"
 ```
 
 * Artefatos (`graph.json`, `graph.html`, `GRAPH_REPORT.md`, caches) ficam em `graphify-out/` — **gitignored**.
-* Extrator: `pkgs/graphify-nix.py` (regex ancorada em tokens Nix; o Graphify 0.9.x não tem gramática Nix).
+* Extrator: `ai/graphify-nix.py` (regex ancorada em tokens Nix; o Graphify 0.9.x não tem gramática Nix).
 * Config: [`.graphifyrc`](../.graphifyrc). O `graphify` também está no `devShells.default` e no perfil Home Manager `dev`.
 * Prefixos de id: `nix:`, `doc:`, `host:`, `role:`, `option:`, `input:`, `service:`, `container:`, `unit:`, `secret:`, `secretfile:`.
 

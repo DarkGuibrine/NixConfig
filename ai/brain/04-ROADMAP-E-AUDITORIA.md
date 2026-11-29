@@ -29,7 +29,7 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 ## P2 — Melhorias planejadas
 
 * **`devShells.default`:** `graphify` e `graphify-nix` já disponíveis; avaliar adicionar `nix-topology` render local (`nix build .#topology.<system>`) e um atalho documentado.
-* **Unificar wrappers Python do Graphify:** `~/.local/bin/graphify-python` (Home Manager) e `pkgs/graphify-nix.py` resolvem problemas diferentes; consolidar quando o nixpkgs corrigir o re-exec (ver [[03-BUGS-E-WORKAROUNDS]]).
+* **Unificar wrappers Python do Graphify:** `~/.local/bin/graphify-python` (Home Manager) e `ai/graphify-nix.py` resolvem problemas diferentes; consolidar quando o nixpkgs corrigir o re-exec (ver [[03-BUGS-E-WORKAROUNDS]]).
 * **`ai/brain/` no Obsidian:** vault canônico do usuário segue em `~/Documentos/Obsidian Vault` (regra global). Se quiser navegar `ai/brain/` lá, usar link simbólico para a pasta — **não** criar um segundo vault nem versionar `.obsidian/`.
 * **Notas geradas:** avaliar gerar `ai/brain/05-MAPA-DE-SERVICOS.md` a partir do grafo (portas/rotas) para evitar divergência manual.
 * **`nix-topology` no CI:** publicar SVG/PNG da topologia como artefato do workflow `check.yml`.
