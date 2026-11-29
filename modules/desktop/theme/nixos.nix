@@ -47,9 +47,9 @@ in
         enable = true;
         polarity = "dark";
 
-        image = ../../../home-manager/roles/desktop/assets/wallpaper.jpg;
+        image = ../assets/wallpaper.jpg;
         imageScalingMode = "fill";
-        base16Scheme = ../../../home-manager/roles/desktop/assets/tokyo-night-moon.yaml;
+        base16Scheme = ../assets/tokyo-night-moon.yaml;
 
         opacity = {
           applications = 0.95;
