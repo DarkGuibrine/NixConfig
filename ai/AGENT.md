@@ -15,6 +15,6 @@
 
 ## Protocolo de contexto
 
-Leia `brain/00-INDEX.md` e `brain/01-ARQUITETURA-E-HOSTS.md` antes de editar
+Leia `ai/brain/00-INDEX.md` e `ai/brain/01-ARQUITETURA-E-HOSTS.md` antes de editar
 módulos; consulte o grafo (`nix run .#graphify-nix`, `graphify query ...`) antes
-de mexer em opções compartilhadas; registre decisões/bugs em `brain/`.
+de mexer em opções compartilhadas; registre decisões/bugs em `ai/brain/`.

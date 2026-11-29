@@ -13,8 +13,8 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** `graphify cluster-only .` (ou `extract`/`update`) aborta com `python3.x: No module named graphify`.
 * **Causa:** comandos que fixam `PYTHONHASHSEED` fazem `os.execvpe(sys.executable, "-m graphify")`; o wrapper do nixpkgs injeta `sys.path` via bootstrap, que se perde no re-exec.
-* **Correção:** exportar `PYTHONHASHSEED=0` antes da chamada (o graphify não re-executa) — já feito em `pkgs/graphify-nix.nix`. Alternativa manual: wrapper `graphify-python` gerado em `modules/home-manager/roles/dev.nix` (`~/.local/bin/graphify-python`).
-* **Evidência:** `pkgs/graphify-nix.nix`, `modules/home-manager/roles/dev.nix`.
+* **Correção:** exportar `PYTHONHASHSEED=0` antes da chamada (o graphify não re-executa) — já feito em `pkgs/graphify-nix.nix`. Alternativa manual: wrapper `graphify-python` gerado em `modules/dev/home.nix` (`~/.local/bin/graphify-python`).
+* **Evidência:** `pkgs/graphify-nix.nix`, `modules/dev/home.nix`.
 
 ### Graphify ignora arquivos `.nix`
 
@@ -27,8 +27,8 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** módulo novo é ignorado ou `path ... does not exist in Git`.
 * **Causa:** o avaliador de flakes copia apenas arquivos rastreados; `warn-dirty = false` esconde o aviso.
-* **Correção:** `git add -N <arquivo>` (ou `git add`) antes de avaliar. Idem para `brain/`, `pkgs/graphify-nix.*`, `.graphifyrc`.
-* **Evidência:** `modules/nixos/common/nix.nix` (`warn-dirty = false`), CI `check.yml`.
+* **Correção:** `git add -N <arquivo>` (ou `git add`) antes de avaliar. Idem para `ai/brain/`, `pkgs/graphify-nix.*`, `.graphifyrc`.
+* **Evidência:** `modules/system/nix.nix` (`warn-dirty = false`), CI `check.yml`.
 
 ### `nix fmt` reclama de `_hardware-configuration.nix`
 
@@ -56,7 +56,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** `Failed to get the data key required to decrypt the SOPS file` / `no identity matched any of the recipients`.
 * **Causa:** não existe `~/.config/sops/age/keys.txt` e a `id_ed25519` do `gui` só é aceita quando convertida; `SOPS_AGE_SSH_PRIVATE_KEY_FILE` não funciona com o `sops` 3.13 empacotado (testado: falha mesmo com a chave correta).
 * **Correção:** `SOPS_AGE_KEY_CMD="ssh-to-age -private-key -i $HOME/.ssh/id_ed25519"` (definido em `home.sessionVariables`) e `SOPS_EDITOR=nano` para editar com o `nano`.
-* **Evidência:** `modules/home-manager/roles/dev.nix`, `.sops.yaml` (recipient `gui_alfa` = `age16epccp…`), decriptação validada com saída para `/dev/null`.
+* **Evidência:** `modules/dev/home.nix`, `.sops.yaml` (recipient `gui_alfa` = `age16epccp…`), decriptação validada com saída para `/dev/null`.
 
 ---
 
@@ -96,7 +96,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** stutter imprevisível em jogos.
 * **Correção:** `ananicy.enable = false`; `gamemode.enableRenice = false`; nada de `renice`/governor manual. Use `game-performance` para alternar `power-profiles-daemon`.
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/nixos/roles/gaming.nix`.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/roles/gaming.nix`.
 
 ### Docker escrevendo em fallback ZFS com pool desmontado
 
@@ -113,20 +113,20 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Causa:** `greeter.toml` fixa `wallpaper`/`theme_mode` e sobrepõe `sync.toml`.
 * **Correção:** não definir esses campos (ver ADR-012).
-* **Evidência:** `modules/nixos/roles/desktop/interfaces/default.nix`.
+* **Evidência:** `modules/roles/desktop/interfaces/default.nix`.
 
 ### `scp`/`rsync`/`deploy-rs` abrem fish e falham
 
 * **Causa:** `bash.interactiveShellInit` executando `exec fish` em shell não-interativo.
 * **Correção:** guarda de interatividade em Bash (`$-` contém `i`, `BASH_EXECUTION_STRING` vazio, `IN_NIX_SHELL` vazio).
-* **Evidência:** `modules/nixos/common/shell.nix`.
+* **Evidência:** `modules/system/shell.nix`.
 
 ### `home-manager-gui.service` falha: `settings.json.bak` seria sobrescrito (Equibop)
 
 * **Sintoma:** `Existing file '/home/gui/.config/equibop/settings.json.bak' would be clobbered by backing up .../settings.json`.
 * **Causa:** o Equibop reescreve `settings.json` em runtime; o Home Manager tenta fazer backup com `backupFileExtension = "bak"` e falha porque o backup anterior nunca é removido.
-* **Correção:** `force = true` nos `home.file` de `equibop/settings.json` e `equibop/settings/settings.json` (`modules/home-manager/roles/desktop/social.nix`) e remoção do `.bak` obsoleto.
-* **Evidência:** `modules/home-manager/roles/desktop/social.nix`, `modules/home-manager/common/default.nix`.
+* **Correção:** `force = true` nos `home.file` de `equibop/settings.json` e `equibop/settings/settings.json` (`modules/roles/desktop/social.nix`) e remoção do `.bak` obsoleto.
+* **Evidência:** `modules/roles/desktop/social.nix`, `modules/common/default.nix`.
 
 ### `cups` quebrado no canal unstable
 
@@ -154,7 +154,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Causa:** LAPI em `:8080` colidia com Vaultwarden; IPs da `wt0` eram banidos.
 * **Correção:** LAPI em `127.0.0.1:8085`; whitelist `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` (Fail2ban `ignoreIP` idem).
-* **Evidência:** `hosts/omega/services/crowdsec.nix`, `modules/nixos/common/security.nix`.
+* **Evidência:** `hosts/omega/services/crowdsec.nix`, `modules/system/security.nix`.
 
 ### Logs do Technitium mostram IP errado (Exit Node)
 
@@ -208,7 +208,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Causa provável:** chave referenciada em `sops.secrets`/`sops.placeholder` inexistente no YAML do host, ou `defaultSopsFile` ausente.
 * **Correção:** conferir **nomes** em `secrets/<host>.yaml` (sem descriptografar) e em `.sops.yaml`; `sops updatekeys` após mudar destinatários. A chave de boot é sempre `/etc/ssh/ssh_host_ed25519_key`.
-* **Evidência:** `hosts/{alfa,omega}/sops.nix`, `modules/nixos/common/nix.nix`.
+* **Evidência:** `hosts/{alfa,omega}/sops.nix`, `modules/system/nix.nix`.
 
 ### `sops-install-secrets: Error getting data key: 0 successful groups required, got 0`
 
@@ -248,21 +248,21 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Causa:** `cache.enable = false` nos dois hosts (economia de RAM) e as linhas `harmonia-*` estão comentadas em `caches.nix`.
 * **Correção:** reativar os dois lados juntos e prover `signKeyPaths` (hoje `builtins.pathExists` retorna falso e o cache sobe sem assinatura).
-* **Evidência:** `hosts/{alfa,omega}/services/harmonia.nix`, `modules/nixos/common/caches.nix`.
+* **Evidência:** `hosts/{alfa,omega}/services/harmonia.nix`, `modules/system/caches.nix`.
 
 ### `ncro.service` em loop: `invalid upstream public key … invalid Ed25519 encoding`
 
 * **Sintoma:** `ncro` reinicia a cada 5 s e o proxy do cache fica fora do ar.
 * **Causa:** a chave de `zen-browser.cachix.org` em `caches.nix` estava corrompida (`2/Hu8hpvy…`); o Nix só valida a assinatura no uso, então o erro só apareceu no `ncro`.
 * **Correção:** usar a chave publicada pelo Cachix (`zen-browser.cachix.org-1:z/QLGrEkiBYF/7zoHX1Hpuv0B26QrmbVBSy9yDD2tSs=` — `https://cachix.org/api/v1/cache/zen-browser`).
-* **Evidência:** `modules/nixos/common/caches.nix`.
+* **Evidência:** `modules/system/caches.nix`.
 
 ### `ncro.service` em loop: `bind 127.0.0.1:8080 … Address already in use`
 
 * **Sintoma:** `ncro` reinicia a cada 5 s (`Error: bind 127.0.0.1:8080`) e o `switch-to-configuration` aborta com `status 4/NOPERMISSION` (código 4 = alguma unit não subiu, não é permissão).
 * **Causa:** a porta padrão 8080 do ncro colide com o `llama-cpp` no Alfa e com o Vaultwarden (`ROCKET_PORT`) no omega.
 * **Correção:** `services.ncro.port = 8081` em `caches.nix` (o `server.listen` e o substituter derivam da opção).
-* **Evidência:** `modules/nixos/common/caches.nix`, `hosts/alfa/services/ai.nix`, `hosts/omega/services/vaultwarden.nix`.
+* **Evidência:** `modules/system/caches.nix`, `hosts/alfa/services/ai.nix`, `hosts/omega/services/vaultwarden.nix`.
 
 ### `zfs-dataset-tuning` falha em host novo
 

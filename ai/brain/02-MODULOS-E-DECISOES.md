@@ -44,7 +44,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 * **Decisão:** `roles.<nome> = { nixos = <módulo>; home = <módulo>; }` com `lib.types.deferredModule`.
 * **Porquê:** permite compor o mesmo perfil em vários hosts sem avaliar `config` durante `imports` (evita *infinite recursion*).
-* **Evidência:** `modules/flake/hosts.nix` (`roleModuleType`), `modules/nixos/roles/*.nix`.
+* **Evidência:** `modules/flake/hosts.nix` (`roleModuleType`), `modules/roles/*.nix`.
 * **Como respeitar:** módulos de role usam `roles.<nome>.nixos = { pkgs, ... }: { ... }`; nunca importe `config` dentro de `imports`.
 
 ## ADR-007 · Firewall do omega é anti-lockout
@@ -79,21 +79,21 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 * **Decisão:** `scx-loader` com `scx_lavd` (`Auto`), `amd_pstate=active`; `ananicy.enable = false`; `gamemode` com `enableRenice = false`.
 * **Porquê:** heurística de virtual deadline já cuida de jogos; `ananicy`/`renice`/governor manual conflitam e reintroduzem stutter.
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/nixos/roles/gaming.nix`.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/roles/gaming.nix`.
 * **Como respeitar:** use o pacote `game-performance` (alterna `power-profiles-daemon`); não adicione daemons de prioridade.
 
 ## ADR-012 · Greeter não fixa wallpaper/tema
 
 * **Decisão:** `displayManager.noctalia-greeter.settings` omite `wallpaper` e `theme_mode`.
 * **Porquê:** `greeter.toml` tem precedência sobre `sync.toml`; fixar valores quebra o `greeter_sync.auto_sync` do Noctalia.
-* **Evidência:** `modules/nixos/roles/desktop/interfaces/default.nix` (comentário nas linhas 82–84).
+* **Evidência:** `modules/roles/desktop/interfaces/default.nix` (comentário nas linhas 82–84).
 * **Como respeitar:** para mudar aparência, altere Stylix/Noctalia — não o greeter.
 
 ## ADR-013 · Bash troca para Fish só em sessão interativa
 
 * **Decisão:** guarda de teste Bash (`$-` contém `i`, sem `BASH_EXECUTION_STRING`, sem `IN_NIX_SHELL`) antes do `exec fish`.
 * **Porquê:** sem a guarda, `deploy-rs`, `scp`, `rsync` e `nix develop` quebram (bash não-interativo viraria fish).
-* **Evidência:** `modules/nixos/common/shell.nix`.
+* **Evidência:** `modules/system/shell.nix`.
 * **Como respeitar:** não simplifique a condição.
 
 ## ADR-014 · deploy-rs usa binário do nixpkgs + `lib` do input
@@ -105,7 +105,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 ## ADR-015 · `desktop` é uma opção enum única
 
 * **Decisão:** `options.desktop` (`kde|gnome|cosmic|niri|mango|umbriel|hyprland`, default `umbriel`) controla sessão, greeter e caches.
-* **Evidência:** `modules/nixos/roles/desktop/interfaces/default.nix`, `modules/nixos/common/caches.nix` (caches condicionais ao `config.desktop`).
+* **Evidência:** `modules/roles/desktop/interfaces/default.nix`, `modules/system/caches.nix` (caches condicionais ao `config.desktop`).
 * **Como respeitar:** não habilite dois compositores ao mesmo tempo; adicione novo ambiente no enum + `shellSessions` + módulo `interfaces/<nome>.nix`.
 
 ## ADR-016 · Segredos só via `sops.templates` em arquivos de ambiente
@@ -124,10 +124,10 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-018 · Duas memórias com papéis distintos
 
-* **Decisão:** `ai-memory` (wiki de sessão em `~/.local/share/ai-memory`, serviço systemd do usuário) e `brain/` (Markdown versionado no repo) coexistem.
+* **Decisão:** `ai-memory` (wiki de sessão em `~/.local/share/ai-memory`, serviço systemd do usuário) e `ai/brain/` (Markdown versionado no repo) coexistem.
 * **Porquê:** sessão/handoff é volátil e por máquina; arquitetura/decisão precisa viajar com o commit e sobreviver a compactação.
-* **Evidência:** `modules/home-manager/roles/dev.nix` (serviço `ai-memory`, `mcp.servers.ai-memory`), `brain/`.
-* **Como respeitar:** não duplique vaults Obsidian; `brain/` é pasta de notas do repo (compatível com Obsidian, sem `.obsidian/` versionado).
+* **Evidência:** `modules/dev/home.nix` (serviço `ai-memory`, `mcp.servers.ai-memory`), `ai/brain/`.
+* **Como respeitar:** não duplique vaults Obsidian; `ai/brain/` é pasta de notas do repo (compatível com Obsidian, sem `.obsidian/` versionado).
 
 ## ADR-019 · Retenção do sanoid só semanal (~1 mês)
 
@@ -147,9 +147,9 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-021 · `ncro` na frente dos substituters
 
-* **Decisão:** `modules/nixos/common/caches.nix` mantém um catálogo único de provedores (`urls`, `keys`, `priority`) e sobe o `ncro` (`github:manic-systems/ncro`) em `127.0.0.1:8081` como substituter de `priority=1` (a 8080 é do llama-cpp no Alfa e do Vaultwarden no omega). Os upstreams do proxy são derivados de `config.nix.settings.substituters` do próprio host (core + role desktop), e os caches diretos continuam na lista como failover.
+* **Decisão:** `modules/system/caches.nix` mantém um catálogo único de provedores (`urls`, `keys`, `priority`) e sobe o `ncro` (`github:manic-systems/ncro`) em `127.0.0.1:8081` como substituter de `priority=1` (a 8080 é do llama-cpp no Alfa e do Vaultwarden no omega). Os upstreams do proxy são derivados de `config.nix.settings.substituters` do próprio host (core + role desktop), e os caches diretos continuam na lista como failover.
 * **Porquê:** com 6–8 caches configurados, o Nix consulta cada substituter em sequência por path; o ncro corre os HEADs de narinfo em paralelo, persiste a rota vencedora em SQLite (EMA de latência) e faz streaming do NAR sem armazenar em disco. `fallback_cache` cobre a indisponibilidade de todos os upstreams.
-* **Evidência:** `modules/nixos/common/caches.nix`; `/nix/store/*-ncro.toml` gerado e validado por `ncro --check` no build; `services.ncro.settings.upstreams` confirmado em Alfa (7) e omega (2).
+* **Evidência:** `modules/system/caches.nix`; `/nix/store/*-ncro.toml` gerado e validado por `ncro --check` no build; `services.ncro.settings.upstreams` confirmado em Alfa (7) e omega (2).
 * **Como respeitar:** o `services.ncro.package` é sobrescrito para trocar o `src` de fileset do upstream pela árvore do flake — sem isso o `cargoLock.lockFile` do `nix/package.nix` cria um snapshot só na avaliação e o `nix flake check --no-build` do CI falha com "path ... did not exist in the store during evaluation"; não remova esse override sem testar o check no runner. Também não defina `services.ncro.settings.upstreams` em outro módulo (o tipo TOML não mescla listas); se adicionar um provedor de cache, faça-o no `cacheProviders` para que substituer, chave e upstream do ncro fiquem coerentes; `addUpstreamPublicKeys` fica `false` porque as chaves já vêm de `coreSettings`; não habilite `mesh` sem antes revisar firewall/porta.
 
 ## ADR-022 · WebDAV no `omega` atrás do Traefik com senha no `sops`
@@ -196,12 +196,12 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `lib/default.nix`, `modules/flake/tooling.nix`, `justfile`; `nix run .#check` reproduz `nixfmt`+`statix`+`deadnix`+`nix flake check`+dry-build.
 * **Como respeitar:** adicione receita nova no `justfile` e a lógica em `apps.*`; não crie alias Fish para operação de repositório.
 
-## ADR-028 · Technitium nativo (systemd) no lugar do quadlet Podman
+## ADR-028 · Technitium permanece em container Podman
 
-* **Decisão:** o DNS do `omega` roda como `dns-server.service` com o pacote `technitium-dns-server` do nixpkgs (usuário `technitium`, `CAP_NET_BIND_SERVICE`, sandbox do systemd), mantendo os dados em `/var/lib/technitium/dns` e os `DNS_SERVER_*` + provisionamento por API. Consumidores usam `172.30.0.1` (gateway da bridge Podman = o próprio host) no lugar do IP do container `172.30.0.53`.
-* **Porquê:** remove uma camada (imagem, healthcheck, `pull = missing` e o deadlock de boot associado), deixa logs/estado sob gestão do systemd e o pacote entra no build do host. O IP `.53` só existia porque era o endereço do container na bridge; o host já responde em `.1` sem ARP proxy nem endereço extra em interface dinâmica.
-* **Evidência:** `modules/dns/technitium.nix`; `services.technitium-dns-server` do nixpkgs (versão 15.6.2, `platforms = [x86_64-linux aarch64-linux]`) foi usado como referência de sandbox, mas não como módulo por causa do `DynamicUser`, que complicaria reaproveitar o diretório de dados do container. `nix run .#check` rc=0.
-* **Como respeitar:** não reintroduza o quadlet `dns-server`. A migração exige `chown -R technitium:technitium /var/lib/technitium /var/log/technitium` **antes** do switch (ver [[04-ROADMAP-E-AUDITORIA]]). O provisionamento continua sendo a fonte de verdade da configuração do servidor; a rota DoH do Traefik usa `/dns-query` no mesmo serviço web (`:5380`).
+* **Decisão:** o DNS do `omega` continua sendo o quadlet `dns-server` (`technitium/dns-server:15.6.2`, IP `172.30.0.53`, `pull = "missing"`). A tentativa de rodar o pacote `technitium-dns-server` como serviço systemd nativo foi implementada (`d898e50`) e **revertida** (`2ec0d1f`).
+* **Porquê:** a versão nativa exigia `chown` do diretório de dados do container, mudava o endereço de `.53` para `.1` (gateway da bridge) em sete consumidores e alterava a rota DoH do Traefik de `.53:80` para `.1:5380` — risco alto num caminho crítico sem ganho operacional que justifique. O módulo do nixpkgs usa `DynamicUser`, o que complica reaproveitar o estado já existente.
+* **Evidência:** estado atual idêntico ao commit `cfcc18f` (dump canônico de opções vazio nos dois hosts); `virtualisation.quadlet.containers` contém `dns-server` com a imagem pinada e `networking.nameservers = [ "172.30.0.53" ]`.
+* **Como respeitar:** não reintroduza o serviço nativo nem `pull = "always"/"newer"`. Se um dia migrar de novo, comece por um host de teste e mantenha `172.30.0.53` (endereço na bridge) para não tocar nos consumidores.
 
 ---
 
@@ -240,8 +240,8 @@ Preferir `lib.mkOption`/`lib.types` + `deferredModule` para módulos compostos. 
 
 | Camada | Pode | Não pode |
 | :--- | :--- | :--- |
-| `modules/nixos/` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
-| `modules/home-manager/` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
+| `modules/` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
+| `modules/` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
 | `hosts/<host>/` | hardware, serviços exclusivos do host | acoplar lógica de outro host |
 | `pkgs/` + `overlays/` | derivações puras | módulos `flake-parts` |
 

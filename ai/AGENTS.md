@@ -72,7 +72,7 @@ flake.nix  →  import ./.tack (pins)  →  flake-parts.mkFlake
 
 ```text
 lib/                     helpers puros (specialArgs.customLib)
-ai/                      AGENTS.md (guia completo), AGENT.md e brain/ (notas)
+ai/                      AGENTS.md (guia completo), AGENT.md e ai/brain/ (notas)
 modules/
 ├── flake/               wiring: registry, hosts, inventory, topology, tooling
 ├── bundles/             agrupamentos nomeados de features

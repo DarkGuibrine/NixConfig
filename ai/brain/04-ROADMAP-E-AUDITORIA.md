@@ -2,7 +2,7 @@
 
 Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]] · [[02-MODULOS-E-DECISOES]] · [[03-BUGS-E-WORKAROUNDS]].
 
-Última revisão: 2026-11-21 (após adicionar `brain/` e `graphify-nix`).
+Última revisão: 2026-11-21 (após adicionar `ai/brain/` e `graphify-nix`).
 Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = melhoria · **P3** = ideia.
 
 ---
@@ -17,10 +17,10 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 ## P1 — Dívida técnica / confiabilidade
 
-* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium e Traefik (`hosts/omega/services/restic.nix`), mas não há registro de teste de restauração. Criar procedimento em `brain/` + checklist trimestral.
+* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium e Traefik (`hosts/omega/services/restic.nix`), mas não há registro de teste de restauração. Criar procedimento em `ai/brain/` + checklist trimestral.
 * **Immich fora do Restic:** `paths` não inclui `/var/lib/immich` (mídia no Alfa). Como os snapshots automáticos do ZFS foram desligados (ADR-023), definir backup dedicado.
-* **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake, mas não detecta notas quebradas em `brain/` nem drift do grafo. Adicionar passo leve:
-  - validar que todo wikilink (colchetes duplos) resolve para um arquivo em `brain/`;
+* **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake, mas não detecta notas quebradas em `ai/brain/` nem drift do grafo. Adicionar passo leve:
+  - validar que todo wikilink (colchetes duplos) resolve para um arquivo em `ai/brain/`;
   - opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato (não bloquear PR).
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.
 * **Cobertura de alertas:** `backup-failure-notify@` cobre Restic e `podman-auto-update`; falta `OnFailure` em Gatus/Forgejo/technitium-provision.
@@ -30,8 +30,8 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 * **`devShells.default`:** `graphify` e `graphify-nix` já disponíveis; avaliar adicionar `nix-topology` render local (`nix build .#topology.<system>`) e um atalho documentado.
 * **Unificar wrappers Python do Graphify:** `~/.local/bin/graphify-python` (Home Manager) e `pkgs/graphify-nix.py` resolvem problemas diferentes; consolidar quando o nixpkgs corrigir o re-exec (ver [[03-BUGS-E-WORKAROUNDS]]).
-* **`brain/` no Obsidian:** vault canônico do usuário segue em `~/Documentos/Obsidian Vault` (regra global). Se quiser navegar `brain/` lá, usar link simbólico para a pasta — **não** criar um segundo vault nem versionar `.obsidian/`.
-* **Notas geradas:** avaliar gerar `brain/05-MAPA-DE-SERVICOS.md` a partir do grafo (portas/rotas) para evitar divergência manual.
+* **`ai/brain/` no Obsidian:** vault canônico do usuário segue em `~/Documentos/Obsidian Vault` (regra global). Se quiser navegar `ai/brain/` lá, usar link simbólico para a pasta — **não** criar um segundo vault nem versionar `.obsidian/`.
+* **Notas geradas:** avaliar gerar `ai/brain/05-MAPA-DE-SERVICOS.md` a partir do grafo (portas/rotas) para evitar divergência manual.
 * **`nix-topology` no CI:** publicar SVG/PNG da topologia como artefato do workflow `check.yml`.
 * **Testes de avaliação por host:** além de `nix flake check --no-build --all-systems`, rodar `nix-eval-jobs --flake .#hydraJobs` com cache e comparar contagem de derivações entre commits.
 
@@ -66,36 +66,24 @@ nix build .#nixosConfigurations.omega.config.system.build.toplevel --dry-run --n
 
 Critérios de aceite para considerar a memória “saudável”:
 
-- [ ] Toda nota em `brain/` tem link de volta para [[00-INDEX]].
-- [ ] Nenhum segredo, chave privada ou valor descriptografado em `brain/`.
+- [ ] Toda nota em `ai/brain/` tem link de volta para [[00-INDEX]].
+- [ ] Nenhum segredo, chave privada ou valor descriptografado em `ai/brain/`.
 - [ ] Grafo reindexado após mudanças em `modules/flake/`, `hosts/` ou `pkgs/`.
 - [ ] `graphify-out/` e `.obsidian/workspace*.json` continuam gitignored.
-- [ ] `AGENTS.md`, `README.md` e `brain/` concordam sobre hosts, portas e comandos.
+- [ ] `AGENTS.md`, `README.md` e `ai/brain/` concordam sobre hosts, portas e comandos.
 
 ---
 
-## Migração do Technitium para nativo (ADR-028)
+## Technitium: tentativa nativa revertida (ADR-028)
 
-Código pronto em `modules/dns/technitium.nix`. Antes de aplicar no `omega`:
+O serviço nativo foi implementado e revertido em `2ec0d1f`. Fica registrado
+para quem quiser tentar de novo:
 
-```bash
-# 1. dono dos diretórios (o container rodava como root)
-ssh nixos@100.104.151.223 'sudo chown -R technitium:technitium /var/lib/technitium /var/log/technitium'
+1. `chown -R technitium:technitium /var/lib/technitium /var/log/technitium`;
+2. decidir se o endereço continua `.53` (exigiria adicionar o IP na interface
+   da bridge, que tem nome dinâmico) ou migrar consumidores para `.1`;
+3. lembrar que a rota DoH do Traefik usa a porta web do serviço (`:5380`), não `:80`.
 
-# 2. aplicar e acompanhar
-deploy /etc/nixos#omega
-ssh nixos@100.104.151.223 'systemctl status dns-server technitium-provision --no-pager'
-
-# 3. validar resolução nos dois lados
-ssh nixos@100.104.151.223 'dig +short @172.30.0.1 darkgui.com.br && dig +short @127.0.0.1 example.com'
-dig +short @100.104.151.223 git.darkgui.com.br     # a partir do Alfa
-```
-
-Rollback: `git revert d898e50 && deploy /etc/nixos#omega`. O container volta a
-usar `/var/lib/technitium/dns`; se o `chown` já tiver sido feito, rode
-`chown -R root:root` de volta (o container roda como root).
-
-Pendências herdadas do roadmap que continuam abertas: restore drill do Restic,
-Immich fora do backup, chave do Harmonia no sops, `services.alerts`
-generalizado e o registro único de portas/rotas (`lib/registry.nix`) consumido
-por Traefik/Gatus/Glance.
+Pendências que seguem abertas: restore drill do Restic, Immich fora do backup,
+chave do Harmonia no sops, `services.alerts` generalizado e o registro único de
+portas/rotas (`lib/registry.nix`) consumido por Traefik/Gatus/Glance.

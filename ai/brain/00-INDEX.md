@@ -2,7 +2,7 @@
 
 > **Fonte canônica de regras:** [`AGENTS.md`](../AGENTS.md) (arquitetura, segurança, checklist de validação).
 > **Fonte canônica de operação:** [`README.md`](../README.md) (comandos, catálogo de serviços).
-> Este cofre (`brain/`) é a **memória técnica durável** para agentes: sobrevive à compactação de contexto,
+> Este cofre (`ai/brain/`) é a **memória técnica durável** para agentes: sobrevive à compactação de contexto,
 > evita reler ~100 arquivos `.nix` e registra decisões/workarounds que o código sozinho não explica.
 > Ele **não substitui** as regras do `AGENTS.md` nem a wiki de sessão do `ai-memory`.
 
@@ -71,7 +71,7 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 ├── AGENTS.md · AGENT.md        # regras para agentes (+ protocolo de contexto)
 ├── README.md                   # operação e catálogo de serviços
 ├── .graphifyrc                 # config do Graphify
-├── brain/                      # esta memória (Markdown + wikilinks)
+├── ai/brain/                      # esta memória (Markdown + wikilinks)
 ├── .forgejo/{workflows,scripts}# CI: check.yml, update.yml, pins-lock-diff.sh
 ├── secrets/{alfa,omega}.yaml   # sops + age (NUNCA ler/descriptografar)
 ├── modules/

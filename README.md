@@ -67,26 +67,31 @@ flowchart LR
 ```text
 /etc/nixos/
 ├── flake.nix                       # Wrapper estável que avalia `import ./.tack`
+├── justfile                        # Receitas do dia a dia (check, switch, omega, diff)
 ├── .tack/                          # Pins (pins.toml + pins.lock.json) e resolver gerado
 ├── .sops.yaml                      # Regras de criptografia age por host/escopo
-├── AGENTS.md                       # Regras estritas de arquitetura e segurança para IAs
-├── AGENT.md                        # Ponto de entrada + protocolo de contexto/grafo
+├── AGENTS.md                       # Ponteiro (o guia completo vive em `ai/`)
+├── ai/                             # Tudo que é contexto para agentes
+│   ├── AGENTS.md                   # Guia completo de arquitetura, riscos e checklist
+│   ├── AGENT.md                    # Entrada curta para harnesses que buscam esse nome
+│   └── brain/                      # Memória técnica: topologia, ADRs, bugs, roadmap
 ├── .graphifyrc                     # Configuração do Graphify
-├── brain/                          # Memória técnica (Markdown + wikilinks): arquitetura, ADRs, bugs, roadmap
-├── .forgejo/workflows/             # CI/CD: Secrets Guard, nixfmt, deadnix, statix & dry-build
+├── .forgejo/                       # CI/CD: Secrets Guard, lint, flake check & dry-build
 ├── secrets/                        # Segredos criptografados (alfa.yaml, omega.yaml)
 ├── pkgs/                           # Pacotes customizados (topmem, kerver, game-performance, zink-run, graphify-nix)
 ├── overlays/                       # Overlay centralizado do repositório
+├── lib/                            # Helpers puros injetados em `specialArgs.customLib`
 ├── hosts/                          # Configurações específicas por máquina
 │   ├── alfa/                       # Workstation Desktop (boot, ZFS, GPU Arc, áudio, tuning, IA, Immich, VMs)
 │   └── omega/                      # VPS ARM64 (Disko, firewall nftables, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic)
 └── modules/
     ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
     ├── bundles/                    # Agrupamentos nomeados de features por perfil de host
-    ├── desktop/                    # Feature de desktop: nixos+home no mesmo arquivo por compositor
-    ├── dev/, gaming/, nix/, ops/   # Demais domínios (uma pasta por feature)
-    └── app/                        # Serviços self-hosted reutilizáveis entre hosts
-└── lib/                            # Helpers puros injetados em `specialArgs.customLib`
+    ├── system/                     # Camada de SO: base, nix, caches, security, shell, docker, dev-tools
+    ├── services/                   # Serviços reutilizáveis entre hosts (harmonia, monitoring)
+    ├── desktop/                    # Desktop: um arquivo por compositor/tema (+ assets/, umbriel/, noctalia/)
+    ├── dev/                        # Toolchain e agentes de IA do usuário
+    └── gaming/                     # Steam, gamemode, gamescope e MangoHud
 ```
 
 > [!IMPORTANT]
@@ -183,7 +188,7 @@ topmem                                                                       # C
 ### 6. Memória Técnica e Grafo Estrutural
 O repositório mantém duas camadas de contexto para agentes/IA:
 
-- **`brain/`** — cofre Markdown versionado (compatível com Obsidian) com topologia, ADRs, bugs/workarounds e roadmap. Comece por `brain/00-INDEX.md`.
+- **`ai/brain/`** — cofre Markdown versionado (compatível com Obsidian) com topologia, ADRs, bugs/workarounds e roadmap. Comece por `ai/brain/00-INDEX.md`.
 - **Graphify** — grafo estrutural de módulos, opções (`options.*`), hosts, roles, serviços, inputs e segredos (apenas nomes). O Graphify não tem gramática Nix; o extrator próprio `pkgs/graphify-nix.py` gera `graphify-out/graph.json` e o `graphify cluster-only` adiciona comunidades/relatório.
 
 ```bash
