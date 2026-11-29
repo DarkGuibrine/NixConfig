@@ -168,6 +168,36 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ---
 
+## ADR-024 · Arquitetura dendritic com registro de features
+
+* **Decisão:** todo arquivo `.nix` de `modules/` e `hosts/` é um módulo `flake-parts` que registra features em `config.nixos.<nome>` / `config.home.<nome>` (tipo `lazyAttrsOf deferredModule`). Nenhum arquivo importa outro por caminho; o `import-tree` auto-importa tudo.
+* **Porquê:** elimina as duas árvores espelhadas (`modules/nixos` + `modules/home-manager`) com nomes repetidos, permite que uma feature tenha as duas metades no mesmo arquivo ou pasta, e deixa o conteúdo de um host declarativo (`nixos.alfa`).
+* **Evidência:** `modules/flake/registry.nix`, `modules/flake/hosts.nix` (`featuresOf`), `modules/desktop/*/{nixos,home}.nix`. Verificado que `lib.types.deferredModule` mescla via `imports` (teste de 5 linhas com `lib.evalModules`).
+* **Como respeitar:** registre a feature, não o caminho. Para dividir um arquivo grande, crie outro arquivo que declare **o mesmo** nome de feature. Arquivos `_`-prefixados continuam fora do auto-import e servem só a artefatos (ex.: `hosts/omega/services/_cloud-backup.nix`).
+
+## ADR-025 · Bundles substituem `roles`; `desktop` deixa de ser enum
+
+* **Decisão:** `options.bundles.<nome> = { nixos = [...]; home = [...]; }` agrupa features; `hosts.<h>.bundles` escolhe os perfis. A opção `options.desktop` (enum) foi removida: o compositor ativo é a própria entrada `desktop-<wm>` na lista. `hosts.<h>.desktop` é informativo e vira `hostDesktop` em `specialArgs` para módulos que precisam saber qual compositor está ativo (Noctalia, tema).
+* **Porquê:** o enum vivia no escopo flake-parts e era lido como `config.desktop` em 14 arquivos, o que funcionava por acidente e duplicava a lista `[umbriel hyprland niri mango]` em 5 lugares. Com a lista de features, `lib.mkIf (config.desktop == ...)` some e o comando de sessão passa a ser declarado por cada compositor.
+* **Evidência:** `modules/bundles/*.nix`, `modules/desktop/greeter.nix` (sem enum), `modules/desktop/*/nixos.nix` (`initial_session.command`), `modules/flake/hosts.nix` (`hostDesktop`).
+* **Como respeitar:** para trocar de compositor, troque a entrada nos dois lados do bundle `desktop` (nixos + home) e mantenha `hosts.<h>.desktop` coerente. Desktops com display manager próprio usam a feature `desktop-autologin`.
+
+## ADR-026 · Guard semântico de refactor em vez de hash exato
+
+* **Decisão:** mudanças estruturais são validadas comparando um dump canônico de opções (`environment.systemPackages`, `etc`, `systemd.*`, `fileSystems`, `nix.settings`, `sops.*`, `home.*`) entre duas revisões, não o `drvPath` byte a byte.
+* **Porquê:** a ordem de definição das listas muda o `drvPath` sem mudar o sistema — o primeiro teste mostrou `man-paths` com os mesmos 199 pacotes em ordem diferente, e cada onda revisou dezenas de arquivos.
+* **Evidência:** dumps idênticos nas ondas 2 (moves) e 3 (splits); ondas 1 e 4 divergiram apenas em ordem de `kernelParams` e no conjunto de pacotes intencionalmente alterado (omega perdeu tooling de dev).
+* **Como respeitar:** ao mover código, o diff do dump deve ser vazio; se aparecer algo, investigue antes de commitar.
+
+## ADR-027 · `lib/` próprio e `just` como interface de operação
+
+* **Decisão:** `lib/default.nix` expõe helpers puros em `specialArgs.customLib` (`shellDesktops`, `isShellDesktop`, `flakePath`, `features`). `modules/flake/tooling.nix` expõe `apps.check` e `apps.drift`; o `justfile` é a interface humana (`just check|fmt|switch|boot|omega|diff|drift|pin`).
+* **Porquê:** os comandos estavam espalhados em aliases Fish de três camadas (`modules/shell.nix`, `modules/desktop/apps.nix`, `hosts/alfa/default.nix`) e o CI repete passos que ninguém roda localmente.
+* **Evidência:** `lib/default.nix`, `modules/flake/tooling.nix`, `justfile`; `nix run .#check` reproduz `nixfmt`+`statix`+`deadnix`+`nix flake check`+dry-build.
+* **Como respeitar:** adicione receita nova no `justfile` e a lógica em `apps.*`; não crie alias Fish para operação de repositório.
+
+---
+
 
 ## Padrões de código
 

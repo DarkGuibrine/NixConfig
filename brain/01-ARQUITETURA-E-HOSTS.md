@@ -24,18 +24,16 @@ flowchart LR
 
 `flake.nix` avalia `import ./.tack` (pins em `.tack/pins.toml`) → `flake-parts.mkFlake` importa `./modules` e `./hosts` via `import-tree` → `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
 
-1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `roles`, `homeUser`, `monitor{name,width,height,refresh,mode}`, `deploy{...}`, `nixos`, `home`.
-2. Para cada host, `nixosSystem` recebe:
-   - `specialArgs = { inputs; inventory; hostMonitor; hostUser; }`
-   - módulos: `nixpkgs.overlays = [ repoOverlays ]` → `sops-nix` → `nix-topology` → `config.common.nixos` → `roles.<r>.nixos` (na ordem de `hosts.<h>.roles`) → `hosts.<h>.nixos`.
-   - se `homeUser != null`: `home-manager.nixosModules.home-manager` com `useGlobalPkgs = true`, `useUserPackages = true`, `extraSpecialArgs` iguais e `users.<user>.imports = [ common.home ] ++ roles.<r>.home ++ [ host.home ]`.
-3. `deploy.nodes.<host>` é montado a partir de `hosts.<h>.deploy` (padrões: `user = root`, `magicRollback = true`).
-4. `hydraJobs` expõe `nixos-<host>` (toplevel) e `home-<host>-<user>` (activationPackage) para avaliação paralela.
+1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`, `bundles`, `modules`, `homeModules`, `feature`, `deploy{...}`.
+2. Features: cada arquivo registra `config.nixos.<nome>` / `config.home.<nome>` (ADR-024). Bundles agregam nomes (ADR-025).
+3. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }` e os módulos: overlays → `sops-nix` → `nix-topology` → features dos bundles → `config.nixos.<hostname>`.
+4. Com `homeUser != null`: `home-manager.nixosModules.home-manager` (`useGlobalPkgs`, `useUserPackages`) com as features de `config.home`.
+5. `deploy.nodes.<host>` é montado a partir de `hosts.<h>.deploy`; `hydraJobs` expõe `nixos-<host>` e `home-<host>-<user>`.
 
 Consequências práticas:
-- `common.nixos`/`common.home` são as **camadas 1**; `roles.*` são **camadas 2**; `hosts/<host>/` é a **camada 3**.
-- `_hardware-configuration.nix`, `_disk-config.nix`, `_cloud-backup.nix` começam com `_`, **não** são auto-importados; precisam de `imports = [ ./_arquivo.nix ]`.
-- `hostMonitor` e `hostUser` são injetados: telas e sessões gráficas dependem deles (ver `modules/nixos/roles/desktop/interfaces/default.nix`).
+- Não existe mais `common.*`/`roles.*`: o perfil vem do bundle (`base`, `desktop`, `dev`, `gaming`, `docker`).
+- Arquivos `_`-prefixados ficam fora do auto-import e são reservados a artefatos (`hosts/omega/services/_cloud-backup.nix`).
+- O compositor ativo é a entrada `desktop-<wm>` no bundle; `hostDesktop` é só informativo.
 
 ## `inventory` (fonte única de rede/chaves)
 
@@ -125,12 +123,14 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 
 | Precisa mudar… | Vá para |
 | :--- | :--- |
-| Host/roles/monitor/deploy | `hosts/<host>/default.nix` + `modules/flake/hosts.nix` |
+| Host/bundles/monitor/deploy | `hosts/<host>/default.nix` + `modules/flake/hosts.nix` |
+| Nova feature | `modules/<domínio>/<feature>.nix` registrando `nixos.<nome>` / `home.<nome>` |
+| Bundle/perfil | `modules/bundles/<nome>.nix` |
 | Rede, IPs, chaves, domínio | `modules/flake/inventory.nix` |
-| SO base de todos os hosts | `modules/nixos/common/` |
-| Caches binários / proxy `ncro` | `modules/nixos/common/caches.nix` |
-| Perfil compartilhado (desktop/dev/gaming/docker) | `modules/nixos/roles/` |
-| Usuário (gui) | `modules/home-manager/roles/` |
+| SO base de todos os hosts | `modules/base.nix`, `modules/nix/` |
+| Caches binários / proxy `ncro` | `modules/nix/caches.nix` |
+| Perfil compartilhado (desktop/dev/gaming/docker) | `modules/bundles/` + `modules/{desktop,dev,gaming}` |
+| Usuário (gui) | `modules/home-base.nix` + metades `home.nix` de cada feature |
 | Hardware/driver/boot/ZFS do Alfa | `hosts/alfa/hardware/` |
 | Serviços do Alfa | `hosts/alfa/services/` |
 | Serviços da VPS | `hosts/omega/services/` |
