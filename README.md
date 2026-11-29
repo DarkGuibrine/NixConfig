@@ -45,8 +45,8 @@ flowchart LR
   end
 
   subgraph Layers["Camadas Desacopladas"]
-    Sys["modules/nixos/\n(common + roles)"]
-    HM["modules/home-manager/\n(common + roles)"]
+    Reg["config.nixos / config.home\n(features nomeadas)"]
+    Bundles["modules/bundles/\n(base, desktop, dev, gaming, docker)"]
     Pkgs["pkgs/ + overlays/\n(Pacotes customizados)"]
     Hosts["hosts/{alfa,omega}/\n(Hardware & Serviços)"]
   end
@@ -54,8 +54,8 @@ flowchart LR
   Inputs --> Orch
   Inventory --> Orch
   Pkgs --> Orch
-  Sys --> Orch
-  HM --> Orch
+  Reg --> Orch
+  Bundles --> Reg
   Hosts --> Orch
 
   Orch --> Alfa["nixosConfigurations.Alfa\n+ deploy.nodes.Alfa"]
@@ -81,13 +81,20 @@ flowchart LR
 │   ├── alfa/                       # Workstation Desktop (boot, ZFS, GPU Arc, áudio, tuning, IA, Immich, VMs)
 │   └── omega/                      # VPS ARM64 (Disko, firewall nftables, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic)
 └── modules/
-    ├── flake/                      # Orquestração flake-parts (inputs, hosts, inventory, topology)
-    ├── nixos/                      # Módulos puros de sistema (common/ e roles/{desktop,dev,docker,gaming})
-    └── home-manager/               # Módulos puros de usuário (common/ e roles/{desktop,dev,gaming})
+    ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
+    ├── bundles/                    # Agrupamentos nomeados de features por perfil de host
+    ├── desktop/                    # Feature de desktop: nixos.nix/home.nix por compositor + assets
+    ├── dev/, gaming/, nix/, ops/   # Demais domínios (uma pasta por feature)
+    └── app/                        # Serviços self-hosted reutilizáveis entre hosts
+└── lib/                            # Helpers puros injetados em `specialArgs.customLib`
 ```
 
 > [!IMPORTANT]
-> Arquivos com prefixo `_` (`_hardware-configuration.nix`, `_disk-config.nix`, `_cloud-backup.nix`) são ignorados pelo auto-import do `import-tree` e importados explicitamente apenas pelos módulos que os consomem.
+> Cada arquivo segue o padrão **dendritic**: declara `nixos.<feature>` e/ou
+> `home.<feature>` em vez de importar outros módulos (`deferredModule` mescla
+> várias definições do mesmo nome). Arquivos com prefixo `_` são ignorados pelo
+> `import-tree` e ficam reservados a artefatos que não são módulos
+> (ex.: `hosts/omega/services/_cloud-backup.nix`).
 
 ---
 
@@ -187,7 +194,26 @@ graphify explain "input:chaotic"
 `graphify` e `graphify-nix` estão no `devShells.default`. Artefatos (`graphify-out/`) e estado do Obsidian (`.obsidian/workspace*.json`) são ignorados pelo Git.
 
 ### 7. Como Adicionar um Novo Host (Ex.: Notebook `beta`)
-Crie `hosts/beta/default.nix` declarando `hosts.beta` com `system`, `homeUser`, `roles = [ "desktop" "dev" ]` e `monitor`, adicione `_hardware-configuration.nix` em `hosts/beta/` e execute `git add hosts/beta` — toda a base comum, temas e perfis serão herdados automaticamente.
+Crie `hosts/beta/default.nix` declarando:
+
+```nix
+{ ... }: {
+  hosts.beta = {
+    system = "x86_64-linux";
+    homeUser = "gui";
+    desktop = "umbriel";
+    bundles = [ "base" "desktop" "dev" ];
+    monitor = { name = "eDP-1"; width = 1920; height = 1080; refresh = 60; mode = "1920x1080@60.000000"; };
+  };
+
+  # Conteúdo específico: hardware e identidade desta máquina.
+  nixos.beta = { ... }: { networking.hostName = "beta"; /* ... */ };
+}
+```
+
+Coloque `hardware-configuration.nix` e `disk-config.nix` em `hosts/beta/` (sem
+prefixo `_` — eles se registram em `nixos.beta`) e rode `git add hosts/beta`.
+Bundles, temas e features são herdados automaticamente.
 
 ---
 
