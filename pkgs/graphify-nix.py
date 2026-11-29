@@ -29,7 +29,7 @@ from pathlib import Path
 # Escopo do rastreamento
 # --------------------------------------------------------------------------
 
-SCAN_DIRS = ("modules", "hosts", "pkgs", "overlays", ".forgejo", "brain")
+SCAN_DIRS = ("modules", "hosts", "pkgs", "overlays", ".forgejo", "ai")
 ROOT_FILES = ("flake.nix", "README.md", "AGENTS.md", "AGENT.md")
 SKIP_DIRS = {"graphify-out", ".git", "secrets", "result", ".direnv", "__pycache__"}
 TEXT_SUFFIXES = {".nix", ".md", ".sh", ".py", ".yml", ".yaml"}
@@ -436,9 +436,9 @@ def index_document(path: Path, root: Path) -> None:
     # Links internos do cofre Obsidian (`[[nota]]`).
     for link in sorted(set(RE_WIKILINK.findall(text))):
         name = link.strip()
-        target = root / "brain" / f"{name}.md"
+        target = root / "ai" / "brain" / f"{name}.md"
         if target.is_file():
-            add_edge(file_id, f"doc:brain/{name}.md", "links_to", relpath)
+            add_edge(file_id, f"doc:ai/brain/{name}.md", "links_to", relpath)
 
     # Caminhos citados em backticks viram evidência de impacto real.
     for mention in sorted(set(RE_BACKTICK_PATH.findall(text))):

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Valida o cofre `brain/` (links, índice e ausência de segredos).
+"""Valida o cofre `ai/brain/` (links, índice e ausência de segredos).
 
 Regras verificadas:
-  1. todo wikilink `[[nota]]` aponta para `brain/<nota>.md` existente;
+  1. todo wikilink `[[nota]]` aponta para `ai/brain/<nota>.md` existente;
   2. toda nota `.md` do cofre linka de volta para `[[00-INDEX]]`;
-  3. `brain/00-INDEX.md` lista todas as notas do cofre;
+  3. `ai/brain/00-INDEX.md` lista todas as notas do cofre;
   4. nenhum padrão de segredo/chave privada aparece nas notas.
 
-Uso: check-brain-links.py [brain]
+Uso: check-brain-links.py [ai/brain]
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def strip_fenced_code(text: str) -> str:
 
 
 def main() -> int:
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else "brain")
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else "ai/brain")
     if not root.is_dir():
         print(f"::error::cofre '{root}' não encontrado")
         return 1
@@ -77,7 +77,7 @@ def main() -> int:
         print(f"\n{len(errors)} problema(s) encontrado(s) no cofre '{root}'.")
         return 1
 
-    print(f"brain OK: {len(notes)} notas, links e índice consistentes.")
+    print(f"ai/brain OK: {len(notes)} notas, links e índice consistentes.")
     return 0
 
 

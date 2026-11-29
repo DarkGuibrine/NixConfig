@@ -1,0 +1,184 @@
+# AGENTS.md — Guia de Arquitetura e Operação (`/etc/nixos`)
+
+Infra multi-host declarativa: **Alfa** (workstation `x86_64-linux`) e **omega**
+(VPS `aarch64-linux`), com **Lix**, **flake-parts**, **import-tree**, **tack**,
+**sops-nix** e **deploy-rs**.
+
+Qualquer agente ou automação deve ler este arquivo antes de propor ou editar algo.
+
+---
+
+## 1. Regras invioláveis
+
+1. **Nunca edite `flake.nix` à mão.** Inputs vivem em `.tack/pins.toml` (declaração)
+   e `.tack/pins.lock.json` (lock); `.tack/default.nix` é gerado pelo `tack`.
+   ```bash
+   nix run .#tack -- add <nome> <url>   # adiciona pin
+   nix run .#tack -- rm <nome>          # remove pin
+   nix run .#tack -- look               # mostra drift sem tocar no lock
+   nix run .#tack -- update [nome…]     # atualiza (alias Fish: pinupd)
+   ```
+2. **Preserve a estratégia de cache dos inputs.**
+   `nixpkgs` segue `chaotic/nixpkgs` (cache de `linuxPackages_cachyos`,
+   `zfs_cachyos`, `chaotic.mesa-git`, `Proton-CachyOS`). `niri`, `umbriel`,
+   `noctalia`, `noctalia-greeter`, `luciole` e `quadlet-nix` **não** declaram
+   `follows` (perderiam cache/compatibilidade binária). Nada de `[all_follow]`.
+3. **Um arquivo = uma feature.** NixOS e Home Manager da mesma feature vivem no
+   **mesmo arquivo** (`nixos.desktop-theme` e `home.desktop-theme` lado a lado);
+   só divida em pasta com `default.nix` (ex.: `desktop/umbriel/`) quando o arquivo
+   passar de ~250 linhas.
+   Não use `imports = [ ... ]` para juntar arquivos:
+   o `import-tree` auto-importa tudo em `modules/` e `hosts/`. Arquivo cujo nome
+   começa com `_` é **ignorado** — use apenas para artefatos que não são módulos
+   (ex.: `hosts/omega/services/_cloud-backup.nix`, que é função auxiliar).
+4. **Registre a feature, não o caminho.** Cada arquivo contribui com
+   `nixos.<nome>` (módulo NixOS) e/ou `home.<nome>` (módulo Home Manager).
+   Arquivos diferentes podem declarar o **mesmo** nome: `deferredModule` mescla.
+5. **Hosts declaram bundles, não caminhos.** `hosts/<host>/default.nix` lista
+   `bundles` (`base`, `desktop`, `dev`, `gaming`, `docker`) e, se preciso,
+   `modules`/`homeModules` avulsos. O conteúdo específico do host vai em
+   `nixos.<hostname>` (`nixos.alfa`, `nixos.omega`).
+6. **Consulte o MCP `nixos`** antes de usar opção ou pacote NixOS/Home Manager.
+   Não invente atributos.
+7. **Segredos:** `secrets/{alfa,omega}.yaml` (sops + age). Nunca leia,
+   descriptografe ou cole valores; referencie apenas nomes de chaves/paths.
+   Segredo só entra em processo via `sops.templates` → `environmentFile`.
+   Nunca interpole segredo em `environment = { ... }` (vai para `/nix/store`).
+8. **Toda mudança termina em commit atômico** após o checklist da Seção 5.
+
+---
+
+## 2. Fluxo de composição
+
+```text
+flake.nix  →  import ./.tack (pins)  →  flake-parts.mkFlake
+              ├── import-tree ./modules   (features + wiring)
+              └── import-tree ./hosts     (identidade e conteúdo de cada máquina)
+```
+
+`modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
+
+1. Opções do host: `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`,
+   `bundles`, `modules`, `homeModules`, `feature`, `deploy{...}`.
+2. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }`
+   e os módulos: overlays → `sops-nix` → `nix-topology` →
+   `config.nixos.<bundle…>` → `config.nixos.<host>`.
+3. Com `homeUser != null`: `home-manager.nixosModules.home-manager`
+   (`useGlobalPkgs`, `useUserPackages`) com `config.home.<bundle…>`.
+4. `deploy.nodes.<host>` sai de `hosts.<h>.deploy`; `hydraJobs` expõe
+   `nixos-<host>` e `home-<host>-<user>` para `nix-eval-jobs` no CI.
+
+### Layout
+
+```text
+lib/                     helpers puros (specialArgs.customLib)
+ai/                      AGENTS.md (guia completo), AGENT.md e brain/ (notas)
+modules/
+├── flake/               wiring: registry, hosts, inventory, topology, tooling
+├── bundles/             agrupamentos nomeados de features
+├── system/              camada de SO: base, nix, caches, security, shell,
+│                        git-sync, linuxtoys, docker, home-base, dev-tools
+├── services/            serviços reutilizáveis entre hosts (harmonia, monitoring)
+├── desktop/             features de desktop (um arquivo por compositor/tema)
+├── dev/                 toolchain e agentes de IA do usuário
+└── gaming/
+hosts/<host>/            identidade, hardware e serviços exclusivos
+pkgs/ + overlays/        derivações puras (callPackage)
+```
+
+### Escolher o compositor
+
+Não existe mais enum de desktop. Trocar de WM = trocar a entrada do bundle:
+
+```nix
+# modules/bundles/desktop.nix
+nixos = [ … "desktop-umbriel" ];   # ou "desktop-niri", "desktop-hyprland"…
+home  = [ … "desktop-umbriel" ];
+```
+
+`hosts.<h>.desktop` é apenas informativo (vira `hostDesktop` para módulos que
+precisam saber qual compositor está ativo).
+
+---
+
+## 3. Matriz de risco
+
+| Domínio | Regra |
+| :--- | :--- |
+| **SSH & firewall (omega)** | Mantenha `22/tcp` **público** (acesso de emergência se o NetBird cair). CrowdSec LAPI em `127.0.0.1:8085` (não `:8080`, é do Vaultwarden); whitelist de `127.0.0.0/8`, `172.30.0.0/24`, `100.64.0.0/10`. |
+| **DNS & quadlets (omega)** | Nunca `pull = "newer"`/`"always"` em `dns-server`/`netbird-*` (use `missing`); preserve `After/Requires = dns-server.service` e a tabela `omega-dns-isolation`. |
+| **Binds na `wt0`** | Serviço que escuta em `100.104.x.x` exige `net.ipv4.ip_nonlocal_bind = 1` (ou `FreeBind = true`) e porta liberada em `firewall.interfaces.wt0`. |
+| **Boot, disco & ZFS** | Cuidado em `hardware-configuration.nix`, `disk-config.nix`, Lanzaboote (`/var/lib/sbctl`) e datasets. Docker usa `overlay2` com `bindsTo = [ zfs-mount.service ]`. |
+| **Scheduler (Alfa)** | `scx_lavd` via `scx-loader` (`Auto`) + `amd_pstate=active`. **Não** adicione `ananicy-cpp`, `system76-scheduler`, `renice` ou governor manual. |
+| **Wayland / greeter** | O greeter não fixa `wallpaper`/`theme_mode` (quebra o `greeter_sync`). O comando de sessão é declarado pelo compositor (`initial_session.command`). |
+| **Shell** | Preserve a guarda Bash→Fish em `modules/system/shell.nix` (`$-` interativo, sem `BASH_EXECUTION_STRING`, sem `IN_NIX_SHELL`); sem ela `deploy-rs`, `scp`, `rsync` e `nix develop` quebram. |
+| **IA / `ai-memory`** | `modules/dev/` gerencia serviço, backup da wiki e `programs.mcp`. **Não** gerencie `~/.gemini/config/` (o Antigravity edita). |
+
+---
+
+## 4. Pacotes e segredos
+
+- Derivação local: `pkgs/<nome>.nix` recebendo só dependências explícitas;
+  registre em `pkgs/default.nix`; o `overlays/default.nix` já expõe
+  `pkgs.<nome>` e `.#packages.<system>.<nome>`.
+- Segredo novo: declare em `sops.secrets."<escopo>/<chave>"`; para `.env`,
+  use `sops.templates."<nome>.env"` + `environmentFile`.
+- Ao rotacionar destinatários: `sops updatekeys secrets/<arquivo>.yaml`.
+
+---
+
+## 5. Checklist de validação
+
+Leve durante a edição; completo antes do commit.
+
+```bash
+nix fmt
+nix develop -c statix check -i '.tack/**' .
+nix develop -c deadnix --fail --exclude '.tack/**' .
+nix flake check --no-build --all-systems
+nix build .#nixosConfigurations.Alfa.config.system.build.toplevel  --dry-run --no-link
+nix build .#nixosConfigurations.omega.config.system.build.toplevel --dry-run --no-link
+```
+
+Atalhos: `just check` (= `nix run .#check`), `just fmt`, `just drift`.
+Aplicar: `nh os switch` (Alfa), `deploy /etc/nixos#omega` (VPS) — **nunca os
+dois no mesmo switch**. `just boot` ativa sem reiniciar.
+
+Novo arquivo `.nix` precisa de `git add` **antes** de qualquer avaliação
+(o avaliador de flakes ignora arquivos não rastreados).
+
+---
+
+## 6. Convenções
+
+- Comentários e `description` em **PT-BR**, focados no *porquê*.
+- `lib.mkForce` só com justificativa no comentário; prefira `mkDefault`.
+- Commits: `<tipo>(<escopo>): <imperativo>`; sem `--no-verify`, `--amend`
+  publicado ou `rebase` sem pedido.
+- Ao mudar hosts, portas, serviços ou fluxo operacional, atualize `README.md`
+  e a nota correspondente em `ai/brain/`.
+
+---
+
+## 7. Protocolo de contexto
+
+1. **Antes de editar módulos ou gerar planos:** leia `ai/brain/00-INDEX.md` e
+   `ai/brain/01-ARQUITETURA-E-HOSTS.md` (e notas vinculadas). Vale especialmente
+   após compactação de contexto.
+2. **Impacto:** antes de mexer em opções compartilhadas ou inputs, consulte o grafo:
+   ```bash
+   nix run .#graphify-nix
+   graphify query "quem usa option:inventory.netbirdIps" --budget 800
+   graphify path --undirected "host:Alfa" "service:immich"
+   ```
+   Prefixos: `nix:`, `doc:`, `host:`, `role:`, `option:`, `input:`, `service:`,
+   `container:`, `unit:`, `secret:`. Artefatos em `graphify-out/` (gitignored).
+3. **Depois de alterar** arquitetura, rede, serviço, workaround ou falha de build:
+   atualize a nota certa —
+   topologia/hardware/serviços → `[[01-ARQUITETURA-E-HOSTS]]`;
+   decisão/padrão → `[[02-MODULOS-E-DECISOES]]` (ADR numerado);
+   bug/workaround → `[[03-BUGS-E-WORKAROUNDS]]`;
+   pendência/hardening → `[[04-ROADMAP-E-AUDITORIA]]`.
+4. **Limites:** `ai/brain/` nunca contém segredos nem valores descriptografados.
+   O cofre do Obsidian do usuário é `~/Documentos/Obsidian Vault`; `ai/brain/` é
+   a pasta de notas do repositório (não crie outro vault nem versione `.obsidian/`).

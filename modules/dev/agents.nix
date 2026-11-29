@@ -10,7 +10,7 @@
           language_models.openai_compatible.llama-cpp-local = {
             api_url = "http://127.0.0.1:8080/v1";
             # Lista de modelos mantida como asset JSON para enxugar o módulo.
-            available_models = builtins.fromJSON (builtins.readFile ../assets/zed-models.json);
+            available_models = builtins.fromJSON (builtins.readFile ./assets/zed-models.json);
           };
         };
       };

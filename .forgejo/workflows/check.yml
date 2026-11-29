@@ -139,9 +139,9 @@ jobs:
         run: |
           cd repo
           if command -v python3 >/dev/null 2>&1; then
-            python3 .forgejo/scripts/check-brain-links.py brain
+            python3 .forgejo/scripts/check-brain-links.py ai/brain
           else
-            nix shell nixpkgs#python3 --command python3 .forgejo/scripts/check-brain-links.py brain
+            nix shell nixpkgs#python3 --command python3 .forgejo/scripts/check-brain-links.py ai/brain
           fi
 
       - name: Check Nix formatting (nixfmt-rfc-style)
@@ -253,7 +253,7 @@ jobs:
             echo "| Camada | Status |"
             echo "| :--- | :--- |"
             echo "| Security & Secrets Guard (SOPS / Keys) | ${STATUS_SOPS} |"
-            echo "| Cofre brain/ (links, índice & segredos) | ${STATUS_BRAIN_LINKS} |"
+            echo "| Cofre ai/brain (links, índice & segredos) | ${STATUS_BRAIN_LINKS} |"
             echo "| Formatação (nixfmt-rfc-style) | ${STATUS_NIXFMT} |"
             echo "| Bindings não usados (deadnix) | ${STATUS_DEADNIX} |"
             echo "| Linting Nix (statix) | ${STATUS_STATIX} |"
