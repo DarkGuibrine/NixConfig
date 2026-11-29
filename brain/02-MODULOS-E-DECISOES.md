@@ -131,6 +131,8 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-019 · Retenção do sanoid só semanal (~1 mês)
 
+> **Superado pelo [[#ADR-023]]** — o Sanoid foi removido e não há mais snapshots automáticos.
+
 * **Decisão:** `hosts/alfa/hardware/storage.nix` usa `weekly = 4` e `hourly/daily/monthly = 0` no `templates.default`.
 * **Porquê:** snapshots hourly+daily+monthly retinham ~368 GB de dados já sobrescritos (updates de jogos, `data.img` de VMs). `weekly = 4` cobre ~28 dias, que é o horizonte de rollback realmente usado.
 * **Evidência:** `zfs list -o space` (`usedsnap` 368G em `zpool/home` com pool em 81 %); `services.sanoid.templates.<n>` é submodule *freeform*, então `weekly` é aceito mesmo sem opção tipada no módulo NixOS.
@@ -157,7 +159,15 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `nix eval .#nixosConfigurations.omega.config.services.webdav.settings` (porta 8093, `{env}WEBDAV_PASSWORD`), rota avaliada com ``Host(`webdav.darkgui.com.br`) || Host(`dav.darkgui.com.br`)``; `sops -d --extract '["webdav"]["password"]'` confirma a chave; `nix build .#nixosConfigurations.omega.config.system.build.toplevel --dry-run` rc=0; `nix flake check --no-build --all-systems` rc=0.
 * **Como respeitar:** não troque `{env}WEBDAV_PASSWORD` por senha literal; se rotacionar, use `sops set --value-file secrets/omega.yaml '["webdav"]["password"]' <arquivo-json>` e reinicie `webdav`. Não habilite `tls`/`cert`/`key` no serviço (TLS é do Traefik). O jail `fail2ban.traefik-auth` já cobre brute force nos 401; `ProtectSystem = "strict"` exige que qualquer novo diretório servido entre em `ReadWritePaths`. DNS não precisa de registro novo: existe wildcard público e split-horizon `*.<domínio>` no Technitium.
 
+## ADR-023 · Snapshots automáticos do ZFS desligados no `Alfa`
+
+* **Decisão:** `hosts/alfa/hardware/storage.nix` não configura mais `services.sanoid` nem instala `httm`; nenhum snapshot é criado ou podado automaticamente. `autoScrub`, `trim` e as notificações do ZED continuam ativos.
+* **Porquê:** mesmo com a retenção semanal do ADR-019 o `zpool/home` retinha ~16 GB de blocos já sobrescritos (updates de jogos, `data.img` de VMs) num pool apertado, e o `httm` existia apenas para navegar esses snapshots — restore de arquivo no dia a dia não é usado.
+* **Evidência:** `zfs list -H -o name,usedbysnapshots` antes da limpeza: `zpool/home` 16.0G, `zpool/var` 573M; `systemctl is-active sanoid.timer` = `active` até a remoção.
+* **Como respeitar:** para ponto de restauração pontual use `zfs snapshot zpool/home@<nome>` manual; se reativar automação, comece com `weekly = 1` e confira `zfs list -o space`. Os datasets `zpool/docker/*` (~7 GB de clones órfãos do driver `zfs` legado, hoje `overlay2`) não são snapshots automáticos e só saem com `zfs destroy -r`.
+
 ---
+
 
 ## Padrões de código
 

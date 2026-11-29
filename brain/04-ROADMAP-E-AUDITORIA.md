@@ -13,12 +13,12 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 | :--- | :--- | :--- |
 | `secrets/common.yaml` fantasma | `.sops.yaml` tem regra e docs mencionam, arquivo não existe | Criar o arquivo com as chaves realmente compartilhadas (ex.: setup-key NetBird) **ou** remover regra/menções de `AGENTS.md`/`README.md` |
 | Harmonia sem chave de assinatura | `signKeyPaths` usa `builtins.pathExists "/var/lib/secrets/harmonia.sec"` | Mover a chave para `sops-nix` e referenciar `config.sops.secrets...path`; só então reativar `cache.enable` |
-| Backup das chaves Secure Boot | `pkiBundle = /var/lib/sbctl` fica no ZFS (`/var`) com Sanoid | Definir cópia offline/criptografada das chaves e documentar restore do Lanzaboote |
+| Backup das chaves Secure Boot | `pkiBundle = /var/lib/sbctl` fica no ZFS (`/var`) **sem snapshots automáticos** (ADR-023) | Definir cópia offline/criptografada das chaves e documentar restore do Lanzaboote |
 
 ## P1 — Dívida técnica / confiabilidade
 
 * **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium e Traefik (`hosts/omega/services/restic.nix`), mas não há registro de teste de restauração. Criar procedimento em `brain/` + checklist trimestral.
-* **Immich fora do Restic:** `paths` não inclui `/var/lib/immich` (mídia no Alfa). Definir estratégia (Sanoid já cobre `zpool/var`? confirmar dataset) ou backup dedicado.
+* **Immich fora do Restic:** `paths` não inclui `/var/lib/immich` (mídia no Alfa). Como os snapshots automáticos do ZFS foram desligados (ADR-023), definir backup dedicado.
 * **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake, mas não detecta notas quebradas em `brain/` nem drift do grafo. Adicionar passo leve:
   - validar que todo wikilink (colchetes duplos) resolve para um arquivo em `brain/`;
   - opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato (não bloquear PR).

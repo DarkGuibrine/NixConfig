@@ -52,7 +52,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Kernel | `linuxPackages_cachyos`; `tcp_bbr`, `ntsync`; blacklist `iTCO_wdt`, `sp5100_tco`; `amd_pstate=active`, `zswap.enabled=0` |
 | Boot | Lanzaboote (UKI assinada, `pkiBundle = /var/lib/sbctl`), `systemd-boot` **desligado** por `mkForce` |
 | FS | OpenZFS (`zfs_cachyos`): `zpool/root`, `zpool/nix`, `zpool/var`, `zpool/home`; `/boot` vfat |
-| ZFS ops | ARC 1–12 GiB, Sanoid 24h/7d/1m em `zpool/home` e `zpool/var`, autoScrub, TRIM, ZED → ntfy `infra-alerts`, tuning de datasets (`compression=zstd`, `atime=off`, `xattr=sa`, `acltype=posixacl`) |
+| ZFS ops | ARC 1–12 GiB, **sem snapshots automáticos** (Sanoid removido), autoScrub, TRIM, ZED → ntfy `infra-alerts`, tuning de datasets (`compression=zstd`, `atime=off`, `xattr=sa`, `acltype=posixacl`) |
 | Scheduler | `scx-loader` com `scx_lavd` (modo `Auto`); `ananicy` desligado de propósito |
 | Desktop | `desktop = "umbriel"` (default), Noctalia Shell + `noctalia-greeter`, Luciole, Stylix, PipeWire; perfis alternativos: hyprland, niri, mango, kde, gnome, cosmic |
 | Docker | `storageDriver = "overlay2"` (OpenZFS ≥ 2.2), `bindsTo = [ zfs-mount.service ]` |
@@ -118,7 +118,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 | Cloud backup `.tar.gz.age` | `hosts/omega/services/_cloud-backup.nix` | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
 | NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |
 | Vaultwarden mirror | `hosts/omega/services/vaultwarden.nix` | quadlet `vault-mirror`, `/var/lib/vault-mirror/backups` |
-| Snapshots ZFS | `hosts/alfa/hardware/storage.nix` | Sanoid (`zpool/home`, `zpool/var`), `httm` para restaurar |
+| Snapshots ZFS | `hosts/alfa/hardware/storage.nix` | **Desligados** (`services.sanoid` removido); `zfs snapshot` manual quando necessário |
 | Podman auto-update | `hosts/omega/services/podman.nix` | 04:00; falha → `backup-failure-notify@%n` |
 
 ## Onde cada coisa mora (mapa rápido)

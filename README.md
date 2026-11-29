@@ -27,8 +27,9 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 
 ### Stack Técnica Principal
 - **Núcleo Nix:** **Lix**, `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
-- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, Sanoid em `zpool/home` + `zpool/var` + `httm`).
+- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, **sem snapshots automáticos**).
 - **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
+- **Ferramentas de sistema (`Alfa` + `omega`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts, com GUI no desktop e TUI/CLI (`linuxtoys --tui`) em SSH; self-update desativado (atualiza pelo rebuild).
 - **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`**, segredos `sops-nix` + `age`, snapshots **Restic** e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
 
 ---

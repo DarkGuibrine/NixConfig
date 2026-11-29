@@ -7,9 +7,6 @@
       ...
     }:
     {
-      # Ferramenta interativa estilo Time Machine para explorar e restaurar snapshots ZFS do Sanoid
-      environment.systemPackages = [ pkgs.httm ];
-
       boot = {
         # Mantém /tmp em RAM (com spillover em ZRAM), poupando escritas CoW efêmeras em zpool/root
         tmp = {
@@ -43,35 +40,9 @@
           };
         };
 
-        sanoid = {
-          enable = true;
-          # Retenção semanal: 4 snapshots (~28 dias). O sanoid toma um snapshot por
-          # semana na segunda 23:30 (weekly_wday/weekly_hour do sanoid.defaults.conf).
-          # `weekly` não é opção tipada no módulo NixOS, mas o submodule é freeform e
-          # repassa a chave para o sanoid.conf.
-          # hourly/daily/monthly = 0: o autoprune descarta qualquer snapshot desses
-          # tipos (inclusive os legados já criados antes desta mudança), deixando só
-          # a janela semanal de ~1 mês.
-          templates.default = {
-            weekly = 4;
-            hourly = 0;
-            daily = 0;
-            monthly = 0;
-            autoprune = true;
-            autosnap = true;
-          };
-          datasets = {
-            "zpool/home" = {
-              useTemplate = [ "default" ];
-              recursive = true;
-            };
-            # Protege /var/lib/sbctl (chaves Secure Boot do Lanzaboote), /var/lib/open-webui, VMs e bancos locais
-            "zpool/var" = {
-              useTemplate = [ "default" ];
-              recursive = true;
-            };
-          };
-        };
+        # Snapshots automáticos desligados: sem sanoid nada é criado nem podado
+        # periodicamente. Para reativar, basta restaurar o bloco `sanoid` com o
+        # template `default` (weekly = 4, autosnap = true).
       };
 
       # Aplica propriedades recomendadas pela Wiki do NixOS de forma idempotente (sem formatar)
