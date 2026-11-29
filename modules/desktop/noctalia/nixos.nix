@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  nixos.noctalia =
+  nixos.desktop-noctalia =
     {
       inputs,
       pkgs,

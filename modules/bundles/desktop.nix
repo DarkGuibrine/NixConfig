@@ -9,7 +9,7 @@ _: {
       "desktop-network"
       "desktop-theme"
       "luciole"
-      "noctalia"
+      "desktop-noctalia"
       "desktop-umbriel"
     ];
     home = [
