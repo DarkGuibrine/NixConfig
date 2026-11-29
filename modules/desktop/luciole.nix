@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  nixos.luciole =
+  nixos.desktop-luciole =
     {
       config,
       inputs,

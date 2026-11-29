@@ -1,6 +1,6 @@
 # Esqueleto da feature `home.desktop-social`: pacotes de mensageria/e-mail,
 # configuração base do Nixcord/Equibop, `extraConfig` e o `force` dos
-# `settings.json`. A lista de plugins vive em `./social/plugins.nix`.
+# `settings.json`. A lista de plugins vive em `./plugins.nix`.
 {
   home.desktop-social =
     {

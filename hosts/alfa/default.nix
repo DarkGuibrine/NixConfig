@@ -34,8 +34,9 @@
       "desktop-caches"
       "desktop-apps"
       "desktop-network"
+      "desktop-locale"
       "desktop-theme"
-      "luciole"
+      "desktop-luciole"
       "desktop-noctalia"
       "desktop-umbriel"
       # perfis
