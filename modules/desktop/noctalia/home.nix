@@ -4,17 +4,13 @@
     {
       config,
       hostDesktop,
-      hostMonitor,
       inputs,
       pkgs,
       ...
     }:
     let
-      lightColors =
-        (config.stylix.base16.mkSchemeAttrs ../assets/tokyo-night-moon-light.yaml).withHashtag;
       isUmbriel = hostDesktop == "umbriel";
       isNiri = hostDesktop == "niri";
-      isHyprland = hostDesktop == "hyprland";
     in
     {
       imports = [ inputs.noctalia.homeModules.default ];
@@ -50,56 +46,6 @@
       programs.noctalia = {
         enable = true;
         systemd.enable = true;
-
-        # O módulo `stylix.targets.noctalia` gera apenas a variante `.dark`;
-        # definimos `.light` para que `noctalia msg theme-mode-toggle` alterne de verdade.
-        customPalettes.stylix.light = with lightColors; {
-          mPrimary = base0D;
-          mOnPrimary = base00;
-          mSecondary = base0E;
-          mOnSecondary = base00;
-          mTertiary = base0C;
-          mOnTertiary = base00;
-          mError = base08;
-          mOnError = base00;
-          mSurface = base00;
-          mOnSurface = base05;
-          mHover = base0C;
-          mOnHover = base00;
-          mSurfaceVariant = base01;
-          mOnSurfaceVariant = base04;
-          mOutline = base03;
-          mShadow = base00;
-
-          terminal = {
-            foreground = base05;
-            background = base00;
-            cursor = base05;
-            cursorText = base00;
-            selectionFg = base05;
-            selectionBg = base02;
-            normal = {
-              black = base00;
-              red = base08;
-              green = base0B;
-              yellow = base0A;
-              blue = base0D;
-              magenta = base0E;
-              cyan = base0C;
-              white = base05;
-            };
-            bright = {
-              black = base03;
-              red = base08;
-              green = base0B;
-              yellow = base0A;
-              blue = base0D;
-              magenta = base0E;
-              cyan = base0C;
-              white = base07;
-            };
-          };
-        };
 
         # Opções como `shell.font_family`, `theme.{source,custom_palette,mode}`,
         # `{dock,notification,osd}.background_opacity` e `wallpaper.default.path`
@@ -320,155 +266,6 @@
           hooks = {
             session_locked = [ "playerctl pause" ];
             started = [ "noctalia msg panel-toggle launcher" ];
-          };
-
-          lockscreen_widgets = {
-            enabled = true;
-            schema_version = 2;
-            widget_order = [
-              "lockscreen-login-box@${hostMonitor.name}"
-              "lockscreen-clock@${hostMonitor.name}"
-            ];
-            grid = {
-              cell_size = 16;
-              major_interval = 4;
-              visible = true;
-            };
-            widget = {
-              "lockscreen-clock@${hostMonitor.name}" = {
-                type = "clock";
-                output = hostMonitor.name;
-                box_width = 0.0;
-                box_height = 0.0;
-                cx = hostMonitor.width / 2.0;
-                cy = 300.0;
-                placement_width = hostMonitor.width * 1.0;
-                placement_height = hostMonitor.height * 1.0;
-                rotation = 0.0;
-                settings = {
-                  format = "{:%H:%M}";
-                  background_opacity = 0.0;
-                };
-              };
-              "lockscreen-login-box@${hostMonitor.name}" = {
-                type = "login_box";
-                output = hostMonitor.name;
-                box_width = 810.0;
-                box_height = 196.0;
-                cx = hostMonitor.width / 2.0;
-                cy = hostMonitor.height - 182.0;
-                placement_width = hostMonitor.width * 1.0;
-                placement_height = hostMonitor.height * 1.0;
-                rotation = 0.0;
-                settings = {
-                  background_color = "surface_container";
-                  background_opacity = 0.88;
-                  background_radius = 12.0;
-                  center_password_text = false;
-                  input_opacity = 1.0;
-                  input_radius = 6.0;
-                  layout = "regular";
-                  show_caps_lock = true;
-                  show_keyboard_layout = true;
-                  show_login_button = true;
-                  show_media = true;
-                  show_session_buttons = true;
-                  show_unlock_hint = true;
-                  show_weather = true;
-                };
-              };
-            };
-          };
-
-          # O layer-shell `noctalia-backdrop` é exclusivo do overview do Niri;
-          # desativá-lo nos demais compositors poupa VRAM e texturas em repouso.
-          backdrop = {
-            enabled = isNiri;
-            blur_intensity = 0.5;
-            tint_intensity = 0.3;
-          };
-
-          plugins.enabled = [
-            "icefish/phone-connect"
-            "noctalia/screen_recorder"
-            "tadomika_ari/w-engine"
-          ]
-          ++ lib.optional isUmbriel "noctalia/umbriel-companion";
-
-          plugin_settings = {
-            "noctalia/screen_recorder" = {
-              audio_codec = "aac";
-              audio_source = "both";
-              color_range = "full";
-              directory = "${config.home.homeDirectory}/Vídeos";
-              hide_inactive = true;
-              replay_enabled = true;
-              video_source = "focused";
-            };
-            "icefish/phone-connect" = {
-              state_update_interval = 30;
-              enable_charging_animation = true;
-              show_device_name = false;
-              battery_display = "hidden";
-              language = "en";
-              enable_clipboard_action = true;
-              panel_placement = "attached";
-            };
-          };
-
-          theme = {
-            shell_mode = "follow";
-            builtin = "Tokyo-Night";
-            templates = {
-              enable_builtin_templates = true;
-              enable_community_templates = true;
-              # Preferência estrita ao Stylix: tudo que possui módulo no Stylix fica no Stylix;
-              # aqui entram apenas os apps instalados exclusivos do Noctalia.
-              builtin_ids = [ "luciole" ] ++ lib.optional isUmbriel "umbriel";
-              community_ids = [
-                "antigravity"
-                "fastfetch"
-                "heroiclauncher"
-                "papirus-icons"
-                "pear-desktop"
-                "prismlauncher"
-                "steam"
-                "telegram"
-                "thunderbird"
-              ]
-              ++ lib.optional isHyprland "hyprtoolkit";
-              # `mango/apply.sh` upstream procura `source(-optional)?` com hífen em vez de
-              # `source_optional` (underscore) e falha ao tentar `>>` no symlink somente-leitura
-              # do Home Manager; renderizamos o template oficial direto via `templates.user`.
-              user = lib.optionalAttrs (hostDesktop == "mango") {
-                mango = {
-                  input_path = "${inputs.noctalia}/assets/templates/mango/mango.conf";
-                  output_path = "$XDG_CONFIG_HOME/mango/noctalia.conf";
-                  post_hook = "mmsg dispatch reload_config 2>/dev/null || true";
-                };
-              };
-            };
-          };
-
-          wallpaper = {
-            enabled = true;
-            directory = "${config.home.homeDirectory}/Downloads/Fotos/Wallpaper";
-            fill_mode = "fit";
-            fill_color = "surface";
-            transition = [
-              "fade"
-              "wipe"
-              "disc"
-            ];
-            transition_duration = 1500;
-            transition_on_startup = false;
-            automation = {
-              enabled = true;
-              interval_seconds = 1800;
-              order = "random";
-              pause_on_fullscreen = true;
-              recursive = true;
-            };
           };
 
           widget = {
