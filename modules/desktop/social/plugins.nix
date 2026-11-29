@@ -51,7 +51,6 @@
         pinDms.enable = true;
         betterFolders.enable = false;
         messageLinkEmbeds.enable = true;
-        fixYoutubeEmbeds.enable = true;
         reverseImageSearch.enable = true;
         whoReacted.enable = true;
         readAllNotificationsButton.enable = true;
@@ -76,7 +75,6 @@
 
         noNitroUpsell.enable = true;
         hideChatButtons.enable = true;
-        youtubeAdblock.enable = true;
         pauseInvitesForever.enable = true;
 
         translate = {
