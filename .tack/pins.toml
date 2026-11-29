@@ -226,3 +226,10 @@ frozen = "673997981720feebb3870645932b6cfe6657db9f"
 
 [inputs.flake-utils]
 url = "github:numtide/flake-utils"
+
+[inputs.linuxtoys]
+url = "github:psygreg/linuxtoys"
+
+[inputs.linuxtoys.follows]
+flake-utils = "flake-utils"
+nixpkgs = "nixpkgs"

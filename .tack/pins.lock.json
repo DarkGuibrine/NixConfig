@@ -12,6 +12,7 @@
     "import-tree": "github:denful/import-tree",
     "lanzaboote": "github:nix-community/lanzaboote",
     "latencydevil": "github:psygreg/latencydevil",
+    "linuxtoys": "github:psygreg/linuxtoys",
     "luciole": "github:noctalia-dev/luciole",
     "mangowm": "github:mangowm/mango",
     "ncro": "github:manic-systems/ncro",
@@ -137,6 +138,15 @@
     "rev": "e6c8fab46018034b5a5935f38415d1e520764065",
     "narHash": "sha256-1+Rgn+3y/CaBp/C5T4ufbVUh9wDecRkixvV9KXy7dnw=",
     "lastModified": 1793914052,
+    "public": true
+  },
+  "linuxtoys": {
+    "type": "github",
+    "owner": "psygreg",
+    "repo": "linuxtoys",
+    "rev": "5d58ac64c45038f12c2dd4c09b440445c2e8e08c",
+    "narHash": "sha256-09U9xil6dQO/dgh89ffpIiPrAllSo1jeg8VqhOSCu1w=",
+    "lastModified": 1795975597,
     "public": true
   },
   "luciole": {
