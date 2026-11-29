@@ -11,6 +11,10 @@
       "gaming"
       "docker"
     ];
+    modules = [
+      "harmonia"
+      "monitoring"
+    ];
     monitor = {
       name = "DP-1";
       width = 1920;
@@ -47,6 +51,13 @@
     };
 
     nixpkgs.config.problems.handlers.cups.broken = "warn";
+
+    # Agente Beszel com GPU Intel Arc B570 (xe -> intel_sysfs) exposto na malha.
+    monitoring.beszel = {
+      listen = "${config.inventory.netbirdIps.alfa}:45876";
+      skipGpu = false;
+      gpuCollector = "intel_sysfs";
+    };
 
     programs.fish.shellAliases = {
       updo = "deploy /etc/nixos#omega";

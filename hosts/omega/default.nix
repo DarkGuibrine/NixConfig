@@ -4,6 +4,10 @@
     system = "aarch64-linux";
     homeUser = null;
     bundles = [ "base" ];
+    modules = [
+      "harmonia"
+      "monitoring"
+    ];
     deploy = {
       hostname = config.inventory.netbirdIps.omega;
       sshUser = "nixos";
@@ -107,6 +111,12 @@
       netbird.useRoutingFeatures = "server";
 
       getty.autologinUser = null;
+    };
+
+    # Hub de observabilidade + agente local (sem GPU nesta VPS).
+    monitoring.beszel = {
+      hub = true;
+      listen = "127.0.0.1:45876";
     };
 
     system.stateVersion = "25.11";
