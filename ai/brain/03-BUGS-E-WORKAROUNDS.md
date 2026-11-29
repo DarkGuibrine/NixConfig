@@ -241,8 +241,16 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 ### `deploy` sem rollback em falha
 
-* **Correção:** `magicRollback = true` e `autoRollback = true` globais; `interactiveSudo = true` pede senha do `sudo-rs`.
+* **Correção:** `magicRollback = true` e `autoRollback = true` globais; `interactiveSudo = true` pede senha do `sudo-rs` (só o Alfa, que usa `nh os switch`).
 * **Evidência:** `modules/flake/hosts.nix`.
+
+### `deploy /etc/nixos#omega` falha com `sudo: Authentication failed, try again.`
+
+* **Sintoma:** `[deploy] ERROR SSH activation command ... bad exit status: 1`, precedido por `sudo: Authentication failed, try again.` e `sudo: Authentication required but not attempted`; rollback para a geração anterior.
+* **Causa:** o `nixos` do omega é `wheel` com `wheelNeedsPassword = true` (sudo-rs 0.2.15) e o deploy-rs injeta a senha via stdin (`sudo -u root -S -p ""`). Senha vazia/errada no prompt — ou conta sem senha em `/etc/shadow` (`mutableUsers = true`) — produz exatamente essas duas mensagens. Reprodução sem deploy-rs: `echo x | sudo -u root -S -p "" true` no omega.
+* **Correção:** `nixos` ganhou `NOPASSWD` via `security.sudo-rs.extraRules` (regra depois da do `wheel`, então vence) e `hosts.omega.deploy.interactiveSudo = false`. O Alfa mantém senha. Custo aceito: a chave SSH do `nixos` equivale a root na VPS.
+* **Diagnóstico rápido:** `ssh -t nixos@100.104.151.223 sudo -v` — se pedir e aceitar senha, o problema era o input do prompt; se recusar, a senha não existe/está diferente.
+* **Evidência:** `hosts/omega/default.nix`, `modules/system/security.nix`.
 
 ### Harmonia “ligada” mas sem cache
 

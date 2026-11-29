@@ -7,7 +7,9 @@
       hostname = config.inventory.netbirdIps.omega;
       sshUser = "nixos";
       remoteBuild = true;
-      interactiveSudo = true;
+      # `nixos` tem NOPASSWD no omega (ver `nixos.omega`), então o deploy-rs
+      # não precisa injetar senha via stdin do sudo-rs.
+      interactiveSudo = false;
     };
 
     # Tudo que a VPS tem, na ordem de leitura.
@@ -81,6 +83,21 @@
         openssh.authorizedKeys.keys = config.inventory.authorizedKeys.server;
       };
     };
+
+    # deploy-rs ativa o perfil como `nixos` + `sudo`. Regra posterior à do wheel
+    # (que exige senha), então vence: sudo sem senha para o usuário de deploy.
+    # Consequência aceita: a chave SSH do `nixos` equivale a root nesta VPS.
+    security.sudo-rs.extraRules = [
+      {
+        users = [ "nixos" ];
+        commands = [
+          {
+            command = "ALL";
+            options = [ "NOPASSWD" ];
+          }
+        ];
+      }
+    ];
 
     systemd = {
       # Permissões em /etc/nixos para permitir sync automático via Git (serviço nixos-git-sync como usuário nixos)
