@@ -252,6 +252,14 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Diagnóstico rápido:** `ssh -t nixos@100.104.151.223 sudo -v` — se pedir e aceitar senha, o problema era o input do prompt; se recusar, a senha não existe/está diferente.
 * **Evidência:** `hosts/omega/default.nix`, `modules/system/security.nix`.
 
+### Ativação no omega falha com `status 4/NOPERMISSION` e derruba Vaultwarden/Meilisearch
+
+* **Sintoma:** `switch-to-configuration` termina `failed (status 4)`; `nh os switch`/deploy-rs abortam. `vaultwarden` morre com `Address already in use` em `127.0.0.1:8080` e `meilisearch` com `Database version 1.58.0 is higher than the Meilisearch version 1.56.2`.
+* **Causa:** o clone `/etc/nixos` do omega estava com histórico **não relacionado** ao `origin/main` (`git pull --ff-only` recusando merge; 384 à frente / 429 atrás) e parado em `c079fd7` (2026-11-27). A ativação usou o estado antigo: `ncro` ainda em `8080` (o fix para `8081` não tinha chegado) e `meilisearch` 1.56 contra um DB já migrado para 1.58 pela geração de 20261124. Unidades que falham agora fazem o `switch-to-configuration` sair com 4.
+* **Correção:** `git fetch` + `git reset --hard origin/main` no omega (árvore do HEAD antigo era idêntica à do commit reescrito, sem trabalho local), `systemctl stop ncro` + `start vaultwarden` para socorro imediato e `sudo nixos-rebuild switch --flake /etc/nixos#omega` **localmente** (a primeira ativação ainda precisa de senha: `interactiveSudo = false` já está no repo novo, mas o sudoers antigo só dá NOPASSWD depois de ativar).
+* **Lição:** divergência de histórico não pode ficar silenciosa — o timer `nixos-git-sync` só loga o aviso. Depois de reescrever histórico, resetar o clone do omega antes do próximo deploy.
+* **Evidência:** `hosts/omega/services/{vaultwarden,karakeep}.nix`, `modules/system/caches.nix`, `modules/system/git-sync.nix`.
+
 ### Harmonia “ligada” mas sem cache
 
 * **Causa:** `cache.enable = false` nos dois hosts (economia de RAM) e as linhas `harmonia-*` estão comentadas em `caches.nix`.
