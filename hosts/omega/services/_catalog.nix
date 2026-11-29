@@ -169,4 +169,20 @@ in
     inGatus = true;
     inGlance = true;
   }
+  {
+    id = "backrest";
+    title = "Backrest";
+    gatusName = "Backrest (Restic UI)";
+    subdomain = "backups";
+    backend = "http://127.0.0.1:9898";
+    wt0Only = true;
+    gatusGroup = "Core Services";
+    gatusConditions = [
+      "[STATUS] < 400"
+      "[CERTIFICATE_EXPIRATION] > 168h"
+    ];
+    glanceIcon = "si:restic";
+    inGatus = true;
+    inGlance = true;
+  }
 ]
