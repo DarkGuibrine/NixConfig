@@ -42,7 +42,7 @@
               autoUpdate = "registry";
               networks = [ netbirdNet ];
               ip = "172.30.0.2";
-              dns = [ "172.30.0.1" ];
+              dns = [ "172.30.0.53" ];
               publishPorts = [ "3478:3478/udp" ];
               exec = [
                 "--config"
@@ -67,7 +67,7 @@
               autoUpdate = "registry";
               networks = [ netbirdNet ];
               ip = "172.30.0.3";
-              dns = [ "172.30.0.1" ];
+              dns = [ "172.30.0.53" ];
               environments = {
                 NETBIRD_MGMT_API_ENDPOINT = "https://netbird.${inventory.domain}";
                 NETBIRD_MGMT_GRPC_API_ENDPOINT = "https://netbird.${inventory.domain}";
@@ -103,7 +103,7 @@
               autoUpdate = "registry";
               networks = [ netbirdNet ];
               ip = "172.30.0.5";
-              dns = [ "172.30.0.1" ];
+              dns = [ "172.30.0.53" ];
               environments = {
                 NB_PROXY_DEBUG_LOGS = "false";
                 NB_PROXY_MANAGEMENT_ADDRESS = "http://172.30.0.2:80";
