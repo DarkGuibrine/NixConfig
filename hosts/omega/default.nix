@@ -22,6 +22,7 @@
       "git-sync"
       "shell"
       # serviços desta máquina
+      "alerts"
       "harmonia"
       "monitoring"
     ];
@@ -91,24 +92,6 @@
         "z /var/lib/rclone/rclone.conf 0660 root rclone-backup -"
         "z /var/lib/rclone/rclone.lock 0660 root rclone-backup -"
       ];
-
-      # Template de alerta crítico quando qualquer rotina de backup/serviço falhar
-      services."backup-failure-notify@" = {
-        description = "Log critical alert and push notification on failure for %i";
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "${pkgs.writeShellScript "backup-failure-notify" ''
-            MSG="ALERTA CRÍTICO: Falha na rotina $1 em $(hostname)"
-            ${pkgs.systemd}/bin/systemd-cat -t backup-alert -p crit echo "$MSG"
-            ${pkgs.curl}/bin/curl -fsS -m 5 \
-              -H "Title: Falha de Servico/Backup (omega)" \
-              -H "Priority: urgent" \
-              -H "Tags: rotating_light,skull" \
-              -d "$MSG" \
-              http://127.0.0.1:2586/infra-alerts >/dev/null 2>&1 || true
-          ''} %i";
-        };
-      };
     };
 
     services = {

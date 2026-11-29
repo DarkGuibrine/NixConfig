@@ -1,8 +1,27 @@
 {
   nixos.omega =
-    { inventory, ... }:
+    {
+      inventory,
+      lib,
+      ...
+    }:
     let
       inherit (inventory) domain;
+      catalog = import ./_catalog.nix {
+        inherit domain;
+        alfaIp = inventory.netbirdIps.alfa;
+      };
+      monitorSites = map (
+        s:
+        {
+          inherit (s) title;
+          url = s.glanceUrl or "https://${s.subdomain}.${domain}";
+          icon = s.glanceIcon;
+        }
+        // lib.optionalAttrs (s ? healthPath && s.healthPath != "") {
+          check-url = "https://${s.subdomain}.${domain}${s.healthPath}";
+        }
+      ) (lib.filter (s: s.inGlance or false) catalog);
     in
     {
       # Dashboard pessoal e portal central de serviços (Glance)
@@ -53,69 +72,7 @@
                       type = "monitor";
                       title = "Serviços ${domain}";
                       cache = "1m";
-                      sites = [
-                        {
-                          title = "Vaultwarden";
-                          url = "https://vault.${domain}/alive";
-                          check-url = "https://vault.${domain}/alive";
-                          icon = "si:bitwarden";
-                        }
-                        {
-                          title = "Forgejo";
-                          url = "https://git.${domain}";
-                          check-url = "https://git.${domain}/api/healthz";
-                          icon = "si:forgejo";
-                        }
-                        {
-                          title = "SearXNG";
-                          url = "https://searxng.${domain}";
-                          check-url = "https://searxng.${domain}/healthz";
-                          icon = "si:searxng";
-                        }
-                        {
-                          title = "Gatus";
-                          url = "https://status.${domain}";
-                          icon = "si:statuspage";
-                        }
-                        {
-                          title = "Beszel";
-                          url = "https://metrics.${domain}";
-                          check-url = "https://metrics.${domain}/api/health";
-                          icon = "si:grafana";
-                        }
-                        {
-                          title = "ntfy";
-                          url = "https://ntfy.${domain}";
-                          check-url = "https://ntfy.${domain}/v1/health";
-                          icon = "si:ntfy";
-                        }
-                        {
-                          title = "NetBird";
-                          url = "https://netbird.${domain}";
-                          icon = "si:wireguard";
-                        }
-                        {
-                          title = "Technitium DNS";
-                          url = "https://dns.${domain}";
-                          icon = "si:adguard";
-                        }
-                        {
-                          title = "Miniflux";
-                          url = "https://rss.${domain}";
-                          check-url = "https://rss.${domain}/healthcheck";
-                          icon = "si:rss";
-                        }
-                        {
-                          title = "Karakeep";
-                          url = "https://links.${domain}";
-                          icon = "si:bookmark";
-                        }
-                        {
-                          title = "Immich";
-                          url = "https://photos.${domain}";
-                          icon = "si:immich";
-                        }
-                      ];
+                      sites = monitorSites;
                     }
                     {
                       type = "releases";

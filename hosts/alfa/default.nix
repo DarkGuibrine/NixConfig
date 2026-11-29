@@ -45,6 +45,7 @@
       "gaming"
       "docker"
       # serviços desta máquina
+      "alerts"
       "harmonia"
       "monitoring"
     ];
@@ -88,6 +89,9 @@
     };
 
     nixpkgs.config.problems.handlers.cups.broken = "warn";
+
+    # Notificações críticas enviadas ao ntfy do omega via malha NetBird.
+    services.infraAlerts.ntfyUrl = "http://${config.inventory.netbirdIps.omega}:2586";
 
     # Agente Beszel com GPU Intel Arc B570 (xe -> intel_sysfs) exposto na malha.
     monitoring.beszel = {

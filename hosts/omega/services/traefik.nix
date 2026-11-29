@@ -1,13 +1,50 @@
 {
   nixos.omega =
-    { inventory, ... }:
+    {
+      inventory,
+      lib,
+      ...
+    }:
     let
       inherit (inventory) domain;
+      catalog = import ./_catalog.nix {
+        inherit domain;
+        alfaIp = inventory.netbirdIps.alfa;
+      };
       defaultMiddlewares = [
         "rate-limit"
         "compress"
         "sec-headers"
       ];
+      middlewaresFor =
+        s:
+        lib.optional (s.wt0Only or false) "wt0-only"
+        ++ lib.optional (s.authRateLimit or false) "auth-rate-limit"
+        ++ (
+          if s.compress or true then
+            defaultMiddlewares
+          else
+            [
+              "rate-limit"
+              "sec-headers"
+            ]
+        );
+      catalogRouters = builtins.listToAttrs (
+        map (
+          s:
+          lib.nameValuePair s.id {
+            entryPoints = [ "websecure" ];
+            rule = s.rule or "Host(`${s.subdomain}.${domain}`)";
+            service = s.id;
+            middlewares = middlewaresFor s;
+            tls.certResolver = "letsencrypt";
+            priority = 10;
+          }
+        ) catalog
+      );
+      catalogServices = builtins.listToAttrs (
+        map (s: lib.nameValuePair s.id { loadBalancer.servers = [ { url = s.backend; } ]; }) catalog
+      );
     in
     {
       services = {
@@ -102,7 +139,7 @@
                   referrerPolicy = "strict-origin-when-cross-origin";
                 };
               };
-              routers = {
+              routers = catalogRouters // {
                 netbird-grpc = {
                   entryPoints = [ "websecure" ];
                   rule = "Host(`netbird.${domain}`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))";
@@ -117,14 +154,6 @@
                   tls.certResolver = "letsencrypt";
                   priority = 100;
                 };
-                netbird-dashboard = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`netbird.${domain}`)";
-                  service = "netbird-dashboard";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
                 technitium-doh = {
                   entryPoints = [ "websecure" ];
                   rule = "Host(`dns.${domain}`) && PathPrefix(`/dns-query`)";
@@ -138,18 +167,6 @@
                   tls.certResolver = "letsencrypt";
                   priority = 100;
                 };
-                technitium = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`dns.${domain}`)";
-                  service = "technitium";
-                  middlewares = [
-                    "wt0-only"
-                    "auth-rate-limit"
-                  ]
-                  ++ defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
                 vaultwarden-admin = {
                   entryPoints = [ "websecure" ];
                   rule = "Host(`vault.${domain}`) && PathPrefix(`/admin`)";
@@ -162,116 +179,11 @@
                   tls.certResolver = "letsencrypt";
                   priority = 100;
                 };
-                vaultwarden = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`vault.${domain}`)";
-                  service = "vaultwarden";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                searxng = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`searxng.${domain}`)";
-                  service = "searxng";
-                  middlewares = [ "wt0-only" ] ++ defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                forgejo = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`git.${domain}`)";
-                  service = "forgejo";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                gatus = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`status.${domain}`)";
-                  service = "gatus";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                ntfy = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`ntfy.${domain}`)";
-                  service = "ntfy";
-                  middlewares = [ "wt0-only" ] ++ defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                beszel = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`metrics.${domain}`)";
-                  service = "beszel";
-                  middlewares = [ "wt0-only" ] ++ defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                glance = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`home.${domain}`)";
-                  service = "glance";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                miniflux = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`rss.${domain}`)";
-                  service = "miniflux";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                karakeep = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`links.${domain}`)";
-                  service = "karakeep";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                immich = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`photos.${domain}`)";
-                  service = "immich";
-                  middlewares = defaultMiddlewares;
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
-                # WebDAV (hacdias/webdav) — rota declarada em services/webdav.nix
-                webdav = {
-                  entryPoints = [ "websecure" ];
-                  rule = "Host(`webdav.${domain}`) || Host(`dav.${domain}`)";
-                  service = "webdav";
-                  middlewares = [
-                    "rate-limit"
-                    "sec-headers"
-                  ];
-                  tls.certResolver = "letsencrypt";
-                  priority = 10;
-                };
               };
-              services = {
+              services = catalogServices // {
                 netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
                 netbird-server.loadBalancer.servers = [ { url = "http://172.30.0.2:80"; } ];
-                netbird-dashboard.loadBalancer.servers = [ { url = "http://172.30.0.3:80"; } ];
                 technitium-doh.loadBalancer.servers = [ { url = "http://172.30.0.53:80"; } ];
-                technitium.loadBalancer.servers = [ { url = "http://172.30.0.53:5380"; } ];
-                vaultwarden.loadBalancer.servers = [ { url = "http://127.0.0.1:8080"; } ];
-                searxng.loadBalancer.servers = [ { url = "http://127.0.0.1:8888"; } ];
-                forgejo.loadBalancer.servers = [ { url = "http://127.0.0.1:3000"; } ];
-                gatus.loadBalancer.servers = [ { url = "http://127.0.0.1:3001"; } ];
-                ntfy.loadBalancer.servers = [ { url = "http://127.0.0.1:2586"; } ];
-                beszel.loadBalancer.servers = [ { url = "http://127.0.0.1:8090"; } ];
-                glance.loadBalancer.servers = [ { url = "http://127.0.0.1:8091"; } ];
-                miniflux.loadBalancer.servers = [ { url = "http://127.0.0.1:8092"; } ];
-                karakeep.loadBalancer.servers = [ { url = "http://127.0.0.1:3002"; } ];
-                immich.loadBalancer.servers = [ { url = "http://${inventory.netbirdIps.alfa}:2283"; } ];
-                webdav.loadBalancer.servers = [ { url = "http://127.0.0.1:8093"; } ];
               };
             };
           };

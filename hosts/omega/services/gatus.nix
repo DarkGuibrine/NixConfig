@@ -1,13 +1,25 @@
 {
   nixos.omega =
-    { inventory, ... }:
+    {
+      inventory,
+      lib,
+      ...
+    }:
     let
       inherit (inventory) domain;
-      httpsConditions = [
-        "[STATUS] == 200"
-        "[CERTIFICATE_EXPIRATION] > 168h"
-      ];
+      catalog = import ./_catalog.nix {
+        inherit domain;
+        alfaIp = inventory.netbirdIps.alfa;
+      };
       defaultAlerts = [ { type = "ntfy"; } ];
+      catalogEndpoints = map (s: {
+        name = s.gatusName or s.title;
+        group = s.gatusGroup or "Core Services";
+        url = "https://${s.subdomain}.${domain}${s.healthPath or ""}";
+        interval = "1m";
+        conditions = s.gatusConditions;
+        alerts = defaultAlerts;
+      }) (lib.filter (s: s.inGatus or false) catalog);
     in
     {
       services.gatus = {
@@ -36,23 +48,7 @@
             };
           };
 
-          endpoints = [
-            {
-              name = "Vaultwarden";
-              group = "Core Services";
-              url = "https://vault.${domain}/alive";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "Forgejo (Web & API)";
-              group = "Core Services";
-              url = "https://git.${domain}/api/healthz";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
+          endpoints = catalogEndpoints ++ [
             {
               name = "Forgejo (Git SSH :222)";
               group = "Core Services";
@@ -60,73 +56,6 @@
               interval = "1m";
               conditions = [
                 "[CONNECTED] == true"
-              ];
-              alerts = defaultAlerts;
-            }
-            {
-              name = "SearXNG";
-              group = "Core Services";
-              url = "https://searxng.${domain}/healthz";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "ntfy (Push Notifications)";
-              group = "Core Services";
-              url = "https://ntfy.${domain}/v1/health";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "Beszel (Métricas)";
-              group = "Core Services";
-              url = "https://metrics.${domain}/api/health";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "Glance (Dashboard)";
-              group = "Core Services";
-              url = "https://home.${domain}";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "Miniflux (RSS)";
-              group = "Core Services";
-              url = "https://rss.${domain}/healthcheck";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "Karakeep (Links)";
-              group = "Core Services";
-              url = "https://links.${domain}";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "NetBird Dashboard";
-              group = "Rede & DNS";
-              url = "https://netbird.${domain}";
-              interval = "1m";
-              conditions = httpsConditions;
-              alerts = defaultAlerts;
-            }
-            {
-              name = "Technitium DNS (Web)";
-              group = "Rede & DNS";
-              url = "https://dns.${domain}";
-              interval = "1m";
-              conditions = [
-                "[STATUS] < 400"
-                "[CERTIFICATE_EXPIRATION] > 168h"
               ];
               alerts = defaultAlerts;
             }
