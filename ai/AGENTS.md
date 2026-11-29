@@ -76,13 +76,13 @@ lib/                     helpers puros (specialArgs.customLib)
 ai/                      AGENTS.md (guia completo), AGENT.md e ai/brain/ (notas)
 modules/
 ├── flake/               wiring: registry, hosts, inventory, topology, tooling
-├── system/              camada de SO: base, nix, caches, security, shell,
-│                        git-sync, linuxtoys, docker, home-base, dev-tools
-├── services/            serviços reutilizáveis entre hosts (harmonia, monitoring)
-├── desktop/             features de desktop (um arquivo por compositor/tema)
+├── system/              camada de SO: base, nix, caches, security, network,
+│                        git-sync, shell, linuxtoys, docker, home-base, dev-tools
+├── services/            serviços reutilizáveis entre hosts (alerts, harmonia, monitoring)
+├── desktop/             features de desktop (um arquivo/pasta por compositor/tema)
 ├── dev/                 toolchain e agentes de IA do usuário
 └── gaming/
-hosts/<host>/            identidade, hardware e serviços exclusivos
+hosts/<host>/            identidade, hardware e serviços exclusivos (omega usa `_catalog.nix`)
 pkgs/ + overlays/        derivações puras (callPackage)
 ```
 

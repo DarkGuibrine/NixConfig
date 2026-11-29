@@ -208,12 +208,15 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## Padrões de código
 
-### Módulo `flake-parts` (arquivo novo em `modules/` ou `hosts/`)
+### Módulo dendritic (arquivo novo em `modules/` ou `hosts/`)
 
 ```nix
 {
-  roles.exemplo.nixos = { pkgs, ... }: {
-    # apenas opções NixOS
+  nixos.exemplo = { pkgs, ... }: {
+    # opções NixOS desta feature
+  };
+  home.exemplo = { pkgs, ... }: {
+    # opções Home Manager desta feature (opcional)
   };
 }
 ```
@@ -221,18 +224,18 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 ### Opção customizada
 
 ```nix
-options.desktop = lib.mkOption {
-  type = lib.types.enum [ "umbriel" "niri" ];
-  default = "umbriel";
-  description = "Desktop ativo nos hosts com role desktop.";  # PT-BR
+options.services.infraAlerts.topic = lib.mkOption {
+  type = lib.types.str;
+  default = "infra-alerts";
+  description = "Tópico do ntfy onde os alertas críticos são publicados."; # PT-BR
 };
 ```
 
-Preferir `lib.mkOption`/`lib.types` + `deferredModule` para módulos compostos. `lib.mkForce` só com justificativa em comentário (ex.: `systemd-boot.enable = lib.mkForce false` por causa do Lanzaboote).
+Preferir `lib.mkOption`/`lib.types` + `deferredModule` para features compostas. `lib.mkForce` só com justificativa em comentário (ex.: `systemd-boot.enable = lib.mkForce false` por causa do Lanzaboote).
 
 ### Pacote local
 
-1. `pkgs/<nome>.nix` recebendo apenas dependências explícitas (`callPackage`).
+1. `pkgs/<nome>.nix` recebendo apenas dependências explícitas (`callPackage`); preferir `writeShellApplication` para scripts.
 2. Registrar em `pkgs/default.nix`.
 3. `overlays/default.nix` já expõe `pkgs.<nome>` e `.#packages.<system>.<nome>`.
 
@@ -240,8 +243,8 @@ Preferir `lib.mkOption`/`lib.types` + `deferredModule` para módulos compostos. 
 
 | Camada | Pode | Não pode |
 | :--- | :--- | :--- |
-| `modules/` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
-| `modules/` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
+| `nixos.<feature>` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
+| `home.<feature>` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
 | `hosts/<host>/` | hardware, serviços exclusivos do host | acoplar lógica de outro host |
 | `pkgs/` + `overlays/` | derivações puras | módulos `flake-parts` |
 

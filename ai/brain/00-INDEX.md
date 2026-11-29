@@ -50,7 +50,7 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 | `checks.<system>` (`deployChecks` por arquitetura) | idem |
 | `hydraJobs.nixos-*` e `home-*` | idem (avaliação paralela via `nix-eval-jobs`) |
 | `packages.<system>.{topmem,kerver,game-performance,zink-run,graphify-nix}` | `pkgs/` via `overlays/default.nix` |
-| `devShells.default` | `modules/flake/inputs.nix` (`perSystem`) |
+| `devShells.default` | `modules/flake/tooling.nix` (`perSystem`) |
 | `formatter` | `treefmt-nix` (`nixfmt` + `deadnix`) |
 | `topology.<system>` | `nix-topology` (`modules/flake/topology.nix`) |
 
@@ -75,10 +75,13 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 ├── .forgejo/{workflows,scripts}# CI: check.yml, update.yml, pins-lock-diff.sh
 ├── secrets/{alfa,omega}.yaml   # sops + age (NUNCA ler/descriptografar)
 ├── modules/
-│   ├── flake/                  # inputs.nix, hosts.nix, inventory.nix, topology.nix
-│   ├── nixos/{common,roles}/   # common = camada 1; roles = desktop/dev/docker/gaming
-│   └── home-manager/{common,roles}/
-├── hosts/{alfa,omega}/         # hardware/, services/, sops.nix, firewall.nix…
+│   ├── flake/                  # registry.nix, hosts.nix, inventory.nix, topology.nix, tooling.nix
+│   ├── system/                 # base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
+│   ├── services/               # alerts, harmonia, monitoring
+│   ├── desktop/                # features por compositor/tema (+ hyprland/, niri/, mango/, noctalia/, social/, umbriel/)
+│   ├── dev/                    # toolchain e agentes de IA do usuário
+│   └── gaming/                 # Steam, gamemode, gamescope e MangoHud
+├── hosts/{alfa,omega}/         # hardware/, services/ (`_catalog.nix`, `_cloud-backup.nix`), sops.nix, firewall.nix…
 ├── pkgs/                       # topmem, kerver, game-performance, zink-run, graphify-nix
 └── overlays/default.nix        # injeta pkgs/ + inputs auxiliares
 ```

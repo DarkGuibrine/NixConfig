@@ -2,7 +2,7 @@
 
 Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]] · [[02-MODULOS-E-DECISOES]] · [[03-BUGS-E-WORKAROUNDS]].
 
-Última revisão: 2026-11-21 (após adicionar `ai/brain/` e `graphify-nix`).
+Última revisão: 2026-11-29 (após auditoria, reorganização dendritic, `_catalog.nix`, `alerts.nix` e Backrest).
 Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = melhoria · **P3** = ideia.
 
 ---
@@ -11,20 +11,18 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 | Item | Situação | Ação sugerida |
 | :--- | :--- | :--- |
-| `secrets/common.yaml` fantasma | `.sops.yaml` tem regra e docs mencionam, arquivo não existe | Criar o arquivo com as chaves realmente compartilhadas (ex.: setup-key NetBird) **ou** remover regra/menções de `AGENTS.md`/`README.md` |
-| Harmonia sem chave de assinatura | `signKeyPaths` usa `builtins.pathExists "/var/lib/secrets/harmonia.sec"` | Mover a chave para `sops-nix` e referenciar `config.sops.secrets...path`; só então reativar `cache.enable` |
+| `miniflux/admin_password` | `hosts/omega/services/miniflux.nix` ainda usa `technitium/admin_password` como placeholder | Cadastrar `miniflux/admin_password` via `sops secrets/omega.yaml` e atualizar a referência |
+| Harmonia sem chave de assinatura | `signKeyPaths = [ ];` em `modules/services/harmonia.nix` | Mover a chave para `sops-nix` e referenciar `config.sops.secrets...path` antes de reativar `cache.enable` |
 | Backup das chaves Secure Boot | `pkiBundle = /var/lib/sbctl` fica no ZFS (`/var`) **sem snapshots automáticos** (ADR-023) | Definir cópia offline/criptografada das chaves e documentar restore do Lanzaboote |
 
 ## P1 — Dívida técnica / confiabilidade
 
-* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium e Traefik (`hosts/omega/services/restic.nix`), mas não há registro de teste de restauração. Criar procedimento em `ai/brain/` + checklist trimestral.
-* **Immich fora do Restic:** `paths` não inclui `/var/lib/immich` (mídia no Alfa). Como os snapshots automáticos do ZFS foram desligados (ADR-023), definir backup dedicado.
-* **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake, mas não detecta notas quebradas em `ai/brain/` nem drift do grafo. Adicionar passo leve:
-  - validar que todo wikilink (colchetes duplos) resolve para um arquivo em `ai/brain/`;
-  - opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato (não bloquear PR).
+* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium, Traefik e `/srv/webdav` (`hosts/omega/services/restic.nix`), agora com UI Web **Backrest** (`https://backups.darkgui.com.br`) para inspeção/restore; falta finalizar o cadastro inicial do repositório na UI e documentar o checklist trimestral.
+* **Immich desativado:** `hosts/alfa/services/immich.nix` está com `enable = false`. Se reativar no futuro, incluir `/var/lib/immich` em uma rotina dedicada de backup (ADR-023).
+* **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake + links do `ai/brain/`, mas não verifica drift do grafo. Opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato.
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.
-* **Cobertura de alertas:** `backup-failure-notify@` cobre Restic e `podman-auto-update`; falta `OnFailure` em Gatus/Forgejo/technitium-provision.
-* **Documentação × código:** ao mudar portas/serviços, atualizar [[01-ARQUITETURA-E-HOSTS]] e o catálogo do `README.md` na mesma mudança.
+* **Tags `:latest`/`:main` em containers:** `open-webui:main` (Alfa), `vault-mirror:latest` e `netbirdio/*:latest` (omega) ainda não têm tag pinada como o Technitium.
+* **Documentação × código:** ao mudar portas/serviços, atualizar `hosts/omega/services/_catalog.nix`, [[01-ARQUITETURA-E-HOSTS]] e o catálogo do `README.md` na mesma mudança.
 
 ## P2 — Melhorias planejadas
 
@@ -84,6 +82,4 @@ para quem quiser tentar de novo:
    da bridge, que tem nome dinâmico) ou migrar consumidores para `.1`;
 3. lembrar que a rota DoH do Traefik usa a porta web do serviço (`:5380`), não `:80`.
 
-Pendências que seguem abertas: restore drill do Restic, Immich fora do backup,
-chave do Harmonia no sops, `services.alerts` generalizado e o registro único de
-portas/rotas (`lib/registry.nix`) consumido por Traefik/Gatus/Glance.
+Pendências que seguem abertas: configurar o repositório Restic na UI do Backrest e fazer o primeiro restore drill, cadastrar `miniflux/admin_password` no sops, chave do Harmonia no sops, backup de `/var/lib/sbctl`, e pinagem de tags `:latest`/`:main` nos containers restantes.

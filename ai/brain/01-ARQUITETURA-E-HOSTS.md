@@ -25,7 +25,7 @@ flowchart LR
 `flake.nix` avalia `import ./.tack` (pins em `.tack/pins.toml`) → `flake-parts.mkFlake` importa `./modules` e `./hosts` via `import-tree` → `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
 
 1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`, `modules`, `homeModules`, `feature`, `deploy{...}`.
-2. Features: cada arquivo registra `config.nixos.<nome>` / `config.home.<nome>` (ADR-024). Bundles agregam nomes (ADR-025).
+2. Features: cada arquivo registra `config.nixos.<nome>` / `config.home.<nome>` (ADR-024). Não existe camada intermediária de bundles (ADR-025).
 3. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }` e os módulos: overlays → `sops-nix` → `nix-topology` → features de `modules` (na ordem declarada) → `config.nixos.<hostname>`.
 4. Com `homeUser != null`: `home-manager.nixosModules.home-manager` (`useGlobalPkgs`, `useUserPackages`) com as features de `config.home`.
 5. `deploy.nodes.<host>` é montado a partir de `hosts.<h>.deploy`; `hydraJobs` expõe `nixos-<host>` e `home-<host>-<user>`.
@@ -56,7 +56,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Docker | `storageDriver = "overlay2"` (OpenZFS ≥ 2.2), `bindsTo = [ zfs-mount.service ]` |
 | VMs | `libvirtd` (QEMU sem root, swtpm), Waydroid, winboat |
 | IA local | `services.llama-cpp` (Vulkan, `127.0.0.1:8080`, preset multi-modelo em `/var/lib/llama-cpp/models`) + socket `llama-cpp-netbird` em `100.104.157.198:11434` + Open-WebUI (container, `127.0.0.1:3080`, RAG via SearXNG do omega) |
-| Fotos | Immich em `inventory.netbirdIps.alfa:2283`, `/dev/dri/renderD128`, mídia em `/var/lib/immich` |
+| Fotos | Immich **desativado temporariamente** em `hosts/alfa/services/immich.nix` |
 | Streaming | Sunshine restrito a `wt0` (47984/47989/47990/48010 TCP; 47998–48000, 48002, 48010 UDP) |
 | Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART) |
 | Cache Nix | Harmonia do Alfa **desligada** (`services.harmonia.cache.enable = false`) |
@@ -85,13 +85,15 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública |
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
 | Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
-| Immich | `photos.*` | `100.104.157.198:2283` | pública → Alfa |
 | WebDAV | `webdav.*` (alias `dav.*`) | `127.0.0.1:8093` (`/srv/webdav`, user `gui`) | pública (basic auth via sops) |
 | NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
 | Beszel | `metrics.*` | `127.0.0.1:8090` | `wt0-only` |
 | ntfy | `ntfy.*` | `127.0.0.1:2586` | `wt0-only` |
+| Backrest | `backups.*` | `127.0.0.1:9898` (UI Restic) | `wt0-only` |
+
+Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
 Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harmonia `:5000` (**desligado**), CrowdSec LAPI `127.0.0.1:8085`, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
@@ -105,7 +107,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 
 - Arquivos: `secrets/alfa.yaml`, `secrets/omega.yaml`; `defaultSopsFile` por host (`hosts/alfa/sops.nix`, `hosts/omega/sops.nix`).
 - Descriptografia no boot: exclusivamente `/etc/ssh/ssh_host_ed25519_key` (`0600 root:root`).
-- `.sops.yaml` define destinatários por arquivo, incluindo regra para `secrets/common.yaml` — **esse arquivo não existe no repositório** (ver [[04-ROADMAP-E-AUDITORIA]]).
+- `.sops.yaml` define destinatários apenas para `secrets/alfa.yaml`, `secrets/omega.yaml` e regra padrão `secrets/[^/]+\.yaml$` (a antiga regra fantasma `secrets/common.yaml` foi removida).
 - Chaves lógicas declaradas: `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/proxy_token`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`.
 - **Nunca** ler/descriptografar `secrets/*.yaml` nem colar valores em notas, commits ou logs.
 
@@ -113,7 +115,8 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 
 | Rotina | Onde | Detalhe |
 | :--- | :--- | :--- |
-| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`), `keep-daily 7`, `weekly 4`, `monthly 6`, `OnFailure` → ntfy |
+| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/srv/webdav`), `keep-daily 7`, `weekly 4`, `monthly 6`, `OnFailure` → ntfy |
+| Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), inspeção e restore de snapshots Restic |
 | Cloud backup `.tar.gz.age` | `hosts/omega/services/_cloud-backup.nix` | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
 | NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |
 | Vaultwarden mirror | `hosts/omega/services/vaultwarden.nix` | quadlet `vault-mirror`, `/var/lib/vault-mirror/backups` |
@@ -128,12 +131,13 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 | Nova feature | `modules/<domínio>/<feature>.nix` registrando `nixos.<nome>` / `home.<nome>` |
 | Perfil de máquina | a lista `modules` em `hosts/<host>/default.nix` |
 | Rede, IPs, chaves, domínio | `modules/flake/inventory.nix` |
-| SO base de todos os hosts | `modules/base.nix`, `modules/system/` |
+| SO base de todos os hosts | `modules/system/base.nix`, `modules/system/` |
 | Caches binários / proxy `ncro` | `modules/system/caches.nix` |
 | Perfil compartilhado (desktop/dev/gaming/docker) | `modules/{desktop,dev,gaming,system}` |
-| Usuário (gui) | `modules/home-base.nix` + metades `home.nix` de cada feature |
+| Alertas críticos (`backup-failure-notify@`) | `modules/services/alerts.nix` |
+| Usuário (gui) | `modules/system/home-base.nix` + metades `home.<feature>` de cada módulo |
 | Hardware/driver/boot/ZFS do Alfa | `hosts/alfa/hardware/` |
 | Serviços do Alfa | `hosts/alfa/services/` |
-| Serviços da VPS | `hosts/omega/services/` |
+| Serviços e catálogo HTTP da VPS | `hosts/omega/services/` + `hosts/omega/services/_catalog.nix` |
 | Firewall/DNS do omega | `hosts/omega/firewall.nix`, `hosts/omega/services/technitium.nix` |
 | Pacote/script local | `pkgs/<nome>.nix` + registro em `pkgs/default.nix` |

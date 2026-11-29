@@ -2,7 +2,7 @@
 #
 # O Graphify 0.9.x não possui extrator tree-sitter para Nix (`.nix` não está em
 # CODE_EXTENSIONS). Por isso o grafo estrutural deste repositório é produzido
-# por `nix run .#graphify-nix` (ver `pkgs/graphify-nix.py`), que emite
+# por `nix run .#graphify-nix` (ver `ai/graphify-nix.py`), que emite
 # `graphify-out/graph.json` no formato node-link e em seguida roda
 # `graphify cluster-only` para comunidades + relatório.
 #

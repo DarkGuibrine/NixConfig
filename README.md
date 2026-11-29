@@ -29,8 +29,8 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 - **Núcleo Nix:** **Lix**, `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
 - **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, **sem snapshots automáticos**).
 - **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
-- **Ferramentas de sistema (`Alfa` + `omega`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts, com GUI no desktop e TUI/CLI (`linuxtoys --tui`) em SSH; self-update desativado (atualiza pelo rebuild).
-- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`**, segredos `sops-nix` + `age`, snapshots **Restic** e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
+- **Ferramentas de sistema (`Alfa`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts no desktop (sem self-update fora do Nix).
+- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`**, segredos `sops-nix` + `age`, snapshots **Restic** (+ UI **Backrest** `wt0-only`) e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
 
 ---
 
@@ -55,7 +55,6 @@ flowchart LR
   Inventory --> Orch
   Pkgs --> Orch
   Reg --> Orch
-  Bundles --> Reg
   Hosts --> Orch
 
   Orch --> Alfa["nixosConfigurations.Alfa\n+ deploy.nodes.Alfa"]
@@ -82,13 +81,13 @@ flowchart LR
 ├── overlays/                       # Overlay centralizado do repositório
 ├── lib/                            # Helpers puros injetados em `specialArgs.customLib`
 ├── hosts/                          # Configurações específicas por máquina
-│   ├── alfa/                       # Workstation Desktop (boot, ZFS, GPU Arc, áudio, tuning, IA, Immich, VMs)
-│   └── omega/                      # VPS ARM64 (Disko, firewall nftables, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic)
+│   ├── alfa/                       # Workstation Desktop (boot, ZFS, GPU Arc, áudio, tuning, IA, VMs; Immich desativado)
+│   └── omega/                      # VPS ARM64 (Disko, firewall, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic, Backrest, `_catalog.nix`)
 └── modules/
     ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
-    ├── system/                     # Camada de SO: base, nix, caches, security, shell, docker, dev-tools
-    ├── services/                   # Serviços reutilizáveis entre hosts (harmonia, monitoring)
-    ├── desktop/                    # Desktop: um arquivo por compositor/tema (+ assets/, umbriel/, noctalia/)
+    ├── system/                     # Camada de SO: base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
+    ├── services/                   # Serviços reutilizáveis entre hosts (alerts, harmonia, monitoring)
+    ├── desktop/                    # Desktop: features por compositor/tema (assets/, hyprland/, mango/, niri/, noctalia/, social/, umbriel/)
     ├── dev/                        # Toolchain e agentes de IA do usuário
     └── gaming/                     # Steam, gamemode, gamescope e MangoHud
 ```
@@ -117,19 +116,20 @@ flowchart LR
 | **Miniflux** | `https://rss.darkgui.com.br` | Público | `omega:8092` | Leitor RSS minimalista sobre PostgreSQL |
 | **Karakeep** | `https://links.darkgui.com.br` | Público | `omega:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
 | **NetBird** | `https://netbird.darkgui.com.br` | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |
-| **Immich** | `https://photos.darkgui.com.br` | Público | `Alfa:2283` (`wt0`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 |
 | **WebDAV** | `https://webdav.darkgui.com.br` (alias `dav.*`) | Público (usuário `gui` + senha do `sops`) | `omega:8093` | Arquivos em `/srv/webdav` para clientes WebDAV (rclone, gvfs, Android, Windows) |
 | **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` | Adblock (HaGeZi PRO++), DoH (`/dns-query`) e Split-Horizon |
 | **SearXNG** | `https://searxng.darkgui.com.br` | 🔒 `wt0-only` | `omega:8888` | Metabuscador privado (+ RAG web search do Open-WebUI) |
 | **Beszel** | `https://metrics.darkgui.com.br` | 🔒 `wt0-only` | `omega:8090` | Métricas históricas de CPU, GPU, S.M.A.R.T., ZFS e containers |
 | **ntfy** | `https://ntfy.darkgui.com.br` | 🔒 `wt0-only` | `omega:2586` | Alertas push da infraestrutura (`infra-alerts`) |
+| **Backrest** | `https://backups.darkgui.com.br` | 🔒 `wt0-only` | `omega:9898` | Interface web para inspecionar e restaurar snapshots Restic |
+| **Immich** *(desativado)* | `https://photos.darkgui.com.br` | — | `Alfa:2283` (`wt0`) | Desativado temporariamente em `hosts/alfa/services/immich.nix` |
 
 ### Serviços Internos (`wt0`) e Locais (`Alfa`)
 
 | Escopo | Serviço | Endereço | Finalidade |
 | :--- | :--- | :--- | :--- |
 | 🔒 `wt0` (`omega`) | **Atuin / Syncthing** | `100.104.151.223:8889` / `:8384` | Sync criptografado de histórico do shell e arquivos P2P |
-| 🔒 `wt0` (`Alfa`) | **Immich / llama.cpp Proxy / Sunshine** | `100.104.157.198:2283` / `:11434` / `:47990` | Galeria direta, API LLM para o `omega` e game streaming Moonlight |
+| 🔒 `wt0` (`Alfa`) | **llama.cpp Proxy / Sunshine** | `100.104.157.198:11434` / `:47990` | API LLM para o `omega` e game streaming Moonlight |
 | 💻 Local (`Alfa`) | **llama.cpp Vulkan & Open-WebUI** | `127.0.0.1:8080` / `127.0.0.1:3080` | Inferência local multi-modelo GGUF sob demanda + interface de chat |
 
 ---
@@ -182,6 +182,8 @@ dix /run/current-system /nix/var/nix/profiles/system                         # D
 angrr status                                                                 # Inspeciona políticas de retenção de GC roots (.direnv/result*)
 kerver                                                                       # Inspeciona kernel, CPU, I/O e sched_ext no Alfa
 topmem                                                                       # Consumo de RAM, ZRAM e KSM por processo no Alfa
+just topology                                                                # Renderiza o diagrama nix-topology em result-topology
+just audit                                                                   # Audita CVEs conhecidos no sistema com vulnix
 ```
 
 ### 6. Memória Técnica e Grafo Estrutural
@@ -212,10 +214,10 @@ Crie `hosts/beta/default.nix` declarando:
 
     # Copie os grupos que esta máquina tem (veja hosts/alfa como referência).
     modules = [
-      "base" "nix" "caches" "linuxtoys" "security" "services" "shell"
+      "base" "nix" "caches" "linuxtoys" "security" "network" "git-sync" "shell"
       "desktop-greeter" "desktop-caches" "desktop-apps" "desktop-network"
-      "desktop-theme" "luciole" "desktop-noctalia" "desktop-umbriel"
-      "dev" "dev-tools" "gaming" "docker"
+      "desktop-locale" "desktop-theme" "desktop-luciole" "desktop-noctalia" "desktop-umbriel"
+      "dev" "dev-tools" "gaming" "docker" "alerts" "harmonia" "monitoring"
     ];
     homeModules = [
       "base" "desktop-shell" "desktop-cli" "desktop-kitty" "desktop-media"

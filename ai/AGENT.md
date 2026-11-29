@@ -9,7 +9,7 @@
 
 1. `flake.nix` e `.tack/default.nix` não são editados à mão — use `nix run .#tack -- add|rm|update`.
 2. Cada arquivo é uma feature: declare `nixos.<nome>` / `home.<nome>`; nunca `imports = [ ./arquivo ]`.
-3. Hosts listam `bundles` e guardam o conteúdo próprio em `nixos.<hostname>`.
+3. Hosts listam suas features em `modules`/`homeModules` e guardam o conteúdo próprio em `nixos.<hostname>`.
 4. Segredos: só nomes de chaves; nunca `sops -d`, nunca segredo em `environment`.
 5. Valide com `just check` (ou o checklist da Seção 5 do `AGENTS.md`) e commite.
 
