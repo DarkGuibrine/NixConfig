@@ -3,17 +3,27 @@
   hosts.omega = {
     system = "aarch64-linux";
     homeUser = null;
-    bundles = [ "base" ];
-    modules = [
-      "harmonia"
-      "monitoring"
-    ];
     deploy = {
       hostname = config.inventory.netbirdIps.omega;
       sshUser = "nixos";
       remoteBuild = true;
       interactiveSudo = true;
     };
+
+    # Tudo que a VPS tem, na ordem de leitura.
+    modules = [
+      # base do sistema
+      "base"
+      "nix"
+      "caches"
+      "linuxtoys"
+      "security"
+      "services"
+      "shell"
+      # serviços desta máquina
+      "harmonia"
+      "monitoring"
+    ];
   };
 
   # Conteúdo específico do omega (identidade, boot, usuários e serviços da VPS).

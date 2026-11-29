@@ -34,9 +34,10 @@ Qualquer agente ou automação deve ler este arquivo antes de propor ou editar a
 4. **Registre a feature, não o caminho.** Cada arquivo contribui com
    `nixos.<nome>` (módulo NixOS) e/ou `home.<nome>` (módulo Home Manager).
    Arquivos diferentes podem declarar o **mesmo** nome: `deferredModule` mescla.
-5. **Hosts declaram bundles, não caminhos.** `hosts/<host>/default.nix` lista
-   `bundles` (`base`, `desktop`, `dev`, `gaming`, `docker`) e, se preciso,
-   `modules`/`homeModules` avulsos. O conteúdo específico do host vai em
+5. **O host é o manifesto.** `hosts/<host>/default.nix` lista em `modules` e
+   `homeModules` **todas** as features daquela máquina, na ordem de leitura, com
+   comentários por grupo. Não existe camada intermediária (bundles/perfis): ler
+   esse arquivo responde "o que roda aqui". O conteúdo específico do host vai em
    `nixos.<hostname>` (`nixos.alfa`, `nixos.omega`).
 6. **Consulte o MCP `nixos`** antes de usar opção ou pacote NixOS/Home Manager.
    Não invente atributos.
@@ -59,12 +60,12 @@ flake.nix  →  import ./.tack (pins)  →  flake-parts.mkFlake
 `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
 
 1. Opções do host: `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`,
-   `bundles`, `modules`, `homeModules`, `feature`, `deploy{...}`.
+   `modules`, `homeModules`, `feature`, `deploy{...}`.
 2. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }`
    e os módulos: overlays → `sops-nix` → `nix-topology` →
-   `config.nixos.<bundle…>` → `config.nixos.<host>`.
+   `config.nixos.<feature>` (na ordem de `modules`) → `config.nixos.<host>`.
 3. Com `homeUser != null`: `home-manager.nixosModules.home-manager`
-   (`useGlobalPkgs`, `useUserPackages`) com `config.home.<bundle…>`.
+   (`useGlobalPkgs`, `useUserPackages`) com `config.home.<feature>`.
 4. `deploy.nodes.<host>` sai de `hosts.<h>.deploy`; `hydraJobs` expõe
    `nixos-<host>` e `home-<host>-<user>` para `nix-eval-jobs` no CI.
 
@@ -75,7 +76,6 @@ lib/                     helpers puros (specialArgs.customLib)
 ai/                      AGENTS.md (guia completo), AGENT.md e ai/brain/ (notas)
 modules/
 ├── flake/               wiring: registry, hosts, inventory, topology, tooling
-├── bundles/             agrupamentos nomeados de features
 ├── system/              camada de SO: base, nix, caches, security, shell,
 │                        git-sync, linuxtoys, docker, home-base, dev-tools
 ├── services/            serviços reutilizáveis entre hosts (harmonia, monitoring)
@@ -88,13 +88,17 @@ pkgs/ + overlays/        derivações puras (callPackage)
 
 ### Escolher o compositor
 
-Não existe mais enum de desktop. Trocar de WM = trocar a entrada do bundle:
+Não existe enum de desktop. Trocar de WM = trocar uma linha nas duas listas do
+host:
 
 ```nix
-# modules/bundles/desktop.nix
-nixos = [ … "desktop-umbriel" ];   # ou "desktop-niri", "desktop-hyprland"…
-home  = [ … "desktop-umbriel" ];
+# hosts/<host>/default.nix
+modules     = [ … "desktop-umbriel" ];   # ou desktop-niri, desktop-hyprland…
+homeModules = [ … "desktop-umbriel" ];
 ```
+
+Desktops com display manager próprio usam `desktop-autologin` no lugar de
+`desktop-greeter`.
 
 `hosts.<h>.desktop` é apenas informativo (vira `hostDesktop` para módulos que
 precisam saber qual compositor está ativo).

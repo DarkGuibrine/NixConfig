@@ -24,16 +24,16 @@ flowchart LR
 
 `flake.nix` avalia `import ./.tack` (pins em `.tack/pins.toml`) → `flake-parts.mkFlake` importa `./modules` e `./hosts` via `import-tree` → `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
 
-1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`, `bundles`, `modules`, `homeModules`, `feature`, `deploy{...}`.
+1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`, `modules`, `homeModules`, `feature`, `deploy{...}`.
 2. Features: cada arquivo registra `config.nixos.<nome>` / `config.home.<nome>` (ADR-024). Bundles agregam nomes (ADR-025).
-3. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }` e os módulos: overlays → `sops-nix` → `nix-topology` → features dos bundles → `config.nixos.<hostname>`.
+3. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }` e os módulos: overlays → `sops-nix` → `nix-topology` → features de `modules` (na ordem declarada) → `config.nixos.<hostname>`.
 4. Com `homeUser != null`: `home-manager.nixosModules.home-manager` (`useGlobalPkgs`, `useUserPackages`) com as features de `config.home`.
 5. `deploy.nodes.<host>` é montado a partir de `hosts.<h>.deploy`; `hydraJobs` expõe `nixos-<host>` e `home-<host>-<user>`.
 
 Consequências práticas:
-- Não existe mais `common.*`/`roles.*`: o perfil vem do bundle (`base`, `desktop`, `dev`, `gaming`, `docker`).
+- Não existe mais `common.*`/`roles.*`/bundles: o perfil é a lista `modules` do próprio host.
 - Arquivos `_`-prefixados ficam fora do auto-import e são reservados a artefatos (`hosts/omega/services/_cloud-backup.nix`).
-- O compositor ativo é a entrada `desktop-<wm>` no bundle; `hostDesktop` é só informativo.
+- O compositor ativo é a entrada `desktop-<wm>` em `modules`; `hostDesktop` é só informativo.
 
 ## `inventory` (fonte única de rede/chaves)
 
@@ -124,13 +124,13 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 
 | Precisa mudar… | Vá para |
 | :--- | :--- |
-| Host/bundles/monitor/deploy | `hosts/<host>/default.nix` + `modules/flake/hosts.nix` |
+| Host/features/monitor/deploy | `hosts/<host>/default.nix` + `modules/flake/hosts.nix` |
 | Nova feature | `modules/<domínio>/<feature>.nix` registrando `nixos.<nome>` / `home.<nome>` |
-| Bundle/perfil | `modules/bundles/<nome>.nix` |
+| Perfil de máquina | a lista `modules` em `hosts/<host>/default.nix` |
 | Rede, IPs, chaves, domínio | `modules/flake/inventory.nix` |
 | SO base de todos os hosts | `modules/base.nix`, `modules/system/` |
 | Caches binários / proxy `ncro` | `modules/system/caches.nix` |
-| Perfil compartilhado (desktop/dev/gaming/docker) | `modules/bundles/` + `modules/{desktop,dev,gaming}` |
+| Perfil compartilhado (desktop/dev/gaming/docker) | `modules/{desktop,dev,gaming,system}` |
 | Usuário (gui) | `modules/home-base.nix` + metades `home.nix` de cada feature |
 | Hardware/driver/boot/ZFS do Alfa | `hosts/alfa/hardware/` |
 | Serviços do Alfa | `hosts/alfa/services/` |

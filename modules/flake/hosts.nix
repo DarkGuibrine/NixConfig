@@ -31,14 +31,6 @@ let
   # Memoriza uma única avaliação do nixpkgs por arquitetura suportada.
   deployLibs = lib.genAttrs config.systems deployLibFor;
 
-  # Features de um host = bundles (na ordem declarada) + módulos avulsos.
-  featuresOf =
-    namespace: host:
-    let
-      fromBundles = lib.concatMap (bundle: config.bundles.${bundle}.${namespace}) host.bundles;
-      own = if namespace == "nixos" then host.modules else host.homeModules;
-    in
-    fromBundles ++ own;
 in
 {
   options.hosts = lib.mkOption {
@@ -62,7 +54,7 @@ in
               description = ''
                 Compositor ativo no host (umbriel, hyprland, niri, mango, kde, gnome,
                 cosmic) ou null em hosts sem sessão gráfica. Apenas informativo: quem
-                habilita de fato é a feature `desktop-<wm>` no bundle.
+                habilita de fato é a feature `desktop-<wm>` em `modules`.
               '';
             };
             feature = lib.mkOption {
@@ -70,20 +62,15 @@ in
               default = lib.toLower name;
               description = "Nome da feature em `config.nixos` com o conteúdo específico do host.";
             };
-            bundles = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [ ];
-              description = "Bundles de features ativados neste host (ex.: base, desktop, dev).";
-            };
             modules = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [ ];
-              description = "Features avulsas de `config.nixos` além dos bundles.";
+              description = "Features de `config.nixos` ativadas neste host, na ordem de leitura.";
             };
             homeModules = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [ ];
-              description = "Features avulsas de `config.home` além dos bundles.";
+              description = "Features de `config.home` ativadas neste host.";
             };
             monitor = {
               name = lib.mkOption {
@@ -195,7 +182,7 @@ in
             inputs.sops-nix.nixosModules.sops
             inputs.nix-topology.nixosModules.default
           ]
-          ++ map (feature: config.nixos.${feature}) (featuresOf "nixos" host)
+          ++ map (feature: config.nixos.${feature}) host.modules
           ++ [ config.nixos.${host.feature} ]
           ++ lib.optionals (host.homeUser != null) [
             inputs.home-manager.nixosModules.home-manager
@@ -207,7 +194,7 @@ in
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 extraSpecialArgs = sharedSpecialArgs;
-                users.${host.homeUser}.imports = map (feature: config.home.${feature}) (featuresOf "home" host);
+                users.${host.homeUser}.imports = map (feature: config.home.${feature}) host.homeModules;
               };
             }
           ];

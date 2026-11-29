@@ -46,7 +46,7 @@ flowchart LR
 
   subgraph Layers["Camadas Desacopladas"]
     Reg["config.nixos / config.home\n(features nomeadas)"]
-    Bundles["modules/bundles/\n(base, desktop, dev, gaming, docker)"]
+    Manifest["hosts/<host>/default.nix\n(modules + homeModules)"]
     Pkgs["pkgs/ + overlays/\n(Pacotes customizados)"]
     Hosts["hosts/{alfa,omega}/\n(Hardware & Serviços)"]
   end
@@ -86,7 +86,6 @@ flowchart LR
 │   └── omega/                      # VPS ARM64 (Disko, firewall nftables, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic)
 └── modules/
     ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
-    ├── bundles/                    # Agrupamentos nomeados de features por perfil de host
     ├── system/                     # Camada de SO: base, nix, caches, security, shell, docker, dev-tools
     ├── services/                   # Serviços reutilizáveis entre hosts (harmonia, monitoring)
     ├── desktop/                    # Desktop: um arquivo por compositor/tema (+ assets/, umbriel/, noctalia/)
@@ -209,8 +208,20 @@ Crie `hosts/beta/default.nix` declarando:
     system = "x86_64-linux";
     homeUser = "gui";
     desktop = "umbriel";
-    bundles = [ "base" "desktop" "dev" ];
     monitor = { name = "eDP-1"; width = 1920; height = 1080; refresh = 60; mode = "1920x1080@60.000000"; };
+
+    # Copie os grupos que esta máquina tem (veja hosts/alfa como referência).
+    modules = [
+      "base" "nix" "caches" "linuxtoys" "security" "services" "shell"
+      "desktop-greeter" "desktop-caches" "desktop-apps" "desktop-network"
+      "desktop-theme" "luciole" "desktop-noctalia" "desktop-umbriel"
+      "dev" "dev-tools" "gaming" "docker"
+    ];
+    homeModules = [
+      "base" "desktop-shell" "desktop-cli" "desktop-kitty" "desktop-media"
+      "desktop-network" "desktop-social" "desktop-theme" "desktop-zen"
+      "desktop-luciole" "desktop-noctalia" "desktop-umbriel" "dev" "gaming"
+    ];
   };
 
   # Conteúdo específico: hardware e identidade desta máquina.
@@ -220,7 +231,8 @@ Crie `hosts/beta/default.nix` declarando:
 
 Coloque `hardware-configuration.nix` e `disk-config.nix` em `hosts/beta/` (sem
 prefixo `_` — eles se registram em `nixos.beta`) e rode `git add hosts/beta`.
-Bundles, temas e features são herdados automaticamente.
+Cada feature nova precisa ser adicionada ao manifesto de **cada** host que deve
+recebê-la — é o preço de ter o "o que roda aqui" legível em um arquivo.
 
 ---
 

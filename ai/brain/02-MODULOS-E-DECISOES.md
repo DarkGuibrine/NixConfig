@@ -177,10 +177,10 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-025 · Bundles substituem `roles`; `desktop` deixa de ser enum
 
-* **Decisão:** `options.bundles.<nome> = { nixos = [...]; home = [...]; }` agrupa features; `hosts.<h>.bundles` escolhe os perfis. A opção `options.desktop` (enum) foi removida: o compositor ativo é a própria entrada `desktop-<wm>` na lista. `hosts.<h>.desktop` é informativo e vira `hostDesktop` em `specialArgs` para módulos que precisam saber qual compositor está ativo (Noctalia, tema).
-* **Porquê:** o enum vivia no escopo flake-parts e era lido como `config.desktop` em 14 arquivos, o que funcionava por acidente e duplicava a lista `[umbriel hyprland niri mango]` em 5 lugares. Com a lista de features, `lib.mkIf (config.desktop == ...)` some e o comando de sessão passa a ser declarado por cada compositor.
-* **Evidência:** `modules/bundles/*.nix`, `modules/desktop/greeter.nix` (sem enum), `modules/desktop/*/nixos.nix` (`initial_session.command`), `modules/flake/hosts.nix` (`hostDesktop`).
-* **Como respeitar:** para trocar de compositor, troque a entrada nos dois lados do bundle `desktop` (nixos + home) e mantenha `hosts.<h>.desktop` coerente. Desktops com display manager próprio usam a feature `desktop-autologin`.
+* **Decisão:** cada host lista **todas** as suas features em `modules`/`homeModules`, sem camada de bundles/perfis. A opção `options.desktop` (enum) também foi removida: o compositor ativo é a própria entrada `desktop-<wm>` na lista. `hosts.<h>.desktop` é informativo e vira `hostDesktop` em `specialArgs`.
+* **Porquê:** o enum vivia no escopo flake-parts e era lido como `config.desktop` em 14 arquivos. Depois da remoção do enum, os `bundles` mantinham 3 saltos até saber o que uma máquina roda (`host` → `bundles/*.nix` → feature); com 2 hosts, listar direto deixa 1 salto e elimina 45 linhas de indireção.
+* **Evidência:** `hosts/alfa/default.nix` e `hosts/omega/default.nix` (manifestos com comentários por grupo), `modules/desktop/greeter.nix` (sem enum), `modules/desktop/*.nix` (`initial_session.command`), `modules/flake/hosts.nix` (`hostDesktop`).
+* **Como respeitar:** para trocar de compositor, troque a entrada nas duas listas do host (`modules` e `homeModules`) e mantenha `hosts.<h>.desktop` coerente. Desktops com display manager próprio usam `desktop-autologin` no lugar de `desktop-greeter`. Ao adicionar uma feature, registre-a no manifesto de **cada** host que deve recebê-la.
 
 ## ADR-026 · Guard semântico de refactor em vez de hash exato
 

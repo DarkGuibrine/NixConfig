@@ -4,17 +4,6 @@
     system = "x86_64-linux";
     homeUser = "gui";
     desktop = "umbriel";
-    bundles = [
-      "base"
-      "desktop"
-      "dev"
-      "gaming"
-      "docker"
-    ];
-    modules = [
-      "harmonia"
-      "monitoring"
-    ];
     monitor = {
       name = "DP-1";
       width = 1920;
@@ -28,6 +17,52 @@
       interactiveSudo = true;
       fastConnection = true;
     };
+
+    # Tudo que esta máquina tem, na ordem de leitura.
+    modules = [
+      # base do sistema
+      "base"
+      "nix"
+      "caches"
+      "linuxtoys"
+      "security"
+      "services"
+      "shell"
+      # sessão gráfica: umbriel + Noctalia + Luciole
+      "desktop-greeter"
+      "desktop-caches"
+      "desktop-apps"
+      "desktop-network"
+      "desktop-theme"
+      "luciole"
+      "desktop-noctalia"
+      "desktop-umbriel"
+      # perfis
+      "dev"
+      "dev-tools"
+      "gaming"
+      "docker"
+      # serviços desta máquina
+      "harmonia"
+      "monitoring"
+    ];
+
+    homeModules = [
+      "base"
+      "desktop-shell"
+      "desktop-cli"
+      "desktop-kitty"
+      "desktop-media"
+      "desktop-network"
+      "desktop-social"
+      "desktop-theme"
+      "desktop-zen"
+      "desktop-luciole"
+      "desktop-noctalia"
+      "desktop-umbriel"
+      "dev"
+      "gaming"
+    ];
   };
 
   # Conteúdo específico do Alfa (identidade, usuário, overrides locais).
