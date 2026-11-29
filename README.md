@@ -104,7 +104,7 @@ flowchart LR
 | **Karakeep** | `https://links.darkgui.com.br` | Público | `omega:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
 | **NetBird** | `https://netbird.darkgui.com.br` | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |
 | **Immich** | `https://photos.darkgui.com.br` | Público | `Alfa:2283` (`wt0`) | Galeria de fotos/vídeos com ML acelerado na Arc B570 |
-| **WebDAV** | `https://dav.darkgui.com.br` | Público (usuário `gui` + senha do `sops`) | `omega:8093` | Arquivos em `/srv/webdav` para clientes WebDAV (rclone, gvfs, Android, Windows) |
+| **WebDAV** | `https://webdav.darkgui.com.br` (alias `dav.*`) | Público (usuário `gui` + senha do `sops`) | `omega:8093` | Arquivos em `/srv/webdav` para clientes WebDAV (rclone, gvfs, Android, Windows) |
 | **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` | Adblock (HaGeZi PRO++), DoH (`/dns-query`) e Split-Horizon |
 | **SearXNG** | `https://searxng.darkgui.com.br` | 🔒 `wt0-only` | `omega:8888` | Metabuscador privado (+ RAG web search do Open-WebUI) |
 | **Beszel** | `https://metrics.darkgui.com.br` | 🔒 `wt0-only` | `omega:8090` | Métricas históricas de CPU, GPU, S.M.A.R.T., ZFS e containers |

@@ -245,7 +245,7 @@
                 # WebDAV (hacdias/webdav) — rota declarada em services/webdav.nix
                 webdav = {
                   entryPoints = [ "websecure" ];
-                  rule = "Host(`dav.${domain}`)";
+                  rule = "Host(`webdav.${domain}`) || Host(`dav.${domain}`)";
                   service = "webdav";
                   middlewares = [
                     "rate-limit"

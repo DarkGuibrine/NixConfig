@@ -88,7 +88,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
 | Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
 | Immich | `photos.*` | `100.104.157.198:2283` | pública → Alfa |
-| WebDAV | `dav.*` | `127.0.0.1:8093` (`/srv/webdav`, user `gui`) | pública (basic auth via sops) |
+| WebDAV | `webdav.*` (alias `dav.*`) | `127.0.0.1:8093` (`/srv/webdav`, user `gui`) | pública (basic auth via sops) |
 | NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
