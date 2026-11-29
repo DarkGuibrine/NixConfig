@@ -173,7 +173,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Decisão:** todo arquivo `.nix` de `modules/` e `hosts/` é um módulo `flake-parts` que registra features em `config.nixos.<nome>` / `config.home.<nome>` (tipo `lazyAttrsOf deferredModule`). Nenhum arquivo importa outro por caminho; o `import-tree` auto-importa tudo.
 * **Porquê:** elimina as duas árvores espelhadas (`modules/nixos` + `modules/home-manager`) com nomes repetidos, permite que uma feature tenha as duas metades no mesmo arquivo ou pasta, e deixa o conteúdo de um host declarativo (`nixos.alfa`).
 * **Evidência:** `modules/flake/registry.nix`, `modules/flake/hosts.nix` (`featuresOf`), `modules/desktop/*/{nixos,home}.nix`. Verificado que `lib.types.deferredModule` mescla via `imports` (teste de 5 linhas com `lib.evalModules`).
-* **Como respeitar:** registre a feature, não o caminho. Para dividir um arquivo grande, crie outro arquivo que declare **o mesmo** nome de feature. Arquivos `_`-prefixados continuam fora do auto-import e servem só a artefatos (ex.: `hosts/omega/services/_cloud-backup.nix`).
+* **Como respeitar:** registre a feature, não o caminho. As duas metades (`nixos.*` e `home.*`) ficam no mesmo arquivo; quando o arquivo cresce, ele vira uma pasta com `default.nix` (a feature) e arquivos por concern (`keybinds.nix`, `palette.nix`) — todos declarando o mesmo nome de feature. Arquivos `_`-prefixados continuam fora do auto-import e servem só a artefatos (ex.: `hosts/omega/services/_cloud-backup.nix`).
 
 ## ADR-025 · Bundles substituem `roles`; `desktop` deixa de ser enum
 

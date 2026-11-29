@@ -83,7 +83,7 @@ flowchart LR
 └── modules/
     ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
     ├── bundles/                    # Agrupamentos nomeados de features por perfil de host
-    ├── desktop/                    # Feature de desktop: nixos.nix/home.nix por compositor + assets
+    ├── desktop/                    # Feature de desktop: nixos+home no mesmo arquivo por compositor
     ├── dev/, gaming/, nix/, ops/   # Demais domínios (uma pasta por feature)
     └── app/                        # Serviços self-hosted reutilizáveis entre hosts
 └── lib/                            # Helpers puros injetados em `specialArgs.customLib`
@@ -92,7 +92,9 @@ flowchart LR
 > [!IMPORTANT]
 > Cada arquivo segue o padrão **dendritic**: declara `nixos.<feature>` e/ou
 > `home.<feature>` em vez de importar outros módulos (`deferredModule` mescla
-> várias definições do mesmo nome). Arquivos com prefixo `_` são ignorados pelo
+> várias definições do mesmo nome). As duas metades de uma feature ficam no
+> **mesmo arquivo**; pastas com `default.nix` só aparecem quando o arquivo
+> cresce e precisa de splits (`umbriel/keybinds.nix`, `noctalia/palette.nix`). Arquivos com prefixo `_` são ignorados pelo
 > `import-tree` e ficam reservados a artefatos que não são módulos
 > (ex.: `hosts/omega/services/_cloud-backup.nix`).
 

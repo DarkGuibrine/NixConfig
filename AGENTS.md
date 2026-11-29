@@ -23,7 +23,10 @@ Qualquer agente ou automação deve ler este arquivo antes de propor ou editar a
    `zfs_cachyos`, `chaotic.mesa-git`, `Proton-CachyOS`). `niri`, `umbriel`,
    `noctalia`, `noctalia-greeter`, `luciole` e `quadlet-nix` **não** declaram
    `follows` (perderiam cache/compatibilidade binária). Nada de `[all_follow]`.
-3. **Um arquivo = uma feature.** Não use `imports = [ ... ]` para juntar arquivos:
+3. **Um arquivo = uma feature.** NixOS e Home Manager da mesma feature vivem no
+   **mesmo arquivo** (`nixos.desktop-theme` e `home.desktop-theme` lado a lado);
+   só divida em pasta com `default.nix` quando o arquivo passar de ~250 linhas.
+   Não use `imports = [ ... ]` para juntar arquivos:
    o `import-tree` auto-importa tudo em `modules/` e `hosts/`. Arquivo cujo nome
    começa com `_` é **ignorado** — use apenas para artefatos que não são módulos
    (ex.: `hosts/omega/services/_cloud-backup.nix`, que é função auxiliar).
@@ -72,7 +75,10 @@ modules/
 ├── flake/               wiring: registry, hosts, inventory, topology, tooling
 ├── bundles/             agrupamentos nomeados de features
 ├── <domínio>/           features: base, nix/, security, shell, desktop/,
-│                        dev/, gaming/, ops/, app/, ...
+│                        dev/, gaming/, ops/, app/, dns/
+│                        <feature>.nix            — nixos + home no mesmo arquivo
+│                        <feature>/default.nix    — idem, quando houver splits
+│                        <feature>/<concern>.nix  — só as partes que cresceram
 hosts/<host>/            identidade, hardware e serviços exclusivos
 pkgs/ + overlays/        derivações puras (callPackage)
 brain/                   notas de arquitetura, ADRs, bug/roadmap
