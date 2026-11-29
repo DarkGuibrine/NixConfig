@@ -52,8 +52,8 @@
           package = pkgs.gitFull;
           settings = {
             user = {
-              email = "darkgui@protonmail.com";
-              name = "DarkGui";
+              email = "me@darkgui.com.br";
+              name = "DarkGuibrine";
             };
             credential.helper = "${pkgs.gitFull}/bin/git-credential-libsecret";
           };
