@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  nixos.desktop-cosmic = lib.mkIf (config.desktop == "cosmic") (
+_: {
+  nixos.desktop-cosmic =
     { config, pkgs, ... }:
     {
       services = {
@@ -23,6 +22,5 @@
         extraPortals = [ pkgs.xdg-desktop-portal-cosmic ];
         config.common.default = "*";
       };
-    }
-  );
+    };
 }

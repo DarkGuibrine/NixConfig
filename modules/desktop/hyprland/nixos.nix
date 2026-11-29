@@ -1,8 +1,9 @@
-{ config, lib, ... }:
-{
-  nixos.desktop-hyprland = lib.mkIf (config.desktop == "hyprland") (
+_: {
+  nixos.desktop-hyprland =
     { pkgs, ... }:
     {
+      services.greetd.settings.initial_session.command = "uwsm start hyprland";
+
       programs.hyprland = {
         enable = true;
         package = pkgs.hyprland;
@@ -22,6 +23,5 @@
       };
 
       services.displayManager.noctalia-greeter.settings.session.default = "hyprland";
-    }
-  );
+    };
 }

@@ -1,20 +1,20 @@
 {
-  config,
   inputs,
   lib,
   ...
 }:
-let
-  inherit (config) desktop;
-  isGnome = desktop == "gnome";
-in
 {
   nixos.desktop-theme =
     {
       config,
+      hostDesktop,
       pkgs,
       ...
     }:
+    let
+      isGnome = hostDesktop == "gnome";
+      isCosmic = hostDesktop == "cosmic";
+    in
     {
       imports = [ inputs.stylix.nixosModules.stylix ];
 
@@ -111,7 +111,7 @@ in
 
       qt = {
         enable = true;
-        platformTheme = lib.mkIf (desktop != "cosmic") (lib.mkDefault "kde");
+        platformTheme = lib.mkIf (!isCosmic) (lib.mkDefault "kde");
       };
     };
 }

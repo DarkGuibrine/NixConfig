@@ -1,14 +1,6 @@
-{ config, lib, ... }:
-let
-  isNoctaliaDesktop = builtins.elem config.desktop [
-    "umbriel"
-    "hyprland"
-    "niri"
-    "mango"
-  ];
-in
+{ lib, ... }:
 {
-  nixos.noctalia = lib.mkIf isNoctaliaDesktop (
+  nixos.noctalia =
     {
       inputs,
       pkgs,
@@ -29,6 +21,5 @@ in
       };
 
       environment.systemPackages = [ pkgs.ddcutil ];
-    }
-  );
+    };
 }

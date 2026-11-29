@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  nixos.desktop-kde = lib.mkIf (config.desktop == "kde") (
+_: {
+  nixos.desktop-kde =
     { pkgs, ... }:
     {
       services = {
@@ -39,6 +38,5 @@
         extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
         config.common.default = "*";
       };
-    }
-  );
+    };
 }

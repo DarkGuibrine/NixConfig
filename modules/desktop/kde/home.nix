@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  home.desktop-kde = lib.mkIf (config.desktop == "kde") (
+_: {
+  home.desktop-kde =
     { pkgs, ... }:
     let
       inherit (pkgs.kdePackages) karousel;
@@ -39,6 +38,9 @@
         gtk3.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
         gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
       };
-    }
-  );
+      stylix.targets.kde = {
+        useWallpaper = true;
+        plasmaWorkspacePackage = pkgs.kdePackages.plasma-workspace;
+      };
+    };
 }

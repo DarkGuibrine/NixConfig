@@ -110,83 +110,89 @@ let
 
   coreSettings = settingsFor coreProviders;
 
-  # Inclui apenas os caches dos compositores/shells realmente ativos em `config.desktop`,
-  # evitando round-trips HTTP desnecessários em cada cache miss durante rebuilds.
+  # Caches gráficos comuns ao perfil desktop. Os específicos de compositor ficam
+  # em `compositorCaches` e só entram no host que ativa aquela feature.
   desktopProviders = [
     "chaotic"
     "aagl"
     "zen-browser.cachix.org"
-  ]
-  ++ lib.optional (config.desktop == "niri") "niri-nix.cachix.org"
-  ++ lib.optional (config.desktop == "umbriel") "umbriel.cachix.org"
-  ++ lib.optional (builtins.elem config.desktop [
-    "umbriel"
-    "hyprland"
-    "niri"
-    "mango"
-  ]) "noctalia.cachix.org";
+  ];
+
+  # Substituter próprio de cada compositor: declarado aqui porque este arquivo é
+  # o catálogo único de caches do repositório.
+  compositorCaches = {
+    "desktop-umbriel" = [ "umbriel.cachix.org" ];
+    "desktop-niri" = [ "niri-nix.cachix.org" ];
+    "desktop-noctalia" = [ "noctalia.cachix.org" ];
+  };
 in
 {
-  # Todos os hosts recebem automaticamente os caches essenciais multi-arquitetura
-  nixos.caches =
-    { config, pkgs, ... }:
-    {
-      nix.settings = coreSettings // {
-        # O proxy fica na frente dos substituters diretos, que continuam na lista
-        # como failover caso o daemon pare.
-        substituters =
-          lib.optional config.services.ncro.enable "http://127.0.0.1:${toString config.services.ncro.port}?priority=1"
-          ++ coreSettings.substituters;
-      };
+  nixos = {
+    # Todos os hosts recebem automaticamente os caches essenciais multi-arquitetura
+    caches =
+      { config, pkgs, ... }:
+      {
+        nix.settings = coreSettings // {
+          # O proxy fica na frente dos substituters diretos, que continuam na lista
+          # como failover caso o daemon pare.
+          substituters =
+            lib.optional config.services.ncro.enable "http://127.0.0.1:${toString config.services.ncro.port}?priority=1"
+            ++ coreSettings.substituters;
+        };
 
-      # ncro (Nix Cache Route Optimizer): proxy local que corre os HEADs dos
-      # narinfos em paralelo, guarda a rota vencedora em SQLite e encaminha cada
-      # requisição para o upstream mais rápido. Não armazena NARs.
-      imports = [ inputs.ncro.nixosModules.ncro ];
+        # ncro (Nix Cache Route Optimizer): proxy local que corre os HEADs dos
+        # narinfos em paralelo, guarda a rota vencedora em SQLite e encaminha cada
+        # requisição para o upstream mais rápido. Não armazena NARs.
+        imports = [ inputs.ncro.nixosModules.ncro ];
 
-      services.ncro = {
-        enable = lib.mkDefault true;
-        # 8080 já é do llama-cpp no Alfa e do Vaultwarden no omega; o ncro
-        # precisa de uma porta só dele em loopback (o `server.listen` e o
-        # substituter derivam desta opção).
-        port = lib.mkDefault 8081;
-        # O `nix/package.nix` upstream usa um `src` de fileset (snapshot criado
-        # durante a avaliação) como base do `cargoLock.lockFile`. Em máquinas
-        # onde esse snapshot não existe — o CI, por exemplo — o
-        # `nix flake check --no-build` falha com "path ... did not exist in the
-        # store during evaluation". A árvore do flake já é um store path.
-        package = (pkgs.callPackage "${inputs.ncro.outPath}/nix/package.nix" { }).overrideAttrs (_: {
-          src = inputs.ncro.outPath;
-        });
-        addUpstreamPublicKeys = false; # as chaves já vêm de `coreSettings`
-        settings = {
-          server = {
-            listen = "127.0.0.1:${toString config.services.ncro.port}";
-            cache_priority = 1;
-            want_mass_query = true;
-          };
-          upstreams = ncroUpstreamsFor config.nix.settings.substituters;
-          cache = {
-            max_entries = 100000;
-            ttl = "1h";
-            negative_ttl = "10m";
-            latency_alpha = 0.3;
-          };
-          logging = {
-            level = "info";
-            format = "json";
-            timestamps = false;
-          };
-          # Último recurso quando todos os upstreams normais falham.
-          fallback_cache = {
-            enabled = true;
-            url = "https://cache.nixos.org";
-            public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
+        services.ncro = {
+          enable = lib.mkDefault true;
+          # 8080 já é do llama-cpp no Alfa e do Vaultwarden no omega; o ncro
+          # precisa de uma porta só dele em loopback (o `server.listen` e o
+          # substituter derivam desta opção).
+          port = lib.mkDefault 8081;
+          # O `nix/package.nix` upstream usa um `src` de fileset (snapshot criado
+          # durante a avaliação) como base do `cargoLock.lockFile`. Em máquinas
+          # onde esse snapshot não existe — o CI, por exemplo — o
+          # `nix flake check --no-build` falha com "path ... did not exist in the
+          # store during evaluation". A árvore do flake já é um store path.
+          package = (pkgs.callPackage "${inputs.ncro.outPath}/nix/package.nix" { }).overrideAttrs (_: {
+            src = inputs.ncro.outPath;
+          });
+          addUpstreamPublicKeys = false; # as chaves já vêm de `coreSettings`
+          settings = {
+            server = {
+              listen = "127.0.0.1:${toString config.services.ncro.port}";
+              cache_priority = 1;
+              want_mass_query = true;
+            };
+            upstreams = ncroUpstreamsFor config.nix.settings.substituters;
+            cache = {
+              max_entries = 100000;
+              ttl = "1h";
+              negative_ttl = "10m";
+              latency_alpha = 0.3;
+            };
+            logging = {
+              level = "info";
+              format = "json";
+              timestamps = false;
+            };
+            # Último recurso quando todos os upstreams normais falham.
+            fallback_cache = {
+              enabled = true;
+              url = "https://cache.nixos.org";
+              public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
+            };
           };
         };
       };
-    };
 
-  # Hosts com o role `desktop` adicionam os caches gráficos/Chaotic ativos
-  nixos.desktop-caches.nix.settings = settingsFor desktopProviders;
+    # Caches gráficos: só entram em hosts que ativam o bundle `desktop`.
+    desktop-caches.nix.settings = settingsFor desktopProviders;
+
+    desktop-umbriel.nix.settings = settingsFor compositorCaches."desktop-umbriel";
+    desktop-niri.nix.settings = settingsFor compositorCaches."desktop-niri";
+    desktop-noctalia.nix.settings = settingsFor compositorCaches."desktop-noctalia";
+  };
 }

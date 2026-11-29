@@ -3,6 +3,7 @@
   hosts.Alfa = {
     system = "x86_64-linux";
     homeUser = "gui";
+    desktop = "umbriel";
     bundles = [
       "base"
       "desktop"

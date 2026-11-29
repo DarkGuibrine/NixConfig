@@ -1,12 +1,13 @@
-{ config, lib, ... }:
-{
-  nixos.desktop-niri = lib.mkIf (config.desktop == "niri") (
+_: {
+  nixos.desktop-niri =
     {
       inputs,
       pkgs,
       ...
     }:
     {
+      services.greetd.settings.initial_session.command = "niri-session";
+
       imports = [ inputs.niri.nixosModules.niri-nix ];
 
       nixpkgs.overlays = [ inputs.niri.overlays.niri-nix ];
@@ -31,6 +32,5 @@
       };
 
       services.displayManager.noctalia-greeter.settings.session.default = "niri";
-    }
-  );
+    };
 }

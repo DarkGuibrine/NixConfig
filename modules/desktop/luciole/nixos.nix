@@ -1,14 +1,6 @@
-{ config, lib, ... }:
-let
-  isNoctaliaDesktop = builtins.elem config.desktop [
-    "umbriel"
-    "hyprland"
-    "niri"
-    "mango"
-  ];
-in
+{ lib, ... }:
 {
-  nixos.luciole = lib.mkIf isNoctaliaDesktop (
+  nixos.luciole =
     {
       config,
       inputs,
@@ -35,6 +27,5 @@ in
         glib-networking
         poppler-utils
       ];
-    }
-  );
+    };
 }

@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  home.desktop-umbriel = lib.mkIf (config.desktop == "umbriel") (
+_: {
+  home.desktop-umbriel =
     {
       config,
       hostMonitor,
@@ -599,6 +598,5 @@
           ];
         };
       };
-    }
-  );
+    };
 }

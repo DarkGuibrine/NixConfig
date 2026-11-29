@@ -56,6 +56,15 @@ in
               default = null;
               description = "Usuário do home-manager; null desliga o HM no host.";
             };
+            desktop = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = ''
+                Compositor ativo no host (umbriel, hyprland, niri, mango, kde, gnome,
+                cosmic) ou null em hosts sem sessão gráfica. Apenas informativo: quem
+                habilita de fato é a feature `desktop-<wm>` no bundle.
+              '';
+            };
             feature = lib.mkOption {
               type = lib.types.str;
               default = lib.toLower name;
@@ -175,6 +184,7 @@ in
             customLib = import ../../lib { inherit lib; };
             hostMonitor = host.monitor;
             hostUser = host.homeUser;
+            hostDesktop = host.desktop;
           };
         in
         inputs.nixpkgs.lib.nixosSystem {

@@ -1,8 +1,9 @@
-{ config, lib, ... }:
-{
-  nixos.desktop-umbriel = lib.mkIf (config.desktop == "umbriel") (
+_: {
+  nixos.desktop-umbriel =
     { inputs, ... }:
     {
+      services.greetd.settings.initial_session.command = "start-umbriel";
+
       imports = [ inputs.umbriel.nixosModules.default ];
 
       programs.umbriel.enable = true;
@@ -13,6 +14,5 @@
       ];
 
       services.displayManager.noctalia-greeter.settings.session.default = "umbriel";
-    }
-  );
+    };
 }

@@ -1,14 +1,5 @@
-{ config, lib, ... }:
-let
-  isNoctaliaDesktop = builtins.elem config.desktop [
-    "umbriel"
-    "hyprland"
-    "niri"
-    "mango"
-  ];
-in
-{
-  home.desktop-luciole = lib.mkIf isNoctaliaDesktop (
+_: {
+  home.desktop-luciole =
     { inputs, ... }:
     {
       imports = [ inputs.luciole.homeModules.default ];
@@ -33,6 +24,5 @@ in
           };
         };
       };
-    }
-  );
+    };
 }

@@ -1,23 +1,11 @@
-{
-  config,
-  lib,
-  ...
-}:
-let
-  inherit (config) desktop;
-in
-{
+_: {
   home.desktop-zen =
-    { inputs, pkgs, ... }:
+    { inputs, ... }:
     {
       imports = [ inputs.zen-browser.homeModules.default ];
 
       programs.zen-browser = {
         enable = true;
-        nativeMessagingHosts = lib.mkIf (desktop == "kde") [
-          pkgs.kdePackages.plasma-browser-integration
-        ];
-
         profiles."Default Profile" = {
           id = 0;
           isDefault = true;

@@ -1,14 +1,5 @@
-{ config, lib, ... }:
-let
-  isShellDesktop = builtins.elem config.desktop [
-    "umbriel"
-    "hyprland"
-    "niri"
-    "mango"
-  ];
-in
-{
-  home.desktop-shell = lib.mkIf isShellDesktop {
+_: {
+  home.desktop-shell = {
     home.sessionVariables = {
       NIXOS_OZONE_WL = "1";
       ELECTRON_OZONE_PLATFORM_HINT = "auto";

@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  home.desktop-niri = lib.mkIf (config.desktop == "niri") (
+_: {
+  home.desktop-niri =
     {
       config,
       hostMonitor,
@@ -318,6 +317,5 @@
           ];
         };
       };
-    }
-  );
+    };
 }

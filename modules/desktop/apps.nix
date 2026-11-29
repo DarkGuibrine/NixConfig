@@ -1,5 +1,4 @@
-{ config, lib, ... }:
-{
+_: {
   nixos.desktop-apps =
     { pkgs, ... }:
     {
@@ -34,9 +33,9 @@
             qtsvg
           ]);
 
-        etc."xdg/menus/applications.menu" = lib.mkIf (config.desktop != "kde") {
-          source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
-        };
+        # Compositores que não são Plasma precisam do menu KDE para os apps Qt.
+        etc."xdg/menus/applications.menu".source =
+          "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
       };
     };
 }

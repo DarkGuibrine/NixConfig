@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  home.desktop-mango = lib.mkIf (config.desktop == "mango") (
+_: {
+  home.desktop-mango =
     {
       config,
       hostMonitor,
@@ -291,6 +290,5 @@
       };
 
       home.sessionVariables.QT_QPA_PLATFORMTHEME = lib.mkForce "kde";
-    }
-  );
+    };
 }

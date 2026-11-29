@@ -1,20 +1,9 @@
-{ config, lib, ... }:
-let
-  inherit (config) desktop;
-  isUmbriel = desktop == "umbriel";
-  isNiri = desktop == "niri";
-  isHyprland = desktop == "hyprland";
-  isNoctaliaDesktop = builtins.elem desktop [
-    "umbriel"
-    "hyprland"
-    "niri"
-    "mango"
-  ];
-in
+{ lib, ... }:
 {
-  home.desktop-noctalia = lib.mkIf isNoctaliaDesktop (
+  home.desktop-noctalia =
     {
       config,
+      hostDesktop,
       hostMonitor,
       inputs,
       pkgs,
@@ -23,6 +12,9 @@ in
     let
       lightColors =
         (config.stylix.base16.mkSchemeAttrs ../assets/tokyo-night-moon-light.yaml).withHashtag;
+      isUmbriel = hostDesktop == "umbriel";
+      isNiri = hostDesktop == "niri";
+      isHyprland = hostDesktop == "hyprland";
     in
     {
       imports = [ inputs.noctalia.homeModules.default ];
@@ -448,7 +440,7 @@ in
               # `mango/apply.sh` upstream procura `source(-optional)?` com hífen em vez de
               # `source_optional` (underscore) e falha ao tentar `>>` no symlink somente-leitura
               # do Home Manager; renderizamos o template oficial direto via `templates.user`.
-              user = lib.optionalAttrs (desktop == "mango") {
+              user = lib.optionalAttrs (hostDesktop == "mango") {
                 mango = {
                   input_path = "${inputs.noctalia}/assets/templates/mango/mango.conf";
                   output_path = "$XDG_CONFIG_HOME/mango/noctalia.conf";
@@ -491,6 +483,6 @@ in
           };
         };
       };
-    }
-  );
+      stylix.targets.noctalia.enable = true;
+    };
 }

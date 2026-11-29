@@ -1,6 +1,6 @@
-{ config, lib, ... }:
+{ lib, ... }:
 {
-  nixos.desktop-mango = lib.mkIf (config.desktop == "mango") (
+  nixos.desktop-mango =
     {
       hostMonitor,
       inputs,
@@ -8,6 +8,8 @@
       ...
     }:
     {
+      services.greetd.settings.initial_session.command = "mango";
+
       imports = [ inputs.mangowm.nixosModules.mango ];
 
       programs.mango.enable = true;
@@ -34,6 +36,5 @@
       };
 
       services.displayManager.noctalia-greeter.settings.session.default = "mango";
-    }
-  );
+    };
 }

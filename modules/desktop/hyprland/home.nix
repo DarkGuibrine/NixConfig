@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  home.desktop-hyprland = lib.mkIf (config.desktop == "hyprland") (
+_: {
+  home.desktop-hyprland =
     {
       config,
       hostMonitor,
@@ -318,6 +317,6 @@
           }
         ];
       };
-    }
-  );
+      stylix.targets.hyprland.enable = true;
+    };
 }

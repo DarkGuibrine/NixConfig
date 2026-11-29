@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  nixos.desktop-gnome = lib.mkIf (config.desktop == "gnome") (
+_: {
+  nixos.desktop-gnome =
     { pkgs, ... }:
     {
       services = {
@@ -48,6 +47,5 @@
         enable = true;
         package = pkgs.valent;
       };
-    }
-  );
+    };
 }
