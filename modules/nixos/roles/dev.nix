@@ -23,7 +23,7 @@
       };
 
       environment.systemPackages = with pkgs; [
-        cisco-packet-tracer_9
+        #cisco-packet-tracer_9
         gcc
         gnumake
         mcp-nixos
