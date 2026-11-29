@@ -149,6 +149,7 @@
           sops
           age
           ssh-to-age
+          vulnix
 
           # Grafo estrutural do repositório (AGENTS.md § Protocolo de Contexto)
           graphify

@@ -35,3 +35,12 @@ drift:
 # Atualiza um pin específico e conferir custo antes com `nix run .#tack -- look`
 pin NAME:
     nix run .#tack -- update {{NAME}}
+
+# Renderiza o diagrama de topologia (nix-topology) em result-topology
+topology:
+    nix build .#topology.x86_64-linux.config.output -o result-topology
+    readlink -f result-topology
+
+# Audita CVEs conhecidos nos pacotes do sistema ativo
+audit:
+    nix develop -c vulnix --system
