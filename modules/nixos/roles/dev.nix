@@ -29,6 +29,10 @@
         mcp-nixos
         nixpkgs-review
         php
+        nixfmt
+        prettier
+        ruff
+        gofumpt
       ];
     };
 }
