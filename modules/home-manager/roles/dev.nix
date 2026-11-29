@@ -53,7 +53,7 @@
           lmstudio
           opencode-desktop
           wordcraft
-          aseprite
+          #aseprite
           nixfmt
           prettier
           ruff
