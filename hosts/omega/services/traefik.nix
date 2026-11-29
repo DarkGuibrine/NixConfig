@@ -242,6 +242,18 @@
                   tls.certResolver = "letsencrypt";
                   priority = 10;
                 };
+                # WebDAV (hacdias/webdav) — rota declarada em services/webdav.nix
+                webdav = {
+                  entryPoints = [ "websecure" ];
+                  rule = "Host(`dav.${domain}`)";
+                  service = "webdav";
+                  middlewares = [
+                    "rate-limit"
+                    "sec-headers"
+                  ];
+                  tls.certResolver = "letsencrypt";
+                  priority = 10;
+                };
               };
               services = {
                 netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
@@ -259,6 +271,7 @@
                 miniflux.loadBalancer.servers = [ { url = "http://127.0.0.1:8092"; } ];
                 karakeep.loadBalancer.servers = [ { url = "http://127.0.0.1:3002"; } ];
                 immich.loadBalancer.servers = [ { url = "http://${inventory.netbirdIps.alfa}:2283"; } ];
+                webdav.loadBalancer.servers = [ { url = "http://127.0.0.1:8093"; } ];
               };
             };
           };
