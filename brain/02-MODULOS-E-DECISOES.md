@@ -196,6 +196,13 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `lib/default.nix`, `modules/flake/tooling.nix`, `justfile`; `nix run .#check` reproduz `nixfmt`+`statix`+`deadnix`+`nix flake check`+dry-build.
 * **Como respeitar:** adicione receita nova no `justfile` e a lógica em `apps.*`; não crie alias Fish para operação de repositório.
 
+## ADR-028 · Technitium nativo (systemd) no lugar do quadlet Podman
+
+* **Decisão:** o DNS do `omega` roda como `dns-server.service` com o pacote `technitium-dns-server` do nixpkgs (usuário `technitium`, `CAP_NET_BIND_SERVICE`, sandbox do systemd), mantendo os dados em `/var/lib/technitium/dns` e os `DNS_SERVER_*` + provisionamento por API. Consumidores usam `172.30.0.1` (gateway da bridge Podman = o próprio host) no lugar do IP do container `172.30.0.53`.
+* **Porquê:** remove uma camada (imagem, healthcheck, `pull = missing` e o deadlock de boot associado), deixa logs/estado sob gestão do systemd e o pacote entra no build do host. O IP `.53` só existia porque era o endereço do container na bridge; o host já responde em `.1` sem ARP proxy nem endereço extra em interface dinâmica.
+* **Evidência:** `modules/dns/technitium.nix`; `services.technitium-dns-server` do nixpkgs (versão 15.6.2, `platforms = [x86_64-linux aarch64-linux]`) foi usado como referência de sandbox, mas não como módulo por causa do `DynamicUser`, que complicaria reaproveitar o diretório de dados do container. `nix run .#check` rc=0.
+* **Como respeitar:** não reintroduza o quadlet `dns-server`. A migração exige `chown -R technitium:technitium /var/lib/technitium /var/log/technitium` **antes** do switch (ver [[04-ROADMAP-E-AUDITORIA]]). O provisionamento continua sendo a fonte de verdade da configuração do servidor; a rota DoH do Traefik usa `/dns-query` no mesmo serviço web (`:5380`).
+
 ---
 
 

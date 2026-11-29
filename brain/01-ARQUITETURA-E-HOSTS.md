@@ -70,9 +70,9 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Boot/FS | `systemd-boot` (10 gerações), Disko em `/dev/sda` com `ext4`; `tmp.useTmpfs`; ZRAM 50 % `zstd`; `nix.optimise` 03:45 |
 | Rede | `nameservers = [ "172.30.0.53" ]` (Technitium local na bridge Podman), fallback `9.9.9.9`/`1.1.1.1`, `netbird.useRoutingFeatures = "server"` |
 | Containers | Podman + `quadlet-nix`; rede `netbird` `172.30.0.0/24` (`disableDns = true`); `pull = "missing"` + `autoUpdate` 04:00 |
-| IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` |
+| IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`; Technitium é **nativo** e responde em `.1` (gateway da bridge) |
 | Firewall | público TCP `22,80,443,222`; UDP `3478`; `wt0` TCP `53,222`, UDP `53`; `allowPing = false` |
-| DNS | Technitium: recursão nativa só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled` (usa sem preferir); DNSSEC + QNAME min + serve stale/prefetch; blocklists HaGeZi (PRO++, TIF, DoH, gambling); DoH em `/dns-query` só via `wt0` |
+| DNS | Technitium nativo (systemd, ADR-028): recursão nativa só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled` (usa sem preferir); DNSSEC + QNAME min + serve stale/prefetch; blocklists HaGeZi (PRO++, TIF, DoH, gambling); DoH em `/dns-query` só via `wt0` |
 | Usuário | `nixos` (`wheel`, `podman`); `mutableUsers = true` (senha local do `sudo-rs`) |
 
 ### Serviços do omega (via Traefik `*.darkgui.com.br`)
@@ -99,6 +99,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 
 - `nftables.tables.omega-dns-isolation` (`hosts/omega/firewall.nix`) dropa DNS vindo de interfaces fora de `lo`, `wt0`, `podman*`, `netbird*` e limpa o fwmark do Exit Node para preservar o IP real do peer no Technitium.
 - Containers NetBird têm `After/Requires = dns-server.service` — ordem de boot importa (ver [[03-BUGS-E-WORKAROUNDS]]).
+- `dns-server` deixou de ser container: hoje é `systemd.services.dns-server` (`modules/dns/technitium.nix`), com dados em `/var/lib/technitium/dns`.
 
 ## Segredos (`sops-nix`) — nomes apenas
 

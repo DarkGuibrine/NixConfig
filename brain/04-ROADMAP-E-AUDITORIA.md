@@ -71,3 +71,31 @@ Critérios de aceite para considerar a memória “saudável”:
 - [ ] Grafo reindexado após mudanças em `modules/flake/`, `hosts/` ou `pkgs/`.
 - [ ] `graphify-out/` e `.obsidian/workspace*.json` continuam gitignored.
 - [ ] `AGENTS.md`, `README.md` e `brain/` concordam sobre hosts, portas e comandos.
+
+---
+
+## Migração do Technitium para nativo (ADR-028)
+
+Código pronto em `modules/dns/technitium.nix`. Antes de aplicar no `omega`:
+
+```bash
+# 1. dono dos diretórios (o container rodava como root)
+ssh nixos@100.104.151.223 'sudo chown -R technitium:technitium /var/lib/technitium /var/log/technitium'
+
+# 2. aplicar e acompanhar
+deploy /etc/nixos#omega
+ssh nixos@100.104.151.223 'systemctl status dns-server technitium-provision --no-pager'
+
+# 3. validar resolução nos dois lados
+ssh nixos@100.104.151.223 'dig +short @172.30.0.1 darkgui.com.br && dig +short @127.0.0.1 example.com'
+dig +short @100.104.151.223 git.darkgui.com.br     # a partir do Alfa
+```
+
+Rollback: `git revert d898e50 && deploy /etc/nixos#omega`. O container volta a
+usar `/var/lib/technitium/dns`; se o `chown` já tiver sido feito, rode
+`chown -R root:root` de volta (o container roda como root).
+
+Pendências herdadas do roadmap que continuam abertas: restore drill do Restic,
+Immich fora do backup, chave do Harmonia no sops, `services.alerts`
+generalizado e o registro único de portas/rotas (`lib/registry.nix`) consumido
+por Traefik/Gatus/Glance.
