@@ -259,8 +259,8 @@
                 netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
                 netbird-server.loadBalancer.servers = [ { url = "http://172.30.0.2:80"; } ];
                 netbird-dashboard.loadBalancer.servers = [ { url = "http://172.30.0.3:80"; } ];
-                technitium-doh.loadBalancer.servers = [ { url = "http://172.30.0.53:80"; } ];
-                technitium.loadBalancer.servers = [ { url = "http://172.30.0.53:5380"; } ];
+                technitium-doh.loadBalancer.servers = [ { url = "http://172.30.0.1:5380"; } ];
+                technitium.loadBalancer.servers = [ { url = "http://172.30.0.1:5380"; } ];
                 vaultwarden.loadBalancer.servers = [ { url = "http://127.0.0.1:8080"; } ];
                 searxng.loadBalancer.servers = [ { url = "http://127.0.0.1:8888"; } ];
                 forgejo.loadBalancer.servers = [ { url = "http://127.0.0.1:3000"; } ];

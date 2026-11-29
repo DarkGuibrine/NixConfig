@@ -1,5 +1,8 @@
-{
-  nixos.omega =
+# Technitium DNS nativo (systemd) no lugar do container Podman.
+# Mantém o mesmo diretório de dados do container para a migração ser só um
+# `chown` — ver `brain/04-ROADMAP-E-AUDITORIA`.
+_: {
+  nixos.technitium =
     {
       config,
       inventory,
@@ -48,7 +51,7 @@
       technitiumProvisionScript = pkgs.writeShellScript "technitium-provision" ''
         set -euo pipefail
 
-        API_URL="http://172.30.0.53:5380/api"
+        API_URL="http://127.0.0.1:5380/api"
         ADMIN_PASS=$(< "${config.sops.secrets."technitium/admin_password".path}")
 
         ready=0
@@ -237,11 +240,80 @@
         '';
       };
 
+      users.groups.technitium = { };
+      users.users.technitium = {
+        isSystemUser = true;
+        group = "technitium";
+        description = "Technitium DNS Server";
+      };
+
       systemd = {
         tmpfiles.rules = [
-          "d /var/lib/technitium/dns 0750 root root -"
-          "d /var/log/technitium/dns 0750 root root -"
+          "d /var/lib/technitium 0750 technitium technitium -"
+          "d /var/lib/technitium/dns 0750 technitium technitium -"
+          "d /var/log/technitium 0750 technitium technitium -"
+          "d /var/log/technitium/dns 0750 technitium technitium -"
         ];
+
+        # Serviço nativo (antes era um quadlet Podman). Os `DNS_SERVER_*`
+        # valem na criação do `dns.config`; o provisionamento abaixo aplica o
+        # estado completo via API a cada boot.
+        services.dns-server = {
+          description = "Technitium DNS Server";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "network.target" ];
+          unitConfig.OnFailure = "backup-failure-notify@%n.service";
+
+          environment = {
+            TZ = "America/Bahia";
+            DNS_SERVER_DOMAIN = "dns.${inventory.domain}";
+            DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
+            DNS_SERVER_LOG_USING_LOCAL_TIME = "true";
+            # Enabled = usa IPv6 quando necessário, sem preferi-lo.
+            DNS_SERVER_IPV6_MODE = "Enabled";
+            DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
+            DNS_SERVER_RECURSION_NETWORK_ACL = recursionAcl;
+            DNS_SERVER_ENABLE_BLOCKING = "true";
+            DNS_SERVER_OPTIONAL_PROTOCOL_DNS_OVER_HTTP = "true";
+          };
+
+          serviceConfig = {
+            ExecStart = "${pkgs.technitium-dns-server}/bin/technitium-dns-server /var/lib/technitium/dns";
+            EnvironmentFile = config.sops.templates."technitium.env".path;
+            User = "technitium";
+            Group = "technitium";
+            WorkingDirectory = "/var/lib/technitium/dns";
+            Restart = "always";
+            RestartSec = 10;
+            TimeoutStopSec = 10;
+            KillSignal = "SIGINT";
+
+            # Porta 53 exige privilégio; o resto do sandbox segue o módulo do nixpkgs.
+            AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
+            CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
+            LockPersonality = true;
+            NoNewPrivileges = true;
+            PrivateDevices = true;
+            PrivateTmp = true;
+            ProtectClock = true;
+            ProtectControlGroups = true;
+            ProtectHome = true;
+            ProtectHostname = true;
+            ProtectKernelLogs = true;
+            ProtectKernelModules = true;
+            ProtectKernelTunables = true;
+            ProtectSystem = "strict";
+            ReadWritePaths = [
+              "/var/lib/technitium"
+              "/var/log/technitium"
+            ];
+            RemoveIPC = true;
+            RestrictAddressFamilies = "AF_INET AF_INET6 AF_UNIX AF_NETLINK";
+            RestrictNamespaces = true;
+            RestrictRealtime = true;
+            RestrictSUIDSGID = true;
+          };
+        };
 
         services.technitium-provision = {
           description = "Provision Technitium DNS settings, blocklists and Split-Horizon zone declaratively";
@@ -266,51 +338,6 @@
             ProtectSystem = "strict";
             ExecStart = technitiumProvisionScript;
           };
-        };
-      };
-
-      # `pull = "missing"` evita deadlock de DNS no boot. A tag fica pinada para
-      # impedir que o auto-update pule de major sem revisão do changelog.
-      virtualisation.quadlet.containers.dns-server = {
-        autoStart = true;
-        containerConfig = {
-          image = "docker.io/technitium/dns-server:15.6.2";
-          pull = "missing";
-          autoUpdate = "registry";
-          networks = [ config.virtualisation.quadlet.networks.netbird.ref ];
-          ip = "172.30.0.53";
-          sysctl = {
-            "net.ipv4.ip_local_port_range" = "1024 65535";
-          };
-          publishPorts = [
-            "53:53/udp"
-            "53:53/tcp"
-          ];
-          healthCmd = "curl -fsS http://127.0.0.1:5380/api/dnsClient/healthCheck | grep -q '\"status\":\"ok\"'";
-          healthInterval = "30s";
-          healthTimeout = "10s";
-          healthRetries = 3;
-          healthStartPeriod = "15s";
-          healthOnFailure = "restart";
-          environments = {
-            TZ = "America/Bahia";
-            DNS_SERVER_DOMAIN = "dns.${inventory.domain}";
-            DNS_SERVER_LOG_FOLDER_PATH = "/var/log/technitium/dns";
-            DNS_SERVER_LOG_USING_LOCAL_TIME = "true";
-            # Enabled = usa IPv6 quando necessário, sem preferi-lo.
-            DNS_SERVER_IPV6_MODE = "Enabled";
-            DNS_SERVER_RECURSION = "UseSpecifiedNetworkACL";
-            DNS_SERVER_RECURSION_NETWORK_ACL = recursionAcl;
-            DNS_SERVER_ENABLE_BLOCKING = "true";
-            DNS_SERVER_OPTIONAL_PROTOCOL_DNS_OVER_HTTP = "true";
-          };
-          environmentFiles = [
-            config.sops.templates."technitium.env".path
-          ];
-          volumes = [
-            "/var/lib/technitium/dns:/etc/dns"
-            "/var/log/technitium/dns:/var/log/technitium/dns"
-          ];
         };
       };
     };

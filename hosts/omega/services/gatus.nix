@@ -133,7 +133,7 @@
             {
               name = "Technitium DNS (Resolver)";
               group = "Rede & DNS";
-              url = "172.30.0.53";
+              url = "172.30.0.1";
               interval = "1m";
               dns = {
                 query-name = domain;

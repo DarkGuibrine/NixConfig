@@ -32,7 +32,7 @@
           allowPing = false;
         };
 
-        # Isola o container Technitium DNS (172.30.0.53) contra pacotes vindos da internet pública
+        # Isola o Technitium DNS (nativo, 172.30.0.1) contra pacotes vindos da internet pública
         # antes do DNAT/forward do Netavark (Podman), permitindo apenas wt0, loopback e bridges internas.
         # Também limpa o fwmark do Exit Node do NetBird antes do roteamento para preservar o IP real
         # (100.104.x.x) de cada peer nos logs do Technitium.
@@ -41,7 +41,7 @@
           content = ''
             chain prerouting-mangle {
               type filter hook prerouting priority mangle - 10; policy accept;
-              iifname "wt0" ip daddr { ${omegaNetbirdIp}, 172.30.0.53 } meta mark set 0
+              iifname "wt0" ip daddr { ${omegaNetbirdIp}, 172.30.0.1 } meta mark set 0
             }
 
             chain prerouting-filter {
@@ -52,8 +52,8 @@
 
             chain forward-filter {
               type filter hook forward priority filter - 10; policy accept;
-              iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 tcp dport { 53, 80, 443, 5380 } drop
-              iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 udp dport { 53, 443, 5300 } drop
+              iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.1 tcp dport { 53, 5380 } drop
+              iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.1 udp dport { 53 } drop
             }
           '';
         };
