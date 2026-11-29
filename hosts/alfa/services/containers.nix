@@ -1,13 +1,10 @@
 {
   nixos.alfa =
     {
-      inputs,
       pkgs,
       ...
     }:
     {
-      nix.registry.home-manager.flake = inputs.home-manager;
-
       programs.appimage = {
         enable = true;
         binfmt = true;

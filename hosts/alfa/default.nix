@@ -26,7 +26,8 @@
       "caches"
       "linuxtoys"
       "security"
-      "services"
+      "network"
+      "git-sync"
       "shell"
       # sessão gráfica: umbriel + Noctalia + Luciole
       "desktop-greeter"

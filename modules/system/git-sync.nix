@@ -1,26 +1,11 @@
 {
-  # Serviços base presentes em absolutamente todas as máquinas
-  nixos.services =
+  # Sincronização automática (fast-forward) de /etc/nixos com o Forgejo quando a árvore estiver limpa
+  nixos.git-sync =
     { hostUser, pkgs, ... }:
     let
       syncUser = if hostUser != null then hostUser else "nixos";
     in
     {
-      # NetBird - VPN Mesh (WireGuard-based)
-      services.netbird.enable = true;
-
-      # systemd-resolved evita corrida entre NetworkManager e openresolv no /etc/resolv.conf
-      # e habilita Split-DNS / Match Domains nativos do NetBird via D-Bus.
-      services.resolved.enable = true;
-
-      # Firewall & Network
-      networking = {
-        networkmanager.dns = "systemd-resolved";
-        nftables.enable = true;
-        firewall.enable = true;
-      };
-
-      # Sincronização automática (fast-forward) de /etc/nixos com o Forgejo quando a árvore estiver limpa
       systemd = {
         services.nixos-git-sync = {
           description = "Sync /etc/nixos cleanly via git pull --ff-only";

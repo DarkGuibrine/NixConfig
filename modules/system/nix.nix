@@ -13,7 +13,10 @@
         package = pkgs.lixPackageSets.latest.lix;
         channel.enable = false;
         nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
-        registry.nixpkgs.flake = inputs.nixpkgs;
+        registry = {
+          nixpkgs.flake = inputs.nixpkgs;
+          home-manager.flake = inputs.home-manager;
+        };
         settings = {
           experimental-features = [
             "nix-command"

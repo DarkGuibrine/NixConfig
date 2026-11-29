@@ -18,7 +18,8 @@
       "caches"
       "linuxtoys"
       "security"
-      "services"
+      "network"
+      "git-sync"
       "shell"
       # serviços desta máquina
       "harmonia"
