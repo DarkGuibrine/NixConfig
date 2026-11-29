@@ -21,8 +21,8 @@ boot:
 
 # Diff de versões contra o sistema em execução
 diff:
-    nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --no-link
-    nvd diff /run/current-system result
+    out=$(nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --no-link --print-out-paths)
+    nvd diff /run/current-system "$out"
 
 # Publica na VPS (deploy-rs com magicRollback)
 omega:

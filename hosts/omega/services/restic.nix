@@ -41,6 +41,7 @@
           "/var/lib/netbird"
           "/var/lib/technitium/dns"
           "/var/lib/traefik"
+          "/srv/webdav"
         ];
 
         exclude = [

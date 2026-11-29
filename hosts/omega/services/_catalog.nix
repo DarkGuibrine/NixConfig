@@ -2,7 +2,7 @@
 # Consumido por `traefik.nix`, `gatus.nix` e `glance.nix` para evitar duplicação
 # de subdomínios, portas de backend e endpoints de healthcheck.
 # Prefixo `_` mantém o arquivo fora do auto-import do `import-tree`.
-{ domain, alfaIp }:
+{ domain }:
 let
   defaultHttpsConditions = [
     "[STATUS] == 200"
@@ -18,7 +18,6 @@ in
     healthPath = "/alive";
     gatusGroup = "Core Services";
     gatusConditions = defaultHttpsConditions;
-    glanceUrl = "https://vault.${domain}/alive";
     glanceIcon = "si:bitwarden";
     inGatus = true;
     inGlance = true;
@@ -151,15 +150,8 @@ in
     inGatus = true;
     inGlance = true;
   }
-  {
-    id = "immich";
-    title = "Immich";
-    subdomain = "photos";
-    backend = "http://${alfaIp}:2283";
-    glanceIcon = "si:immich";
-    inGatus = false;
-    inGlance = true;
-  }
+  # Immich desativado temporariamente no Alfa; ao reativar em `hosts/alfa/services/immich.nix`,
+  # restaurar esta entrada apontando para `http://${alfaIp}:2283`.
   {
     id = "webdav";
     title = "WebDAV";
@@ -167,7 +159,14 @@ in
     rule = "Host(`webdav.${domain}`) || Host(`dav.${domain}`)";
     backend = "http://127.0.0.1:8093";
     compress = false;
-    inGatus = false;
-    inGlance = false;
+    gatusGroup = "Core Services";
+    # WebDAV exige Basic Auth; resposta 401 sem credenciais confirma serviço ativo.
+    gatusConditions = [
+      "[STATUS] == 401"
+      "[CERTIFICATE_EXPIRATION] > 168h"
+    ];
+    glanceIcon = "si:files";
+    inGatus = true;
+    inGlance = true;
   }
 ]

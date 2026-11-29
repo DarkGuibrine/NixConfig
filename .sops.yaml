@@ -29,16 +29,6 @@ creation_rules:
           - *gui_alfa
           - *alfa_host
 
-  # Segredos compartilhados entre todas as máquinas da malha (ex.: setup-key do NetBird)
-  - path_regex: secrets/common\.yaml$
-    key_groups:
-      - age:
-          - *darkgui
-          - *u0_a369
-          - *key3
-          - *gui_alfa
-          - *omega
-
   # Regra padrão segura para novos hosts (apenas chaves admin até adicionar a chave do novo host)
   - path_regex: secrets/[^/]+\.yaml$
     key_groups:

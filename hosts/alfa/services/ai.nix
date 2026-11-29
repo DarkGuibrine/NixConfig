@@ -220,6 +220,10 @@
           };
 
           llama-cpp = {
+            unitConfig = {
+              StartLimitIntervalSec = "5min";
+              StartLimitBurst = 3;
+            };
             serviceConfig = {
               DynamicUser = lib.mkForce false;
               User = "llama-cpp";
@@ -247,8 +251,6 @@
 
               Restart = lib.mkForce "on-failure";
               RestartSec = lib.mkForce "10s";
-              StartLimitIntervalSec = "5min";
-              StartLimitBurst = 3;
             };
             environment = {
               # Carrega direto o ICD Vulkan da Intel (ANV), evitando erros de Turnip/Asahi/etc.

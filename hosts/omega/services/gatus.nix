@@ -7,10 +7,7 @@
     }:
     let
       inherit (inventory) domain;
-      catalog = import ./_catalog.nix {
-        inherit domain;
-        alfaIp = inventory.netbirdIps.alfa;
-      };
+      catalog = import ./_catalog.nix { inherit domain; };
       defaultAlerts = [ { type = "ntfy"; } ];
       catalogEndpoints = map (s: {
         name = s.gatusName or s.title;

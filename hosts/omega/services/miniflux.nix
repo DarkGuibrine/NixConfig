@@ -3,27 +3,15 @@
     {
       config,
       inventory,
-      lib,
       ...
     }:
-    let
-      omegaSecretsRaw = builtins.readFile ../../../secrets/omega.yaml;
-      hasDedicatedSecret = builtins.match ".*(^|\n)miniflux:[[:space:]].*" omegaSecretsRaw != null;
-      adminSecretKey =
-        if hasDedicatedSecret then "miniflux/admin_password" else "technitium/admin_password";
-    in
     {
-      # Usa `miniflux/admin_password` assim que cadastrado em `secrets/omega.yaml` (com fallback seguro)
-      sops = {
-        secrets = lib.optionalAttrs hasDedicatedSecret {
-          "miniflux/admin_password" = { };
-        };
-
-        templates."miniflux-admin.env".content = ''
-          ADMIN_USERNAME=darkgui
-          ADMIN_PASSWORD=${config.sops.placeholder.${adminSecretKey}}
-        '';
-      };
+      # TODO: adicionar `miniflux/admin_password` em `secrets/omega.yaml` via `sops secrets/omega.yaml`
+      # e trocar a referência abaixo de `technitium/admin_password` para `miniflux/admin_password`.
+      sops.templates."miniflux-admin.env".content = ''
+        ADMIN_USERNAME=darkgui
+        ADMIN_PASSWORD=${config.sops.placeholder."technitium/admin_password"}
+      '';
 
       services.miniflux = {
         enable = true;

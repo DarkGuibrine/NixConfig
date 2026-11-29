@@ -7,10 +7,7 @@
     }:
     let
       inherit (inventory) domain;
-      catalog = import ./_catalog.nix {
-        inherit domain;
-        alfaIp = inventory.netbirdIps.alfa;
-      };
+      catalog = import ./_catalog.nix { inherit domain; };
       monitorSites = map (
         s:
         {
