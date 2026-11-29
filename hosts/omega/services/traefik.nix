@@ -218,10 +218,13 @@
           "d /var/log/traefik 0750 traefik adm -"
           "f /var/log/traefik/access.log 0640 traefik adm -"
         ];
-        services.traefik.serviceConfig.ReadWritePaths = [
-          "/var/lib/traefik"
-          "/var/log/traefik"
-        ];
+        services.traefik = {
+          unitConfig.OnFailure = "backup-failure-notify@%n.service";
+          serviceConfig.ReadWritePaths = [
+            "/var/lib/traefik"
+            "/var/log/traefik"
+          ];
+        };
       };
 
       # Jail HTTP no Fail2ban lendo erros 401/403/429 do accessLog do Traefik

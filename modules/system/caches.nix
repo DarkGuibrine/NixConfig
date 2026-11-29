@@ -188,7 +188,7 @@ in
         };
       };
 
-    # Caches gráficos: só entram em hosts que ativam o bundle `desktop`.
+    # Caches gráficos: ativados nos hosts com a feature `desktop-caches`.
     desktop-caches.nix.settings = settingsFor desktopProviders;
 
     desktop-umbriel.nix.settings = settingsFor compositorCaches."desktop-umbriel";

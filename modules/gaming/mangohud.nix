@@ -2,9 +2,22 @@
 # `legacy_layout=0` exige controlar a ordem linha a linha do MangoHud.conf.
 _: {
   home.gaming =
-    { config, lib, ... }:
+    {
+      config,
+      hostMonitor,
+      lib,
+      ...
+    }:
     let
       c = config.lib.stylix.colors;
+      fpsLimits = lib.concatStringsSep "," (
+        lib.unique [
+          "0"
+          (toString hostMonitor.refresh)
+          "120"
+          "60"
+        ]
+      );
     in
     {
       # Com legacy_layout=0, o MangoHud renderiza as métricas rigorosamente na ordem
@@ -47,8 +60,8 @@ _: {
         # --- LINHA 4: Gráfico de Frametime ---
         frame_timing
 
-        # --- Limites de FPS e VSync (Otimizado para monitor 144Hz) ---
-        fps_limit=0,144,120,60
+        # --- Limites de FPS e VSync (derivado de hostMonitor.refresh) ---
+        fps_limit=${fpsLimits}
         fps_limit_method=late
         show_fps_limit=1
 

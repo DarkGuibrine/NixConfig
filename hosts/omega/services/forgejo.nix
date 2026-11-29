@@ -123,10 +123,13 @@
         };
 
         systemd.services = {
-          forgejo.serviceConfig = {
-            CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-            AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-            PrivateUsers = lib.mkForce false;
+          forgejo = {
+            unitConfig.OnFailure = "backup-failure-notify@%n.service";
+            serviceConfig = {
+              CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+              AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+              PrivateUsers = lib.mkForce false;
+            };
           };
 
           # Usa o socket compatível com Docker provido pelo Podman (`dockerSocket.enable = true`)
@@ -192,16 +195,20 @@
               "systemd-tmpfiles-resetup.service"
             ];
             unitConfig = {
-              OnSuccess = "forgejo-dropbox-backup.service";
+              OnSuccess = "forgejo-cloud-backup.service";
               OnFailure = "backup-failure-notify@%n.service";
             };
           };
         };
       }
       (import ./_cloud-backup.nix {
-        inherit config inventory pkgs;
-        serviceName = "forgejo-dropbox-backup";
-        templateName = "forgejo-backup.env";
+        inherit
+          config
+          inventory
+          lib
+          pkgs
+          ;
+        serviceName = "forgejo-cloud-backup";
         user = "forgejo";
         remoteDir = "forgejo";
         enableDropbox = false;

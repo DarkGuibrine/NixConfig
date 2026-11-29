@@ -16,7 +16,6 @@
       "base"
       "nix"
       "caches"
-      "linuxtoys"
       "security"
       "network"
       "git-sync"

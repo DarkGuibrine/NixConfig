@@ -3,9 +3,10 @@
 {
   config,
   inventory,
+  lib ? pkgs.lib,
   pkgs,
   serviceName,
-  templateName,
+  templateName ? "${serviceName}.env",
   user,
   group ? user,
   remoteDir,
@@ -17,7 +18,7 @@
   protonRetention ? "30d",
 }:
 {
-  sops = {
+  sops = lib.optionalAttrs enableDropbox {
     secrets = {
       "vaultwarden/dropbox_refresh_token" = { };
       "vaultwarden/dropbox_app_key" = { };
@@ -61,7 +62,6 @@
       Group = group;
       SupplementaryGroups = [ "rclone-backup" ];
       UMask = "0007";
-      EnvironmentFile = config.sops.templates.${templateName}.path;
       ExecStart = "${pkgs.writeShellScript serviceName ''
         set -euo pipefail
         ${prepareScript}
@@ -110,12 +110,13 @@
             ''
           else
             ''
-              # Garante limpeza de dumps antigos desta rotina caso existam no Dropbox
-              ${pkgs.rclone}/bin/rclone purge dropbox:/backups/${remoteDir} 2>/dev/null || true
               [ "$HAS_PROTON" -eq 1 ] && [ "$PROTON_OK" -eq 1 ]
             ''
         }
       ''}";
+    }
+    // lib.optionalAttrs enableDropbox {
+      EnvironmentFile = config.sops.templates.${templateName}.path;
     };
   };
 }

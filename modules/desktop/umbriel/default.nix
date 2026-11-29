@@ -56,7 +56,7 @@ _: {
           ];
 
           effects = {
-            max_fps = 144;
+            max_fps = hostMonitor.refresh;
             in_capture = false;
           };
 

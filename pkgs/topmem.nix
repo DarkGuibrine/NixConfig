@@ -1,7 +1,6 @@
 {
   fetchurl,
   lua,
-  makeWrapper,
   runCommand,
 }:
 let
@@ -9,7 +8,6 @@ let
 in
 runCommand "topmem"
   {
-    nativeBuildInputs = [ makeWrapper ];
     meta = {
       description = "Monitor rápido de memória, swap e KSM por processo (CachyOS)";
       mainProgram = "topmem";

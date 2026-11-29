@@ -13,10 +13,6 @@ in
         # Ativa automaticamente o arquivo padrão quando `secrets/alfa.yaml` existe
         defaultSopsFile = lib.mkIf (builtins.pathExists secretsFile) secretsFile;
 
-        # Usa exclusivamente a chave SSH do host (0600 root:root), sem depender de /home montado
-        # nem exigir chave privada de usuário sem passphrase
-        age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-
         # PAT do GitHub usado pelo `tack` para resolver pins de branch
         # (evita o rate limit de 60 req/h da API). 0400 para o gui somente.
         secrets."github/tack_token" = {

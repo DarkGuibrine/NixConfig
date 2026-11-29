@@ -13,7 +13,7 @@
       home = {
         pointerCursor.enable = true;
 
-        # Utilitários base (fastfetch, fd, ripgrep, unrar) já vêm de `modules/nixos/common/base.nix`.
+        # Utilitários base (fastfetch, fd, ripgrep, unrar) já vêm de `modules/system/base.nix`.
         packages = with pkgs; [
           tea
           tree

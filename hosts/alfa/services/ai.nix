@@ -223,6 +223,7 @@
             unitConfig = {
               StartLimitIntervalSec = "5min";
               StartLimitBurst = 3;
+              OnFailure = "backup-failure-notify@%n.service";
             };
             serviceConfig = {
               DynamicUser = lib.mkForce false;

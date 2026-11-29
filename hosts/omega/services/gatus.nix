@@ -19,6 +19,8 @@
       }) (lib.filter (s: s.inGatus or false) catalog);
     in
     {
+      systemd.services.gatus.unitConfig.OnFailure = "backup-failure-notify@%n.service";
+
       services.gatus = {
         enable = true;
         settings = {

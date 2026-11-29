@@ -152,7 +152,7 @@
           rainbow.enable = true;
         };
 
-        # GUI Apps & Mídia (`mangohud` permanece desligado pois o layout custom é gerenciado em `gaming/home.nix`)
+        # GUI Apps & Mídia (`mangohud` permanece desligado pois o layout custom é gerenciado em `modules/gaming/mangohud.nix`)
         zen-browser.enable = true;
         zed.enable = true;
         mpv.enable = true;

@@ -62,5 +62,7 @@
           registerBouncer.enable = true;
         };
       };
+
+      systemd.services.crowdsec.unitConfig.OnFailure = "backup-failure-notify@%n.service";
     };
 }

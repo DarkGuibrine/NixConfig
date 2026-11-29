@@ -1,30 +1,30 @@
 {
   gnugrep,
-  lib,
   power-profiles-daemon,
   systemd,
-  writeShellScriptBin,
+  writeShellApplication,
 }:
-writeShellScriptBin "game-performance" ''
-  PATH="${
-    lib.makeBinPath [
-      power-profiles-daemon
-      systemd
-      gnugrep
-    ]
-  }:$PATH"
-  if ! command -v powerprofilesctl &>/dev/null; then
+writeShellApplication {
+  name = "game-performance";
+  runtimeInputs = [
+    power-profiles-daemon
+    systemd
+    gnugrep
+  ];
+  text = ''
+    if ! command -v powerprofilesctl >/dev/null 2>&1; then
       echo "Error: powerprofilesctl not found" >&2
       exit 1
-  fi
-  if ! powerprofilesctl list | grep -q 'performance:'; then
+    fi
+    if ! powerprofilesctl list | grep -q 'performance:'; then
       exec "$@"
-  fi
-  if [ -n "$GAME_PERFORMANCE_SCREENSAVER_ON" ]; then
+    fi
+    if [ -n "''${GAME_PERFORMANCE_SCREENSAVER_ON:-}" ]; then
       exec powerprofilesctl launch -p performance \
-          -r "Launched with CachyOS game-performance utility" -- "$@"
-  else
+        -r "Launched with CachyOS game-performance utility" -- "$@"
+    else
       exec systemd-inhibit --why "CachyOS game-performance is running" powerprofilesctl launch \
-          -p performance -r "Launched with CachyOS game-performance utility" -- "$@"
-  fi
-''
+        -p performance -r "Launched with CachyOS game-performance utility" -- "$@"
+    fi
+  '';
+}

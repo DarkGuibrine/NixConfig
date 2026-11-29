@@ -3,7 +3,7 @@
     { pkgs, ... }:
     {
       # Utilitários base (btop, fastfetch, ripgrep, fd, jq, ncdu, dig, unzip, unrar)
-      # já vêm de `modules/nixos/common/base.nix`.
+      # já vêm de `modules/system/base.nix`.
       environment.systemPackages = with pkgs; [
         just
         nixd
