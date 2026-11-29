@@ -7,6 +7,7 @@ _: {
       environment.systemPackages = with pkgs; [
         deploy-rs
         dix
+        just
         lixPackageSets.latest.nix-eval-jobs
         lixPackageSets.latest.nix-fast-build
         nix-output-monitor
