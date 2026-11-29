@@ -54,6 +54,10 @@
           opencode-desktop
           wordcraft
           aseprite
+          nixfmt
+          prettier
+          ruff
+          gofumpt
 
           # --- Conhecimento, Docs & Grafos ---
           defuddle
