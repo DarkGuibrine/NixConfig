@@ -19,6 +19,7 @@ _: {
             loupe
             nvme-cli
             xapp
+            keyguard
           ]
           ++ (with pkgs.kdePackages; [
             ark
