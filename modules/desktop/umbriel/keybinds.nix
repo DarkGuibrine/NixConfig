@@ -27,8 +27,9 @@ _: {
       "Mod+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse";
       "Mod+V" = "spawn noctalia msg panel-toggle clipboard";
       "Mod+Shift+W" = "spawn noctalia msg panel-toggle wallpaper";
-      "Mod+Shift+I" = "spawn noctalia msg panel-toggle emoji";
-      "Mod+Shift+C" = "spawn noctalia msg panel-toggle calculator";
+      "Mod+Shift+I" = "spawn noctalia msg panel-toggle launcher \"/emo\"";
+      # Calculadora é provider do launcher, não um painel: o prefixo é `calc`.
+      "Mod+Shift+C" = "spawn noctalia msg panel-toggle launcher \"/calc\"";
 
       "XF86AudioRaiseVolume" = {
         action = "spawn noctalia msg volume-up";

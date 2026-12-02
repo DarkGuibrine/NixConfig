@@ -125,7 +125,7 @@ _: {
 
       "Mod+Shift+Slash".show-hotkey-overlay = [ ];
       "Mod+R".toggle-overview = [ ];
-      "Mod+Shift+S".spawn-sh = "noctalia msg screenshot";
+      "Mod+Shift+S".spawn-sh = "noctalia msg screenshot-annotate";
     };
   };
 }
