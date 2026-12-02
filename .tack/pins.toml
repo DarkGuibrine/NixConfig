@@ -122,7 +122,7 @@ url = "github:psygreg/latencydevil"
 nixpkgs = "nixpkgs"
 
 [inputs.luciole]
-url = "github:noctalia-dev/luciole"
+url = "github:noctalia-dev/luciole/cachix"
 
 [inputs.mangowm]
 url = "github:mangowm/mango"

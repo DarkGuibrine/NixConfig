@@ -13,7 +13,7 @@
     "lanzaboote": "github:nix-community/lanzaboote",
     "latencydevil": "github:psygreg/latencydevil",
     "linuxtoys": "github:psygreg/linuxtoys",
-    "luciole": "github:noctalia-dev/luciole",
+    "luciole": "github:noctalia-dev/luciole/cachix",
     "mangowm": "github:mangowm/mango",
     "ncro": "github:manic-systems/ncro",
     "niri": "git+https://codeberg.org/BANanaD3V/niri-nix",
@@ -154,9 +154,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "luciole",
-    "rev": "eb791aba2f7aebed802362a5b6113a427817fed3",
-    "narHash": "sha256-l01LahnVxwnHdJp8KL5Jl1Sk8/Lx6wmDaoyoH0uibUw=",
-    "lastModified": 1796249984,
+    "rev": "27d64dc1a54dba8854e60cbd6b96655d193828f5",
+    "narHash": "sha256-HzjQNEitflB9I1R2IQQBQx9NElItT3J2yCdVuOlVbPg=",
+    "lastModified": 1796001553,
     "public": true
   },
   "mangowm": {
