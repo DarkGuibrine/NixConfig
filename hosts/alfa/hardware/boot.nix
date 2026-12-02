@@ -11,8 +11,6 @@ _: {
         sbctl
       ];
 
-      environment.etc."cachyos-eac-ca.crt".source = pkgs.systemd-boot-cachyos-signed.certificate;
-
       boot = {
         kernelPackages = pkgs.linuxPackages_cachyos;
 
