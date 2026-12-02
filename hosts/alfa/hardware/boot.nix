@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+_: {
   nixos.alfa =
     {
       lib,
@@ -7,30 +6,34 @@
       ...
     }:
     {
-      imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
-
       environment.systemPackages = with pkgs; [
         efibootmgr
         sbctl
       ];
+
+      environment.etc."cachyos-eac-ca.crt".source = pkgs.systemd-boot-cachyos-signed.certificate;
 
       boot = {
         kernelPackages = pkgs.linuxPackages_cachyos;
 
         loader = {
           timeout = 3;
-          # Lanzaboote substitui o systemd-boot padrão para gerar UKIs assinados
-          systemd-boot = {
-            enable = lib.mkForce false;
-            configurationLimit = 10;
-          };
           efi.canTouchEfiVariables = true;
-        };
-
-        lanzaboote = {
-          enable = true;
-          pkiBundle = "/var/lib/sbctl";
+          systemd-boot = {
+            enable = true;
+            configurationLimit = 6;
+            # Assina as gerações normais; a do EAC já vem assinada pela CachyOS.
+            extraInstallCommands = ''
+              ${pkgs.findutils}/bin/find /boot/EFI/nixos -name '*-bzImage' ! -name '*eac*' \
+                -exec ${pkgs.sbctl}/bin/sbctl sign -s {} +
+            '';
+          };
         };
       };
+
+      chaotic.cachyos-eac.enable = true;
+
+      specialisation.eac.configuration.boot.kernelPackages =
+        lib.mkForce pkgs.linuxPackages_cachyos-eac-bin;
     };
 }
