@@ -22,6 +22,7 @@
     "nixcord": "github:4evy/nixcord",
     "noctalia": "github:noctalia-dev/noctalia/cachix",
     "noctalia-greeter": "github:noctalia-dev/noctalia-greeter",
+    "noctalia-plugins": "github:noctalia-dev/official-plugins",
     "nox-extension-developer": "github:ProjectNox-org/nox-extension-developer",
     "optiscaler-client": "github:Optiscaler-Client/Optiscaler-Client",
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
@@ -227,6 +228,19 @@
     "rev": "0c766c165c15fa990d316081e762044cbb3bdc65",
     "narHash": "sha256-MwXNUgUXWpfVziiDtLLW8KBDjZtte8lFRswTs7EhbeA=",
     "lastModified": 1795931363,
+    "public": true
+  },
+  "noctalia-plugins": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "official-plugins",
+    "rev": "608f75630f1347336229f74f8553ada49a85d45f",
+    "narHash": "sha256-IWiUmwGT5CBee966zZEoLQm07qDElgy4dqCUqgzbXBM=",
+    "lastModified": 1796146368,
+    "archive": {
+      "hash": "sha256-dI9n7179RYRasjQFV3Q3pk5+Ezwk0Y2SIyMgh496V9c=",
+      "outHash": "sha256-oKZIEfQ7cwntA/eHq2QAZqb7o8RQhzrpPjjgMFXTqSE="
+    },
     "public": true
   },
   "nox-extension-developer": {

@@ -29,6 +29,8 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 - **Núcleo Nix:** **Lix**, `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
 - **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, **sem snapshots automáticos**).
 - **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
+  - Noctalia v5.6: `[plugins]` com a fonte `official` **pinada pelo flake** (`inputs.noctalia-plugins`, `type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `umbriel-session.target`.
+  - Luciole é o handler `inode/directory` (`xdg.mimeApps`), com `checkConfig` validado em build; `xdg-terminal-exec` aponta para o kitty.
 - **Ferramentas de sistema (`Alfa`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts no desktop (sem self-update fora do Nix).
 - **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`**, segredos `sops-nix` + `age`, snapshots **Restic** (+ UI **Backrest** `wt0-only`) e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
 
@@ -184,6 +186,7 @@ kerver                                                                       # I
 topmem                                                                       # Consumo de RAM, ZRAM e KSM por processo no Alfa
 just topology                                                                # Renderiza o diagrama nix-topology em result-topology
 just audit                                                                   # Audita CVEs conhecidos no sistema com vulnix
+just verify-config                                                           # Valida Noctalia/Umbriel/Luciole com os binários pinados (falha em WARN inesperado)
 ```
 
 ### 6. Memória Técnica e Grafo Estrutural

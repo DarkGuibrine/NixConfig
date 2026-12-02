@@ -1,19 +1,16 @@
-# Widgets da tela de bloqueio, backdrop e plugins do Noctalia.
-{ lib, ... }:
-{
+# Widgets da tela de bloqueio e comportamento do lock.
+_: {
   home.desktop-noctalia =
     {
-      config,
-      hostDesktop,
       hostMonitor,
       ...
     }:
-    let
-      isUmbriel = hostDesktop == "umbriel";
-      isNiri = hostDesktop == "niri";
-    in
     {
       programs.noctalia.settings = {
+        # `dnd` liga o Do Not Disturb enquanto a sessão está travada e restaura
+        # o estado anterior no unlock (quem já estava em DND continua em DND).
+        lockscreen.dnd = true;
+
         lockscreen_widgets = {
           enabled = true;
           schema_version = 2;
@@ -64,47 +61,13 @@
                 show_keyboard_layout = true;
                 show_login_button = true;
                 show_media = true;
+                show_media_controls = true;
+                show_password_reveal = true;
                 show_session_buttons = true;
                 show_unlock_hint = true;
                 show_weather = true;
               };
             };
-          };
-        };
-
-        # O layer-shell `noctalia-backdrop` é exclusivo do overview do Niri;
-        # desativá-lo nos demais compositors poupa VRAM e texturas em repouso.
-        backdrop = {
-          enabled = isNiri;
-          blur_intensity = 0.5;
-          tint_intensity = 0.3;
-        };
-
-        plugins.enabled = [
-          "icefish/phone-connect"
-          "noctalia/screen_recorder"
-          "tadomika_ari/w-engine"
-        ]
-        ++ lib.optional isUmbriel "noctalia/umbriel-companion";
-
-        plugin_settings = {
-          "noctalia/screen_recorder" = {
-            audio_codec = "aac";
-            audio_source = "both";
-            color_range = "full";
-            directory = "${config.home.homeDirectory}/Vídeos";
-            hide_inactive = true;
-            replay_enabled = true;
-            video_source = "focused";
-          };
-          "icefish/phone-connect" = {
-            state_update_interval = 30;
-            enable_charging_animation = true;
-            show_device_name = false;
-            battery_display = "hidden";
-            language = "en";
-            enable_clipboard_action = true;
-            panel_placement = "attached";
           };
         };
       };

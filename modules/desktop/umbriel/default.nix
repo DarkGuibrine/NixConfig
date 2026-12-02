@@ -25,13 +25,24 @@ _: {
     {
       imports = [ inputs.umbriel.homeModules.default ];
 
+      # A unit do Noctalia (módulo HM) ordena-se por `wayland.systemd.target`.
+      # Apontar para o target do compositor garante que o shell só suba depois
+      # do Umbriel estar pronto e que ele encerre junto com a sessão.
+      wayland.systemd.target = "umbriel-session.target";
+
       programs.umbriel = {
         enable = true;
         settings = {
           # Caminho relativo a ~/.config/umbriel/config.toml para que o post-hook
           # `umbriel/apply.sh` do Noctalia reconheça a entrada sem tentar reescrever
           # o symlink somente-leitura do Nix store.
-          include.optional.files = [ "noctalia.toml" ];
+          include = {
+            optional.files = [ "noctalia.toml" ];
+            # Preset de efeito embutido: incluir só o torna disponível, quem liga
+            # é o seletor em `[effects]` (ver `effects.border`). No NixOS o
+            # caminho estável é este (`environment.pathsToLink`).
+            files = [ "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml" ];
+          };
 
           general = {
             autostart = [ ];
@@ -58,6 +69,15 @@ _: {
           effects = {
             max_fps = hostMonitor.refresh;
             in_capture = false;
+            # Presets embutidos em /run/current-system/sw/share/umbriel/effects:
+            # border  -> pulse | audio
+            # animation -> reveal | squash | workspace_wipe
+            # screen -> vignette · window -> scanlines · cursor -> glow | trail
+            # `pulse` mantém o foco visível sem depender do áudio. Use "" para
+            # desligar ou "audio" para um border reativo (requer o provider de
+            # áudio do Noctalia, já habilitado).
+            border = "pulse";
+            border_unfocused = false;
           };
 
           workspaces = {
@@ -134,7 +154,9 @@ _: {
               duration_ms = 200;
             };
             dim_unfocused.enabled = true;
-            layers.enabled = true;
+            # `layers` fica desligado: o Noctalia anima as próprias superfícies
+            # e animar layer-shell por cima gera glitches visuais.
+            layers.enabled = false;
           };
 
           hot_corners = {
@@ -171,6 +193,7 @@ _: {
             vrr = "fullscreen";
             tearing = true;
             hdr = "auto";
+            color_profile = "edid";
             direct_scanout = true;
             bit_depth = 10;
             sdr_white = 203;
@@ -190,6 +213,8 @@ _: {
             touchpad = {
               tap = true;
               natural_scroll = true;
+              # Em desktop com mouse externo o touchpad fica inerte ao digitar.
+              disable_on_external_mouse = true;
             };
             mouse = {
               accel_profile = "flat";

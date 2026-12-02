@@ -50,8 +50,18 @@
             terminal_command = "kitty";
             directories_first = true;
             thumbnail_policy = "local";
+            # Vídeos grandes (>64 MiB, default) passam a gerar miniatura/filmstrip.
+            thumbnail_max_file_mib = 512;
+            # Reabre as abas da última janela ao iniciar.
+            restore_last_window = true;
+            # O file picker começa na última pasta usada, não em ~.
+            chooser_start_folder = "last";
           };
         };
       };
+
+      # Luciole como gerenciador de arquivos padrão: instalar não muda o
+      # handler de `inode/directory` (o portal decide), então declaramos aqui.
+      xdg.mimeApps.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
     };
 }

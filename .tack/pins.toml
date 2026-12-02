@@ -233,3 +233,7 @@ url = "github:psygreg/linuxtoys"
 [inputs.linuxtoys.follows]
 flake-utils = "flake-utils"
 nixpkgs = "nixpkgs"
+
+[inputs.noctalia-plugins]
+url = "github:noctalia-dev/official-plugins"
+type = "fetch"

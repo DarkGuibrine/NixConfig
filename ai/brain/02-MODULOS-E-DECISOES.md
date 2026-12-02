@@ -206,6 +206,34 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 ---
 
 
+## ADR-029 · Noctalia v5 dividido por superfície
+
+* **Decisão:** `modules/desktop/noctalia/` separa `default.nix` (pacote, systemd, `extraPackages`, plugins, chave de storage), `shell.nix` (`[shell]`), `bar.nix` (`[bar.*]`, `[dock]`, `[widget.*]`), `services.nix` (notificação, idle, calendário, brilho, clima, hooks), `lockscreen.nix` e `palette.nix` (`[theme]`, `[wallpaper]`, `[backdrop]`).
+* **Porquê:** `home.<feature>` é `deferredModule` e mescla por `imports`; vários arquivos escrevem a mesma feature sem conflito, e o arquivo deixa de passar de 300 linhas com 12 seções.
+* **Evidência:** `modules/flake/registry.nix` (`lazyAttrsOf deferredModule`) e `ai/AGENTS.md` §1.3 (dividir acima de ~250 linhas).
+* **Como respeitar:** cada chave de `programs.noctalia.settings` tem um dono único; chave nova entra no arquivo da superfície correspondente.
+
+## ADR-030 · Plugins do Noctalia pinados pelo flake
+
+* **Decisão:** `inputs.noctalia-plugins = github:noctalia-dev/official-plugins` com `type = "fetch"`; `[plugins].source` declara `official` como fonte `path` (store, somente-leitura) e `community` como `git`; `auto_update = "none"`.
+* **Porquê:** o default (`auto_update = "all"`) faz `git pull` a cada 6 h fora do Nix — um plugin pode quebrar sem commit. Com a fonte `path`, a versão acompanha o `pins.lock.json` e o rollback funciona.
+* **Trade-off:** uma lista explícita de `plugins.source` **substitui** as fontes default; por isso `community` é redeclarada. Nada atualiza sozinho: use `noctalia msg plugins update community`.
+* **Evidência:** `.tack/pins.toml` (`[inputs.noctalia-plugins]`), `modules/desktop/noctalia/default.nix`.
+
+## ADR-031 · Luciole é o handler de `inode/directory` e o terminal padrão é o kitty
+
+* **Decisão:** `xdg.mimeApps.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop"` e `xdg.terminal-exec.enable` com `settings.default = [ "kitty.desktop" ]`.
+* **Porquê:** instalar o Luciole não muda o handler padrão (quem decide é o portal), e "abrir terminal aqui" depende de `xdg-terminal-exec` — sem ele só o `terminal_command` interno do Luciole funcionava.
+* **Evidência:** `modules/desktop/luciole.nix`, `modules/desktop/shell.nix`; docs do Luciole (`file-picker`, `opening-files`).
+* **Como respeitar:** o Dolphin continua instalado (apps KDE); trocar o FM = trocar uma linha no `mimeApps`.
+
+## ADR-032 · Noctalia sobe depois de `umbriel-session.target`
+
+* **Decisão:** `wayland.systemd.target = "umbriel-session.target"` no `home.desktop-umbriel`.
+* **Porquê:** o módulo HM do Noctalia monta a unit com `PartOf/After/Before/WantedBy = config.wayland.systemd.target`; o default (`graphical-session.target`) não expressa a ordem "compositor pronto → shell". `umbriel.service` é `Before=umbriel-session.target`, então apontar para ele garante a ordem e o encerramento junto da sessão.
+* **Evidência:** `modules/desktop/umbriel/default.nix`, unit `umbriel.service` (`data/umbriel.service.in`), opção `wayland.systemd.target` do Home Manager.
+* **Como respeitar:** ao trocar o compositor do host, ajuste esse target (ex.: `niri-session.target`); target inexistente = shell nunca sobe.
+
 ## Padrões de código
 
 ### Módulo dendritic (arquivo novo em `modules/` ou `hosts/`)

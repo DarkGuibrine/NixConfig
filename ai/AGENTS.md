@@ -114,7 +114,7 @@ precisam saber qual compositor está ativo).
 | **Binds na `wt0`** | Serviço que escuta em `100.104.x.x` exige `net.ipv4.ip_nonlocal_bind = 1` (ou `FreeBind = true`) e porta liberada em `firewall.interfaces.wt0`. |
 | **Boot, disco & ZFS** | Cuidado em `hardware-configuration.nix`, `disk-config.nix`, Lanzaboote (`/var/lib/sbctl`) e datasets. Docker usa `overlay2` com `bindsTo = [ zfs-mount.service ]`. |
 | **Scheduler (Alfa)** | `scx_lavd` via `scx-loader` (`Auto`) + `amd_pstate=active`. **Não** adicione `ananicy-cpp`, `system76-scheduler`, `renice` ou governor manual. |
-| **Wayland / greeter** | O greeter não fixa `wallpaper`/`theme_mode` (quebra o `greeter_sync`). O comando de sessão é declarado pelo compositor (`initial_session.command`). |
+| **Wayland / greeter** | O greeter não fixa `wallpaper`/`theme_mode` (quebra o `greeter_sync`). O comando de sessão é declarado pelo compositor (`initial_session.command`). Noctalia sobe por `wayland.systemd.target` = target do compositor (ADR-032) e seus plugins `official` vêm do flake, não de git solto (ADR-030). |
 | **Shell** | Preserve a guarda Bash→Fish em `modules/system/shell.nix` (`$-` interativo, sem `BASH_EXECUTION_STRING`, sem `IN_NIX_SHELL`); sem ela `deploy-rs`, `scp`, `rsync` e `nix develop` quebram. |
 | **IA / `ai-memory`** | `modules/dev/` gerencia serviço, backup da wiki e `programs.mcp`. **Não** gerencie `~/.gemini/config/` (o Antigravity edita). |
 
@@ -144,7 +144,9 @@ nix build .#nixosConfigurations.Alfa.config.system.build.toplevel  --dry-run --n
 nix build .#nixosConfigurations.omega.config.system.build.toplevel --dry-run --no-link
 ```
 
-Atalhos: `just check` (= `nix run .#check`), `just fmt`, `just drift`.
+Atalhos: `just check` (= `nix run .#check`), `just fmt`, `just drift`,
+`just verify-config` (valida Noctalia/Umbriel/Luciole com os binários pinados e
+falha em `WARN` inesperado — o `checkConfig` do Home Manager só falha em erro).
 Aplicar: `nh os switch` (Alfa), `deploy /etc/nixos#omega` (VPS) — **nunca os
 dois no mesmo switch**. `just boot` ativa sem reiniciar.
 

@@ -44,3 +44,44 @@ topology:
 # Audita CVEs conhecidos nos pacotes do sistema ativo
 audit:
     nix develop -c vulnix --system
+
+# Valida as configs geradas do ecossistema Noctalia (Noctalia, Umbriel, Luciole)
+# com os binários pinados. WARN inesperado no Noctalia falha; WARN de plugin em
+# build é esperado (a fonte `community` é git e não é clonada na avaliação).
+verify-config:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    host=Alfa
+    user=gui
+
+    echo "==> Noctalia"
+    nc=$(nix build --no-link --print-out-paths \
+      ".#nixosConfigurations.$host.config.home-manager.users.$user.xdg.configFile.\"noctalia/config.toml\".source")
+    nb=$(nix build --no-link --print-out-paths \
+      ".#nixosConfigurations.$host.config.home-manager.users.$user.programs.noctalia.package")
+    log=$(mktemp)
+    "$nb/bin/noctalia" config validate "$nc" 2>&1 | tee "$log"
+    unexpected=$(grep WARN "$log" | grep -vE 'unrecognized widget type|no loaded plugin' || true)
+    if [ -n "$unexpected" ]; then
+      echo "WARN não esperado na config do Noctalia:" >&2
+      echo "$unexpected" >&2
+      exit 1
+    fi
+
+    echo "==> Umbriel"
+    ub=$(nix build --no-link --print-out-paths \
+      ".#nixosConfigurations.$host.config.home-manager.users.$user.xdg.configFile.\"umbriel/config.toml\".source")
+    ubp=$(nix build --no-link --print-out-paths \
+      ".#nixosConfigurations.$host.config.home-manager.users.$user.programs.umbriel.package")
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$tmp/umbriel" "$tmp/state" "$tmp/rt"
+    cp "$ub" "$tmp/umbriel/config.toml"
+    XDG_CONFIG_HOME="$tmp" XDG_STATE_HOME="$tmp/state" XDG_RUNTIME_DIR="$tmp/rt" \
+      "$ubp/bin/umbriel" config validate
+
+    echo "==> Luciole"
+    nix build --no-link \
+      ".#nixosConfigurations.$host.config.home-manager.users.$user.xdg.configFile.\"luciole/config.toml\".source"
+
+    echo "OK: configs válidas"

@@ -51,12 +51,15 @@
             cursor = {
               theme = config.stylix.cursor.name;
               size = config.stylix.cursor.size;
-              path = "${config.stylix.cursor.package}";
+              path = config.stylix.cursor.package;
             };
             output = {
               inherit (hostMonitor) name width height;
               refresh_rate = hostMonitor.refresh;
             };
+            # Sem atividade por 2 min, o greeter apaga as saídas (qualquer tecla
+            # reacende). `0` desativaria.
+            idle.timeout = 120;
             # Omitimos `wallpaper` e `theme_mode` aqui porque `greeter.toml` tem
             # precedência sobre `sync.toml`; assim o `greeter_sync.auto_sync` do
             # Noctalia sincroniza papel de parede e modo claro/escuro dinamicamente.

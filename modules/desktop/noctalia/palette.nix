@@ -13,6 +13,7 @@
         (config.stylix.base16.mkSchemeAttrs ../assets/tokyo-night-moon-light.yaml).withHashtag;
       isUmbriel = hostDesktop == "umbriel";
       isHyprland = hostDesktop == "hyprland";
+      isNiri = hostDesktop == "niri";
     in
     {
       programs.noctalia = {
@@ -69,7 +70,8 @@
         settings = {
           theme = {
             shell_mode = "follow";
-            builtin = "Tokyo-Night";
+            # `builtin` não é usado: o alvo Stylix fixa `source = "custom"` +
+            # `custom_palette = "stylix"` (ver `stylix.targets.noctalia`).
             templates = {
               enable_builtin_templates = true;
               enable_community_templates = true;
@@ -121,7 +123,17 @@
               recursive = true;
             };
           };
+
+          # O layer-shell `noctalia-backdrop` é exclusivo do overview do Niri;
+          # desativá-lo nos demais compositors poupa VRAM e texturas em repouso
+          # (superfícies e wallpaper ficam residentes na GPU enquanto ativo).
+          backdrop = {
+            enabled = isNiri;
+            blur_intensity = 0.5;
+            tint_intensity = 0.3;
+          };
         };
       };
+      stylix.targets.noctalia.enable = true;
     };
 }
