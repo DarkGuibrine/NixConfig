@@ -25,22 +25,15 @@ _: {
     {
       imports = [ inputs.umbriel.homeModules.default ];
 
-      # A unit do Noctalia (módulo HM) ordena-se por `wayland.systemd.target`.
-      # Apontar para o target do compositor garante que o shell só suba depois
-      # do Umbriel estar pronto e que ele encerre junto com a sessão.
+      # Ordena o Noctalia depois do compositor ficar pronto (e encerra junto).
       wayland.systemd.target = "umbriel-session.target";
 
       programs.umbriel = {
         enable = true;
         settings = {
-          # Caminho relativo a ~/.config/umbriel/config.toml para que o post-hook
-          # `umbriel/apply.sh` do Noctalia reconheça a entrada sem tentar reescrever
-          # o symlink somente-leitura do Nix store.
+          # `noctalia.toml` é escrito pelo template; `files` só habilita o preset.
           include = {
             optional.files = [ "noctalia.toml" ];
-            # Preset de efeito embutido: incluir só o torna disponível, quem liga
-            # é o seletor em `[effects]` (ver `effects.border`). No NixOS o
-            # caminho estável é este (`environment.pathsToLink`).
             files = [ "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml" ];
           };
 
@@ -69,13 +62,7 @@ _: {
           effects = {
             max_fps = hostMonitor.refresh;
             in_capture = false;
-            # Presets embutidos em /run/current-system/sw/share/umbriel/effects:
-            # border  -> pulse | audio
-            # animation -> reveal | squash | workspace_wipe
-            # screen -> vignette · window -> scanlines · cursor -> glow | trail
-            # `pulse` mantém o foco visível sem depender do áudio. Use "" para
-            # desligar ou "audio" para um border reativo (requer o provider de
-            # áudio do Noctalia, já habilitado).
+            # Presets: border pulse|audio · animation reveal|squash|workspace_wipe · "" desliga.
             border = "pulse";
             border_unfocused = false;
           };
@@ -154,8 +141,7 @@ _: {
               duration_ms = 200;
             };
             dim_unfocused.enabled = true;
-            # `layers` fica desligado: o Noctalia anima as próprias superfícies
-            # e animar layer-shell por cima gera glitches visuais.
+            # Desligado: o Noctalia já anima as próprias superfícies.
             layers.enabled = false;
           };
 

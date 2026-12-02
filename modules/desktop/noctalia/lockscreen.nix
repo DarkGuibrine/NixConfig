@@ -7,8 +7,7 @@ _: {
     }:
     {
       programs.noctalia.settings = {
-        # `dnd` liga o Do Not Disturb enquanto a sessão está travada e restaura
-        # o estado anterior no unlock (quem já estava em DND continua em DND).
+        # DND enquanto travado; restaura o estado anterior no unlock.
         lockscreen.dnd = true;
 
         lockscreen_widgets = {

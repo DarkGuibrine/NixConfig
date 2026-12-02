@@ -13,9 +13,15 @@ in
         # Ativa automaticamente o arquivo padrão quando `secrets/alfa.yaml` existe
         defaultSopsFile = lib.mkIf (builtins.pathExists secretsFile) secretsFile;
 
-        # PAT do GitHub usado pelo `tack` para resolver pins de branch
-        # (evita o rate limit de 60 req/h da API). 0400 para o gui somente.
+        # Secret do GitHub para o `tack` (evita o rate limit da API).
         secrets."github/tack_token" = {
+          owner = "gui";
+          group = "users";
+          mode = "0400";
+        };
+
+        # Chave do storage cifrado do Noctalia (clipboard/notificações/calendário).
+        secrets."noctalia/storage_key" = {
           owner = "gui";
           group = "users";
           mode = "0400";

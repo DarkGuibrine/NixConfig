@@ -1,6 +1,4 @@
-# Sessão gráfica dos compositores que rodam sobre greetd + Noctalia.
-# O comando de sessão é declarado por cada compositor (`nixos.desktop-<wm>`);
-# aqui ficam apenas as peças comuns a todos eles.
+# Sessão gráfica sobre greetd + Noctalia; o comando de sessão vem de cada compositor.
 {
   lib,
   ...
@@ -57,12 +55,9 @@
               inherit (hostMonitor) name width height;
               refresh_rate = hostMonitor.refresh;
             };
-            # Sem atividade por 2 min, o greeter apaga as saídas (qualquer tecla
-            # reacende). `0` desativaria.
+            # Sem atividade por 2 min o greeter apaga as saídas.
             idle.timeout = 120;
-            # Omitimos `wallpaper` e `theme_mode` aqui porque `greeter.toml` tem
-            # precedência sobre `sync.toml`; assim o `greeter_sync.auto_sync` do
-            # Noctalia sincroniza papel de parede e modo claro/escuro dinamicamente.
+            # Sem `wallpaper`/`theme_mode`: `greeter.toml` vence o `sync.toml`.
             appearance = {
               scheme = "Synced";
               font_family = config.stylix.fonts.sansSerif.name;
@@ -72,8 +67,7 @@
       };
     };
 
-  # Desktops com display manager próprio (GDM, SDDM, cosmic-greeter) usam
-  # autologin em vez do greetd.
+  # Desktops com display manager próprio usam autologin em vez do greetd.
   nixos.desktop-autologin = { hostUser, ... }: {
     services.displayManager.autoLogin = {
       enable = true;

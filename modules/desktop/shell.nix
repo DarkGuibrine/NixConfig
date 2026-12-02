@@ -16,8 +16,7 @@ _: {
       ];
     };
 
-    # Especificação de terminal padrão (xdg-terminal-exec): faz "abrir terminal
-    # aqui" e qualquer app que a use encontrar o kitty sem config por app.
+    # "Abrir terminal aqui" e apps que usam xdg-terminal-exec.
     xdg.terminal-exec = {
       enable = true;
       settings.default = [ "kitty.desktop" ];

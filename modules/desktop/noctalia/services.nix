@@ -1,5 +1,4 @@
-# Serviços do Noctalia: notificações, OSD, idle, calendário, brilho, clima,
-# localização, monitor de sistema, control center e hooks.
+# Serviços: notificação, idle, calendário, brilho, clima, monitor e hooks.
 _: {
   home.desktop-noctalia = _: {
     programs.noctalia.settings = {
@@ -11,7 +10,7 @@ _: {
         max_visible = 6;
         enable_daemon = true;
         keep_dismissed_in_history = true;
-        # Histórico cifrado cresce sem limite por padrão (0); 720 h = 30 dias.
+        # 720 h = 30 dias de histórico cifrado.
         history_retention_hours = 720;
       };
 

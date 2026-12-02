@@ -17,8 +17,7 @@
     in
     {
       programs.noctalia = {
-        # O módulo `stylix.targets.noctalia` gera apenas a variante `.dark`;
-        # definimos `.light` para que `noctalia msg theme-mode-toggle` alterne de verdade.
+        # Stylix gera só `.dark`; `.light` habilita `theme-mode-toggle`.
         customPalettes.stylix.light = with lightColors; {
           mPrimary = base0D;
           mOnPrimary = base00;
@@ -70,13 +69,10 @@
         settings = {
           theme = {
             shell_mode = "follow";
-            # `builtin` não é usado: o alvo Stylix fixa `source = "custom"` +
-            # `custom_palette = "stylix"` (ver `stylix.targets.noctalia`).
             templates = {
               enable_builtin_templates = true;
               enable_community_templates = true;
-              # Preferência estrita ao Stylix: tudo que possui módulo no Stylix fica no Stylix;
-              # aqui entram apenas os apps instalados exclusivos do Noctalia.
+              # Só apps sem módulo no Stylix; o resto fica no Stylix.
               builtin_ids = [ "luciole" ] ++ lib.optional isUmbriel "umbriel";
               community_ids = [
                 "antigravity"
@@ -90,9 +86,7 @@
                 "thunderbird"
               ]
               ++ lib.optional isHyprland "hyprtoolkit";
-              # `mango/apply.sh` upstream procura `source(-optional)?` com hífen em vez de
-              # `source_optional` (underscore) e falha ao tentar `>>` no symlink somente-leitura
-              # do Home Manager; renderizamos o template oficial direto via `templates.user`.
+              # `mango/apply.sh` usa hífen em vez de `source_optional`; renderizamos direto.
               user = lib.optionalAttrs (hostDesktop == "mango") {
                 mango = {
                   input_path = "${inputs.noctalia}/assets/templates/mango/mango.conf";
@@ -124,9 +118,7 @@
             };
           };
 
-          # O layer-shell `noctalia-backdrop` é exclusivo do overview do Niri;
-          # desativá-lo nos demais compositors poupa VRAM e texturas em repouso
-          # (superfícies e wallpaper ficam residentes na GPU enquanto ativo).
+          # Backdrop é exclusivo do overview do Niri; ligado consome VRAM.
           backdrop = {
             enabled = isNiri;
             blur_intensity = 0.5;

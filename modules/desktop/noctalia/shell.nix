@@ -35,11 +35,8 @@ _: {
           greeter_sync.auto_sync = true;
           launch_apps_as_systemd_services = true;
           settings_show_advanced = true;
-          # Atalhos estilo readline em todo campo de texto (Ctrl+A vai ao
-          # início em vez de selecionar tudo, Ctrl+U apaga até o início).
           readline_shortcuts = true;
-          # Screen time desligado: a aba está oculta em `[control_center]`, então
-          # não há superfície que consuma o tracking. Reative os dois juntos.
+          # Desligado: a aba está oculta em `[control_center]`.
           screen_time_enabled = false;
           window_switcher.mru = true;
           mpris.blacklist = [ "whatsapp" ];

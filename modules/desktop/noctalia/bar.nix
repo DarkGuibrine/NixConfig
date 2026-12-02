@@ -72,9 +72,7 @@
           smart_auto_hide = true;
         };
 
-        # `enabled = true` sem widgets declarados: o layout fica no
-        # `settings.toml` do editor. Para tornar declarativo, use
-        # `[desktop_widgets.widget.<id>]` (schema_version 2).
+        # Layout dos widgets fica no `settings.toml` do editor.
         desktop_widgets.enabled = true;
 
         widget = {
@@ -83,7 +81,7 @@
           "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
           tray.drawer = true;
           notifications.hide_when_no_unread = true;
-          # Barra vertical de 36 px: mostra só o glifo e revela o valor no hover.
+          # Barra de 36 px: só o glifo, valor no hover.
           volume.peek = true;
         }
         // lib.optionalAttrs isUmbriel {

@@ -45,9 +45,7 @@ topology:
 audit:
     nix develop -c vulnix --system
 
-# Valida as configs geradas do ecossistema Noctalia (Noctalia, Umbriel, Luciole)
-# com os binários pinados. WARN inesperado no Noctalia falha; WARN de plugin em
-# build é esperado (a fonte `community` é git e não é clonada na avaliação).
+# Valida Noctalia/Umbriel/Luciole com os binários pinados; WARN inesperado falha.
 verify-config:
     #!/usr/bin/env bash
     set -euo pipefail

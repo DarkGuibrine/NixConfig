@@ -109,7 +109,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 - Arquivos: `secrets/alfa.yaml`, `secrets/omega.yaml`; `defaultSopsFile` por host (`hosts/alfa/sops.nix`, `hosts/omega/sops.nix`).
 - Descriptografia no boot: exclusivamente `/etc/ssh/ssh_host_ed25519_key` (`0600 root:root`).
 - `.sops.yaml` define destinatários apenas para `secrets/alfa.yaml`, `secrets/omega.yaml` e regra padrão `secrets/[^/]+\.yaml$` (a antiga regra fantasma `secrets/common.yaml` foi removida).
-- Chaves lógicas declaradas: `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/proxy_token`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`.
+- Chaves lógicas declaradas: `github/tack_token`, `noctalia/storage_key` (chave do armazenamento cifrado do shell), `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/proxy_token`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`.
 - **Nunca** ler/descriptografar `secrets/*.yaml` nem colar valores em notas, commits ou logs.
 
 ## Backups e alertas
