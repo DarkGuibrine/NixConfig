@@ -4,7 +4,10 @@ _: {
     {
       imports = [ inputs.aagl.nixosModules.default ];
 
-      environment.systemPackages = [ pkgs.latencydevil ];
+      environment.systemPackages = [
+        pkgs.latencydevil
+        pkgs.epic-games-launcher
+      ];
 
       programs = {
         # Steam
