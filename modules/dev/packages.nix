@@ -34,6 +34,15 @@
         # --- IDEs, Agentes IA & Engines ---
         llmAgentsPkgs.claude-code
         llmAgentsPkgs.claude-desktop
+        # Telemetria de custo, review de diff, skills, rastreio de código por IA
+        # e compressão de saída MCP.
+        llmAgentsPkgs.ccusage
+        llmAgentsPkgs.hunk
+        llmAgentsPkgs.skills
+        llmAgentsPkgs.git-ai
+        llmAgentsPkgs.mcptoon
+        # Busca de docs/skills já otimizadas para LLM (evita webfetch cru).
+        llmAgentsPkgs.context-hub
         antigravity-acp
         antigravityPkgs.default # Google Antigravity 2.0 Base App
         antigravityPkgs.google-antigravity-cli # Google Antigravity CLI (agy)
