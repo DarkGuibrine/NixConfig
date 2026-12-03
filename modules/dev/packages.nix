@@ -28,6 +28,7 @@
         yq-go
 
         # --- IDEs, Agentes IA & Engines ---
+        claude-code
         antigravity-acp
         antigravityPkgs.default # Google Antigravity 2.0 Base App
         antigravityPkgs.google-antigravity-cli # Google Antigravity CLI (agy)
