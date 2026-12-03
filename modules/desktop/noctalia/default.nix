@@ -28,6 +28,7 @@
       config,
       hostDesktop,
       inputs,
+      lib,
       pkgs,
       ...
     }:
@@ -48,6 +49,13 @@
         enable = true;
         clipboardType = "regular";
       };
+
+      # O módulo do Noctalia gera `Before=graphical-session.target`, mas o alvo de
+      # sessão do Umbriel já vem `After=graphical-session.target` (BindsTo), o que
+      # fecha um ciclo de ordenação: o systemd resolve descartando o start do
+      # serviço e a shell não sobe no login. Antes do alvo de autostart o efeito
+      # prático é o mesmo (barra pronta antes dos apps) e o ciclo desaparece.
+      systemd.user.services.noctalia.Unit.Before = lib.mkForce [ "xdg-desktop-autostart.target" ];
 
       programs.noctalia = {
         enable = true;
