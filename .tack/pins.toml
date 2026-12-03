@@ -238,10 +238,10 @@ nixpkgs = "nixpkgs"
 url = "github:noctalia-dev/official-plugins"
 type = "fetch"
 
-# Claude Code sempre atualizado (release nativo com cache próprio do repo).
-# Segue o nixpkgs do flake para não duplicar árvore na avaliação.
-[inputs.claude-code]
-url = "github:sadjow/claude-code-nix"
+# Agentes/IDEs de IA empacotados pela numtide: fonte única do Claude Code
+# (CLI) e do app desktop neste repo.
+[inputs.llm-agents]
+url = "github:numtide/llm-agents.nix"
 
-[inputs.claude-code.follows]
+[inputs.llm-agents.follows]
 nixpkgs = "nixpkgs"
