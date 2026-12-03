@@ -6,6 +6,9 @@
     let
       inherit (pkgs.stdenv.hostPlatform) system;
       antigravityPkgs = inputs.antigravity-nix.packages.${system};
+      # Claude Code vem do flake dedicado (release nativo atualizado de hora em
+      # hora) em vez do nixpkgs, que atrasa semanas.
+      claudeCodePkg = inputs.claude-code.packages.${system}.default;
     in
     {
       home.packages = with pkgs; [
@@ -28,7 +31,7 @@
         yq-go
 
         # --- IDEs, Agentes IA & Engines ---
-        claude-code
+        claudeCodePkg
         antigravity-acp
         antigravityPkgs.default # Google Antigravity 2.0 Base App
         antigravityPkgs.google-antigravity-cli # Google Antigravity CLI (agy)

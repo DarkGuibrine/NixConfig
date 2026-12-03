@@ -237,3 +237,11 @@ nixpkgs = "nixpkgs"
 [inputs.noctalia-plugins]
 url = "github:noctalia-dev/official-plugins"
 type = "fetch"
+
+# Claude Code sempre atualizado (release nativo com cache próprio do repo).
+# Segue o nixpkgs do flake para não duplicar árvore na avaliação.
+[inputs.claude-code]
+url = "github:sadjow/claude-code-nix"
+
+[inputs.claude-code.follows]
+nixpkgs = "nixpkgs"

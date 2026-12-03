@@ -3,6 +3,7 @@
     "aagl": "github:ezKEa/aagl-gtk-on-nix",
     "antigravity-nix": "github:jacopone/antigravity-nix",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
+    "claude-code": "github:sadjow/claude-code-nix",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
@@ -58,6 +59,15 @@
     "rev": "744742813aff48b5b91c06b6310c227de5c78b0f",
     "narHash": "sha256-hbjWVgzKKx1NmMMwAz6pHNebbACm+96HqHRlSSIKau0=",
     "lastModified": 1796249278,
+    "public": true
+  },
+  "claude-code": {
+    "type": "github",
+    "owner": "sadjow",
+    "repo": "claude-code-nix",
+    "rev": "721c1f26f4b3bbd44935c7b2e20191830e2b821a",
+    "narHash": "sha256-1rf/zb/pJEf38eHWBoywz19caQtc84TltCXR8fR/PjE=",
+    "lastModified": 1796212488,
     "public": true
   },
   "deploy-rs": {
