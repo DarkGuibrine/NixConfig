@@ -20,6 +20,7 @@ _: {
             nvme-cli
             xapp
             keyguard
+            wl-clicker
           ]
           ++ (with pkgs.kdePackages; [
             ark

@@ -124,6 +124,7 @@
         "audio"
         "gamemode"
         "agents"
+        "input"
       ];
       openssh.authorizedKeys.keys = config.inventory.authorizedKeys.workstation;
     };
