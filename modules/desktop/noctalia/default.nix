@@ -50,6 +50,21 @@
         clipboardType = "regular";
       };
 
+      # Daemon do ydotool (plugin Auto Clicker): sem root, escreve em /dev/uinput.
+      # Cliente e daemon usam o mesmo default: $XDG_RUNTIME_DIR/.ydotool_socket.
+      systemd.user.services.ydotoold = {
+        Unit = {
+          Description = "ydotool daemon (virtual input via /dev/uinput)";
+          PartOf = [ "default.target" ];
+        };
+        Service = {
+          ExecStart = "${pkgs.ydotool}/bin/ydotoold --socket-path=%t/.ydotool_socket --socket-perm=0600";
+          Restart = "always";
+          RestartSec = 2;
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
+
       # O módulo do Noctalia gera `Before=graphical-session.target`, mas o alvo de
       # sessão do Umbriel já vem `After=graphical-session.target` (BindsTo), o que
       # fecha um ciclo de ordenação: o systemd resolve descartando o start do
@@ -67,12 +82,14 @@
           jq
           linux-wallpaperengine
           slurp
+          ydotool
         ];
 
         settings = {
           # `official` vem do flake; nada auto-atualiza (versão segue o lock).
           plugins = {
             enabled = [
+              "amirfarzamnia/autoclicker"
               "icefish/phone-connect"
               "noctalia/screen_recorder"
               "tadomika_ari/w-engine"

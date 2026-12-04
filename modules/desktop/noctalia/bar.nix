@@ -35,6 +35,7 @@
           ++ lib.optional isUmbriel "umbriel"
           ++ [
             "phone_connect"
+            "autoclicker"
             "tray"
             "recorder"
           ];
@@ -77,6 +78,8 @@
 
         widget = {
           phone_connect.type = "icefish/phone-connect:bar";
+          # Só aparece na barra enquanto está clicando (clique = parar).
+          autoclicker.type = "amirfarzamnia/autoclicker:widget";
           recorder.type = "noctalia/screen_recorder:recorder";
           "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
           tray.drawer = true;
