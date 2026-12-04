@@ -6,9 +6,6 @@
     let
       inherit (pkgs.stdenv.hostPlatform) system;
       antigravityPkgs = inputs.antigravity-nix.packages.${system};
-      # Claude Code (CLI nativo) e o app desktop oficial vêm do llm-agents.nix,
-      # atualizado diariamente; o nixpkgs atrasa semanas. A GUI roda em FHS
-      # porque baixa o CLI em runtime na primeira sessão.
       llmAgentsPkgs = inputs.llm-agents.packages.${system};
     in
     {

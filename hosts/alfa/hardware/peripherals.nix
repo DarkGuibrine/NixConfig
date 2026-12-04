@@ -5,6 +5,7 @@
       hardware.i2c.enable = true;
       users.groups.i2c = { };
 
+      # Ativar o wake on lan
       networking.interfaces.enp12s0.wakeOnLan.enable = true;
 
       environment.systemPackages = with pkgs; [
@@ -16,8 +17,10 @@
       ];
 
       services = {
+        # Serviço de update de firmwares
         fwupd.enable = true;
 
+        # sistema de controle de rgb
         hardware.openrgb = {
           enable = true;
           motherboard = "amd";

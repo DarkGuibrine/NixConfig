@@ -1,12 +1,10 @@
 {
   nixos.alfa = {
-    # Codec HDA: desativa powersave para eliminar estalos/cliques e latência
     boot.extraModprobeConfig = ''
       options snd_hda_intel power_save=0 power_save_controller=N
     '';
 
     services = {
-      # PipeWire / Áudio de Baixa Latência
       pipewire = {
         enable = true;
         alsa = {
@@ -42,7 +40,6 @@
         };
         wireplumber.extraConfig."51-echo-pop-fix" = {
           "wireplumber.settings" = {
-            # Evita queda automática de A2DP estéreo (48kHz) para HSP/HFP mono (8/16kHz) em jogos/Discord
             "bluetooth.autoswitch-to-headset-profile" = false;
           };
           "monitor.bluez.properties" = {
@@ -72,7 +69,6 @@
         };
       };
 
-      # Acesso de baixa latência a timers de hardware e DMA para @audio
       udev.extraRules = ''
         KERNEL=="rtc0", GROUP="audio"
         KERNEL=="hpet", GROUP="audio"
@@ -90,7 +86,6 @@
       };
     };
 
-    # Real-time Kit & limites PAM (@audio)
     security = {
       rtkit.enable = true;
       pam.loginLimits = [

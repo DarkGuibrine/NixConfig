@@ -17,13 +17,7 @@
       ];
 
       services.flatpak.enable = true;
-
-      # OpenZFS 2.2+ suporta nativamente overlayfs (`overlay2`), evitando centenas de
-      # clones/snapshots ZFS filhos gerados pelo storage driver legado `zfs`.
       virtualisation.docker.storageDriver = "overlay2";
-
-      # `bindsTo` (e não `requires`) impede o Docker de escrever no diretório de
-      # fallback do zpool caso o pool esteja desmontado.
       systemd.services.docker = {
         bindsTo = [ "zfs-mount.service" ];
         after = [ "zfs-mount.service" ];

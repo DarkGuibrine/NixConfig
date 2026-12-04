@@ -20,6 +20,16 @@
         fallbackSpecialisation = true;
       };
 
+      ## Versao stable caso nessesaria de acordo com a wiki
+      # hardware.graphics = {
+      # enable = true;
+      #  extraPackages = with pkgs; [
+      #    intel-media-driver
+      #    vpl-gpu-rt
+      #    intel-compute-runtime
+      #  ];
+      #};
+
       environment = {
         sessionVariables = {
           LIBVA_DRIVER_NAME = "iHD";
@@ -42,7 +52,6 @@
         ];
       };
 
-      # LACT - Monitoramento, telemetria, curvas de fan e power limits para GPU (suporte ao driver xe)
       services.lact.enable = true;
 
       # Early KMS (carrega o driver `xe` já no initrd na resolução/144Hz nativa) e desativa DSB para evitar flicker com VRR

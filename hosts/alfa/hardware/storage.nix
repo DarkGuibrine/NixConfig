@@ -39,10 +39,6 @@
             ZED_NTFY_URL = "http://${inventory.netbirdIps.omega}:2586";
           };
         };
-
-        # Snapshots automáticos desligados: sem sanoid nada é criado nem podado
-        # periodicamente. Para reativar, basta restaurar o bloco `sanoid` com o
-        # template `default` (weekly = 4, autosnap = true).
       };
 
       # Aplica propriedades recomendadas pela Wiki do NixOS de forma idempotente (sem formatar)
