@@ -26,7 +26,7 @@ _: {
       "Mod+Tab" = "spawn noctalia msg window-switcher hold";
       "Mod+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse";
       "Mod+V" = "spawn noctalia msg panel-toggle clipboard";
-      "Mod+F8" = "spawn noctalia msg plugin amirfarzamnia/autoclicker:service all toggle";
+      "Mod+F8" = "spawn noctalia msg plugin amirfarzamnia/autoclicker:service all toggle \"-i 500\"";
       "Mod+Shift+W" = "spawn noctalia msg panel-toggle wallpaper";
       "Mod+Shift+I" = "spawn noctalia msg panel-toggle launcher \"/emo\"";
       # Calculadora é provider do launcher, não um painel: o prefixo é `calc`.
