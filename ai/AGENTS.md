@@ -157,7 +157,10 @@ Novo arquivo `.nix` precisa de `git add` **antes** de qualquer avaliação
 
 ## 6. Convenções
 
-- Comentários e `description` em **PT-BR**, focados no *porquê*.
+- Comentários no código só quando **extremamente necessário**: o código deve se
+  explicar sozinho; nada de comentário narrando o que a linha já diz nem cabeçalho
+  decorativo. Quando houver, em **PT-BR** e focado no *porquê*.
+- `description` de opções: só quando agrega contexto que o nome não dá; em **PT-BR**.
 - `lib.mkForce` só com justificativa no comentário; prefira `mkDefault`.
 - Commits: `<tipo>(<escopo>): <imperativo>`; sem `--no-verify`, `--amend`
   publicado ou `rebase` sem pedido.

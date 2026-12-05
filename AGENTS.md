@@ -11,6 +11,7 @@ protocolo de contexto (notas em `ai/brain/`, grafo do Graphify).
    `imports = [ ./arquivo ]`.
 3. Hosts listam suas features em `modules` e `homeModules`; o conteúdo próprio do host fica em `nixos.<hostname>`.
 4. Segredos: só nomes de chaves; nunca `sops -d`, nunca segredo em `environment`.
-5. Antes de concluir: `just check` e commit atômico.
+5. Comentários no código só se extremamente necessários; prefira código autoexplicativo.
+6. Antes de concluir: `just check` e commit atômico.
 
 Leia `ai/AGENTS.md` antes de propor mudanças.
