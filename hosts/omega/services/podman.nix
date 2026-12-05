@@ -15,7 +15,6 @@
         defaultNetwork.settings.dns_enabled = false;
       };
 
-      # Gerencia containers e redes Podman como unidades nativas do systemd via Quadlet
       quadlet = {
         enable = true;
         autoUpdate = {

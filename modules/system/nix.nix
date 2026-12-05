@@ -8,7 +8,6 @@
       ...
     }:
     {
-      # Configuração do Nix (Lix)
       nix = {
         package = pkgs.lixPackageSets.latest.lix;
         channel.enable = false;
@@ -62,11 +61,9 @@
         ssh-to-age
       ];
 
-      # Permitir pacotes unfree
       nixpkgs.config.allowUnfree = true;
 
       programs = {
-        # nh - NixOS Helper
         nh = {
           enable = true;
           clean = {
@@ -76,7 +73,6 @@
           flake = "/etc/nixos";
         };
 
-        # nix-ld - Dynamic linker para binários pré-compilados não-Nix
         nix-ld.enable = true;
       };
     };

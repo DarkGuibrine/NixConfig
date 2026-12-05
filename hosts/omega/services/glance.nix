@@ -21,7 +21,6 @@
       ) (lib.filter (s: s.inGlance or false) catalog);
     in
     {
-      # Dashboard pessoal e portal central de serviços (Glance)
       services.glance = {
         enable = true;
         settings = {

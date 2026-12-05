@@ -14,7 +14,6 @@
         "net.ipv6.conf.enp0s6.accept_ra" = 2;
         "net.ipv6.conf.enp0s6.accept_ra_defrtr" = 1;
 
-        # Otimizações de rede, bind antecipado na wt0 & ZRAM para VPS
         "net.core.default_qdisc" = "fq";
         # net.core.* é global (não por netns): elevar aqui permite que o
         # Technitium use buffers UDP de 4096 KB dentro do container.
@@ -25,7 +24,6 @@
         "net.ipv4.ip_nonlocal_bind" = 1;
         "vm.swappiness" = 100;
 
-        # Hardening de rede & kernel para VPS exposta
         "net.ipv4.tcp_syncookies" = 1;
         "net.ipv4.tcp_rfc1337" = 1;
         "net.ipv4.conf.all.accept_redirects" = 0;

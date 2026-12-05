@@ -3,13 +3,11 @@
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
-        # --- Vídeo, Música & Torrent ---
         jellyfin-desktop
         pear-desktop
         qbittorrent
         vlc
 
-        # --- Monitoramento Gráfico de Sistema ---
         cpu-x
         mission-center
       ];

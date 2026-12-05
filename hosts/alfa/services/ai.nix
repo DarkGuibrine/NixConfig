@@ -22,7 +22,6 @@
 
       # Equivalentes GGUF baixados sob demanda do HuggingFace pelo router do llama-server
       modelsPreset = {
-        # --- Uso Geral, Agentes & Visão (100% VRAM) ---
         "qwen3.5-9b" = {
           hf-repo = "unsloth/Qwen3.5-9B-GGUF:Q4_K_M";
           alias = "qwen3.5:9b";
@@ -58,7 +57,6 @@
           repeat-penalty = "1.05";
         };
 
-        # --- Coding & Arquitetura ---
         # MoE híbrido (30.5B totais / 3.3B ativos por token): atenção na VRAM + experts na RAM DDR4
         "qwen3-coder-30b-a3b" = {
           hf-repo = "ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF:Q4_K_M";
@@ -90,7 +88,6 @@
         }
         // codingParams;
 
-        # --- Raciocínio Profundo (Chain-of-Thought) ---
         "deepseek-r1-8b" = {
           hf-repo = "bartowski/deepseek-ai_DeepSeek-R1-0528-Qwen3-8B-GGUF:Q4_K_M";
           alias = "deepseek-r1:8b";
@@ -99,7 +96,6 @@
           top-k = "20";
         };
 
-        # --- Multimodal (Visão/OCR) & Escrita PT-BR ---
         "gemma4-12b" = {
           hf-repo = "ggml-org/gemma-4-12B-it-GGUF:Q4_K_M";
           alias = "gemma4:12b";
@@ -116,7 +112,6 @@
           top-k = "64";
         };
 
-        # --- Embeddings & RAG Semântico ---
         "qwen3-embedding-0.6b" = {
           hf-repo = "Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0";
           alias = "qwen3-embedding:0.6b";
@@ -160,7 +155,6 @@
           # Multi-modelo via preset; o llama.cpp baixa do HF sob demanda
           models-preset = presetFile;
 
-          # --- GPU: Intel Arc B570 (10 GB GDDR6 @ 380 GB/s) via Vulkan ---
           # `fit-target` define a margem livre (headroom) reservada na GPU (~1.25 GB para o Wayland),
           # deixando ~8.75 GB utilizáveis; não fixar `gpu-layers` para permitir auto-offload MoE/parcial.
           fit = "on";
@@ -169,19 +163,16 @@
           split-mode = "none";
           main-gpu = 0;
 
-          # --- CPU & Batch (Ryzen 5 5500: 6C/12T + 144 motores XMX SIMD32 da Arc B570) ---
           threads = 6; # núcleos físicos para decode/offload híbrido sem contenção de SMT
           threads-batch = 12; # threads totais para prompt processing paralelo
           batch-size = 4096;
           ubatch-size = 2048; # satura as unidades matriciais XMX Xe2 da Battlemage em prompts longos de código
 
-          # --- Contexto / paralelismo (KV Cache unificado compartilhado entre os 2 slots) ---
           ctx-size = 32768;
           parallel = 2;
           kv-unified = true;
           kv-unified-per-slot = 32768;
 
-          # --- Cache & Templates / Reasoning ---
           cache-type-k = "q8_0";
           cache-type-v = "q8_0";
           flash-attn = "on";
@@ -189,7 +180,6 @@
           jinja = true;
           reasoning-format = "deepseek";
 
-          # --- Memória / carga ---
           models-max = 1;
           sleep-idle-seconds = 600;
         };

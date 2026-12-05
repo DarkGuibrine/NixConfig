@@ -10,7 +10,6 @@
     in
     {
       home.packages = with pkgs; [
-        # --- Linguagens, Toolchains & LSPs ---
         ast-grep
         bun
         difftastic
@@ -28,7 +27,6 @@
         uv
         yq-go
 
-        # --- IDEs, Agentes IA & Engines ---
         llmAgentsPkgs.claude-code
         llmAgentsPkgs.claude-desktop
         # Telemetria de custo, review de diff, skills, rastreio de código por IA
@@ -54,7 +52,6 @@
         ruff
         gofumpt
 
-        # --- Conhecimento, Docs & Grafos ---
         defuddle
         graphify
         obsidian

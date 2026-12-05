@@ -12,9 +12,7 @@
       interactiveSudo = false;
     };
 
-    # Tudo que a VPS tem, na ordem de leitura.
     modules = [
-      # base do sistema
       "base"
       "nix"
       "caches"
@@ -22,18 +20,15 @@
       "network"
       "git-sync"
       "shell"
-      # serviços desta máquina
       "alerts"
       "harmonia"
       "monitoring"
     ];
   };
 
-  # Conteúdo específico do omega (identidade, boot, usuários e serviços da VPS).
   nixos.omega = { pkgs, ... }: {
     imports = [ inputs.disko.nixosModules.disko ];
 
-    # Boot & Initrd
     boot = {
       loader = {
         systemd-boot = {
@@ -51,14 +46,12 @@
       dates = [ "03:45" ];
     };
 
-    # ZRAM Swap
     zramSwap = {
       enable = true;
       memoryPercent = 50;
       algorithm = "zstd";
     };
 
-    # Networking
     networking = {
       hostName = "omega";
       networkmanager.enable = true;
@@ -123,7 +116,6 @@
       getty.autologinUser = null;
     };
 
-    # Hub de observabilidade + agente local (sem GPU nesta VPS).
     monitoring.beszel = {
       hub = true;
       listen = "127.0.0.1:45876";

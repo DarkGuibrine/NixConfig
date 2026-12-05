@@ -2,7 +2,6 @@
 {
   nixos.security = {
     services = {
-      # SSH Hardening
       openssh = {
         enable = true;
         openFirewall = false;
@@ -25,7 +24,6 @@
         };
       };
 
-      # Fail2Ban - Proteção contra brute-force
       # A jail de sshd já vem por padrão com o openssh ligado.
       # O ignoreIP protege contra auto-ban na malha NetBird (100.64.0.0/10).
       fail2ban = {
@@ -66,7 +64,6 @@
       "${config.inventory.netbirdIps.alfa}" = [ "alfa" ];
     };
 
-    # Sudo - Usando sudo-rs (Rust)
     security = {
       sudo.enable = false;
       sudo-rs = {

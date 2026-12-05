@@ -18,9 +18,7 @@
       fastConnection = true;
     };
 
-    # Tudo que esta máquina tem, na ordem de leitura.
     modules = [
-      # base do sistema
       "base"
       "nix"
       "caches"
@@ -29,7 +27,6 @@
       "network"
       "git-sync"
       "shell"
-      # sessão gráfica: umbriel + Noctalia + Luciole
       "desktop-greeter"
       "desktop-caches"
       "desktop-apps"
@@ -39,12 +36,10 @@
       "desktop-luciole"
       "desktop-noctalia"
       "desktop-umbriel"
-      # perfis
       "dev"
       "dev-tools"
       "gaming"
       "docker"
-      # serviços desta máquina
       "alerts"
       "harmonia"
       "monitoring"
@@ -68,7 +63,6 @@
     ];
   };
 
-  # Conteúdo específico do Alfa (identidade, usuário, overrides locais).
   nixos.alfa = { pkgs, ... }: {
     imports = [ inputs.chaotic.nixosModules.default ];
 

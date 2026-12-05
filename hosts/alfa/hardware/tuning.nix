@@ -30,7 +30,6 @@
         }
       ];
 
-      # --- Kernel, Módulos & Sysctl ---
       boot = {
         modprobeConfig.enable = true;
         kernelModules = [
@@ -47,7 +46,6 @@
           "nowatchdog" # Desliga watchdogs no boot
         ];
         kernel.sysctl = {
-          # CPU, Agendamento & Hardening seguro para Desktop/Gaming
           "kernel.split_lock_mitigate" = 0; # Previne penalidade a split locks em jogos e Wine
           "kernel.unprivileged_userns_clone" = 1; # Sandboxes modernas (Steam, Flatpak, Chromium)
           "kernel.nmi_watchdog" = 0; # Sem interrupções periódicas de NMI
@@ -57,7 +55,6 @@
           "kernel.yama.ptrace_scope" = 1;
           "fs.suid_dumpable" = 0;
 
-          # Memória & ZRAM (32GB RAM + ZRAM 40% + ZFS ARC limitado a 12 GiB)
           "vm.swappiness" = 150; # Prioriza comprimir páginas frias anônimas no ZRAM
           "vm.vfs_cache_pressure" = 50; # Retém cache VFS (inodes/dentries) na RAM
           "vm.dirty_bytes" = 268435456; # Limite de 256MB para dados dirty (elimina write stutters)
@@ -71,7 +68,6 @@
           "vm.max_map_count" = 2147483642; # Previne crash por limite de mmap em jogos pesados (UE5)
           "vm.zone_reclaim_mode" = 0;
 
-          # Rede, BBR TCP & Hardening contra spoofing local
           "net.core.default_qdisc" = "fq";
           "net.ipv4.tcp_congestion_control" = "bbr";
           "net.core.netdev_max_backlog" = 16384;
@@ -93,14 +89,12 @@
           "net.ipv4.conf.all.send_redirects" = 0;
           "net.ipv4.conf.default.send_redirects" = 0;
 
-          # Limites de Descritores de Arquivos
           "fs.file-max" = 2097152;
           "fs.inotify.max_user_watches" = 524288;
           "fs.inotify.max_user_instances" = 1024;
         };
       };
 
-      # --- Systemd Otimizações & Tmpfiles ---
       systemd = {
         settings.Manager = {
           DefaultTimeoutStartSec = "15s";
@@ -123,25 +117,21 @@
         ];
 
         tmpfiles.rules = [
-          # Otimização tcmalloc / THP
           "w! /sys/kernel/mm/transparent_hugepage/defrag - - - - defer+madvise"
 
           # THP Shrinker (Kernel 6.12+): split THP quando >80% (409/512) zero-filled
           "w! /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none - - - - 409"
 
-          # Limpeza de coredump para 3 dias
           "e /var/lib/systemd/coredump - - - 3d"
         ];
       };
 
-      # --- I/O Schedulers & Scheduler BPF (sched-ext) ---
       services = {
         udev.extraRules = ''
           # NVMe SSD: Scheduler 'none' (menor latência e sem overhead de fila para NVMe multi-queue)
           ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/rotational}=="0", \
               ATTR{queue/scheduler}="none"
 
-          # SATA / Discos externos
           ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", \
               ATTR{queue/scheduler}="bfq"
           ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="0", \
@@ -149,13 +139,11 @@
           ACTION=="add|change", KERNEL=="mmcblk[0-9]*", ATTR{queue/rotational}=="0", \
               ATTR{queue/scheduler}="mq-deadline"
 
-          # SATA ALPM em max_performance
           ACTION=="add", SUBSYSTEM=="scsi_host", KERNEL=="host*", \
               ATTR{link_power_management_supported}=="1", \
               ATTR{link_power_management_policy}=="*", \
               ATTR{link_power_management_policy}="max_performance"
 
-          # Desativa spin-down APM em discos rígidos ATA
           ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", \
               ENV{ID_BUS}=="ata", RUN+="${pkgs.hdparm}/bin/hdparm -B 254 -S 0 /dev/%k"
         '';

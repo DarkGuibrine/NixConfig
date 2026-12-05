@@ -23,7 +23,6 @@
           };
         };
 
-        # Fish Shell - Shell interativo padrão em todas as máquinas
         fish = {
           enable = true;
           shellAliases = {

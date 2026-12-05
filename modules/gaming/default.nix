@@ -10,7 +10,6 @@ _: {
       ];
 
       programs = {
-        # Steam
         steam = {
           enable = true;
           remotePlay.openFirewall = true;
@@ -36,7 +35,6 @@ _: {
           };
         };
 
-        # Gamescope
         gamescope = {
           enable = true;
           package = pkgs.gamescope_git;
@@ -49,7 +47,6 @@ _: {
           ];
         };
 
-        # Anime Game Launchers (AAGL)
         anime-game-launcher.enable = true;
         anime-games-launcher.enable = true;
       };

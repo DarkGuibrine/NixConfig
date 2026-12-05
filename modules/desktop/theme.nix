@@ -118,7 +118,6 @@
       autoEnable = false;
 
       targets = {
-        # Alvos de Sistema e Desktop
         font-packages.enable = true;
         fontconfig.enable = true;
         x11.enable = true;
@@ -133,14 +132,12 @@
           useWallpaper = lib.mkDefault false;
         };
 
-        # Terminal & Shell
         kitty.enable = true;
         fish.enable = true;
         starship.enable = true;
         fzf.enable = true;
         vivid.enable = true;
 
-        # Utilitários CLI / TUI & Agentes IA
         btop.enable = true;
         bat.enable = true;
         lazygit.enable = true;

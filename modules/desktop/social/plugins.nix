@@ -84,7 +84,6 @@
 
         newPluginsManager.enable = true;
 
-        # --- Embeds & Fixers de Links ---
         fixSpotifyEmbeds = {
           enable = true;
           volume = 10.0; # Evita volume estourado em 100%
@@ -127,7 +126,6 @@
           ];
         };
 
-        # --- QoL & Usabilidade Adicionais ---
         userpluginInstaller.enable = true;
         copyUserUrls.enable = true;
         mentionAvatars.enable = false; # Desativado: causa crash ao marcar usuários após updates recentes do Discord
