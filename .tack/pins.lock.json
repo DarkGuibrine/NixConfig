@@ -26,6 +26,7 @@
     "noctalia-plugins": "github:noctalia-dev/official-plugins",
     "nox-extension-developer": "github:ProjectNox-org/nox-extension-developer",
     "optiscaler-client": "github:Optiscaler-Client/Optiscaler-Client",
+    "punktfunk": "git+https://git.unom.io/unom/punktfunk?ref=nix-stable",
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
     "sops-nix": "github:Mic92/sops-nix",
     "stylix": "github:nix-community/stylix",
@@ -270,6 +271,14 @@
     "narHash": "sha256-CmAv8AsxA86TRl1DLZVNdIJXwGmQhSt+Yf5OcfipT5o=",
     "lastModified": 1791475800,
     "public": true
+  },
+  "punktfunk": {
+    "type": "git",
+    "url": "https://git.unom.io/unom/punktfunk",
+    "ref": "refs/heads/nix-stable",
+    "rev": "096d21d6578fd642aa17bbef821f0e43b9f6b3bf",
+    "narHash": "sha256-LCV1EYzPPTozJe6Yy5dXdTMSgEG3hQCIDLCWsbBCKJg=",
+    "lastModified": 1795471652
   },
   "quadlet-nix": {
     "type": "github",

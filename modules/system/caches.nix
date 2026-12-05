@@ -51,6 +51,12 @@ let
       keys = [ "zen-browser.cachix.org-1:z/QLGrEkiBYF/7zoHX1Hpuv0B26QrmbVBSy9yDD2tSs=" ];
       priority = 40;
     };
+    # Host/cliente/console do Punktfunk (só os store paths dele).
+    "nix.unom.io" = {
+      urls = [ "https://nix.unom.io" ];
+      keys = [ "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o=" ];
+      priority = 40;
+    };
     # Harmonia local na malha NetBird (hoje desligado nos dois hosts).
     "harmonia-alfa" = {
       urls = [ "http://${inventory.netbirdIps.alfa}:5000" ];
@@ -116,6 +122,7 @@ let
     "chaotic"
     "aagl"
     "zen-browser.cachix.org"
+    "nix.unom.io"
   ];
 
   # Substituter próprio de cada compositor: declarado aqui porque este arquivo é

@@ -245,3 +245,6 @@ url = "github:numtide/llm-agents.nix"
 
 [inputs.llm-agents.follows]
 nixpkgs = "nixpkgs"
+
+[inputs.punktfunk]
+url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable"
