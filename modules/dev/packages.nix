@@ -27,7 +27,6 @@
         uv
         yq-go
 
-        llmAgentsPkgs.claude-code
         llmAgentsPkgs.claude-desktop
         # Telemetria de custo, review de diff, skills, rastreio de código por IA
         # e compressão de saída MCP.
