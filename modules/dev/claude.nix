@@ -78,6 +78,21 @@
           };
         };
 
+        plugins =
+          lib.genAttrs [
+            "claude-md-management"
+            "hookify"
+            "security-guidance"
+            "claude-code-setup"
+            "session-report"
+          ] (name: "${inputs.claude-plugins-official}/plugins/${name}")
+          // lib.genAttrs [
+            "insecure-defaults"
+            "sharp-edges"
+            "differential-review"
+            "git-cleanup"
+          ] (name: "${inputs.trailofbits-skills}/plugins/${name}");
+
         agents.nix-reviewer = ''
           ---
           name: nix-reviewer
@@ -198,11 +213,16 @@
         };
       };
 
-      home.file = lib.genAttrs' sharedSkills (
-        name:
-        lib.nameValuePair ".claude/skills/${name}" {
-          source = config.lib.file.mkOutOfStoreSymlink "${home}/.agents/skills/${name}";
-        }
-      );
+      home.file =
+        lib.genAttrs' sharedSkills (
+          name:
+          lib.nameValuePair ".claude/skills/${name}" {
+            source = config.lib.file.mkOutOfStoreSymlink "${home}/.agents/skills/${name}";
+          }
+        )
+        // {
+          ".claude/skills/using-tmux-for-interactive-commands".source =
+            "${inputs.superpowers-lab}/skills/using-tmux-for-interactive-commands";
+        };
     };
 }

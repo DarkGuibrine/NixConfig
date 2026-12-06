@@ -248,3 +248,15 @@ nixpkgs = "nixpkgs"
 
 [inputs.punktfunk]
 url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable"
+
+[inputs.claude-plugins-official]
+url = "github:anthropics/claude-plugins-official"
+type = "fetch"
+
+[inputs.trailofbits-skills]
+url = "github:trailofbits/skills"
+type = "fetch"
+
+[inputs.superpowers-lab]
+url = "github:obra/superpowers-lab"
+type = "fetch"

@@ -3,6 +3,7 @@
     "aagl": "github:ezKEa/aagl-gtk-on-nix",
     "antigravity-nix": "github:jacopone/antigravity-nix",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
+    "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
@@ -30,7 +31,9 @@
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
     "sops-nix": "github:Mic92/sops-nix",
     "stylix": "github:nix-community/stylix",
+    "superpowers-lab": "github:obra/superpowers-lab",
     "tack": "github:manic-systems/tack",
+    "trailofbits-skills": "github:trailofbits/skills",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
     "zen-browser": "github:0xc000022070/zen-browser-flake"
@@ -60,6 +63,19 @@
     "rev": "6d43764afc3f20a4791857efaf106da62294173d",
     "narHash": "sha256-HzueyTaQ1wWoeB2qxEHc+RpfRRnBQchpFHZpGPBdyrE=",
     "lastModified": 1796404688,
+    "public": true
+  },
+  "claude-plugins-official": {
+    "type": "github",
+    "owner": "anthropics",
+    "repo": "claude-plugins-official",
+    "rev": "669039194fe272fe458c3c112cb6441b6dcc25a2",
+    "narHash": "sha256-tOHJLgjW4AgqivlT13hDw1wzhG7OmV64HdqlaiTSRNQ=",
+    "lastModified": 1796524645,
+    "archive": {
+      "hash": "sha256-ccLH6owS7GAoBfD5wzP+5acbACuGp+TSanCMmEakJck=",
+      "outHash": "sha256-qs6WEWhuzaXT16ru/rsbKkcybIgTxaB5QoOK37lbg3E="
+    },
     "public": true
   },
   "deploy-rs": {
@@ -307,6 +323,19 @@
     "lastModified": 1796333424,
     "public": true
   },
+  "superpowers-lab": {
+    "type": "github",
+    "owner": "obra",
+    "repo": "superpowers-lab",
+    "rev": "51111f74f24058117752d9aa917cb19859f8ec86",
+    "narHash": "sha256-wj1RK2yWrJq0yUjXDau0uxP4PR8pRes4vBJtzrBpCBI=",
+    "lastModified": 1780350176,
+    "archive": {
+      "hash": "sha256-WTxQMvAwDalGSkvTB7xImX1YE4Ii23ppB7Du11elqGw=",
+      "outHash": "sha256-zmDIXrUf09nn5adg+oLo1y35395SWCvSROgYHRfmWb8="
+    },
+    "public": true
+  },
   "tack": {
     "type": "github",
     "owner": "manic-systems",
@@ -314,6 +343,19 @@
     "rev": "673997981720feebb3870645932b6cfe6657db9f",
     "narHash": "sha256-iRVnAKvQh5vC76QppovlxTklJf98EA+GYEY91loasy4=",
     "lastModified": 1795748364,
+    "public": true
+  },
+  "trailofbits-skills": {
+    "type": "github",
+    "owner": "trailofbits",
+    "repo": "skills",
+    "rev": "149d7b21f4067765b82e67029730b42d228ef4b4",
+    "narHash": "sha256-8NBnk9sFW1IMkd+qmTvLKweh3CkeJaALEZBLs3GaxlM=",
+    "lastModified": 1794505727,
+    "archive": {
+      "hash": "sha256-C5nlzEoXzjDb6/1dC63NRc3v29wJrQishivwgKmLtpw=",
+      "outHash": "sha256-RU2hQtHKL8b9By1vWxZ3uE+yVmX0iELs4B2ovonKqs4="
+    },
     "public": true
   },
   "treefmt-nix": {
