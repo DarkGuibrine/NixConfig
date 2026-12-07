@@ -268,7 +268,7 @@
       virtualisation.oci-containers = {
         backend = "docker";
         containers.open-webui = {
-          image = "ghcr.io/open-webui/open-webui:main";
+          image = "ghcr.io/open-webui/open-webui:v0.13.4";
           autoStart = true;
           extraOptions = [
             "--network=host"

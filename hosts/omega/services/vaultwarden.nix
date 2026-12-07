@@ -89,7 +89,7 @@
         virtualisation.quadlet.containers.vault-mirror = {
           autoStart = true;
           containerConfig = {
-            image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
+            image = "ghcr.io/nikitamgrimm/vault-mirror:0.9.4";
             pull = "missing";
             dropCapabilities = [ "ALL" ];
             noNewPrivileges = true;

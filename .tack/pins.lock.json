@@ -23,6 +23,7 @@
     "nix-topology": "github:oddlama/nix-topology",
     "nixcord": "github:4evy/nixcord",
     "noctalia": "github:noctalia-dev/noctalia/cachix",
+    "noctalia-community-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-greeter": "github:noctalia-dev/noctalia-greeter",
     "noctalia-plugins": "github:noctalia-dev/official-plugins",
     "nox-extension-developer": "github:ProjectNox-org/nox-extension-developer",
@@ -246,6 +247,19 @@
     "rev": "56f469ca22ce56bea9fae688f04f669c192422d5",
     "narHash": "sha256-dT15IiYark2/EpcrdohKNI6xn6/ApwqynY4iHlovSfA=",
     "lastModified": 1796681913,
+    "public": true
+  },
+  "noctalia-community-plugins": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "community-plugins",
+    "rev": "679907dd265772148fbbfce54fe46a1052b8b185",
+    "narHash": "sha256-6D5cKLJrwd8oAPSRdk3IULjGvxu/mQCwmSxmKH3fNB8=",
+    "lastModified": 1796651769,
+    "archive": {
+      "hash": "sha256-yPZ3Yn99DZ5YCVjfj2gq7xK5GggV0NRP6UvmtDUo8d8=",
+      "outHash": "sha256-CWAG0PVNLu/4j1VyFAZGUVQ4JCYg75+Ci1gVMJYIdiw="
+    },
     "public": true
   },
   "noctalia-greeter": {

@@ -29,13 +29,13 @@
       hostDesktop,
       inputs,
       lib,
+      osConfig,
       pkgs,
       ...
     }:
     let
       isUmbriel = hostDesktop == "umbriel";
-      # Chave do storage cifrado; declarada em hosts/alfa/sops.nix (64 hex).
-      storageKeyFile = "/run/secrets/noctalia/storage_key";
+      storageKeyFile = osConfig.sops.secrets."noctalia/storage_key".path;
     in
     {
       imports = [ inputs.noctalia.homeModules.default ];
@@ -105,8 +105,8 @@
               }
               {
                 name = "community";
-                kind = "git";
-                location = "https://github.com/noctalia-dev/community-plugins";
+                kind = "path";
+                location = "${inputs.noctalia-community-plugins}";
                 enabled = true;
               }
             ];

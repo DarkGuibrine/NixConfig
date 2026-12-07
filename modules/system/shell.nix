@@ -1,9 +1,29 @@
 { config, ... }:
+let
+  inherit (config) inventory;
+in
 {
   nixos.shell =
-    { lib, pkgs, ... }:
     {
-      programs = {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      tokenFile = config.shell.ghTokenFile;
+    in
+    {
+      options.shell.ghTokenFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = ''
+          Token do GitHub lido sob demanda por `with-gh-token` (gh, tack). Nunca é
+          exportado na sessão, para não vazar a processos filhos como agentes de IA.
+        '';
+      };
+
+      config.programs = {
         # Atuin - Histórico de shell pesquisável e sincronizado via omega (NetBird wt0)
         # `daemon.enable = true` grava comandos via Unix socket assíncrono sem travar o prompt em locks SQLite
         atuin = {
@@ -14,7 +34,7 @@
           settings = {
             auto_sync = true;
             sync_frequency = "5m";
-            sync_address = "http://${config.inventory.netbirdIps.omega}:8889";
+            sync_address = "http://${inventory.netbirdIps.omega}:8889";
             search_mode = "fuzzy";
             filter_mode_shell_up_key_binding = "directory";
             style = "compact";
@@ -27,9 +47,25 @@
           enable = true;
           shellAliases = {
             upd = "nh os switch -a";
-            pinupd = "pushd /etc/nixos && nix run .#tack -- update && popd";
-            pinlook = "pushd /etc/nixos && nix run .#tack -- look && popd";
+            pinupd = "pushd /etc/nixos && with-gh-token nix run .#tack -- update && popd";
+            pinlook = "pushd /etc/nixos && with-gh-token nix run .#tack -- look && popd";
           };
+          interactiveShellInit = ''
+            function with-gh-token
+                ${lib.optionalString (tokenFile != null) ''
+                  if test -r ${tokenFile}
+                      env GH_TOKEN=(cat ${tokenFile}) $argv
+                      return
+                  end
+                ''}
+                command $argv
+            end
+          ''
+          + lib.optionalString (tokenFile != null) ''
+            function gh --wraps gh
+                with-gh-token gh $argv
+            end
+          '';
         };
 
         # Auto-switch para fish apenas em sessões bash interativas fora de nix develop

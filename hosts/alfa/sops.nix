@@ -28,12 +28,6 @@ in
         };
       };
 
-      # Exporta o token apenas em shells interativos; sessões não interativas
-      # (deploy-rs, scp, scripts) continuam sem GH_TOKEN no ambiente.
-      programs.fish.interactiveShellInit = ''
-        if test -r ${tackToken}
-            set -gx GH_TOKEN (cat ${tackToken})
-        end
-      '';
+      shell.ghTokenFile = tackToken;
     };
 }

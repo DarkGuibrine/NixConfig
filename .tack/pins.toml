@@ -260,3 +260,7 @@ type = "fetch"
 [inputs.superpowers-lab]
 url = "github:obra/superpowers-lab"
 type = "fetch"
+
+[inputs.noctalia-community-plugins]
+url = "github:noctalia-dev/community-plugins"
+type = "fetch"
