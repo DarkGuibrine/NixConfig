@@ -3,8 +3,8 @@
 {
   imports = [
     inputs.treefmt-nix.flakeModule
-  ]
-  ++ lib.optional (inputs ? git-hooks) inputs.git-hooks.flakeModule;
+    inputs.git-hooks.flakeModule
+  ];
 
   systems = [
     "x86_64-linux"
@@ -126,7 +126,7 @@
       };
 
       devShells.default = pkgs.mkShell {
-        shellHook = lib.optionalString (inputs ? git-hooks) config.pre-commit.devShell.shellHook;
+        inherit (config.pre-commit.devShell) shellHook;
         packages = with pkgs; [
           nh
           just
@@ -157,7 +157,7 @@
         ];
       };
 
-      pre-commit = lib.optionalAttrs (inputs ? git-hooks) {
+      pre-commit = {
         check.enable = true;
         settings.hooks = {
           treefmt.enable = true;

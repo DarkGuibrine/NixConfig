@@ -41,7 +41,6 @@
       "gaming"
       "docker"
       "alerts"
-      "harmonia"
       "monitoring"
     ];
 

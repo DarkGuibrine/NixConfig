@@ -21,7 +21,6 @@
       "git-sync"
       "shell"
       "alerts"
-      "harmonia"
       "monitoring"
     ];
   };

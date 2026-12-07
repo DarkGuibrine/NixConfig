@@ -1,16 +1,15 @@
 {
   config,
   inputs,
-  lib,
   ...
 }:
 let
   inherit (config) inventory;
 in
 {
-  imports = lib.optional (inputs ? nix-topology) inputs.nix-topology.flakeModule;
+  imports = [ inputs.nix-topology.flakeModule ];
 
-  perSystem = lib.optionalAttrs (inputs ? nix-topology) {
+  perSystem = {
     topology.modules = [
       {
         inherit (config.flake) nixosConfigurations;

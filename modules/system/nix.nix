@@ -21,7 +21,6 @@
             "nix-command"
             "flakes"
           ];
-          extra-experimental-features = lib.mkDefault [ "flake-self-attrs" ];
           # Desativa consultas HTTP remotas ao registro global de flakes (usa apenas nix.registry declarativo)
           flake-registry = "";
           accept-flake-config = false;

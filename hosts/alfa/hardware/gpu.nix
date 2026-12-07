@@ -43,7 +43,7 @@
 
         systemPackages = with pkgs; [
           intel-gpu-tools
-          nvtopPackages.full
+          nvtop
           mesa-demos
           vulkan-tools
           libva-utils

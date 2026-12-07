@@ -1,12 +1,9 @@
 {
-  config,
   inputs,
   lib,
   ...
 }:
 let
-  inherit (config) inventory;
-
   # Catálogo único de caches binários. `urls`/`keys` são listas porque alguns
   # inputs (chaotic, aagl) expõem mais de um substituter. `priority` (menor =
   # preferido) vale tanto para o Nix quanto para o roteamento do ncro.
@@ -57,17 +54,6 @@ let
       keys = [ "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o=" ];
       priority = 40;
     };
-    # Harmonia local na malha NetBird (hoje desligado nos dois hosts).
-    "harmonia-alfa" = {
-      urls = [ "http://${inventory.netbirdIps.alfa}:5000" ];
-      keys = [ "cache.alfa.internal:2BqbbpXC4W+ZQEe5h5rIIk/6ef/zHgJRuX1HjXDNetc=" ];
-      priority = 5;
-    };
-    "harmonia-omega" = {
-      urls = [ "http://${inventory.netbirdIps.omega}:5000" ];
-      keys = [ "cache.omega.internal:U2LpUOcacKQYMCC9O/tMhl84lebqCTaX5g1kKeP7mJg=" ];
-      priority = 5;
-    };
   };
 
   # Substituters/trusted keys do Nix a partir dos provedores habilitados.
@@ -109,9 +95,6 @@ let
   coreProviders = [
     "cache.nixos.org"
     "nix-community.cachix.org"
-    # Desativados enquanto o Harmonia estiver desligado no Alfa e no omega
-    # "harmonia-alfa"
-    # "harmonia-omega"
   ];
 
   coreSettings = settingsFor coreProviders;

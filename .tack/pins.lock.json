@@ -11,7 +11,6 @@
     "git-hooks": "github:cachix/git-hooks.nix",
     "home-manager": "github:nix-community/home-manager/master",
     "import-tree": "github:denful/import-tree",
-    "lanzaboote": "github:nix-community/lanzaboote",
     "latencydevil": "github:psygreg/latencydevil",
     "linuxtoys": "github:psygreg/linuxtoys",
     "llm-agents": "github:numtide/llm-agents.nix",
@@ -140,15 +139,6 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
-    "public": true
-  },
-  "lanzaboote": {
-    "type": "github",
-    "owner": "nix-community",
-    "repo": "lanzaboote",
-    "rev": "69c7f74b872aae4f360bdd0050106e0fddfed7aa",
-    "narHash": "sha256-Yb47Gb1KlSGsedQuAqdDz/NNr9goz9PI+uCBDybN9Cs=",
-    "lastModified": 1794657966,
     "public": true
   },
   "latencydevil": {

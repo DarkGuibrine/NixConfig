@@ -168,7 +168,6 @@ in
           sharedSpecialArgs = {
             inherit inputs;
             inherit (config) inventory;
-            customLib = import ../../lib { inherit lib; };
             hostMonitor = host.monitor;
             hostUser = host.homeUser;
             hostDesktop = host.desktop;

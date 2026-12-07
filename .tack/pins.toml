@@ -108,13 +108,6 @@ nixpkgs = "nixpkgs"
 [inputs.import-tree]
 url = "github:denful/import-tree"
 
-[inputs.lanzaboote]
-url = "github:nix-community/lanzaboote"
-
-[inputs.lanzaboote.follows]
-nixpkgs = "nixpkgs"
-pre-commit = "git-hooks"
-
 [inputs.latencydevil]
 url = "github:psygreg/latencydevil"
 
