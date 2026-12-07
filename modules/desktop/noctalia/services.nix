@@ -1,6 +1,6 @@
 # Serviços: notificação, idle, calendário, brilho, clima, monitor e hooks.
 _: {
-  home.desktop-noctalia = _: {
+  flake.modules.homeManager.desktop-noctalia = _: {
     programs.noctalia.settings = {
       notification = {
         position = "top_right";

@@ -1,7 +1,7 @@
 {
   # Web UI para inspecionar, navegar e restaurar snapshots Restic no Proton Drive.
   # Exposta apenas na malha NetBird via Traefik (`https://backups.darkgui.com.br`).
-  nixos.omega =
+  flake.modules.nixos.omega =
     {
       lib,
       pkgs,

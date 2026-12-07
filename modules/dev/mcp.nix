@@ -1,7 +1,7 @@
 # Registro central de servidores MCP (compartilhado entre Zed e OpenCode),
 # `direnv` com integração `nix-direnv`/`angrr` e variáveis de sessão do SOPS.
 {
-  home.dev =
+  flake.modules.homeManager.dev =
     {
       config,
       lib,

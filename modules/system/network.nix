@@ -1,6 +1,6 @@
 {
   # Rede core e malha NetBird presentes em todas as máquinas.
-  nixos.network = {
+  flake.modules.nixos.network = {
     services.netbird.enable = true;
 
     # systemd-resolved evita corrida entre NetworkManager e openresolv no /etc/resolv.conf

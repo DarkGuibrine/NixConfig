@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  nixos.nix =
+  flake.modules.nixos.nix =
     {
       config,
       lib,

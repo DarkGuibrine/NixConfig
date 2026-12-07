@@ -3,7 +3,7 @@ let
   inherit (config) inventory;
 in
 {
-  nixos.shell =
+  flake.modules.nixos.shell =
     {
       config,
       lib,

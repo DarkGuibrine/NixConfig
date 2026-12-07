@@ -1,6 +1,6 @@
 # Teclas de atalho e submap de captura do Hyprland.
 _: {
-  home.desktop-hyprland =
+  flake.modules.homeManager.desktop-hyprland =
     { lib, ... }:
     let
       dsp = expr: lib.generators.mkLuaInline expr;

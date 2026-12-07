@@ -1,10 +1,10 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.omega =
-    {
-      inventory,
-      lib,
-      ...
-    }:
+  flake.modules.nixos.omega =
+    { lib, ... }:
     let
       inherit (inventory) domain;
       catalog = import ./_catalog.nix { inherit domain; };

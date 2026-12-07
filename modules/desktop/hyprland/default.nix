@@ -1,5 +1,5 @@
 _: {
-  nixos.desktop-hyprland =
+  flake.modules.nixos.desktop-hyprland =
     { pkgs, ... }:
     {
       services.greetd.settings.initial_session.command = "uwsm start hyprland";
@@ -24,10 +24,10 @@ _: {
 
       services.displayManager.noctalia-greeter.settings.session.default = "hyprland";
     };
-  home.desktop-hyprland =
+  flake.modules.homeManager.desktop-hyprland =
     {
+      osConfig,
       config,
-      hostMonitor,
       pkgs,
       ...
     }:
@@ -108,8 +108,8 @@ _: {
 
           monitor = [
             {
-              output = hostMonitor.name;
-              inherit (hostMonitor) mode;
+              output = osConfig.host.monitor.name;
+              inherit (osConfig.host.monitor) mode;
               position = "auto";
               scale = "1";
               vrr = 2;

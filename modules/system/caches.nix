@@ -117,7 +117,7 @@ let
   };
 in
 {
-  nixos = {
+  flake.modules.nixos = {
     # Todos os hosts recebem automaticamente os caches essenciais multi-arquitetura
     caches =
       { config, pkgs, ... }:

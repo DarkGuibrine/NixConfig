@@ -1,10 +1,7 @@
-_: {
-  nixos.desktop-niri =
-    {
-      inputs,
-      pkgs,
-      ...
-    }:
+{ inputs, ... }:
+{
+  flake.modules.nixos.desktop-niri =
+    { pkgs, ... }:
     {
       services.greetd.settings.initial_session.command = "niri-session";
 
@@ -33,11 +30,10 @@ _: {
 
       services.displayManager.noctalia-greeter.settings.session.default = "niri";
     };
-  home.desktop-niri =
+  flake.modules.homeManager.desktop-niri =
     {
+      osConfig,
       config,
-      hostMonitor,
-      inputs,
       pkgs,
       ...
     }:
@@ -148,8 +144,8 @@ _: {
           debug."honor-xdg-activation-with-invalid-serial" = [ ];
           output = [
             {
-              _args = [ hostMonitor.name ];
-              inherit (hostMonitor) mode;
+              _args = [ osConfig.host.monitor.name ];
+              inherit (osConfig.host.monitor) mode;
               scale = 1.0;
               focus-at-startup = [ ];
               variable-refresh-rate._props."on-demand" = true;

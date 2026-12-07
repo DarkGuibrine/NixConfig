@@ -1,21 +1,23 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.omega =
-    { inventory, ... }:
-    {
-      # Bookmarks / Read-Later com busca Meilisearch e auto-tag via llama.cpp do Alfa (NetBird)
-      services.karakeep = {
-        enable = true;
-        browser.enable = true;
-        meilisearch.enable = true;
-        extraEnvironment = {
-          PORT = "3002";
-          NEXTAUTH_URL = "https://links.${inventory.domain}";
-          DISABLE_NEW_RELEASE_CHECK = "true";
-          OPENAI_BASE_URL = "http://${inventory.netbirdIps.alfa}:11434/v1";
-          OPENAI_API_KEY = "llama-cpp-local";
-          INFERENCE_TEXT_MODEL = "qwen3-8b";
-          INFERENCE_LANG = "portuguese";
-        };
+  flake.modules.nixos.omega = _: {
+    # Bookmarks / Read-Later com busca Meilisearch e auto-tag via llama.cpp do Alfa (NetBird)
+    services.karakeep = {
+      enable = true;
+      browser.enable = true;
+      meilisearch.enable = true;
+      extraEnvironment = {
+        PORT = "3002";
+        NEXTAUTH_URL = "https://links.${inventory.domain}";
+        DISABLE_NEW_RELEASE_CHECK = "true";
+        OPENAI_BASE_URL = "http://${inventory.netbirdIps.alfa}:11434/v1";
+        OPENAI_API_KEY = "llama-cpp-local";
+        INFERENCE_TEXT_MODEL = "qwen3-8b";
+        INFERENCE_LANG = "portuguese";
       };
     };
+  };
 }

@@ -1,5 +1,5 @@
 {
-  nixos.omega.disko.devices = {
+  flake.modules.nixos.omega.disko.devices = {
     disk = {
       main = {
         type = "disk";

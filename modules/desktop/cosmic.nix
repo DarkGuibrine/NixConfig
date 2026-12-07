@@ -1,5 +1,5 @@
 _: {
-  nixos.desktop-cosmic =
+  flake.modules.nixos.desktop-cosmic =
     { config, pkgs, ... }:
     {
       services = {
@@ -23,7 +23,7 @@ _: {
         config.common.default = "*";
       };
     };
-  home.desktop-cosmic = {
+  flake.modules.homeManager.desktop-cosmic = {
     home.sessionVariables.COSMIC_DATA_CONTROL_ENABLED = "1";
   };
 }

@@ -1,8 +1,9 @@
 # Pacotes de usuário da feature `home.dev`: toolchains/LSPs, IDEs e agentes IA,
 # além das ferramentas de conhecimento e grafos.
+{ inputs, ... }:
 {
-  home.dev =
-    { inputs, pkgs, ... }:
+  flake.modules.homeManager.dev =
+    { pkgs, ... }:
     let
       inherit (pkgs.stdenv.hostPlatform) system;
       antigravityPkgs = inputs.antigravity-nix.packages.${system};

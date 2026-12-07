@@ -1,8 +1,11 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.omega =
+  flake.modules.nixos.omega =
     {
       config,
-      inventory,
       lib,
       pkgs,
       ...

@@ -1,7 +1,7 @@
 # Lista de plugins do Equibop/Nixcord (configuração `config.plugins`) com os
 # fixers de embed via `textReplace.regexRules`.
 {
-  home.desktop-social =
+  flake.modules.homeManager.desktop-social =
     { config, ... }:
     {
       programs.nixcord.config.plugins = {

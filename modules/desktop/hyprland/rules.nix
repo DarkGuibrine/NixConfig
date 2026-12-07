@@ -1,6 +1,6 @@
 # Regras de janela (`window_rule`) e de layer (`layer_rule`) do Hyprland.
 _: {
-  home.desktop-hyprland = {
+  flake.modules.homeManager.desktop-hyprland = {
     wayland.windowManager.hyprland.settings = {
       layer_rule = [
         {

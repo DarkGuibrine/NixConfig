@@ -1,27 +1,21 @@
-_: {
-  nixos.desktop-umbriel =
-    { inputs, ... }:
-    {
-      services.greetd.settings.initial_session.command = "start-umbriel";
+{ inputs, ... }:
+{
+  flake.modules.nixos.desktop-umbriel = _: {
+    services.greetd.settings.initial_session.command = "start-umbriel";
 
-      imports = [ inputs.umbriel.nixosModules.default ];
+    imports = [ inputs.umbriel.nixosModules.default ];
 
-      programs.umbriel.enable = true;
+    programs.umbriel.enable = true;
 
-      xdg.portal.config.umbriel."org.freedesktop.impl.portal.FileChooser" = [
-        "luciole"
-        "gtk"
-      ];
+    xdg.portal.config.umbriel."org.freedesktop.impl.portal.FileChooser" = [
+      "luciole"
+      "gtk"
+    ];
 
-      services.displayManager.noctalia-greeter.settings.session.default = "umbriel";
-    };
-  home.desktop-umbriel =
-    {
-      config,
-      hostMonitor,
-      inputs,
-      ...
-    }:
+    services.displayManager.noctalia-greeter.settings.session.default = "umbriel";
+  };
+  flake.modules.homeManager.desktop-umbriel =
+    { osConfig, config, ... }:
     {
       imports = [ inputs.umbriel.homeModules.default ];
 
@@ -42,7 +36,7 @@ _: {
             mod_key = "Alt";
             xwayland = true;
             xwayland_native_resolution = true;
-            xwayland_primary_output = hostMonitor.name;
+            xwayland_primary_output = osConfig.host.monitor.name;
             show_cheatsheet = false;
             focus_on_activate = false;
             honor_restored_maximize = true;
@@ -60,7 +54,7 @@ _: {
           ];
 
           effects = {
-            max_fps = hostMonitor.refresh;
+            max_fps = osConfig.host.monitor.refresh;
             in_capture = false;
             # Presets: border pulse|audio · animation reveal|squash|workspace_wipe · "" desliga.
             border = "pulse";
@@ -172,8 +166,8 @@ _: {
             };
           };
 
-          output.${hostMonitor.name} = {
-            inherit (hostMonitor) mode;
+          output.${osConfig.host.monitor.name} = {
+            inherit (osConfig.host.monitor) mode;
             scale = 1.0;
             focus_at_startup = true;
             vrr = "fullscreen";

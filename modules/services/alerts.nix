@@ -1,6 +1,6 @@
 # Template reutilizável de alerta via ntfy para falhas de serviços/backups (`OnFailure`).
 _: {
-  nixos.alerts =
+  flake.modules.nixos.alerts =
     {
       config,
       lib,

@@ -1,10 +1,10 @@
 # MangoHud: layout ordenado e cores do Stylix. Arquivo separado porque o
 # `legacy_layout=0` exige controlar a ordem linha a linha do MangoHud.conf.
 _: {
-  home.gaming =
+  flake.modules.homeManager.gaming =
     {
+      osConfig,
       config,
-      hostMonitor,
       lib,
       ...
     }:
@@ -13,7 +13,7 @@ _: {
       fpsLimits = lib.concatStringsSep "," (
         lib.unique [
           "0"
-          (toString hostMonitor.refresh)
+          (toString osConfig.host.monitor.refresh)
           "120"
           "60"
         ]

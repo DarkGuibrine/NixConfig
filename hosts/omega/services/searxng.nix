@@ -1,6 +1,10 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.omega =
-    { config, inventory, ... }:
+  flake.modules.nixos.omega =
+    { config, ... }:
     {
       sops = {
         secrets."searxng/secret" = {

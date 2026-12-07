@@ -1,12 +1,7 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 {
-  home.desktop-cli =
-    {
-      config,
-      inputs,
-      pkgs,
-      ...
-    }:
+  flake.modules.homeManager.desktop-cli =
+    { config, pkgs, ... }:
     {
       imports = [ inputs.nix-index-database.homeModules.nix-index ];
 

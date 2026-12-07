@@ -1,5 +1,5 @@
 _: {
-  nixos.alfa =
+  flake.modules.nixos.alfa =
     {
       lib,
       pkgs,

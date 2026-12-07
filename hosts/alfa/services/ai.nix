@@ -1,11 +1,10 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.alfa =
-    {
-      inventory,
-      lib,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.alfa =
+    { lib, pkgs, ... }:
     let
       proxyAddr = "127.0.0.1";
       serverPort = 8080;

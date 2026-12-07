@@ -5,6 +5,8 @@
   ...
 }:
 let
+  inherit (config.flake.modules) nixos homeManager;
+
   repoOverlays = import ../../overlays { inherit inputs; };
 
   # Usa o binário pré-compilado `pkgs.deploy-rs` do nixpkgs (cache.nixos.org)
@@ -31,6 +33,64 @@ let
   # Memoriza uma única avaliação do nixpkgs por arquitetura suportada.
   deployLibs = lib.genAttrs config.systems deployLibFor;
 
+  monitorType = lib.types.submodule {
+    options = {
+      name = lib.mkOption {
+        type = lib.types.str;
+        default = "DP-1";
+        description = "Nome do output principal no Wayland (ex.: DP-1, eDP-1, HDMI-A-1).";
+      };
+      width = lib.mkOption {
+        type = lib.types.int;
+        default = 1920;
+      };
+      height = lib.mkOption {
+        type = lib.types.int;
+        default = 1080;
+      };
+      refresh = lib.mkOption {
+        type = lib.types.int;
+        default = 144;
+        description = "Taxa de atualização inteira (Hz).";
+      };
+      mode = lib.mkOption {
+        type = lib.types.str;
+        default = "1920x1080@143.981000";
+        description = "Modo completo WxH@Hz usado pelo compositor.";
+      };
+    };
+  };
+
+  # Identidade do host como opção NixOS tipada; o Home Manager lê via `osConfig.host`.
+  hostIdentity =
+    name: host:
+    { lib, ... }:
+    {
+      options.host = {
+        name = lib.mkOption {
+          type = lib.types.str;
+          readOnly = true;
+        };
+        user = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          readOnly = true;
+        };
+        desktop = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          readOnly = true;
+        };
+        monitor = lib.mkOption {
+          type = monitorType;
+          readOnly = true;
+        };
+      };
+
+      config.host = {
+        inherit name;
+        inherit (host) desktop monitor;
+        user = host.homeUser;
+      };
+    };
 in
 {
   options.hosts = lib.mkOption {
@@ -60,44 +120,21 @@ in
             feature = lib.mkOption {
               type = lib.types.str;
               default = lib.toLower name;
-              description = "Nome da feature em `config.nixos` com o conteúdo específico do host.";
+              description = "Nome da feature em `flake.modules.nixos` com o conteúdo específico do host.";
             };
             modules = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [ ];
-              description = "Features de `config.nixos` ativadas neste host, na ordem de leitura.";
+              description = "Features de `flake.modules.nixos` ativadas neste host, na ordem de leitura.";
             };
             homeModules = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [ ];
-              description = "Features de `config.home` ativadas neste host.";
+              description = "Features de `flake.modules.homeManager` ativadas neste host.";
             };
-            monitor = {
-              name = lib.mkOption {
-                type = lib.types.str;
-                default = "DP-1";
-                description = "Nome do output principal no Wayland (ex.: DP-1, eDP-1, HDMI-A-1).";
-              };
-              width = lib.mkOption {
-                type = lib.types.int;
-                default = 1920;
-                description = "Largura em pixels do monitor principal.";
-              };
-              height = lib.mkOption {
-                type = lib.types.int;
-                default = 1080;
-                description = "Altura em pixels do monitor principal.";
-              };
-              refresh = lib.mkOption {
-                type = lib.types.int;
-                default = 144;
-                description = "Taxa de atualização inteira (Hz) do monitor principal.";
-              };
-              mode = lib.mkOption {
-                type = lib.types.str;
-                default = "1920x1080@143.981000";
-                description = "Modo completo WxH@Hz usado pelo compositor.";
-              };
+            monitor = lib.mkOption {
+              type = monitorType;
+              default = { };
             };
             deploy = {
               enable = lib.mkOption {
@@ -163,26 +200,17 @@ in
 
     flake = {
       nixosConfigurations = lib.mapAttrs (
-        _name: host:
-        let
-          sharedSpecialArgs = {
-            inherit inputs;
-            inherit (config) inventory;
-            hostMonitor = host.monitor;
-            hostUser = host.homeUser;
-            hostDesktop = host.desktop;
-          };
-        in
+        name: host:
         inputs.nixpkgs.lib.nixosSystem {
           inherit (host) system;
-          specialArgs = sharedSpecialArgs;
           modules = [
             { nixpkgs.overlays = [ repoOverlays ]; }
+            (hostIdentity name host)
             inputs.sops-nix.nixosModules.sops
             inputs.nix-topology.nixosModules.default
           ]
-          ++ map (feature: config.nixos.${feature}) host.modules
-          ++ [ config.nixos.${host.feature} ]
+          ++ map (feature: nixos.${feature}) host.modules
+          ++ [ nixos.${host.feature} ]
           ++ lib.optionals (host.homeUser != null) [
             inputs.home-manager.nixosModules.home-manager
             {
@@ -192,8 +220,7 @@ in
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
-                extraSpecialArgs = sharedSpecialArgs;
-                users.${host.homeUser}.imports = map (feature: config.home.${feature}) host.homeModules;
+                users.${host.homeUser}.imports = map (feature: homeManager.${feature}) host.homeModules;
               };
             }
           ];

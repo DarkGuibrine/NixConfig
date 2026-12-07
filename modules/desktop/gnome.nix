@@ -1,5 +1,5 @@
 _: {
-  nixos.desktop-gnome =
+  flake.modules.nixos.desktop-gnome =
     { pkgs, ... }:
     {
       services = {
@@ -48,7 +48,7 @@ _: {
         package = pkgs.valent;
       };
     };
-  home.desktop-gnome = {
+  flake.modules.homeManager.desktop-gnome = {
     dconf.enable = true;
 
     # Alvos do Stylix que só existem no GNOME.

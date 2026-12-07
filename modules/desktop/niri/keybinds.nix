@@ -1,6 +1,6 @@
 # Teclas de atalho do Niri (`wayland.windowManager.niri.settings.binds`).
 _: {
-  home.desktop-niri = {
+  flake.modules.homeManager.desktop-niri = {
     wayland.windowManager.niri.settings.binds = {
       "Mod+T".spawn = [ "kitty" ];
       "Mod+E".spawn = [ "dolphin" ];

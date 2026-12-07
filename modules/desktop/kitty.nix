@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  home.desktop-kitty = {
+  flake.modules.homeManager.desktop-kitty = {
     programs.kitty = {
       enable = true;
       # mkAfter: o `include` do tema do Stylix vem antes deste arquivo.

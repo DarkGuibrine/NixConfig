@@ -1,6 +1,6 @@
 # Regras de janela (`window-rule`) e de layer (`layer-rule`) do Niri.
 _: {
-  home.desktop-niri = {
+  flake.modules.homeManager.desktop-niri = {
     wayland.windowManager.niri.settings = {
       window-rule = [
         {

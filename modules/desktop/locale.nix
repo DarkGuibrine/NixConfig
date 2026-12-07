@@ -1,6 +1,6 @@
 # Configurações regionais e layout de teclado dos hosts com sessão gráfica.
 _: {
-  nixos.desktop-locale = {
+  flake.modules.nixos.desktop-locale = {
     i18n.extraLocaleSettings = {
       LC_ADDRESS = "pt_BR.UTF-8";
       LC_IDENTIFICATION = "pt_BR.UTF-8";

@@ -1,5 +1,5 @@
 _: {
-  nixos.desktop-kde =
+  flake.modules.nixos.desktop-kde =
     { pkgs, ... }:
     {
       services = {
@@ -39,7 +39,7 @@ _: {
         config.common.default = "*";
       };
     };
-  home.desktop-kde =
+  flake.modules.homeManager.desktop-kde =
     { pkgs, ... }:
     let
       inherit (pkgs.kdePackages) karousel;

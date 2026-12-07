@@ -1,6 +1,6 @@
 # Teclas de atalho do Umbriel (programs.umbriel.settings.keybinds).
 _: {
-  home.desktop-umbriel = _: {
+  flake.modules.homeManager.desktop-umbriel = _: {
     programs.umbriel.settings.keybinds = {
       "Mod+T" = {
         action = "spawn kitty";

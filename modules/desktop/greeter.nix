@@ -1,18 +1,8 @@
 # Sessão gráfica sobre greetd + Noctalia; o comando de sessão vem de cada compositor.
+{ inputs, lib, ... }:
 {
-  lib,
-  ...
-}:
-{
-  nixos.desktop-greeter =
-    {
-      config,
-      hostMonitor,
-      hostUser,
-      inputs,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.desktop-greeter =
+    { config, pkgs, ... }:
     {
       imports = [ inputs.noctalia-greeter.nixosModules.default ];
 
@@ -34,13 +24,13 @@
         gnome.gnome-keyring.enable = true;
 
         # Autologin na inicialização; ao encerrar a sessão, cai no noctalia-greeter (default_session).
-        greetd.settings.initial_session.user = lib.mkDefault hostUser;
+        greetd.settings.initial_session.user = lib.mkDefault config.host.user;
 
         displayManager.noctalia-greeter = {
           enable = true;
-          passwordless-sync-users = [ hostUser ];
+          passwordless-sync-users = [ config.host.user ];
           settings = {
-            user.default = hostUser;
+            user.default = config.host.user;
             keyboard = {
               layout = "us";
               variant = "altgr-intl";
@@ -52,8 +42,8 @@
               path = config.stylix.cursor.package;
             };
             output = {
-              inherit (hostMonitor) name width height;
-              refresh_rate = hostMonitor.refresh;
+              inherit (config.host.monitor) name width height;
+              refresh_rate = config.host.monitor.refresh;
             };
             # Sem atividade por 2 min o greeter apaga as saídas.
             idle.timeout = 120;
@@ -68,10 +58,10 @@
     };
 
   # Desktops com display manager próprio usam autologin em vez do greetd.
-  nixos.desktop-autologin = { hostUser, ... }: {
+  flake.modules.nixos.desktop-autologin = { config, ... }: {
     services.displayManager.autoLogin = {
       enable = true;
-      user = hostUser;
+      user = config.host.user;
     };
   };
 }

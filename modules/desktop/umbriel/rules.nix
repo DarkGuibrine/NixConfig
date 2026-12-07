@@ -1,6 +1,6 @@
 # Regras de janela (window_rule) e de layer (layer_rule) do Umbriel.
 _: {
-  home.desktop-umbriel = { config, ... }: {
+  flake.modules.homeManager.desktop-umbriel = { config, ... }: {
     programs.umbriel.settings = {
       window_rule = [
         {

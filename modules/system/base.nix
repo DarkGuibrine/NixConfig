@@ -1,5 +1,5 @@
 {
-  nixos.base =
+  flake.modules.nixos.base =
     { lib, pkgs, ... }:
     {
       time.timeZone = lib.mkDefault "America/Bahia";

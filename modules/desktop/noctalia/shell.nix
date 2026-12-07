@@ -1,10 +1,10 @@
 # `[shell]`: comportamento global, launcher, sessão, screenshot e painéis.
 _: {
-  home.desktop-noctalia =
-    { config, hostDesktop, ... }:
+  flake.modules.homeManager.desktop-noctalia =
+    { osConfig, config, ... }:
     let
-      isUmbriel = hostDesktop == "umbriel";
-      isNiri = hostDesktop == "niri";
+      isUmbriel = osConfig.host.desktop == "umbriel";
+      isNiri = osConfig.host.desktop == "niri";
     in
     {
       programs.noctalia.settings = {

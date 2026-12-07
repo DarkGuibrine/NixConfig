@@ -1,12 +1,8 @@
 # Noctalia: pacote, systemd, deps de plugin e plugins pinados (shell/bar/services/lockscreen/palette).
-{ lib, ... }:
+{ inputs, lib, ... }:
 {
-  nixos.desktop-noctalia =
-    {
-      inputs,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.desktop-noctalia =
+    { pkgs, ... }:
     {
       imports = [ inputs.noctalia.nixosModules.default ];
 
@@ -23,18 +19,16 @@
 
       environment.systemPackages = [ pkgs.ddcutil ];
     };
-  home.desktop-noctalia =
+  flake.modules.homeManager.desktop-noctalia =
     {
       config,
-      hostDesktop,
-      inputs,
       lib,
       osConfig,
       pkgs,
       ...
     }:
     let
-      isUmbriel = hostDesktop == "umbriel";
+      isUmbriel = osConfig.host.desktop == "umbriel";
       storageKeyFile = osConfig.sops.secrets."noctalia/storage_key".path;
     in
     {

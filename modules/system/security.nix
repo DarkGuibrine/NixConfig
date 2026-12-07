@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  nixos.security = {
+  flake.modules.nixos.security = {
     services = {
       openssh = {
         enable = true;

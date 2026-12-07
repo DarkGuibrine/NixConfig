@@ -1,10 +1,10 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.omega =
-    {
-      config,
-      inventory,
-      ...
-    }:
+  flake.modules.nixos.omega =
+    { config, ... }:
     {
       # TODO: adicionar `miniflux/admin_password` em `secrets/omega.yaml` via `sops secrets/omega.yaml`
       # e trocar a referência abaixo de `technitium/admin_password` para `miniflux/admin_password`.

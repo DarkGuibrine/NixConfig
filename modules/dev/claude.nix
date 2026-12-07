@@ -1,10 +1,10 @@
 # Claude Code: MCPs do registro central, guards, hook do rtk, statusline,
 # CLAUDE.md global e skills compartilhadas de ~/.agents/skills.
+{ inputs, ... }:
 {
-  home.dev =
+  flake.modules.homeManager.dev =
     {
       config,
-      inputs,
       lib,
       pkgs,
       ...

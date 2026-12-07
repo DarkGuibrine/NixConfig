@@ -1,5 +1,5 @@
 {
-  nixos.alfa = {
+  flake.modules.nixos.alfa = {
     boot.extraModprobeConfig = ''
       options snd_hda_intel power_save=0 power_save_controller=N
     '';

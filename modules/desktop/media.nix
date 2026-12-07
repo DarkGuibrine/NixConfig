@@ -1,5 +1,5 @@
 {
-  home.desktop-media =
+  flake.modules.homeManager.desktop-media =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [

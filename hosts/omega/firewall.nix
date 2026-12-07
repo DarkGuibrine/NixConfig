@@ -1,6 +1,10 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.omega =
-    { inventory, ... }:
+  flake.modules.nixos.omega =
+    _:
     let
       omegaNetbirdIp = inventory.netbirdIps.omega;
     in

@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  nixos.linuxtoys = {
+  flake.modules.nixos.linuxtoys = {
     imports = [ inputs.linuxtoys.nixosModules.default ];
 
     # LinuxToys (catálogo de apps/tweaks/scripts) em modo declarativo: o módulo do

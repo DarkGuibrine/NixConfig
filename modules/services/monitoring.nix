@@ -1,13 +1,12 @@
 # Observabilidade Beszel: hub (omega) e agentes (um por host).
 # O que muda por host é apenas `listen`, `skipGpu` e o coletor de GPU.
-_: {
-  nixos.monitoring =
-    {
-      config,
-      inventory,
-      lib,
-      ...
-    }:
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
+{
+  flake.modules.nixos.monitoring =
+    { config, lib, ... }:
     {
       options.monitoring.beszel = {
         listen = lib.mkOption {

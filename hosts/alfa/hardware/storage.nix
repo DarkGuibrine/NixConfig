@@ -1,11 +1,10 @@
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.alfa =
-    {
-      config,
-      inventory,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.alfa =
+    { config, pkgs, ... }:
     {
       boot = {
         # Mantém /tmp em RAM (com spillover em ZRAM), poupando escritas CoW efêmeras em zpool/root

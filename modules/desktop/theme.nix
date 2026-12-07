@@ -1,15 +1,10 @@
 { inputs, lib, ... }:
 {
-  nixos.desktop-theme =
-    {
-      config,
-      hostDesktop,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.desktop-theme =
+    { config, pkgs, ... }:
     let
-      isGnome = hostDesktop == "gnome";
-      isCosmic = hostDesktop == "cosmic";
+      isGnome = config.host.desktop == "gnome";
+      isCosmic = config.host.desktop == "cosmic";
     in
     {
       imports = [ inputs.stylix.nixosModules.stylix ];
@@ -110,7 +105,7 @@
         platformTheme = lib.mkIf (!isCosmic) (lib.mkDefault "kde");
       };
     };
-  home.desktop-theme = _: {
+  flake.modules.homeManager.desktop-theme = _: {
     stylix = {
       # Com autoEnable = false, desativamos todos os alvos por padrão.
       # Isso elimina blacklist manual, evita alvos quebrados/depreciados

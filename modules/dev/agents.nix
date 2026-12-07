@@ -1,7 +1,7 @@
 # Configuração do Zed (modelos locais via `llama-cpp`) e do
 # `nox-extension-developer` (CLI + skill para projetos de extensão).
 {
-  home.dev = _: {
+  flake.modules.homeManager.dev = _: {
     programs = {
       zed-editor = {
         enable = true;

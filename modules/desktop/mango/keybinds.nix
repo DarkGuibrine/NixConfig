@@ -1,6 +1,6 @@
 # Teclas de atalho do MangoWM (`wayland.windowManager.mango.settings.bind`).
 _: {
-  home.desktop-mango = {
+  flake.modules.homeManager.desktop-mango = {
     wayland.windowManager.mango.settings.bind = [
       "ALT,r,reload_config"
       "ALT,q,killclient"

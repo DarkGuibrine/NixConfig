@@ -1,5 +1,6 @@
-_: {
-  nixos.dev =
+{ inputs, ... }:
+{
+  flake.modules.nixos.dev =
     { pkgs, ... }:
     {
       # Com nix-direnv criando GC roots por projeto, mantemos apenas .drv leves para inspeção
@@ -30,8 +31,8 @@ _: {
         php
       ];
     };
-  home.dev =
-    { inputs, lib, ... }:
+  flake.modules.homeManager.dev =
+    { lib, ... }:
     {
       imports = [ inputs.nox-extension-developer.homeModules.default ];
 

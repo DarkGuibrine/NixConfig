@@ -1,5 +1,5 @@
 _: {
-  nixos.desktop-network =
+  flake.modules.nixos.desktop-network =
     { pkgs, ... }:
     {
       networking = {
@@ -26,7 +26,7 @@ _: {
         sshfs
       ];
     };
-  home.desktop-network =
+  flake.modules.homeManager.desktop-network =
     { pkgs, ... }:
     {
       home.packages = [ pkgs.proton-vpn ];

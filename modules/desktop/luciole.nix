@@ -1,12 +1,7 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 {
-  nixos.desktop-luciole =
-    {
-      config,
-      inputs,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.desktop-luciole =
+    { config, pkgs, ... }:
     {
       imports = [ inputs.luciole.nixosModules.default ];
 
@@ -28,36 +23,34 @@
         poppler-utils
       ];
     };
-  home.desktop-luciole =
-    { inputs, ... }:
-    {
-      imports = [ inputs.luciole.homeModules.default ];
+  flake.modules.homeManager.desktop-luciole = _: {
+    imports = [ inputs.luciole.homeModules.default ];
 
-      # `config.toml` declarativo validado no build; a GUI grava em `settings.toml`.
-      programs.luciole = {
-        enable = true;
-        checkConfig = true;
-        settings = {
-          schema_version = 1;
-          browser = {
-            view_mode = "list";
-            show_hidden = false;
-            show_preview = true;
-            chooser_show_preview = true;
-            compact_menus = true;
-            background_opacity = 0.94;
-            terminal_command = "kitty";
-            directories_first = true;
-            thumbnail_policy = "local";
-            # Vídeos até 512 MiB geram miniatura.
-            thumbnail_max_file_mib = 512;
-            restore_last_window = true;
-            chooser_start_folder = "last";
-          };
+    # `config.toml` declarativo validado no build; a GUI grava em `settings.toml`.
+    programs.luciole = {
+      enable = true;
+      checkConfig = true;
+      settings = {
+        schema_version = 1;
+        browser = {
+          view_mode = "list";
+          show_hidden = false;
+          show_preview = true;
+          chooser_show_preview = true;
+          compact_menus = true;
+          background_opacity = 0.94;
+          terminal_command = "kitty";
+          directories_first = true;
+          thumbnail_policy = "local";
+          # Vídeos até 512 MiB geram miniatura.
+          thumbnail_max_file_mib = 512;
+          restore_last_window = true;
+          chooser_start_folder = "last";
         };
       };
-
-      # Instalar não muda o handler de `inode/directory`; declara aqui.
-      xdg.mimeApps.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
     };
+
+    # Instalar não muda o handler de `inode/directory`; declara aqui.
+    xdg.mimeApps.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
+  };
 }

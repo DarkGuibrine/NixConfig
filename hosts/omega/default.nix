@@ -25,7 +25,7 @@
     ];
   };
 
-  nixos.omega = { pkgs, ... }: {
+  flake.modules.nixos.omega = { pkgs, ... }: {
     imports = [ inputs.disko.nixosModules.disko ];
 
     boot = {

@@ -1,12 +1,7 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 {
-  nixos.desktop-mango =
-    {
-      hostMonitor,
-      inputs,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.desktop-mango =
+    { config, pkgs, ... }:
     {
       services.greetd.settings.initial_session.command = "mango";
 
@@ -30,18 +25,17 @@
           enable = true;
           settings.screencast = {
             chooser_type = "none";
-            output_name = hostMonitor.name;
+            output_name = config.host.monitor.name;
           };
         };
       };
 
       services.displayManager.noctalia-greeter.settings.session.default = "mango";
     };
-  home.desktop-mango =
+  flake.modules.homeManager.desktop-mango =
     {
+      osConfig,
       config,
-      hostMonitor,
-      inputs,
       lib,
       pkgs,
       ...
@@ -79,7 +73,7 @@
           blur_params_contrast = 0.9;
           blur_params_saturation = 1.0;
 
-          monitor_rule = "name:${hostMonitor.name},width:${toString hostMonitor.width},height:${toString hostMonitor.height},refresh:${toString hostMonitor.refresh},x:0,y:0,vrr:0";
+          monitor_rule = "name:${osConfig.host.monitor.name},width:${toString osConfig.host.monitor.width},height:${toString osConfig.host.monitor.height},refresh:${toString osConfig.host.monitor.refresh},x:0,y:0,vrr:0";
 
           cursor_size = config.stylix.cursor.size;
           cursor_theme = config.stylix.cursor.name;

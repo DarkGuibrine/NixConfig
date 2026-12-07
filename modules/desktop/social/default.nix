@@ -1,14 +1,10 @@
 # Esqueleto da feature `home.desktop-social`: pacotes de mensageria/e-mail,
 # configuração base do Nixcord/Equibop, `extraConfig` e o `force` dos
 # `settings.json`. A lista de plugins vive em `./plugins.nix`.
+{ inputs, ... }:
 {
-  home.desktop-social =
-    {
-      config,
-      inputs,
-      pkgs,
-      ...
-    }:
+  flake.modules.homeManager.desktop-social =
+    { config, pkgs, ... }:
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
 

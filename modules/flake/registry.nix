@@ -1,19 +1,7 @@
-# Registro dendritic: cada arquivo do repositório contribui com features nomeadas
-# aqui, em vez de importar módulos uns dos outros. `deferredModule` mescla por
-# `imports`, então vários arquivos podem escrever na mesma feature.
-{ lib, ... }:
+# Registro dendritic: cada arquivo contribui com `flake.modules.nixos.<feature>` e/ou
+# `flake.modules.homeManager.<feature>`; definições do mesmo nome em arquivos
+# diferentes se mesclam.
+{ inputs, ... }:
 {
-  options = {
-    nixos = lib.mkOption {
-      type = lib.types.lazyAttrsOf lib.types.deferredModule;
-      default = { };
-      description = "Módulos NixOS nomeados por feature (ex.: `nixos.desktop-umbriel`).";
-    };
-
-    home = lib.mkOption {
-      type = lib.types.lazyAttrsOf lib.types.deferredModule;
-      default = { };
-      description = "Módulos Home Manager nomeados por feature (ex.: `home.desktop-cli`).";
-    };
-  };
+  imports = [ inputs.flake-parts.flakeModules.modules ];
 }

@@ -1,9 +1,9 @@
 {
   # Sincronização automática (fast-forward) de /etc/nixos com o Forgejo quando a árvore estiver limpa
-  nixos.git-sync =
-    { hostUser, pkgs, ... }:
+  flake.modules.nixos.git-sync =
+    { config, pkgs, ... }:
     let
-      syncUser = if hostUser != null then hostUser else "nixos";
+      syncUser = if config.host.user != null then config.host.user else "nixos";
     in
     {
       systemd = {

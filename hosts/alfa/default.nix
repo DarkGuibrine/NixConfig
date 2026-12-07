@@ -62,7 +62,7 @@
     ];
   };
 
-  nixos.alfa = { pkgs, ... }: {
+  flake.modules.nixos.alfa = { pkgs, ... }: {
     imports = [ inputs.chaotic.nixosModules.default ];
 
     # Permite compilar e avaliar derivações ARM64 (ex.: VPS omega) localmente no Alfa

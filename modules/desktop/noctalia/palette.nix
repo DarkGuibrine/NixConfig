@@ -1,19 +1,14 @@
 # Paleta clara customizada e tema, templates e wallpaper do Noctalia.
-{ lib, ... }:
+{ inputs, lib, ... }:
 {
-  home.desktop-noctalia =
-    {
-      config,
-      hostDesktop,
-      inputs,
-      ...
-    }:
+  flake.modules.homeManager.desktop-noctalia =
+    { osConfig, config, ... }:
     let
       lightColors =
         (config.stylix.base16.mkSchemeAttrs ../assets/tokyo-night-moon-light.yaml).withHashtag;
-      isUmbriel = hostDesktop == "umbriel";
-      isHyprland = hostDesktop == "hyprland";
-      isNiri = hostDesktop == "niri";
+      isUmbriel = osConfig.host.desktop == "umbriel";
+      isHyprland = osConfig.host.desktop == "hyprland";
+      isNiri = osConfig.host.desktop == "niri";
     in
     {
       programs.noctalia = {
@@ -87,7 +82,7 @@
               ]
               ++ lib.optional isHyprland "hyprtoolkit";
               # `mango/apply.sh` usa hífen em vez de `source_optional`; renderizamos direto.
-              user = lib.optionalAttrs (hostDesktop == "mango") {
+              user = lib.optionalAttrs (osConfig.host.desktop == "mango") {
                 mango = {
                   input_path = "${inputs.noctalia}/assets/templates/mango/mango.conf";
                   output_path = "$XDG_CONFIG_HOME/mango/noctalia.conf";

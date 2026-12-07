@@ -1,10 +1,10 @@
 # `[bar.*]`, `[dock]` e `[widget.*]` do Noctalia.
 { lib, ... }:
 {
-  home.desktop-noctalia =
-    { hostDesktop, ... }:
+  flake.modules.homeManager.desktop-noctalia =
+    { osConfig, ... }:
     let
-      isUmbriel = hostDesktop == "umbriel";
+      isUmbriel = osConfig.host.desktop == "umbriel";
     in
     {
       programs.noctalia.settings = {

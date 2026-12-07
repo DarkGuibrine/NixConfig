@@ -1,7 +1,7 @@
 {
   # Rota pública (`https://dav.<domínio>`) declarada em `services/traefik.nix`;
   # aqui fica apenas o servidor, escutando no loopback atrás do proxy.
-  nixos.omega =
+  flake.modules.nixos.omega =
     {
       config,
       ...

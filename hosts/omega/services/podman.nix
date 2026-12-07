@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  nixos.omega = {
+  flake.modules.nixos.omega = {
     imports = [ inputs.quadlet-nix.nixosModules.quadlet ];
 
     virtualisation = {

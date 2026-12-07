@@ -1,5 +1,5 @@
 {
-  nixos.omega = {
+  flake.modules.nixos.omega = {
     boot = {
       kernelModules = [ "tcp_bbr" ];
       kernel.sysctl = {

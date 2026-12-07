@@ -1,5 +1,5 @@
 _: {
-  nixos.desktop-apps =
+  flake.modules.nixos.desktop-apps =
     { pkgs, ... }:
     {
       # No perfil `desktop`, o Starship fica no Home Manager (integrado ao Stylix)

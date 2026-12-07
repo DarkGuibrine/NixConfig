@@ -1,7 +1,7 @@
 # Serviços e timers systemd do usuário: `ai-memory` (MCP server local) e o
 # backup diário em Git bundle da wiki.
 {
-  home.dev =
+  flake.modules.homeManager.dev =
     {
       config,
       pkgs,

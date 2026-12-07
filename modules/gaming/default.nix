@@ -1,6 +1,7 @@
-_: {
-  nixos.gaming =
-    { inputs, pkgs, ... }:
+{ inputs, ... }:
+{
+  flake.modules.nixos.gaming =
+    { pkgs, ... }:
     {
       imports = [ inputs.aagl.nixosModules.default ];
 
@@ -51,7 +52,7 @@ _: {
         anime-games-launcher.enable = true;
       };
     };
-  home.gaming =
+  flake.modules.homeManager.gaming =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
