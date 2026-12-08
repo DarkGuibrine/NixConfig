@@ -1,5 +1,3 @@
-# Só o que o nixos-facter (facter.json) não cobre: pool ZFS, mounts e módulos USB/SCSI
-# que o relatório não lista. CPU, microcode, amd_pstate, disco e teclado vêm do facter.
 {
   flake.modules.nixos.alfa = {
     boot.initrd = {
