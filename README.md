@@ -89,7 +89,7 @@ flowchart LR
     ├── system/                     # Camada de SO: base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
     ├── hardware/                   # Drivers/tuning reutilizáveis (intel-arc, audio-lowlatency)
     ├── services/                   # Serviços reutilizáveis (alerts, monitoring, llama-cpp, open-webui)
-    ├── desktop/                    # Desktop: features por compositor/tema (assets/, hyprland/, mango/, niri/, noctalia/, social/, umbriel/)
+    ├── desktop/                    # Desktop: apps/tema/shell + sessions/ (Umbriel ativo; Hyprland, Niri, Mango, KDE, GNOME, COSMIC alternativos)
     ├── dev/                        # Toolchain e agentes de IA do usuário
     └── gaming/                     # Steam, gamemode, gamescope e MangoHud
 ```

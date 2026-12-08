@@ -231,7 +231,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 * **Decisão:** `wayland.systemd.target = "umbriel-session.target"` no `home.desktop-umbriel`.
 * **Porquê:** o módulo HM do Noctalia monta a unit com `PartOf/After/Before/WantedBy = config.wayland.systemd.target`; o default (`graphical-session.target`) não expressa a ordem "compositor pronto → shell". `umbriel.service` é `Before=umbriel-session.target`, então apontar para ele garante a ordem e o encerramento junto da sessão.
-* **Evidência:** `modules/desktop/umbriel/default.nix`, unit `umbriel.service` (`data/umbriel.service.in`), opção `wayland.systemd.target` do Home Manager.
+* **Evidência:** `modules/desktop/sessions/umbriel/default.nix`, unit `umbriel.service` (`data/umbriel.service.in`), opção `wayland.systemd.target` do Home Manager.
 * **Como respeitar:** ao trocar o compositor do host, ajuste esse target (ex.: `niri-session.target`); target inexistente = shell nunca sobe.
 
 ## ADR-033 · `flake.modules` do flake-parts substitui o registro próprio

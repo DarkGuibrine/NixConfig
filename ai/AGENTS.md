@@ -26,7 +26,7 @@ Qualquer agente ou automação deve ler este arquivo antes de propor ou editar a
 3. **Um arquivo = uma feature.** NixOS e Home Manager da mesma feature vivem no
    **mesmo arquivo** (`flake.modules.nixos.desktop-theme` e
    `flake.modules.homeManager.desktop-theme` lado a lado);
-   só divida em pasta com `default.nix` (ex.: `desktop/umbriel/`) quando o arquivo
+   só divida em pasta com `default.nix` (ex.: `desktop/sessions/umbriel/`) quando o arquivo
    passar de ~250 linhas.
    Não use `imports = [ ... ]` para juntar arquivos:
    o `import-tree` auto-importa tudo em `modules/` e `hosts/`. Arquivo cujo nome
@@ -86,7 +86,7 @@ modules/
 │                        git-sync, shell, linuxtoys, docker, home-base, dev-tools
 ├── hardware/            drivers e tuning reutilizáveis (intel-arc, audio-lowlatency)
 ├── services/            serviços reutilizáveis (alerts, monitoring, llama-cpp, open-webui)
-├── desktop/             features de desktop (um arquivo/pasta por compositor/tema)
+├── desktop/             features de desktop; compositores/DEs em `desktop/sessions/`
 ├── dev/                 toolchain e agentes de IA do usuário
 └── gaming/
 hosts/<host>/            identidade, hardware e serviços exclusivos (omega usa `_catalog.nix`)

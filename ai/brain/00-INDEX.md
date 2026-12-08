@@ -79,7 +79,7 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 │   ├── system/                 # base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
 │   ├── hardware/               # intel-arc, audio-lowlatency
 │   ├── services/               # alerts, monitoring, llama-cpp, open-webui
-│   ├── desktop/                # features por compositor/tema (+ hyprland/, niri/, mango/, noctalia/, social/, umbriel/)
+│   ├── desktop/                # apps/tema/shell (+ noctalia/, social/, sessions/ com os compositores/DEs)
 │   ├── dev/                    # toolchain e agentes de IA do usuário
 │   └── gaming/                 # Steam, gamemode, gamescope e MangoHud
 ├── hosts/{alfa,omega}/         # hardware/, services/ (`_catalog.nix`, `_cloud-backup.nix`), sops.nix, firewall.nix…
