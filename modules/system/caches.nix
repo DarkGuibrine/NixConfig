@@ -162,6 +162,12 @@ in
               ttl = "1h";
               negative_ttl = "10m";
               latency_alpha = 0.3;
+              # Padrão 64/8 enfileira os narinfo de um dry-build grande (http-connections = 50)
+              # e passa dos 5 s do cliente; misses viravam timeout + retry.
+              mass_query = {
+                max_concurrent_races = 160;
+                per_upstream_max_inflight = 24;
+              };
             };
             logging = {
               level = "info";
