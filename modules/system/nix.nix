@@ -9,7 +9,8 @@
     }:
     {
       nix = {
-        package = pkgs.lixPackageSets.latest.lix;
+        # Lix do branch main (snapshot do nixpkgs, já no cache). Remotos só via ssh-ng://: ssh:// sai na 2.97.
+        package = pkgs.lixPackageSets.git.lix;
         channel.enable = false;
         nixPath = lib.mapAttrsToList (key: _: "${key}=flake:${key}") config.nix.registry;
         registry = {

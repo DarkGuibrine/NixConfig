@@ -8,8 +8,8 @@ _: {
         deploy-rs
         dix
         just
-        lixPackageSets.latest.nix-eval-jobs
-        lixPackageSets.latest.nix-fast-build
+        lixPackageSets.git.nix-eval-jobs
+        lixPackageSets.git.nix-fast-build
         nix-output-monitor
         nix-tree
         nvd

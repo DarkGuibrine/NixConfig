@@ -165,7 +165,7 @@ in
               gnutar
               gzip
               jq
-              lixPackageSets.latest.nix-eval-jobs
+              lixPackageSets.git.nix-eval-jobs
               nixfmt
               nodejs
               statix

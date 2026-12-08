@@ -133,8 +133,8 @@
           inputs.tack.packages.${system}.tack
           deploy-rs
           nixos-anywhere
-          lixPackageSets.latest.nix-eval-jobs
-          lixPackageSets.latest.nix-fast-build
+          lixPackageSets.git.nix-eval-jobs
+          lixPackageSets.git.nix-fast-build
           nix-output-monitor
           dix
           nvd
