@@ -7,8 +7,6 @@
 let
   inherit (config.flake.modules) nixos homeManager;
 
-  repoOverlays = import ../../overlays { inherit inputs; };
-
   # Usa o binário pré-compilado `pkgs.deploy-rs` do nixpkgs (cache.nixos.org)
   # combinado com a `lib` do input `deploy-rs`, evitando compilar Rust do zero.
   deployLibFor =
@@ -204,7 +202,7 @@ in
         inputs.nixpkgs.lib.nixosSystem {
           inherit (host) system;
           modules = [
-            { nixpkgs.overlays = [ repoOverlays ]; }
+            { nixpkgs.overlays = [ config.flake.overlays.default ]; }
             (hostIdentity name host)
             inputs.sops-nix.nixosModules.sops
             inputs.nix-topology.nixosModules.default

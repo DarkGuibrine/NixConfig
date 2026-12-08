@@ -7,7 +7,7 @@
       ...
     }:
     {
-      # Utilitários empacotados em `pkgs/` (injetados via `overlays/default.nix`)
+      # Utilitários empacotados em `pkgs/` (overlay de `modules/flake/packages.nix`)
       environment.systemPackages = with pkgs; [
         topmem
         kerver

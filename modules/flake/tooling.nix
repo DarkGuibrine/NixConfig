@@ -87,10 +87,8 @@
       # derivar `pkgs` de `self.inputs`; apontamos para o pin do nixpkgs.
       _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system};
 
-      packages = (import ../../pkgs pkgs) // {
-        # CLI pinada do tack (mesma versão que gera .tack/default.nix)
-        tack = inputs.tack.packages.${system}.tack;
-      };
+      # CLI pinada do tack (mesma versão que gera .tack/default.nix)
+      packages.tack = inputs.tack.packages.${system}.tack;
 
       apps = {
         check = {
