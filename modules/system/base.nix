@@ -2,7 +2,7 @@
   flake.modules.nixos.base =
     { lib, pkgs, ... }:
     {
-      time.timeZone = lib.mkDefault "America/Bahia";
+      time.timeZone = "America/Bahia";
       i18n.defaultLocale = lib.mkDefault "pt_BR.UTF-8";
 
       environment = {

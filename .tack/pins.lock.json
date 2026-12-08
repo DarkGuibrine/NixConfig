@@ -31,6 +31,7 @@
     "punktfunk": "git+https://git.unom.io/unom/punktfunk?ref=nix-stable",
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
     "sops-nix": "github:Mic92/sops-nix",
+    "srvos": "github:nix-community/srvos",
     "stylix": "github:nix-community/stylix",
     "superpowers-lab": "github:obra/superpowers-lab",
     "tack": "github:manic-systems/tack",
@@ -328,6 +329,15 @@
     "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
     "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
     "lastModified": 1796436265,
+    "public": true
+  },
+  "srvos": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "srvos",
+    "rev": "8062a3fe4509c366e26a827ab877d45bd5c3186f",
+    "narHash": "sha256-ee4i3yMtYgTYHJ/ak12HYdlgPxL+Py1t+iDpBLZCHqA=",
+    "lastModified": 1796610741,
     "public": true
   },
   "stylix": {

@@ -261,3 +261,9 @@ type = "fetch"
 [inputs.nix-flatpak]
 url = "github:gmodena/nix-flatpak"
 tag = "v{version}"
+
+[inputs.srvos]
+url = "github:nix-community/srvos"
+
+[inputs.srvos.follows]
+nixpkgs = "nixpkgs"

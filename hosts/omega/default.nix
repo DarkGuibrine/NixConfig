@@ -23,6 +23,7 @@
       "alerts"
       "monitoring"
       "cloud-backup"
+      "server"
     ];
   };
 
