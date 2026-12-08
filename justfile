@@ -25,8 +25,7 @@ dry:
 
 # Diff de versões contra o sistema em execução
 diff:
-    out=$(nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --no-link --print-out-paths)
-    nvd diff /run/current-system "$out"
+    nvd diff /run/current-system "$(nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --no-link --print-out-paths)"
 
 # Publica na VPS (deploy-rs com magicRollback)
 omega:
@@ -44,6 +43,16 @@ pin NAME:
 topology:
     nix build .#topology.x86_64-linux.config.output -o result-topology
     readlink -f result-topology
+
+# Gera o relatório do nixos-facter do Alfa (precisa de root; pede a senha do sudo)
+facter:
+    sudo "$(nix build --no-link --print-out-paths .#nixosConfigurations.Alfa.pkgs.nixos-facter)/bin/nixos-facter" -o hosts/alfa/hardware/facter.json
+    sudo chown "$(id -u):$(id -g)" hosts/alfa/hardware/facter.json
+    git add hosts/alfa/hardware/facter.json
+
+# Diff de pacotes do Alfa com e sem o facter (depois de `just facter`)
+facter-diff:
+    nix run .#nixosConfigurations.Alfa.config.hardware.facter.debug.nvd
 
 # Audita CVEs conhecidos nos pacotes do sistema ativo
 audit:
