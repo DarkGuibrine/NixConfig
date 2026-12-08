@@ -18,6 +18,7 @@
     "mangowm": "github:mangowm/mango",
     "ncro": "github:manic-systems/ncro",
     "niri": "git+https://codeberg.org/BANanaD3V/niri-nix",
+    "nix-flatpak": "github:gmodena/nix-flatpak",
     "nix-index-database": "github:nix-community/nix-index-database",
     "nix-topology": "github:oddlama/nix-topology",
     "nixcord": "github:4evy/nixcord",
@@ -202,6 +203,17 @@
     "rev": "d04815784531bf1fe5e467ab78e75378a2efcd41",
     "narHash": "sha256-CiWOgpitofT1DxYYwM52wi5ZVwfgdXwSNCJ2+jFtqrw=",
     "lastModified": 1796230989
+  },
+  "nix-flatpak": {
+    "type": "github",
+    "owner": "gmodena",
+    "repo": "nix-flatpak",
+    "rev": "f1f045fc8b35ff59f88982c1752d3f3a42ca6a61",
+    "narHash": "sha256-OsZ/I7v3ArCrk0XOUvkiU1dFtGtE1qZTHRGjvBXIKUU=",
+    "lastModified": 1790428548,
+    "public": true,
+    "tag": "v0.8.0",
+    "version": "0.8.0"
   },
   "nix-index-database": {
     "type": "github",

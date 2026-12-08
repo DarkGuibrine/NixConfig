@@ -257,3 +257,7 @@ type = "fetch"
 [inputs.noctalia-community-plugins]
 url = "github:noctalia-dev/community-plugins"
 type = "fetch"
+
+[inputs.nix-flatpak]
+url = "github:gmodena/nix-flatpak"
+tag = "v{version}"

@@ -16,7 +16,6 @@
         distroshelf
       ];
 
-      services.flatpak.enable = true;
       virtualisation.docker.storageDriver = "overlay2";
       systemd.services.docker = {
         bindsTo = [ "zfs-mount.service" ];
