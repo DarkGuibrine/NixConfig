@@ -53,10 +53,13 @@ in
     {
       sops = {
         secrets."darkgui-site/admin_password_hash" = { };
-        templates."darkgui-site.env".content = ''
-          ADMIN_PASSWORD_HASH=${config.sops.placeholder."darkgui-site/admin_password_hash"}
-          COOKIE_SECURE=true
-        '';
+        templates."darkgui-site.env" = {
+          content = ''
+            ADMIN_PASSWORD_HASH=${config.sops.placeholder."darkgui-site/admin_password_hash"}
+            COOKIE_SECURE=true
+          '';
+          restartUnits = [ "darkgui-site.service" ];
+        };
       };
 
       systemd = {
