@@ -11,6 +11,13 @@
       users.mutableUsers = lib.mkForce true;
       services.userborn.enable = false;
 
+      # srvos desliga wait-online para bootar mais rápido; aqui NetBird, Traefik e backups
+      # dependem do network-online.target refletir rede de fato pronta.
+      systemd = {
+        services.NetworkManager-wait-online.enable = lib.mkForce true;
+        network.wait-online.enable = lib.mkForce true;
+      };
+
       networking = {
         # Rede da VPS continua no stack atual; migrar para networkd é mudança à parte.
         useNetworkd = false;

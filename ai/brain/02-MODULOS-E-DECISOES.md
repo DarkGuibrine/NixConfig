@@ -264,7 +264,8 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 * **Decisão:** feature `server` (`modules/system/server.nix`) importa `srvos.nixosModules.server`.
 * **Porquê:** watchdog do systemd, sem emergency mode, daemon do Nix em batch/idle e closure sem docs/fontes/xdg.
-* **Opt-outs:** `mutableUsers = true` (senha local do sudo-rs), sem `userborn`, sem `networkd`, `hostId = null`, ping bloqueado, `trusted-users` só root, `min/max-free` do repo. O `time.timeZone` da feature `base` é definido sem `mkDefault` para vencer o `UTC` do srvos.
+* **Opt-outs:** `mutableUsers = true` (senha local do sudo-rs), `wait-online` religado (NetBird/Traefik/backups dependem do `network-online.target`), sem `userborn`, sem `networkd`, `hostId = null`, ping bloqueado, `trusted-users` só root, `min/max-free` do repo. O `time.timeZone` da feature `base` é definido sem `mkDefault` para vencer o `UTC` do srvos.
+* **Alfa:** perfil `desktop` do srvos rejeitado (traria snapshots ZFS automáticos, networkd, userborn e `@wheel` confiável); só o daemon do Nix em `idle` (feature `performance`) e os `known_hosts` de forges (feature `security`) foram copiados.
 * **Como respeitar:** ao atualizar o pin do srvos, comparar o omega com `nvd`/eval antes do deploy; não remover os opt-outs sem decidir a migração correspondente.
 
 ## ADR-038 · nixos-facter no Alfa, condicionado ao relatório
