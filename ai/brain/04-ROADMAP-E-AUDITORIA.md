@@ -28,7 +28,6 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 ## P2 — Melhorias planejadas
 
-* **nixos-facter:** rodar `just facter`, conferir `just facter-diff` e enxugar `availableKernelModules`/`kvm-amd`/microcode do `hardware-configuration.nix` (ADR-038).
 * **Release checks:** `stylix.enableReleaseChecks` e `aagl.enableNixpkgsReleaseBranchCheck` estão desligados porque os upstreams ainda são 26.11; reativar quando houver suporte a 27.05.
 * **ncro:** `cache.mass_query` subiu para 160/24; se ainda houver timeout de narinfo no `just check`, medir de novo (rajada de 200 misses) antes de mexer em `http-connections`.
 * **`devShells.default`:** `graphify` e `graphify-nix` já disponíveis; avaliar adicionar `nix-topology` render local (`nix build .#topology.<system>`) e um atalho documentado.

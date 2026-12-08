@@ -272,7 +272,8 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 * **Decisão:** `hosts/alfa/hardware/facter.nix` liga `hardware.facter.reportPath` só quando `facter.json` existe; `detected.dhcp` desligado (rede é do NetworkManager).
 * **Porquê:** o relatório exige root (`just facter`); sem ele a derivação do Alfa fica idêntica.
-* **Como respeitar:** filesystems ZFS continuam no `hardware-configuration.nix`. Depois de gerar o relatório, comparar com `just facter-diff` antes de remover módulos de initrd/CPU duplicados.
+* **Estado:** relatório gerado; `hardware-configuration.nix` ficou só com ZFS, mounts e `usb_storage`/`usbhid`/`sd_mod` (o facter não os lista). CPU (`kvm-amd`, microcode, `amd_pstate=active`), `ahci`/`nvme`/`xhci_pci` e `hostPlatform` vêm do facter; conjunto de módulos e parâmetros igual ao de antes.
+* **Como respeitar:** não redefinir `nixpkgs.hostPlatform` no host (conflita com o do facter). Hardware novo → `just facter` + `just facter-diff`.
 * **Rejeitado:** Lanzaboote — quebra um patch de boot usado pelo usuário; o Secure Boot segue com `sbctl sign` no `extraInstallCommands`.
 
 ## Padrões de código
