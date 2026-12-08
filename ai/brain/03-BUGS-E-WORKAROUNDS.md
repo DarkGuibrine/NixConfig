@@ -116,6 +116,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** não use `scroll_wheel_step` com o pin atual — remova (era o default) ou use `scroll_factor`.
 * **Evidência:** `modules/desktop/sessions/umbriel/default.nix`, `src/config/fields_input.cpp` do input `umbriel`.
 
+### `Mod+<número>` não troca de workspace no Umbriel
+
+* **Sintoma:** `Mod+1..9` (Mod = Alt) não faz nada; `umbriel msg workspace-switch 3` responde `unknown workspace: 3`.
+* **Causa:** `workspace-switch <nome>` procura workspace **nomeado**; com `output.*.workspaces = "dynamic"` não existe workspace chamado `"3"`. Troca por posição exige `--index`.
+* **Correção:** `"Mod+1" = "workspace-switch --index 1"` e, para mover janela, `window-move-to-workspace --index N`.
+* **Evidência:** `modules/desktop/sessions/umbriel/keybinds.nix`, `docs/user/workspaces-setups.md` do input `umbriel`.
+
 ### Greeter “esquece” papel de parede / tema
 
 * **Causa:** `greeter.toml` fixa `wallpaper`/`theme_mode` e sobrepõe `sync.toml`.
