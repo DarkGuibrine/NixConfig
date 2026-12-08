@@ -109,6 +109,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Decisão:** `GSK_RENDERER = "ngl"` para GTK4 em Wayland.
 * **Evidência:** `modules/hardware/intel-arc.nix`.
 
+### `umbriel config validate` acusa `unknown key input.mouse.scroll_wheel_step`
+
+* **Sintoma:** `just verify-config` falha em `config invalid`; o compositor sobe mesmo assim (o schema novo ignora a chave).
+* **Causa:** o rev pinado do `umbriel` (`a69b802`) usa `input.mouse.scroll_factor` (multiplicador 0.1–10.0); `scroll_wheel_step` (pixels por scroll, default 60) só existe em revisões mais novas.
+* **Correção:** não use `scroll_wheel_step` com o pin atual — remova (era o default) ou use `scroll_factor`.
+* **Evidência:** `modules/desktop/sessions/umbriel/default.nix`, `src/config/fields_input.cpp` do input `umbriel`.
+
 ### Greeter “esquece” papel de parede / tema
 
 * **Causa:** `greeter.toml` fixa `wallpaper`/`theme_mode` e sobrepõe `sync.toml`.

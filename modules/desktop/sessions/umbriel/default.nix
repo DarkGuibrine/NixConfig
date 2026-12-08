@@ -199,7 +199,6 @@
             mouse = {
               accel_profile = "flat";
               sensitivity = 0.0;
-              scroll_wheel_step = 60;
             };
             cursor = {
               theme = config.stylix.cursor.name;
