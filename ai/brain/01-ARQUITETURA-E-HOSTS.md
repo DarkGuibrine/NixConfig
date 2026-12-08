@@ -32,7 +32,7 @@ flowchart LR
 
 Consequências práticas:
 - Não existe mais `common.*`/`roles.*`/bundles: o perfil é a lista `modules` do próprio host.
-- Arquivos `_`-prefixados ficam fora do auto-import e são reservados a artefatos (`hosts/omega/services/_cloud-backup.nix`).
+- Arquivos `_`-prefixados ficam fora do auto-import e são reservados a dados (`hosts/omega/services/_catalog.nix`).
 - O compositor ativo é a entrada `desktop-<wm>` em `modules`; `config.host.desktop` é só informativo.
 
 ## `inventory` (fonte única de rede/chaves)
@@ -118,7 +118,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Crow
 | :--- | :--- | :--- |
 | Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/srv/webdav`), `keep-daily 7`, `weekly 4`, `monthly 6`, `OnFailure` → ntfy |
 | Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), inspeção e restore de snapshots Restic |
-| Cloud backup `.tar.gz.age` | `hosts/omega/services/_cloud-backup.nix` | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
+| Cloud backup `.tar.gz.age` | `modules/services/cloud-backup.nix` (`services.cloudBackup.jobs.<unit>`) | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
 | NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |
 | Vaultwarden mirror | `hosts/omega/services/vaultwarden.nix` | quadlet `vault-mirror`, `/var/lib/vault-mirror/backups` |
 | Snapshots ZFS | `hosts/alfa/hardware/storage.nix` | **Desligados** (`services.sanoid` removido); `zfs snapshot` manual quando necessário |
@@ -143,4 +143,4 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Crow
 | Serviços exclusivos do Alfa | `hosts/alfa/services/` |
 | Serviços e catálogo HTTP da VPS | `hosts/omega/services/` + `hosts/omega/services/_catalog.nix` |
 | Firewall/DNS do omega | `hosts/omega/firewall.nix`, `hosts/omega/services/technitium.nix` |
-| Pacote/script local | `pkgs/<nome>.nix` + registro em `pkgs/default.nix` |
+| Pacote/script local | `pkgs/<nome>.nix` (descoberta automática) |

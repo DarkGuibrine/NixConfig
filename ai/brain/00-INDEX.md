@@ -49,7 +49,7 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 | `deploy.nodes.omega` (`magicRollback`, `autoRollback`; Alfa usa `nh`) | idem |
 | `checks.<system>` (`deployChecks` por arquitetura) | idem |
 | `hydraJobs.nixos-*` e `home-*` | idem (avaliação paralela via `nix-eval-jobs`) |
-| `packages.<system>.{topmem,kerver,game-performance,zink-run,graphify-nix}` | `pkgs/` via `overlays/default.nix` |
+| `packages.<system>.{topmem,kerver,game-performance,zink-run,graphify-nix}` | `pkgs/` via `modules/flake/packages.nix` (também `overlays.default`) |
 | `devShells.default` | `modules/flake/tooling.nix` (`perSystem`) |
 | `formatter` | `treefmt-nix` (`nixfmt` + `deadnix`) |
 | `topology.<system>` | `nix-topology` (`modules/flake/topology.nix`) |
@@ -82,9 +82,9 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 │   ├── desktop/                # apps/tema/shell (+ noctalia/, social/, sessions/ com os compositores/DEs)
 │   ├── dev/                    # toolchain e agentes de IA do usuário
 │   └── gaming/                 # Steam, gamemode, gamescope e MangoHud
-├── hosts/{alfa,omega}/         # hardware/, services/ (`_catalog.nix`, `_cloud-backup.nix`), sops.nix, firewall.nix…
+├── hosts/{alfa,omega}/         # hardware/, services/ (`_catalog.nix`), sops.nix, firewall.nix…
 ├── pkgs/                       # topmem, kerver, game-performance, zink-run, graphify-nix
-└── overlays/default.nix        # injeta pkgs/ + inputs auxiliares
+└── pkgs/                       # derivações; overlay em modules/flake/packages.nix
 ```
 
 ## Checklist rápido antes de mexer

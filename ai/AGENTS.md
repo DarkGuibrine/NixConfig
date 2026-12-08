@@ -31,7 +31,8 @@ Qualquer agente ou automação deve ler este arquivo antes de propor ou editar a
    Não use `imports = [ ... ]` para juntar arquivos:
    o `import-tree` auto-importa tudo em `modules/` e `hosts/`. Arquivo cujo nome
    começa com `_` é **ignorado** — use apenas para artefatos que não são módulos
-   (ex.: `hosts/omega/services/_cloud-backup.nix`, que é função auxiliar).
+   (ex.: `hosts/omega/services/_catalog.nix`, que é só dados). Lógica
+   reutilizável vira feature com opção tipada (ex.: `cloud-backup`).
 4. **Registre a feature, não o caminho.** Cada arquivo contribui com
    `flake.modules.nixos.<nome>` e/ou `flake.modules.homeManager.<nome>`
    (opção oficial do flake-parts, `flakeModules.modules`). Arquivos diferentes
@@ -90,7 +91,7 @@ modules/
 ├── dev/                 toolchain e agentes de IA do usuário
 └── gaming/
 hosts/<host>/            identidade, hardware e serviços exclusivos (omega usa `_catalog.nix`)
-pkgs/ + overlays/        derivações puras (callPackage)
+pkgs/                    derivações puras (callPackage), sem registro manual
 ```
 
 ### Escolher o compositor
@@ -131,8 +132,8 @@ que precisam saber qual compositor está ativo).
 ## 4. Pacotes e segredos
 
 - Derivação local: `pkgs/<nome>.nix` recebendo só dependências explícitas;
-  registre em `pkgs/default.nix`; o `overlays/default.nix` já expõe
-  `pkgs.<nome>` e `.#packages.<system>.<nome>`.
+  `modules/flake/packages.nix` descobre o arquivo sozinho e expõe
+  `pkgs.<nome>` (overlay) e `.#packages.<system>.<nome>`.
 - Segredo novo: declare em `sops.secrets."<escopo>/<chave>"`; para `.env`,
   use `sops.templates."<nome>.env"` + `environmentFile`.
 - Ao rotacionar destinatários: `sops updatekeys secrets/<arquivo>.yaml`.

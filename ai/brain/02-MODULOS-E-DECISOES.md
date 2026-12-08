@@ -30,7 +30,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 ## ADR-004 · `import-tree` + convenção `_`
 
 * **Decisão:** `./modules` e `./hosts` são auto-importados; arquivos com prefixo `_` são ignorados.
-* **Evidência:** `flake.nix` (`inputs.import-tree ./modules`), `hosts/*/_hardware-configuration.nix`, `_disk-config.nix`, `_cloud-backup.nix`.
+* **Evidência:** `flake.nix` (`inputs.import-tree ./modules`), `hosts/*/_hardware-configuration.nix`, `_disk-config.nix`, `_catalog.nix`.
 * **Como respeitar:** arquivo novo em `modules/`/`hosts/` já é módulo `flake-parts`; se for artefato (hardware, disko, script de backup), prefixe com `_` e importe explicitamente. Todo arquivo novo precisa de `git add` antes de `nix flake check`.
 
 ## ADR-005 · DSL `hosts.<nome>` em vez de `nixosConfigurations` à mão
@@ -173,7 +173,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Decisão:** todo arquivo `.nix` de `modules/` e `hosts/` é um módulo `flake-parts` que registra features em `config.nixos.<nome>` / `config.home.<nome>` (tipo `lazyAttrsOf deferredModule`). Nenhum arquivo importa outro por caminho; o `import-tree` auto-importa tudo.
 * **Porquê:** elimina as duas árvores espelhadas (`modules/nixos` + `modules/home-manager`) com nomes repetidos, permite que uma feature tenha as duas metades no mesmo arquivo ou pasta, e deixa o conteúdo de um host declarativo (`nixos.alfa`).
 * **Evidência:** `modules/flake/registry.nix`, `modules/flake/hosts.nix` (`featuresOf`), `modules/desktop/*/{nixos,home}.nix`. Verificado que `lib.types.deferredModule` mescla via `imports` (teste de 5 linhas com `lib.evalModules`).
-* **Como respeitar:** registre a feature, não o caminho. As duas metades (`nixos.*` e `home.*`) ficam no mesmo arquivo; quando o arquivo cresce, ele vira uma pasta com `default.nix` (a feature) e arquivos por concern (`keybinds.nix`, `palette.nix`) — todos declarando o mesmo nome de feature. Arquivos `_`-prefixados continuam fora do auto-import e servem só a artefatos (ex.: `hosts/omega/services/_cloud-backup.nix`).
+* **Como respeitar:** registre a feature, não o caminho. As duas metades (`flake.modules.nixos.*` e `flake.modules.homeManager.*`) ficam no mesmo arquivo; quando o arquivo cresce, ele vira uma pasta com `default.nix` (a feature) e arquivos por concern (`keybinds.nix`, `palette.nix`) — todos declarando o mesmo nome de feature. Arquivos `_`-prefixados continuam fora do auto-import e servem só a dados (ex.: `hosts/omega/services/_catalog.nix`); lógica reutilizável vira feature com opção tipada (ex.: `cloud-backup`).
 
 ## ADR-025 · Bundles substituem `roles`; `desktop` deixa de ser enum
 
@@ -294,8 +294,7 @@ Preferir `lib.mkOption`/`lib.types` + `deferredModule` para features compostas. 
 ### Pacote local
 
 1. `pkgs/<nome>.nix` recebendo apenas dependências explícitas (`callPackage`); preferir `writeShellApplication` para scripts.
-2. Registrar em `pkgs/default.nix`.
-3. `overlays/default.nix` já expõe `pkgs.<nome>` e `.#packages.<system>.<nome>`.
+2. Nada a registrar: `modules/flake/packages.nix` usa `lib.packagesFromDirectoryRecursive` e expõe `pkgs.<nome>` e `.#packages.<system>.<nome>`.
 
 ### Segregação de camadas
 
@@ -304,7 +303,7 @@ Preferir `lib.mkOption`/`lib.types` + `deferredModule` para features compostas. 
 | `flake.modules.nixos.<feature>` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
 | `flake.modules.homeManager.<feature>` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
 | `hosts/<host>/` | hardware, serviços exclusivos do host | acoplar lógica de outro host |
-| `pkgs/` + `overlays/` | derivações puras | módulos `flake-parts` |
+| `pkgs/` | derivações puras | módulos `flake-parts` |
 
 ### Comentários e commits
 

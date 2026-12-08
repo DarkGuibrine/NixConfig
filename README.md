@@ -49,7 +49,7 @@ flowchart LR
   subgraph Layers["Camadas Desacopladas"]
     Reg["flake.modules.nixos / .homeManager\n(features nomeadas)"]
     Manifest["hosts/<host>/default.nix\n(modules + homeModules)"]
-    Pkgs["pkgs/ + overlays/\n(Pacotes customizados)"]
+    Pkgs["pkgs/ + modules/flake/packages.nix\n(Pacotes customizados + overlay)"]
     Hosts["hosts/{alfa,omega}/\n(Hardware & Serviços)"]
   end
 
@@ -79,8 +79,7 @@ flowchart LR
 ├── .graphifyrc                     # Configuração do Graphify
 ├── .forgejo/                       # CI/CD: Secrets Guard, lint, flake check & dry-build
 ├── secrets/                        # Segredos criptografados (alfa.yaml, omega.yaml)
-├── pkgs/                           # Pacotes customizados (topmem, kerver, game-performance, zink-run, graphify-nix)
-├── overlays/                       # Overlay centralizado do repositório
+├── pkgs/                           # Derivações (callPackage), descobertas por modules/flake/packages.nix
 ├── hosts/                          # Configurações específicas por máquina
 │   ├── alfa/                       # Workstation (boot/chaotic, ZFS, periféricos, amd_pstate, VMs, sops; Immich desativado)
 │   └── omega/                      # VPS ARM64 (Disko, firewall, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic, Backrest, `_catalog.nix`)
@@ -103,7 +102,7 @@ flowchart LR
 > **mesmo arquivo**; pastas com `default.nix` só aparecem quando o arquivo
 > cresce e precisa de splits (`umbriel/keybinds.nix`, `noctalia/palette.nix`). Arquivos com prefixo `_` são ignorados pelo
 > `import-tree` e ficam reservados a artefatos que não são módulos
-> (ex.: `hosts/omega/services/_cloud-backup.nix`).
+> (ex.: `hosts/omega/services/_catalog.nix`, que é só dados).
 
 ---
 
