@@ -105,7 +105,7 @@
 
           1. Leia ai/AGENTS.md e o diff (`git diff` e `git diff --staged`).
           2. Aponte violações: `flake.nix` ou `.tack/default.nix` editados à mão,
-             `imports = [ ./arquivo ]`, feature fora de `nixos.<nome>`/`home.<nome>`,
+             `imports = [ ./arquivo ]`, feature fora de `flake.modules.nixos.<nome>`/`flake.modules.homeManager.<nome>`, `specialArgs`,
              segredo em texto ou em `environment`, `follows` em inputs que não devem ter,
              comentários desnecessários.
           3. Aponte bugs prováveis de avaliação (atributo inexistente, tipo errado, opção
