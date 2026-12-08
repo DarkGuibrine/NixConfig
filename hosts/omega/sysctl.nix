@@ -23,11 +23,6 @@
         "net.ipv4.tcp_mtu_probing" = 1;
         "net.ipv4.ip_nonlocal_bind" = 1;
         "vm.swappiness" = 100;
-
-        "net.ipv4.tcp_syncookies" = 1;
-        "net.ipv4.conf.all.accept_source_route" = 0;
-        "net.ipv6.conf.all.accept_source_route" = 0;
-        "net.ipv4.icmp_ignore_bogus_error_responses" = 1;
       };
     };
   };
