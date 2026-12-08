@@ -25,15 +25,15 @@ flowchart LR
 `flake.nix` avalia `import ./.tack` (pins em `.tack/pins.toml`) → `flake-parts.mkFlake` importa `./modules` e `./hosts` via `import-tree` → `modules/flake/hosts.nix` materializa cada `hosts.<nome>`:
 
 1. **Opção `hosts.<nome>`** (submodule em `modules/flake/hosts.nix`): `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`, `modules`, `homeModules`, `feature`, `deploy{...}`.
-2. Features: cada arquivo registra `config.nixos.<nome>` / `config.home.<nome>` (ADR-024). Não existe camada intermediária de bundles (ADR-025).
-3. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }` e os módulos: overlays → `sops-nix` → `nix-topology` → features de `modules` (na ordem declarada) → `config.nixos.<hostname>`.
-4. Com `homeUser != null`: `home-manager.nixosModules.home-manager` (`useGlobalPkgs`, `useUserPackages`) com as features de `config.home`.
+2. Features: cada arquivo registra `flake.modules.nixos.<nome>` / `flake.modules.homeManager.<nome>` (ADR-024, ADR-033). Não existe camada intermediária de bundles (ADR-025).
+3. `nixosSystem` **sem `specialArgs`** (ADR-034): identidade em `config.host.{name,user,desktop,monitor}`; módulos: overlays → `sops-nix` → `nix-topology` → features de `modules` (na ordem declarada) → `flake.modules.nixos.<hostname>`.
+4. Com `homeUser != null`: `home-manager.nixosModules.home-manager` (`useGlobalPkgs`, `useUserPackages`) com as features de `flake.modules.homeManager` (leem o host via `osConfig.host`).
 5. `deploy.nodes.<host>` é montado a partir de `hosts.<h>.deploy`; `hydraJobs` expõe `nixos-<host>` e `home-<host>-<user>`.
 
 Consequências práticas:
 - Não existe mais `common.*`/`roles.*`/bundles: o perfil é a lista `modules` do próprio host.
 - Arquivos `_`-prefixados ficam fora do auto-import e são reservados a artefatos (`hosts/omega/services/_cloud-backup.nix`).
-- O compositor ativo é a entrada `desktop-<wm>` em `modules`; `hostDesktop` é só informativo.
+- O compositor ativo é a entrada `desktop-<wm>` em `modules`; `config.host.desktop` é só informativo.
 
 ## `inventory` (fonte única de rede/chaves)
 
@@ -48,7 +48,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | CPU/RAM | Ryzen 5 5500 (6C/12T), 32 GB, ZRAM 40 % (`zstd`), `vm.swappiness = 150` |
 | GPU | Intel Arc B570 (Battlemage G21) — driver `xe`, Early KMS (`initrd.kernelModules = [ "xe" ]`), `xe.enable_dsb=0`, `chaotic.mesa-git`, VA-API `iHD`, LACT, OpenCL (`intel-compute-runtime`) |
 | Kernel | `linuxPackages_cachyos`; `tcp_bbr`, `ntsync`; blacklist `iTCO_wdt`, `sp5100_tco`; `amd_pstate=active`, `zswap.enabled=0` |
-| Boot | Lanzaboote (UKI assinada, `pkiBundle = /var/lib/sbctl`), `systemd-boot` **desligado** por `mkForce` |
+| Boot | `systemd-boot` (6 gerações) com `sbctl sign` no `extraInstallCommands` (chaves em `/var/lib/sbctl`); especialização `eac`; o input `lanzaboote` foi removido |
 | FS | OpenZFS (`zfs_cachyos`): `zpool/root`, `zpool/nix`, `zpool/var`, `zpool/home`; `/boot` vfat |
 | ZFS ops | ARC 1–12 GiB, **sem snapshots automáticos** (Sanoid removido), autoScrub, TRIM, ZED → ntfy `infra-alerts`, tuning de datasets (`compression=zstd`, `atime=off`, `xattr=sa`, `acltype=posixacl`) |
 | Scheduler | `scx-loader` com `scx_lavd` (modo `Auto`); `ananicy` desligado de propósito |
@@ -60,7 +60,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Fotos | Immich **desativado temporariamente** em `hosts/alfa/services/immich.nix` |
 | Streaming | Sunshine restrito a `wt0` (47984/47989/47990/48010 TCP; 47998–48000, 48002, 48010 UDP) |
 | Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART) |
-| Cache Nix | Harmonia do Alfa **desligada** (`services.harmonia.cache.enable = false`) |
+| Build Nix | `nix-daemon` com `TMPDIR=/var/tmp` (o `/tmp` é tmpfs 50 %) |
 | Usuário | `gui`: `wheel`, `docker`, `libvirtd`, `video`, `render`, `audio`, `gamemode`, `agents`, `i2c`, `networkmanager`; `linger = true` |
 
 ## omega — VPS headless
@@ -96,7 +96,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harmonia `:5000` (**desligado**), CrowdSec LAPI `127.0.0.1:8085`, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085`, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 
@@ -129,16 +129,18 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Harm
 | Precisa mudar… | Vá para |
 | :--- | :--- |
 | Host/features/monitor/deploy | `hosts/<host>/default.nix` + `modules/flake/hosts.nix` |
-| Nova feature | `modules/<domínio>/<feature>.nix` registrando `nixos.<nome>` / `home.<nome>` |
+| Nova feature | `modules/<domínio>/<feature>.nix` registrando `flake.modules.nixos.<nome>` / `flake.modules.homeManager.<nome>` |
 | Perfil de máquina | a lista `modules` em `hosts/<host>/default.nix` |
 | Rede, IPs, chaves, domínio | `modules/flake/inventory.nix` |
 | SO base de todos os hosts | `modules/system/base.nix`, `modules/system/` |
 | Caches binários / proxy `ncro` | `modules/system/caches.nix` |
 | Perfil compartilhado (desktop/dev/gaming/docker) | `modules/{desktop,dev,gaming,system}` |
 | Alertas críticos (`backup-failure-notify@`) | `modules/services/alerts.nix` |
-| Usuário (gui) | `modules/system/home-base.nix` + metades `home.<feature>` de cada módulo |
-| Hardware/driver/boot/ZFS do Alfa | `hosts/alfa/hardware/` |
-| Serviços do Alfa | `hosts/alfa/services/` |
+| Usuário (gui) | `modules/system/home-base.nix` + metades `flake.modules.homeManager.<feature>` de cada módulo |
+| Driver GPU / áudio reutilizáveis | `modules/hardware/` |
+| Boot/ZFS/periféricos do Alfa | `hosts/alfa/hardware/` |
+| IA local (llama.cpp, Open-WebUI) | `modules/services/{llama-cpp,open-webui}.nix` |
+| Serviços exclusivos do Alfa | `hosts/alfa/services/` |
 | Serviços e catálogo HTTP da VPS | `hosts/omega/services/` + `hosts/omega/services/_catalog.nix` |
 | Firewall/DNS do omega | `hosts/omega/firewall.nix`, `hosts/omega/services/technitium.nix` |
 | Pacote/script local | `pkgs/<nome>.nix` + registro em `pkgs/default.nix` |

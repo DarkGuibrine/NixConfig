@@ -67,13 +67,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** cintilação em 144 Hz com VRR.
 * **Causa:** DSB do driver `xe` no Battlemage.
 * **Correção:** `xe.enable_dsb=0` + Early KMS (`initrd.kernelModules = [ "xe" ]`) para resolução nativa no initrd.
-* **Evidência:** `hosts/alfa/hardware/gpu.nix`.
+* **Evidência:** `modules/hardware/intel-arc.nix`.
 
 ### `MESA_SHADER_CACHE` crescendo sem limite
 
 * **Sintoma:** `/var/cache` inflado por shaders.
 * **Correção:** `MESA_SHADER_CACHE_MAX_SIZE = "12G"`; `ANV_SYS_MEM_LIMIT = "50"`.
-* **Evidência:** `hosts/alfa/hardware/gpu.nix`.
+* **Evidência:** `modules/hardware/intel-arc.nix`.
 
 ### Stutter e OOM em jogos/VMs/llama.cpp
 
@@ -107,7 +107,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 ### GStreamer/GTK renderer
 
 * **Decisão:** `GSK_RENDERER = "ngl"` para GTK4 em Wayland.
-* **Evidência:** `hosts/alfa/hardware/gpu.nix`.
+* **Evidência:** `modules/hardware/intel-arc.nix`.
 
 ### Greeter “esquece” papel de parede / tema
 
@@ -142,7 +142,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** `cannot assign requested address` antes do handshake NetBird.
 * **Correção:** `net.ipv4.ip_nonlocal_bind = 1` (ambos hosts) e, para sockets systemd, `FreeBind = true` (ex.: `llama-cpp-netbird.socket`).
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/omega/sysctl.nix`, `hosts/alfa/services/ai.nix`.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/omega/sysctl.nix`, `modules/services/llama-cpp.nix`.
 
 ### DNS do omega quebrado após reinício
 
@@ -260,12 +260,6 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Lição:** divergência de histórico não pode ficar silenciosa — o timer `nixos-git-sync` só loga o aviso. Depois de reescrever histórico, resetar o clone do omega antes do próximo deploy.
 * **Evidência:** `hosts/omega/services/{vaultwarden,karakeep}.nix`, `modules/system/caches.nix`, `modules/system/git-sync.nix`.
 
-### Harmonia “ligada” mas sem cache
-
-* **Causa:** `cache.enable = false` nos dois hosts (economia de RAM) e as linhas `harmonia-*` estão comentadas em `caches.nix`.
-* **Correção:** reativar os dois lados juntos e prover `signKeyPaths` (hoje `builtins.pathExists` retorna falso e o cache sobe sem assinatura).
-* **Evidência:** `hosts/{alfa,omega}/services/harmonia.nix`, `modules/system/caches.nix`.
-
 ### `ncro.service` em loop: `invalid upstream public key … invalid Ed25519 encoding`
 
 * **Sintoma:** `ncro` reinicia a cada 5 s e o proxy do cache fica fora do ar.
@@ -278,7 +272,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** `ncro` reinicia a cada 5 s (`Error: bind 127.0.0.1:8080`) e o `switch-to-configuration` aborta com `status 4/NOPERMISSION` (código 4 = alguma unit não subiu, não é permissão).
 * **Causa:** a porta padrão 8080 do ncro colide com o `llama-cpp` no Alfa e com o Vaultwarden (`ROCKET_PORT`) no omega.
 * **Correção:** `services.ncro.port = 8081` em `caches.nix` (o `server.listen` e o substituter derivam da opção).
-* **Evidência:** `modules/system/caches.nix`, `hosts/alfa/services/ai.nix`, `hosts/omega/services/vaultwarden.nix`.
+* **Evidência:** `modules/system/caches.nix`, `modules/services/llama-cpp.nix`, `hosts/omega/services/vaultwarden.nix`.
 
 ### `zfs-dataset-tuning` falha em host novo
 

@@ -19,7 +19,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 
 | Host | Plataforma | Papel Principal | Usuário | IP NetBird (`wt0`) | Boot & Filesystem | Roles Ativas |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`Alfa`** | `x86_64-linux` | Workstation, Dev, Gaming & IA Vulkan | `gui` | `100.104.157.198` | Lanzaboote (UKI Secure Boot) + OpenZFS + ZRAM | `desktop`, `dev`, `gaming`, `docker` |
+| **`Alfa`** | `x86_64-linux` | Workstation, Dev, Gaming & IA Vulkan | `gui` | `100.104.157.198` | `systemd-boot` + `sbctl` (Secure Boot) + OpenZFS + ZRAM | `desktop`, `dev`, `gaming`, `docker` |
 | **`omega`** | `aarch64-linux` | VPS Headless, Edge Proxy, VPN & DNS | `nixos` *(sem HM)* | `100.104.151.223` | `systemd-boot` + Disko (`ext4`) + ZRAM | — |
 
 > [!TIP]
@@ -47,7 +47,7 @@ flowchart LR
   end
 
   subgraph Layers["Camadas Desacopladas"]
-    Reg["config.nixos / config.home\n(features nomeadas)"]
+    Reg["flake.modules.nixos / .homeManager\n(features nomeadas)"]
     Manifest["hosts/<host>/default.nix\n(modules + homeModules)"]
     Pkgs["pkgs/ + overlays/\n(Pacotes customizados)"]
     Hosts["hosts/{alfa,omega}/\n(Hardware & Serviços)"]
@@ -59,7 +59,7 @@ flowchart LR
   Reg --> Orch
   Hosts --> Orch
 
-  Orch --> Alfa["nixosConfigurations.Alfa\n+ deploy.nodes.Alfa"]
+  Orch --> Alfa["nixosConfigurations.Alfa\n(aplicado com nh)"]
   Orch --> Omega["nixosConfigurations.omega\n+ deploy.nodes.omega"]
 ```
 
@@ -81,23 +81,25 @@ flowchart LR
 ├── secrets/                        # Segredos criptografados (alfa.yaml, omega.yaml)
 ├── pkgs/                           # Pacotes customizados (topmem, kerver, game-performance, zink-run, graphify-nix)
 ├── overlays/                       # Overlay centralizado do repositório
-├── lib/                            # Helpers puros injetados em `specialArgs.customLib`
 ├── hosts/                          # Configurações específicas por máquina
-│   ├── alfa/                       # Workstation Desktop (boot, ZFS, GPU Arc, áudio, tuning, IA, VMs; Immich desativado)
+│   ├── alfa/                       # Workstation (boot/chaotic, ZFS, periféricos, tuning, VMs, sops; Immich desativado)
 │   └── omega/                      # VPS ARM64 (Disko, firewall, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic, Backrest, `_catalog.nix`)
 └── modules/
     ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
     ├── system/                     # Camada de SO: base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
-    ├── services/                   # Serviços reutilizáveis entre hosts (alerts, harmonia, monitoring)
+    ├── hardware/                   # Drivers/tuning reutilizáveis (intel-arc, audio-lowlatency)
+    ├── services/                   # Serviços reutilizáveis (alerts, monitoring, llama-cpp, open-webui)
     ├── desktop/                    # Desktop: features por compositor/tema (assets/, hyprland/, mango/, niri/, noctalia/, social/, umbriel/)
     ├── dev/                        # Toolchain e agentes de IA do usuário
     └── gaming/                     # Steam, gamemode, gamescope e MangoHud
 ```
 
 > [!IMPORTANT]
-> Cada arquivo segue o padrão **dendritic**: declara `nixos.<feature>` e/ou
-> `home.<feature>` em vez de importar outros módulos (`deferredModule` mescla
-> várias definições do mesmo nome). As duas metades de uma feature ficam no
+> Cada arquivo segue o padrão **dendritic**: declara `flake.modules.nixos.<feature>`
+> e/ou `flake.modules.homeManager.<feature>` (opção oficial do flake-parts) em vez
+> de importar outros módulos; várias definições do mesmo nome se mesclam. Não há
+> `specialArgs`: `inputs`/`inventory` vêm por closure e a identidade do host pela
+> opção tipada `config.host.{name,user,desktop,monitor}` (`osConfig.host` no HM). As duas metades de uma feature ficam no
 > **mesmo arquivo**; pastas com `default.nix` só aparecem quando o arquivo
 > cresce e precisa de splits (`umbriel/keybinds.nix`, `noctalia/palette.nix`). Arquivos com prefixo `_` são ignorados pelo
 > `import-tree` e ficam reservados a artefatos que não são módulos
@@ -143,13 +145,13 @@ Como o Home Manager roda acoplado como módulo NixOS (`useGlobalPkgs = true`), u
 ```bash
 nh os switch                        # Atalho no Fish: upd
 nh os test                          # Testa a configuração sem gravar entrada de boot
+just dry                            # nh os build --dry: o que seria construído/baixado
 nh clean --keep-since 8d --keep 7   # Limpa gerações antigas e coleta lixo da store
 ```
 
 ### 2. Deploy Remoto (`omega` e Multi-Host com Auto-Rollback)
 ```bash
 deploy /etc/nixos#omega             # Deploy no omega com magicRollback (atalho: updo / deploy-omega)
-deploy /etc/nixos                   # Deploy em todos os nós ativos (atalho: deploy-all)
 upda                                # Alias Fish: nh os switch no Alfa + deploy no omega
 ```
 
@@ -163,7 +165,7 @@ nix run .#tack -- update                  # Atualiza todos os pins (pins.lock.js
 nix run .#tack -- update stylix chaotic   # Atualiza apenas pins específicos
 nix run .#tack -- add <nome> <url>        # Adiciona um pin
 nix run .#tack -- rm <nome>               # Remove um pin
-pinupd                                    # Alias Fish: `tack update` na raiz do repo
+pinupd                                    # Alias Fish: `tack update` na raiz do repo (token via with-gh-token)
 ```
 
 ### 4. Gerenciamento de Segredos (`sops-nix` + `age`)
@@ -220,7 +222,8 @@ Crie `hosts/beta/default.nix` declarando:
       "base" "nix" "caches" "linuxtoys" "security" "network" "git-sync" "shell"
       "desktop-greeter" "desktop-caches" "desktop-apps" "desktop-network"
       "desktop-locale" "desktop-theme" "desktop-luciole" "desktop-noctalia" "desktop-umbriel"
-      "dev" "dev-tools" "gaming" "docker" "alerts" "harmonia" "monitoring"
+      "hardware-intel-arc" "audio-lowlatency"
+      "dev" "dev-tools" "gaming" "docker" "alerts" "monitoring" "llama-cpp" "open-webui"
     ];
     homeModules = [
       "base" "desktop-shell" "desktop-cli" "desktop-kitty" "desktop-media"
@@ -230,12 +233,12 @@ Crie `hosts/beta/default.nix` declarando:
   };
 
   # Conteúdo específico: hardware e identidade desta máquina.
-  nixos.beta = { ... }: { networking.hostName = "beta"; /* ... */ };
+  flake.modules.nixos.beta = { networking.hostName = "beta"; /* ... */ };
 }
 ```
 
 Coloque `hardware-configuration.nix` e `disk-config.nix` em `hosts/beta/` (sem
-prefixo `_` — eles se registram em `nixos.beta`) e rode `git add hosts/beta`.
+prefixo `_` — eles se registram em `flake.modules.nixos.beta`) e rode `git add hosts/beta`.
 Cada feature nova precisa ser adicionada ao manifesto de **cada** host que deve
 recebê-la — é o preço de ter o "o que roda aqui" legível em um arquivo.
 

@@ -191,7 +191,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-027 · `lib/` próprio e `just` como interface de operação
 
-* **Decisão:** `lib/default.nix` expõe helpers puros em `specialArgs.customLib` (`shellDesktops`, `isShellDesktop`, `flakePath`, `features`). `modules/flake/tooling.nix` expõe `apps.check` e `apps.drift`; o `justfile` é a interface humana (`just check|fmt|switch|boot|omega|diff|drift|pin`).
+* **Decisão:** ~~`lib/default.nix` expõe helpers puros em `specialArgs.customLib`~~ (removido em 2026-12-07: nenhum módulo consumia, ver ADR-034). `modules/flake/tooling.nix` expõe `apps.check` e `apps.drift`; o `justfile` é a interface humana (`just check|fmt|switch|boot|omega|diff|drift|pin`).
 * **Porquê:** os comandos estavam espalhados em aliases Fish de três camadas (`modules/shell.nix`, `modules/desktop/apps.nix`, `hosts/alfa/default.nix`) e o CI repete passos que ninguém roda localmente.
 * **Evidência:** `lib/default.nix`, `modules/flake/tooling.nix`, `justfile`; `nix run .#check` reproduz `nixfmt`+`statix`+`deadnix`+`nix flake check`+dry-build.
 * **Como respeitar:** adicione receita nova no `justfile` e a lógica em `apps.*`; não crie alias Fish para operação de repositório.
@@ -215,9 +215,9 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-030 · Plugins do Noctalia pinados pelo flake
 
-* **Decisão:** `inputs.noctalia-plugins = github:noctalia-dev/official-plugins` com `type = "fetch"`; `[plugins].source` declara `official` como fonte `path` (store, somente-leitura) e `community` como `git`; `auto_update = "none"`.
+* **Decisão:** `inputs.noctalia-plugins = github:noctalia-dev/official-plugins` e `inputs.noctalia-community-plugins = github:noctalia-dev/community-plugins`, ambos `type = "fetch"`; `[plugins].source` declara as duas fontes como `path` (store, somente-leitura); `auto_update = "none"`. (Até 2026-12-07 a `community` era `git` sem pin.)
 * **Porquê:** o default (`auto_update = "all"`) faz `git pull` a cada 6 h fora do Nix — um plugin pode quebrar sem commit. Com a fonte `path`, a versão acompanha o `pins.lock.json` e o rollback funciona.
-* **Trade-off:** uma lista explícita de `plugins.source` **substitui** as fontes default; por isso `community` é redeclarada. Nada atualiza sozinho: use `noctalia msg plugins update community`.
+* **Trade-off:** uma lista explícita de `plugins.source` **substitui** as fontes default; por isso `community` é redeclarada. Nada atualiza sozinho: atualize com `tack update noctalia-plugins noctalia-community-plugins`.
 * **Evidência:** `.tack/pins.toml` (`[inputs.noctalia-plugins]`), `modules/desktop/noctalia/default.nix`.
 
 ## ADR-031 · Luciole é o handler de `inode/directory` e o terminal padrão é o kitty
@@ -234,18 +234,48 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `modules/desktop/umbriel/default.nix`, unit `umbriel.service` (`data/umbriel.service.in`), opção `wayland.systemd.target` do Home Manager.
 * **Como respeitar:** ao trocar o compositor do host, ajuste esse target (ex.: `niri-session.target`); target inexistente = shell nunca sobe.
 
+## ADR-033 · `flake.modules` do flake-parts substitui o registro próprio
+
+* **Decisão:** as features passam a ser `flake.modules.nixos.<nome>` e `flake.modules.homeManager.<nome>` (importando `inputs.flake-parts.flakeModules.modules` em `modules/flake/registry.nix`), no lugar das opções próprias `nixos`/`home`.
+* **Porquê:** é a convenção da comunidade dendritic (flake-parts, Dendrix), expõe os módulos como output do flake e remove código de wiring próprio. A semântica de mescla por nome é a mesma.
+* **Evidência:** `modules/flake/registry.nix`, `modules/flake/hosts.nix`; derivações comparadas com `nix-diff`: só mudou a **ordem** de fragmentos mesclados (ex.: linhas do `tmpfiles.d`), não o conteúdo (ADR-026).
+* **Como respeitar:** nunca declare `nixos.<x>`/`home.<x>` no topo de um arquivo; use os nomes completos.
+
+## ADR-034 · Sem `specialArgs`: closure + opção tipada `host.*`
+
+* **Decisão:** `nixosSystem` e o Home Manager não recebem mais `specialArgs`/`extraSpecialArgs`. `inputs` e `inventory` entram por closure (argumentos do módulo flake-parts do arquivo); `hostUser`/`hostDesktop`/`hostMonitor` viraram a opção NixOS `host.{name,user,desktop,monitor}` (`readOnly`, tipada em `modules/flake/hosts.nix`), lida no HM via `osConfig.host`.
+* **Porquê:** `specialArgs` é invisível ao sistema de tipos e à documentação de opções; metade dos arquivos já usava closure, a outra metade `specialArgs`. Uma forma só reduz acoplamento. `customLib` nunca era consumido.
+* **Como respeitar:** precisa de dado do host? leia `config.host.*` (NixOS) ou `osConfig.host.*` (HM) e inclua `config`/`osConfig` nos argumentos do módulo. Precisa de input? use o `inputs` do módulo flake-parts externo do arquivo.
+
+## ADR-035 · Features reutilizáveis de hardware e IA; ZFS e chaotic ficam no host
+
+* **Decisão:** `modules/hardware/intel-arc.nix` (`hardware-intel-arc`), `modules/hardware/audio-lowlatency.nix` (`audio-lowlatency`), `modules/services/llama-cpp.nix` e `modules/services/open-webui.nix`. A regra BT com MAC foi para `hosts/alfa/hardware/peripherals.nix`. ZFS (`storage.nix`), boot/kernel e o `imports` do `chaotic` continuam em `hosts/alfa/`.
+* **Porquê:** GPU, áudio e IA são features que outro host ativaria por nome; o ZFS é amarrado ao pool/datasets do Alfa e o chaotic é decisão de host (mantido como está por escolha do usuário).
+* **Evidência:** `services.pipewire.wireplumber.extraConfig` idêntico antes/depois (comparação JSON via `nix eval`).
+* **Dependência implícita:** `hardware-intel-arc` usa `chaotic.mesa-git`, então o host precisa importar `inputs.chaotic.nixosModules.default`.
+
 ## Padrões de código
 
 ### Módulo dendritic (arquivo novo em `modules/` ou `hosts/`)
 
 ```nix
+{ config, inputs, ... }:
+let
+  inherit (config) inventory;
+in
 {
-  nixos.exemplo = { pkgs, ... }: {
-    # opções NixOS desta feature
-  };
-  home.exemplo = { pkgs, ... }: {
-    # opções Home Manager desta feature (opcional)
-  };
+  flake.modules.nixos.exemplo =
+    { config, pkgs, ... }:
+    {
+      imports = [ inputs.algum-input.nixosModules.default ];
+      users.users.${config.host.user}.extraGroups = [ "video" ];
+      networking.hosts.${inventory.netbirdIps.omega} = [ "omega" ];
+    };
+  flake.modules.homeManager.exemplo =
+    { osConfig, ... }:
+    {
+      home.sessionVariables.MONITOR = osConfig.host.monitor.name;
+    };
 }
 ```
 
@@ -259,7 +289,7 @@ options.services.infraAlerts.topic = lib.mkOption {
 };
 ```
 
-Preferir `lib.mkOption`/`lib.types` + `deferredModule` para features compostas. `lib.mkForce` só com justificativa em comentário (ex.: `systemd-boot.enable = lib.mkForce false` por causa do Lanzaboote).
+Preferir `lib.mkOption`/`lib.types` + `deferredModule` para features compostas. `lib.mkForce` só com justificativa em comentário (ex.: `lib.mkForce` no kernel da especialização `eac`).
 
 ### Pacote local
 
@@ -271,8 +301,8 @@ Preferir `lib.mkOption`/`lib.types` + `deferredModule` para features compostas. 
 
 | Camada | Pode | Não pode |
 | :--- | :--- | :--- |
-| `nixos.<feature>` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
-| `home.<feature>` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
+| `flake.modules.nixos.<feature>` | opções de sistema, serviços, kernel | `home.*`, configurar usuário |
+| `flake.modules.homeManager.<feature>` | pacotes/arquivos do usuário | `nixpkgs.config`, `nixpkgs.overlays`, serviços de sistema |
 | `hosts/<host>/` | hardware, serviços exclusivos do host | acoplar lógica de outro host |
 | `pkgs/` + `overlays/` | derivações puras | módulos `flake-parts` |
 

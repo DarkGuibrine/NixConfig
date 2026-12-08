@@ -34,7 +34,7 @@ graphify explain "option:inventory.netbirdIps"
 
 | Host | Plataforma | Usuário | IP NetBird (`wt0`) | Boot / FS | Roles |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `Alfa` | `x86_64-linux` | `gui` (Home Manager) | `100.104.157.198` | Lanzaboote (UKI + Secure Boot) + OpenZFS (`zpool`) | `desktop`, `dev`, `gaming`, `docker` |
+| `Alfa` | `x86_64-linux` | `gui` (Home Manager) | `100.104.157.198` | `systemd-boot` + `sbctl` + OpenZFS (`zpool`) | `desktop`, `dev`, `gaming`, `docker` |
 | `omega` | `aarch64-linux` | `nixos` (sem HM) | `100.104.151.223` | `systemd-boot` + Disko (`/dev/sda`, ext4) | — (headless) |
 
 Domínio: `darkgui.com.br` · Malha: NetBird `100.64.0.0/10` · State version: `25.11` nos dois hosts.
@@ -46,7 +46,7 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 | Output | Origem |
 | :--- | :--- |
 | `nixosConfigurations.{Alfa,omega}` | `modules/flake/hosts.nix` |
-| `deploy.nodes.{Alfa,omega}` (`magicRollback`, `autoRollback`) | idem |
+| `deploy.nodes.omega` (`magicRollback`, `autoRollback`; Alfa usa `nh`) | idem |
 | `checks.<system>` (`deployChecks` por arquitetura) | idem |
 | `hydraJobs.nixos-*` e `home-*` | idem (avaliação paralela via `nix-eval-jobs`) |
 | `packages.<system>.{topmem,kerver,game-performance,zink-run,graphify-nix}` | `pkgs/` via `overlays/default.nix` |
@@ -58,7 +58,7 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 
 - **Base:** `nixpkgs` (segue `chaotic/nixpkgs`), `chaotic` (kernel/ZFS/Mesa/Proton CachyOS), `home-manager/master`.
 - **Núcleo do flake:** `flake-parts`, `tack` (CLI pinada), `import-tree`, `treefmt-nix`, `git-hooks`.
-- **Infra:** `disko`, `quadlet-nix`, `deploy-rs`, `sops-nix`, `lanzaboote`, `nix-topology`, `nix-index-database`.
+- **Infra:** `disko`, `quadlet-nix`, `deploy-rs`, `sops-nix`, `nix-topology`, `nix-index-database`.
 - **Desktop/Wayland:** `niri` (niri-nix), `umbriel`, `mangowm`, `stylix`, `noctalia`, `noctalia-greeter`, `luciole`.
 - **Apps/Gaming:** `aagl`, `latencydevil`, `optiscaler-client`, `nixcord`, `zen-browser`, `antigravity-nix`, `nox-extension-developer`.
 - Regra de `follows` e pinagem: ver [[02-MODULOS-E-DECISOES]] (ADR-001/ADR-002).
@@ -77,7 +77,8 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 ├── modules/
 │   ├── flake/                  # registry.nix, hosts.nix, inventory.nix, topology.nix, tooling.nix
 │   ├── system/                 # base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
-│   ├── services/               # alerts, harmonia, monitoring
+│   ├── hardware/               # intel-arc, audio-lowlatency
+│   ├── services/               # alerts, monitoring, llama-cpp, open-webui
 │   ├── desktop/                # features por compositor/tema (+ hyprland/, niri/, mango/, noctalia/, social/, umbriel/)
 │   ├── dev/                    # toolchain e agentes de IA do usuário
 │   └── gaming/                 # Steam, gamemode, gamescope e MangoHud

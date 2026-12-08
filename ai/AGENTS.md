@@ -24,7 +24,8 @@ Qualquer agente ou automação deve ler este arquivo antes de propor ou editar a
    `noctalia`, `noctalia-greeter`, `luciole` e `quadlet-nix` **não** declaram
    `follows` (perderiam cache/compatibilidade binária). Nada de `[all_follow]`.
 3. **Um arquivo = uma feature.** NixOS e Home Manager da mesma feature vivem no
-   **mesmo arquivo** (`nixos.desktop-theme` e `home.desktop-theme` lado a lado);
+   **mesmo arquivo** (`flake.modules.nixos.desktop-theme` e
+   `flake.modules.homeManager.desktop-theme` lado a lado);
    só divida em pasta com `default.nix` (ex.: `desktop/umbriel/`) quando o arquivo
    passar de ~250 linhas.
    Não use `imports = [ ... ]` para juntar arquivos:
@@ -32,13 +33,18 @@ Qualquer agente ou automação deve ler este arquivo antes de propor ou editar a
    começa com `_` é **ignorado** — use apenas para artefatos que não são módulos
    (ex.: `hosts/omega/services/_cloud-backup.nix`, que é função auxiliar).
 4. **Registre a feature, não o caminho.** Cada arquivo contribui com
-   `nixos.<nome>` (módulo NixOS) e/ou `home.<nome>` (módulo Home Manager).
-   Arquivos diferentes podem declarar o **mesmo** nome: `deferredModule` mescla.
+   `flake.modules.nixos.<nome>` e/ou `flake.modules.homeManager.<nome>`
+   (opção oficial do flake-parts, `flakeModules.modules`). Arquivos diferentes
+   podem declarar o **mesmo** nome: as definições se mesclam.
+   **Sem `specialArgs`:** `inputs` e `inventory` entram por closure (argumentos do
+   módulo flake-parts do arquivo, ex.: `{ config, inputs, ... }: let inherit (config)
+   inventory; in`). Dados do host vêm da opção tipada `config.host.{name,user,desktop,monitor}`
+   (no Home Manager: `osConfig.host.*`).
 5. **O host é o manifesto.** `hosts/<host>/default.nix` lista em `modules` e
    `homeModules` **todas** as features daquela máquina, na ordem de leitura, com
    comentários por grupo. Não existe camada intermediária (bundles/perfis): ler
    esse arquivo responde "o que roda aqui". O conteúdo específico do host vai em
-   `nixos.<hostname>` (`nixos.alfa`, `nixos.omega`).
+   `flake.modules.nixos.<hostname>` (`…nixos.alfa`, `…nixos.omega`).
 6. **Consulte o MCP `nixos`** antes de usar opção ou pacote NixOS/Home Manager.
    Não invente atributos.
 7. **Segredos:** `secrets/{alfa,omega}.yaml` (sops + age). Nunca leia,
@@ -61,24 +67,25 @@ flake.nix  →  import ./.tack (pins)  →  flake-parts.mkFlake
 
 1. Opções do host: `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`,
    `modules`, `homeModules`, `feature`, `deploy{...}`.
-2. `nixosSystem` recebe `specialArgs = { inputs; inventory; customLib; hostMonitor; hostUser; hostDesktop; }`
-   e os módulos: overlays → `sops-nix` → `nix-topology` →
-   `config.nixos.<feature>` (na ordem de `modules`) → `config.nixos.<host>`.
+2. `nixosSystem` **não** recebe `specialArgs`. Módulos: overlays → identidade
+   `host.*` (opção tipada, `readOnly`) → `sops-nix` → `nix-topology` →
+   `flake.modules.nixos.<feature>` (na ordem de `modules`) → `flake.modules.nixos.<host>`.
 3. Com `homeUser != null`: `home-manager.nixosModules.home-manager`
-   (`useGlobalPkgs`, `useUserPackages`) com `config.home.<feature>`.
-4. `deploy.nodes.<host>` sai de `hosts.<h>.deploy`; `hydraJobs` expõe
+   (`useGlobalPkgs`, `useUserPackages`) com `flake.modules.homeManager.<feature>`.
+4. `deploy.nodes.<host>` sai de `hosts.<h>.deploy` (Alfa tem `deploy.enable = false`:
+   aplica-se com `nh`); `hydraJobs` expõe
    `nixos-<host>` e `home-<host>-<user>` para `nix-eval-jobs` no CI.
 
 ### Layout
 
 ```text
-lib/                     helpers puros (specialArgs.customLib)
 ai/                      AGENTS.md (guia completo), AGENT.md e ai/brain/ (notas)
 modules/
 ├── flake/               wiring: registry, hosts, inventory, topology, tooling
 ├── system/              camada de SO: base, nix, caches, security, network,
 │                        git-sync, shell, linuxtoys, docker, home-base, dev-tools
-├── services/            serviços reutilizáveis entre hosts (alerts, harmonia, monitoring)
+├── hardware/            drivers e tuning reutilizáveis (intel-arc, audio-lowlatency)
+├── services/            serviços reutilizáveis (alerts, monitoring, llama-cpp, open-webui)
 ├── desktop/             features de desktop (um arquivo/pasta por compositor/tema)
 ├── dev/                 toolchain e agentes de IA do usuário
 └── gaming/
@@ -100,8 +107,8 @@ homeModules = [ … "desktop-umbriel" ];
 Desktops com display manager próprio usam `desktop-autologin` no lugar de
 `desktop-greeter`.
 
-`hosts.<h>.desktop` é apenas informativo (vira `hostDesktop` para módulos que
-precisam saber qual compositor está ativo).
+`hosts.<h>.desktop` é apenas informativo (vira `config.host.desktop` para módulos
+que precisam saber qual compositor está ativo).
 
 ---
 
@@ -110,11 +117,12 @@ precisam saber qual compositor está ativo).
 | Domínio | Regra |
 | :--- | :--- |
 | **SSH & firewall (omega)** | Mantenha `22/tcp` **público** (acesso de emergência se o NetBird cair). CrowdSec LAPI em `127.0.0.1:8085` (não `:8080`, é do Vaultwarden); whitelist de `127.0.0.0/8`, `172.30.0.0/24`, `100.64.0.0/10`. |
-| **DNS & quadlets (omega)** | Nunca `pull = "newer"`/`"always"` em `dns-server`/`netbird-*` (use `missing`); preserve `After/Requires = dns-server.service` e a tabela `omega-dns-isolation`. |
+| **DNS & quadlets (omega)** | Imagens com **tag fixa** (nada de `:latest`; NetBird sem `autoUpdate`). Nunca `pull = "newer"`/`"always"` em `dns-server`/`netbird-*` (use `missing`); preserve `After/Requires = dns-server.service` e a tabela `omega-dns-isolation`. |
 | **Binds na `wt0`** | Serviço que escuta em `100.104.x.x` exige `net.ipv4.ip_nonlocal_bind = 1` (ou `FreeBind = true`) e porta liberada em `firewall.interfaces.wt0`. |
-| **Boot, disco & ZFS** | Cuidado em `hardware-configuration.nix`, `disk-config.nix`, Lanzaboote (`/var/lib/sbctl`) e datasets. Docker usa `overlay2` com `bindsTo = [ zfs-mount.service ]`. |
+| **Boot, disco & ZFS** | Cuidado em `hardware-configuration.nix`, `disk-config.nix`, assinatura `sbctl` do systemd-boot (`/var/lib/sbctl`) e datasets. ZFS e o import do `chaotic` ficam no host. Docker usa `overlay2` com `bindsTo = [ zfs-mount.service ]`. |
 | **Scheduler (Alfa)** | `scx_lavd` via `scx-loader` (`Auto`) + `amd_pstate=active`. **Não** adicione `ananicy-cpp`, `system76-scheduler`, `renice` ou governor manual. |
 | **Wayland / greeter** | O greeter não fixa `wallpaper`/`theme_mode` (quebra o `greeter_sync`). O comando de sessão é declarado pelo compositor (`initial_session.command`). Noctalia sobe por `wayland.systemd.target` = target do compositor (ADR-032) e seus plugins `official` vêm do flake, não de git solto (ADR-030). |
+| **Tokens no shell** | Nunca exporte tokens na sessão (`set -gx`): agentes herdam o ambiente. Use `shell.ghTokenFile` + `with-gh-token`. |
 | **Shell** | Preserve a guarda Bash→Fish em `modules/system/shell.nix` (`$-` interativo, sem `BASH_EXECUTION_STRING`, sem `IN_NIX_SHELL`); sem ela `deploy-rs`, `scp`, `rsync` e `nix develop` quebram. |
 | **IA / `ai-memory`** | `modules/dev/` gerencia serviço, backup da wiki e `programs.mcp`. **Não** gerencie `~/.gemini/config/` (o Antigravity edita). |
 
@@ -148,7 +156,8 @@ Atalhos: `just check` (= `nix run .#check`), `just fmt`, `just drift`,
 `just verify-config` (valida Noctalia/Umbriel/Luciole com os binários pinados e
 falha em `WARN` inesperado — o `checkConfig` do Home Manager só falha em erro).
 Aplicar: `nh os switch` (Alfa), `deploy /etc/nixos#omega` (VPS) — **nunca os
-dois no mesmo switch**. `just boot` ativa sem reiniciar.
+dois no mesmo switch**. `just boot` ativa no próximo boot; `just dry` (`nh os build
+--dry`) mostra o que seria construído/baixado.
 
 Novo arquivo `.nix` precisa de `git add` **antes** de qualquer avaliação
 (o avaliador de flakes ignora arquivos não rastreados).

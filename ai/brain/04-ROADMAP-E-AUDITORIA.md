@@ -2,7 +2,7 @@
 
 Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]] · [[02-MODULOS-E-DECISOES]] · [[03-BUGS-E-WORKAROUNDS]].
 
-Última revisão: 2026-11-29 (após auditoria, reorganização dendritic, `_catalog.nix`, `alerts.nix` e Backrest).
+Última revisão: 2026-12-07 (auditoria + migração para `flake.modules`, fim do `specialArgs`, tags fixas e limpeza de código morto).
 Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = melhoria · **P3** = ideia.
 
 ---
@@ -12,8 +12,8 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 | Item | Situação | Ação sugerida |
 | :--- | :--- | :--- |
 | `miniflux/admin_password` | `hosts/omega/services/miniflux.nix` ainda usa `technitium/admin_password` como placeholder | Cadastrar `miniflux/admin_password` via `sops secrets/omega.yaml` e atualizar a referência |
-| Harmonia sem chave de assinatura | `signKeyPaths = [ ];` em `modules/services/harmonia.nix` | Mover a chave para `sops-nix` e referenciar `config.sops.secrets...path` antes de reativar `cache.enable` |
-| Backup das chaves Secure Boot | `pkiBundle = /var/lib/sbctl` fica no ZFS (`/var`) **sem snapshots automáticos** (ADR-023) | Definir cópia offline/criptografada das chaves e documentar restore do Lanzaboote |
+| Backup das chaves Secure Boot | `/var/lib/sbctl` fica no ZFS (`/var`) **sem snapshots automáticos** (ADR-023) | Definir cópia offline/criptografada das chaves e documentar o restore (`sbctl` + systemd-boot) |
+| Chave age `key3` sem dono | Destinatária de todos os `secrets/*.yaml` e de `inventory.ageKeys`; `inventory.ageKeys` também não lista `alfa_host` | Identificar ou revogar (`sops updatekeys`) e unificar a lista com `.sops.yaml` |
 
 ## P1 — Dívida técnica / confiabilidade
 
@@ -21,7 +21,9 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 * **Immich desativado:** `hosts/alfa/services/immich.nix` está com `enable = false`. Se reativar no futuro, incluir `/var/lib/immich` em uma rotina dedicada de backup (ADR-023).
 * **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake + links do `ai/brain/`, mas não verifica drift do grafo. Opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato.
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.
-* **Tags `:latest`/`:main` em containers:** `open-webui:main` (Alfa), `vault-mirror:latest` e `netbirdio/*:latest` (omega) ainda não têm tag pinada como o Technitium.
+* **Atualizar tags fixas de containers:** NetBird (`0.84.1`/`v2.100.0`), `vault-mirror` (`0.9.4`) e `open-webui` (`v0.13.4`) agora são fixados; subir versão é manual (editar a tag + `deploy`).
+* **Partes fora do Nix:** binário do `ai-memory` em `~/.local/bin` e `context-mode` em `~/.gemini/config` não são reprodutíveis; empacotar em `pkgs/` quando estabilizar.
+* **Chaotic-Nyx:** o repo foi arquivado em dez/2025 e voltou depois; `nixpkgs` segue `chaotic/nixpkgs`. Decisão atual: manter. Alternativa para o kernel, se precisar: `xddxdd/nix-cachyos-kernel`.
 * **Documentação × código:** ao mudar portas/serviços, atualizar `hosts/omega/services/_catalog.nix`, [[01-ARQUITETURA-E-HOSTS]] e o catálogo do `README.md` na mesma mudança.
 
 ## P2 — Melhorias planejadas
@@ -37,7 +39,7 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 * Avaliar `impermanence` para `/` no Alfa (hoje não é usado) — exigiria redesenho de datasets e não é prioridade.
 * Substituir `nix-index-database` por índice local se o cache remoto ficar instável.
-* Métricas de boot (`systemd-analyze`) no Beszel/Gatus para detectar regressões de initrd (`xe` Early KMS, Lanzaboote).
+* Métricas de boot (`systemd-analyze`) no Beszel/Gatus para detectar regressões de initrd (`xe` Early KMS, assinatura `sbctl`).
 
 ---
 
@@ -82,4 +84,4 @@ para quem quiser tentar de novo:
    da bridge, que tem nome dinâmico) ou migrar consumidores para `.1`;
 3. lembrar que a rota DoH do Traefik usa a porta web do serviço (`:5380`), não `:80`.
 
-Pendências que seguem abertas: configurar o repositório Restic na UI do Backrest e fazer o primeiro restore drill, cadastrar `miniflux/admin_password` no sops, chave do Harmonia no sops, backup de `/var/lib/sbctl`, e pinagem de tags `:latest`/`:main` nos containers restantes.
+Pendências que seguem abertas: configurar o repositório Restic na UI do Backrest e fazer o primeiro restore drill, cadastrar `miniflux/admin_password` no sops, identificar/revogar a chave age `key3` e backup de `/var/lib/sbctl`.
