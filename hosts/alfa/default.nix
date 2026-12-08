@@ -11,12 +11,8 @@
       refresh = 144;
       mode = "1920x1080@143.981000";
     };
-    deploy = {
-      hostname = "localhost";
-      sshUser = "gui";
-      interactiveSudo = true;
-      fastConnection = true;
-    };
+    # Alfa é aplicado localmente com `nh os switch`; deploy-rs fica só para o omega.
+    deploy.enable = false;
 
     modules = [
       "base"
@@ -27,6 +23,8 @@
       "network"
       "git-sync"
       "shell"
+      "hardware-intel-arc"
+      "audio-lowlatency"
       "desktop-greeter"
       "desktop-caches"
       "desktop-apps"
@@ -42,6 +40,8 @@
       "docker"
       "alerts"
       "monitoring"
+      "llama-cpp"
+      "open-webui"
     ];
 
     homeModules = [
@@ -96,9 +96,7 @@
     programs.fish.shellAliases = {
       updo = "deploy /etc/nixos#omega";
       upda = "nh os switch -a && deploy /etc/nixos#omega";
-      deploy-all = "deploy /etc/nixos";
       deploy-omega = "deploy /etc/nixos#omega";
-      deploy-alfa = "deploy /etc/nixos#Alfa";
     };
 
     users.users.gui = {

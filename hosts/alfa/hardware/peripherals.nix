@@ -7,6 +7,17 @@
 
       networking.interfaces.enp12s0.wakeOnLan.enable = true;
 
+      # Fone Bluetooth: sempre em A2DP (sem fallback para HSP/HFP).
+      services.pipewire.wireplumber.extraConfig."51-echo-pop-fix"."monitor.bluez.rules" = [
+        {
+          matches = [ { "device.name" = "bluez_card.28_73_F6_BF_EA_34"; } ];
+          actions.update-props = {
+            "bluez5.auto-connect" = [ "a2dp_sink" ];
+            "device.profile" = "a2dp-sink";
+          };
+        }
+      ];
+
       environment.systemPackages = with pkgs; [
         dmidecode
         ethtool

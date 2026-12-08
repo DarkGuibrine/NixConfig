@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.alfa =
+  flake.modules.nixos.hardware-intel-arc =
     { pkgs, ... }:
     {
       # Intel Arc B570 (Battlemage G21) - Driver xe

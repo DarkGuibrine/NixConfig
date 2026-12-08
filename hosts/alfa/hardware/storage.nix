@@ -6,6 +6,9 @@ in
   flake.modules.nixos.alfa =
     { config, pkgs, ... }:
     {
+      # Builds grandes não cabem no /tmp em tmpfs; o daemon usa /var/tmp (ZFS).
+      systemd.services.nix-daemon.environment.TMPDIR = "/var/tmp";
+
       boot = {
         # Mantém /tmp em RAM (com spillover em ZRAM), poupando escritas CoW efêmeras em zpool/root
         tmp = {

@@ -19,6 +19,10 @@ switch *ARGS:
 boot:
     nh os boot -a
 
+# Mostra o que seria construído/baixado para o Alfa, sem ativar (nh >= 4.5)
+dry:
+    nh os build --dry .
+
 # Diff de versões contra o sistema em execução
 diff:
     out=$(nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --no-link --print-out-paths)

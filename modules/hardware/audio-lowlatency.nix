@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.alfa = {
+  flake.modules.nixos.audio-lowlatency = {
     boot.extraModprobeConfig = ''
       options snd_hda_intel power_save=0 power_save_controller=N
     '';
@@ -57,15 +57,6 @@
               "hfp_hf"
             ];
           };
-          "monitor.bluez.rules" = [
-            {
-              matches = [ { "device.name" = "bluez_card.28_73_F6_BF_EA_34"; } ];
-              actions.update-props = {
-                "bluez5.auto-connect" = [ "a2dp_sink" ];
-                "device.profile" = "a2dp-sink";
-              };
-            }
-          ];
         };
       };
 
