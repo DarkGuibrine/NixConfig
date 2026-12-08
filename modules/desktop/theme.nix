@@ -36,6 +36,8 @@
 
       stylix = {
         enable = true;
+        # Stylix master ainda declara release 26.11 (sem branch 27.05); reativar quando subir.
+        enableReleaseChecks = false;
         polarity = "dark";
 
         image = ./assets/wallpaper.jpg;
@@ -107,6 +109,7 @@
     };
   flake.modules.homeManager.desktop-theme = _: {
     stylix = {
+      enableReleaseChecks = false;
       # Com autoEnable = false, desativamos todos os alvos por padrão.
       # Isso elimina blacklist manual, evita alvos quebrados/depreciados
       # e dá controle explícito sobre o que é estilizado.

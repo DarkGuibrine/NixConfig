@@ -5,6 +5,9 @@
     {
       imports = [ inputs.aagl.nixosModules.default ];
 
+      # aagl main ainda é 26.11 (sem branch 27.05); reativar quando subir.
+      aagl.enableNixpkgsReleaseBranchCheck = false;
+
       boot = {
         kernelModules = [ "ntsync" ]; # Sincronização NT para Proton / Wine
         kernel.sysctl."kernel.split_lock_mitigate" = 0; # Previne penalidade a split locks em jogos e Wine
