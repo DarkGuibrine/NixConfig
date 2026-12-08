@@ -40,11 +40,11 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `modules/flake/hosts.nix` (opções + `flake.nixosConfigurations` + `deploy` + `hydraJobs`).
 * **Como respeitar:** novo host = `hosts/<nome>/default.nix` com `hosts.<Nome> = { ... }`; não crie `nixosSystem` paralelo.
 
-## ADR-006 · Roles como `deferredModule`
+## ADR-006 · Roles como `deferredModule` (substituída pela ADR-033)
 
 * **Decisão:** `roles.<nome> = { nixos = <módulo>; home = <módulo>; }` com `lib.types.deferredModule`.
 * **Porquê:** permite compor o mesmo perfil em vários hosts sem avaliar `config` durante `imports` (evita *infinite recursion*).
-* **Evidência:** `modules/flake/hosts.nix` (`roleModuleType`), `modules/roles/*.nix`.
+* **Evidência:** histórico; hoje as features são `flake.modules.nixos.*`/`homeManager.*` (ADR-033).
 * **Como respeitar:** módulos de role usam `roles.<nome>.nixos = { pkgs, ... }: { ... }`; nunca importe `config` dentro de `imports`.
 
 ## ADR-007 · Firewall do omega é anti-lockout
@@ -79,14 +79,14 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 * **Decisão:** `scx-loader` com `scx_lavd` (`Auto`), `amd_pstate=active`; `ananicy.enable = false`; `gamemode` com `enableRenice = false`.
 * **Porquê:** heurística de virtual deadline já cuida de jogos; `ananicy`/`renice`/governor manual conflitam e reintroduzem stutter.
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/roles/gaming.nix`.
+* **Evidência:** `modules/system/performance.nix`, `modules/gaming/default.nix`.
 * **Como respeitar:** use o pacote `game-performance` (alterna `power-profiles-daemon`); não adicione daemons de prioridade.
 
 ## ADR-012 · Greeter não fixa wallpaper/tema
 
 * **Decisão:** `displayManager.noctalia-greeter.settings` omite `wallpaper` e `theme_mode`.
 * **Porquê:** `greeter.toml` tem precedência sobre `sync.toml`; fixar valores quebra o `greeter_sync.auto_sync` do Noctalia.
-* **Evidência:** `modules/roles/desktop/interfaces/default.nix` (comentário nas linhas 82–84).
+* **Evidência:** `modules/desktop/greeter.nix`.
 * **Como respeitar:** para mudar aparência, altere Stylix/Noctalia — não o greeter.
 
 ## ADR-013 · Bash troca para Fish só em sessão interativa
@@ -105,7 +105,7 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 ## ADR-015 · `desktop` é uma opção enum única
 
 * **Decisão:** `options.desktop` (`kde|gnome|cosmic|niri|mango|umbriel|hyprland`, default `umbriel`) controla sessão, greeter e caches.
-* **Evidência:** `modules/roles/desktop/interfaces/default.nix`, `modules/system/caches.nix` (caches condicionais ao `config.desktop`).
+* **Evidência:** `modules/flake/hosts.nix` (`hosts.<Nome>.desktop` → `config.host.desktop`), `modules/system/caches.nix` (caches por feature `desktop-*`).
 * **Como respeitar:** não habilite dois compositores ao mesmo tempo; adicione novo ambiente no enum + `shellSessions` + módulo `interfaces/<nome>.nix`.
 
 ## ADR-016 · Segredos só via `sops.templates` em arquivos de ambiente

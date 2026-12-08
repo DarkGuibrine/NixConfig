@@ -79,24 +79,24 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Causa:** ARC do ZFS crescia até ~30 GiB em 32 GB de RAM; dirty pages e compactação proativa.
 * **Correção:** `zfs_arc_min=1 GiB`, `zfs_arc_max=12 GiB`; `vm.dirty_bytes=256M`, `dirty_background_bytes=64M`, `dirty_writeback_centisecs=1500`, `watermark_boost_factor=0`, `compaction_proactiveness=0`, `min_free_kbytes=256M`, `max_map_count≈2^31`.
-* **Evidência:** `hosts/alfa/hardware/storage.nix`, `hosts/alfa/hardware/tuning.nix`.
+* **Evidência:** `hosts/alfa/hardware/storage.nix`, `modules/system/performance.nix`.
 
 ### ZRAM não funciona como esperado
 
 * **Causa:** `zswap` competindo com ZRAM; swap readahead inadequado.
 * **Correção:** `zswap.enabled=0`, `vm.swappiness=150`, `vm.page-cluster=0`; ZRAM 40 % `zstd` no Alfa (50 % no omega).
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/alfa/hardware/storage.nix`.
+* **Evidência:** `modules/system/performance.nix`, `hosts/alfa/hardware/storage.nix`.
 
 ### Penalidade em split locks / watchdog consumindo PMU
 
 * **Correção:** `kernel.split_lock_mitigate=0` (Wine/Proton), blacklist `iTCO_wdt` e `sp5100_tco`, `nowatchdog`, `kernel.nmi_watchdog=0`.
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`.
+* **Evidência:** `modules/gaming/default.nix` (split lock), `modules/system/performance.nix` (watchdogs).
 
 ### `scx_lavd` + `ananicy-cpp` = prioridades conflitantes
 
 * **Sintoma:** stutter imprevisível em jogos.
 * **Correção:** `ananicy.enable = false`; `gamemode.enableRenice = false`; nada de `renice`/governor manual. Use `game-performance` para alternar `power-profiles-daemon`.
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `modules/roles/gaming.nix`.
+* **Evidência:** `modules/system/performance.nix`, `modules/gaming/default.nix`.
 
 ### Docker escrevendo em fallback ZFS com pool desmontado
 
@@ -113,7 +113,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Causa:** `greeter.toml` fixa `wallpaper`/`theme_mode` e sobrepõe `sync.toml`.
 * **Correção:** não definir esses campos (ver ADR-012).
-* **Evidência:** `modules/roles/desktop/interfaces/default.nix`.
+* **Evidência:** `modules/desktop/greeter.nix`.
 
 ### `scp`/`rsync`/`deploy-rs` abrem fish e falham
 
@@ -125,8 +125,8 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** `Existing file '/home/gui/.config/equibop/settings.json.bak' would be clobbered by backing up .../settings.json`.
 * **Causa:** o Equibop reescreve `settings.json` em runtime; o Home Manager tenta fazer backup com `backupFileExtension = "bak"` e falha porque o backup anterior nunca é removido.
-* **Correção:** `force = true` nos `home.file` de `equibop/settings.json` e `equibop/settings/settings.json` (`modules/roles/desktop/social.nix`) e remoção do `.bak` obsoleto.
-* **Evidência:** `modules/roles/desktop/social.nix`, `modules/common/default.nix`.
+* **Correção:** `force = true` nos `home.file` de `equibop/settings.json` e `equibop/settings/settings.json` (`modules/desktop/social/default.nix`) e remoção do `.bak` obsoleto.
+* **Evidência:** `modules/desktop/social/default.nix`, `modules/system/home-base.nix`.
 
 ### `cups` quebrado no canal unstable
 

@@ -82,7 +82,7 @@ flowchart LR
 ├── pkgs/                           # Pacotes customizados (topmem, kerver, game-performance, zink-run, graphify-nix)
 ├── overlays/                       # Overlay centralizado do repositório
 ├── hosts/                          # Configurações específicas por máquina
-│   ├── alfa/                       # Workstation (boot/chaotic, ZFS, periféricos, tuning, VMs, sops; Immich desativado)
+│   ├── alfa/                       # Workstation (boot/chaotic, ZFS, periféricos, amd_pstate, VMs, sops; Immich desativado)
 │   └── omega/                      # VPS ARM64 (Disko, firewall, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic, Backrest, `_catalog.nix`)
 └── modules/
     ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
@@ -220,13 +220,13 @@ Crie `hosts/beta/default.nix` declarando:
     # Copie os grupos que esta máquina tem (veja hosts/alfa como referência).
     modules = [
       "base" "nix" "caches" "linuxtoys" "security" "network" "git-sync" "shell"
-      "desktop-greeter" "desktop-caches" "desktop-apps" "desktop-network"
+      "desktop-greeter" "desktop-caches" "desktop-apps" "desktop-flatpak" "desktop-network"
       "desktop-locale" "desktop-theme" "desktop-luciole" "desktop-noctalia" "desktop-umbriel"
       "hardware-intel-arc" "audio-lowlatency"
-      "dev" "dev-tools" "gaming" "docker" "alerts" "monitoring" "llama-cpp" "open-webui"
+      "dev" "dev-tools" "gaming" "docker" "performance" "alerts" "monitoring" "llama-cpp" "open-webui"
     ];
     homeModules = [
-      "base" "desktop-shell" "desktop-cli" "desktop-kitty" "desktop-media"
+      "base" "desktop-shell" "desktop-cli" "desktop-flatpak" "desktop-kitty" "desktop-media"
       "desktop-network" "desktop-social" "desktop-theme" "desktop-zen"
       "desktop-luciole" "desktop-noctalia" "desktop-umbriel" "dev" "gaming"
     ];
