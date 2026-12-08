@@ -254,6 +254,26 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `services.pipewire.wireplumber.extraConfig` idêntico antes/depois (comparação JSON via `nix eval`).
 * **Dependência implícita:** `hardware-intel-arc` usa `chaotic.mesa-git`, então o host precisa importar `inputs.chaotic.nixosModules.default`.
 
+## ADR-036 · Lix do branch main (`lixPackageSets.git`)
+
+* **Decisão:** `nix.package`, `nix-eval-jobs` e `nix-fast-build` vêm de `lixPackageSets.git` (2.97-pre) nos dois hosts e no devShell.
+* **Porquê:** pedido do usuário; o snapshot já está no cache.nixos.org (x86_64 e aarch64) e os dois hosts avaliam com ele.
+* **Como respeitar:** remotos só por `ssh-ng://` (o `ssh://` sai na 2.97; o deploy-rs do omega já usa `ssh-ng` por `remoteBuild = true`). `nix copy`/`path-info` não constroem mais sozinhos.
+
+## ADR-037 · srvos no omega com opt-outs explícitos
+
+* **Decisão:** feature `server` (`modules/system/server.nix`) importa `srvos.nixosModules.server`.
+* **Porquê:** watchdog do systemd, sem emergency mode, daemon do Nix em batch/idle e closure sem docs/fontes/xdg.
+* **Opt-outs:** `mutableUsers = true` (senha local do sudo-rs), sem `userborn`, sem `networkd`, `hostId = null`, ping bloqueado, `trusted-users` só root, `min/max-free` do repo. O `time.timeZone` da feature `base` é definido sem `mkDefault` para vencer o `UTC` do srvos.
+* **Como respeitar:** ao atualizar o pin do srvos, comparar o omega com `nvd`/eval antes do deploy; não remover os opt-outs sem decidir a migração correspondente.
+
+## ADR-038 · nixos-facter no Alfa, condicionado ao relatório
+
+* **Decisão:** `hosts/alfa/hardware/facter.nix` liga `hardware.facter.reportPath` só quando `facter.json` existe; `detected.dhcp` desligado (rede é do NetworkManager).
+* **Porquê:** o relatório exige root (`just facter`); sem ele a derivação do Alfa fica idêntica.
+* **Como respeitar:** filesystems ZFS continuam no `hardware-configuration.nix`. Depois de gerar o relatório, comparar com `just facter-diff` antes de remover módulos de initrd/CPU duplicados.
+* **Rejeitado:** Lanzaboote — quebra um patch de boot usado pelo usuário; o Secure Boot segue com `sbctl sign` no `extraInstallCommands`.
+
 ## Padrões de código
 
 ### Módulo dendritic (arquivo novo em `modules/` ou `hosts/`)

@@ -19,15 +19,15 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 
 | Host | Plataforma | Papel Principal | Usuário | IP NetBird (`wt0`) | Boot & Filesystem | Roles Ativas |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`Alfa`** | `x86_64-linux` | Workstation, Dev, Gaming & IA Vulkan | `gui` | `100.104.157.198` | `systemd-boot` + `sbctl` (Secure Boot) + OpenZFS + ZRAM | `desktop`, `dev`, `gaming`, `docker` |
-| **`omega`** | `aarch64-linux` | VPS Headless, Edge Proxy, VPN & DNS | `nixos` *(sem HM)* | `100.104.151.223` | `systemd-boot` + Disko (`ext4`) + ZRAM | — |
+| **`Alfa`** | `x86_64-linux` | Workstation, Dev, Gaming & IA Vulkan | `gui` | `100.104.157.198` | `systemd-boot` + `sbctl` (Secure Boot) + OpenZFS + ZRAM | `desktop`, `dev`, `gaming`, `docker`, `performance` |
+| **`omega`** | `aarch64-linux` | VPS Headless, Edge Proxy, VPN & DNS | `nixos` *(sem HM)* | `100.104.151.223` | `systemd-boot` + Disko (`ext4`) + ZRAM | `server` (srvos), `cloud-backup` |
 
 > [!TIP]
 > O **`Alfa`** habilita `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]`, permitindo avaliar e construir derivações ARM64 do **`omega`** diretamente na workstation.
 
 ### Stack Técnica Principal
 - **Núcleo Nix:** **Lix** (`lixPackageSets.git`, branch main), `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
-- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, **sem snapshots automáticos**).
+- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, **sem snapshots automáticos**); `nixos-facter` pronto para ativar com `just facter`.
 - **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
   - Noctalia v5.6: `[plugins]` com a fonte `official` **pinada pelo flake** (`inputs.noctalia-plugins`, `type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `umbriel-session.target`.
   - Luciole é o handler `inode/directory` (`xdg.mimeApps`), com `checkConfig` validado em build; `xdg-terminal-exec` aponta para o kitty.

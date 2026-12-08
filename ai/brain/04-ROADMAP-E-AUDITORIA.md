@@ -2,7 +2,7 @@
 
 Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]] · [[02-MODULOS-E-DECISOES]] · [[03-BUGS-E-WORKAROUNDS]].
 
-Última revisão: 2026-12-07 (auditoria + migração para `flake.modules`, fim do `specialArgs`, tags fixas e limpeza de código morto).
+Última revisão: 2026-12-07 (auditoria, flake.modules, Lix git, srvos no omega, nixos-facter preparado e limpeza de código morto).
 Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = melhoria · **P3** = ideia.
 
 ---
@@ -28,6 +28,9 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 ## P2 — Melhorias planejadas
 
+* **nixos-facter:** rodar `just facter`, conferir `just facter-diff` e enxugar `availableKernelModules`/`kvm-amd`/microcode do `hardware-configuration.nix` (ADR-038).
+* **Release checks:** `stylix.enableReleaseChecks` e `aagl.enableNixpkgsReleaseBranchCheck` estão desligados porque os upstreams ainda são 26.11; reativar quando houver suporte a 27.05.
+* **ncro:** `cache.mass_query` subiu para 160/24; se ainda houver timeout de narinfo no `just check`, medir de novo (rajada de 200 misses) antes de mexer em `http-connections`.
 * **`devShells.default`:** `graphify` e `graphify-nix` já disponíveis; avaliar adicionar `nix-topology` render local (`nix build .#topology.<system>`) e um atalho documentado.
 * **Unificar wrappers Python do Graphify:** `~/.local/bin/graphify-python` (Home Manager) e `ai/graphify-nix.py` resolvem problemas diferentes; consolidar quando o nixpkgs corrigir o re-exec (ver [[03-BUGS-E-WORKAROUNDS]]).
 * **`ai/brain/` no Obsidian:** vault canônico do usuário segue em `~/Documentos/Obsidian Vault` (regra global). Se quiser navegar `ai/brain/` lá, usar link simbólico para a pasta — **não** criar um segundo vault nem versionar `.obsidian/`.
