@@ -112,6 +112,7 @@ flowchart LR
 
 | Serviço | Endereço | Acesso | Backend | Finalidade |
 | :--- | :--- | :--- | :--- | :--- |
+| **Site pessoal** | `https://darkgui.com.br` (alias `www.*`) | Público (`/admin` com senha do `sops`) | Quadlet `127.0.0.1:8095` | Portfólio, blog e currículo bilíngue (imagem Nix do repo `DarkGui/darkgui-site`) |
 | **Glance** | `https://home.darkgui.com.br` | Público | `omega:8091` | Portal central e monitoramento rápido |
 | **Gatus** | `https://status.darkgui.com.br` | Público | `omega:3001` | Status page e healthchecks integrados ao `ntfy` |
 | **Vaultwarden** | `https://vault.darkgui.com.br` | Público (`/admin` 🔒 `wt0`) | `omega:8080` | Cofre de senhas Bitwarden + espelhamento cifrado |

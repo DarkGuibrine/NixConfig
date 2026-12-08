@@ -267,3 +267,7 @@ url = "github:nix-community/srvos"
 
 [inputs.srvos.follows]
 nixpkgs = "nixpkgs"
+
+[inputs.darkgui-site]
+url = "git+https://git.darkgui.com.br/DarkGui/darkgui-site.git?ref=main"
+type = "fetch"

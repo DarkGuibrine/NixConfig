@@ -11,6 +11,21 @@ let
 in
 [
   {
+    id = "darkgui-site";
+    title = "Site";
+    gatusName = "Site (darkgui.com.br)";
+    subdomain = "www";
+    rule = "Host(`${domain}`) || Host(`www.${domain}`)";
+    backend = "http://127.0.0.1:8095";
+    healthPath = "/healthz";
+    gatusGroup = "Core Services";
+    gatusConditions = defaultHttpsConditions;
+    glanceUrl = "https://${domain}";
+    glanceIcon = "si:nixos";
+    inGatus = true;
+    inGlance = true;
+  }
+  {
     id = "vaultwarden";
     title = "Vaultwarden";
     subdomain = "vault";

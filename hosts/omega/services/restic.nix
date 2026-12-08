@@ -38,6 +38,7 @@
           "/var/backup/atuin"
           "/var/backup/miniflux"
           "/var/lib/karakeep"
+          "/var/lib/darkgui-site"
           "/var/lib/netbird"
           "/var/lib/technitium/dns"
           "/var/lib/traefik"

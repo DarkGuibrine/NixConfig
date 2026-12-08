@@ -80,6 +80,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 
 | Serviço | Rota | Backend | Exposição |
 | :--- | :--- | :--- | :--- |
+| Site pessoal | apex `darkgui.com.br` (alias `www.*`) | quadlet `127.0.0.1:8095` (imagem Nix de `inputs.darkgui-site`, dados em `/var/lib/darkgui-site`, hash do admin em `darkgui-site/admin_password_hash`) | pública |
 | Glance | `home.*` | `127.0.0.1:8091` | pública |
 | Gatus | `status.*` | `127.0.0.1:3001` | pública |
 | Vaultwarden | `vault.*` | `127.0.0.1:8080` | pública (`/admin` só `wt0`) |

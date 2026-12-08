@@ -4,6 +4,7 @@
     "antigravity-nix": "github:jacopone/antigravity-nix",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
+    "darkgui-site": "git+https://git.darkgui.com.br/DarkGui/darkgui-site.git?ref=main",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
@@ -79,6 +80,14 @@
       "outHash": "sha256-dSdO9zQ0C0A7rd10IXud4v7ArU0OizHNfhxaOcrc+78="
     },
     "public": true
+  },
+  "darkgui-site": {
+    "type": "git",
+    "url": "https://git.darkgui.com.br/DarkGui/darkgui-site.git",
+    "ref": "refs/heads/main",
+    "rev": "2073d4647c44c3eae1ce49d7fd2f2be0ed9edd50",
+    "narHash": "sha256-IuAlsMVr1lBIDmSF6KjDaGln22XwMCljv8BCKUJarf4=",
+    "lastModified": 1796763239
   },
   "deploy-rs": {
     "type": "github",
