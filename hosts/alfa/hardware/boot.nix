@@ -20,6 +20,11 @@ _: {
           systemd-boot = {
             enable = true;
             configurationLimit = 6;
+            # Geração que não chega ao boot-complete.target em 3 tentativas cai para a anterior.
+            bootCounting = {
+              enable = true;
+              tries = 3;
+            };
             extraInstallCommands = ''
               ${pkgs.findutils}/bin/find /boot/EFI/nixos -name '*-bzImage.efi' ! -name '*eac*' \
                 -exec ${pkgs.sbctl}/bin/sbctl sign -s {} +
