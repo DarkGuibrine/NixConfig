@@ -1,6 +1,20 @@
 { config, ... }:
 {
   flake.modules.nixos.security = {
+    boot.kernel.sysctl = {
+      "kernel.kptr_restrict" = 2;
+      "kernel.dmesg_restrict" = 1;
+      "kernel.yama.ptrace_scope" = 1;
+      "fs.suid_dumpable" = 0;
+      "net.ipv4.tcp_rfc1337" = 1;
+      "net.ipv4.conf.all.accept_redirects" = 0;
+      "net.ipv4.conf.default.accept_redirects" = 0;
+      "net.ipv6.conf.all.accept_redirects" = 0;
+      "net.ipv6.conf.default.accept_redirects" = 0;
+      "net.ipv4.conf.all.send_redirects" = 0;
+      "net.ipv4.conf.default.send_redirects" = 0;
+    };
+
     services = {
       openssh = {
         enable = true;

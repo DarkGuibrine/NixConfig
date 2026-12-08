@@ -20,6 +20,7 @@
       "caches"
       "linuxtoys"
       "security"
+      "performance"
       "network"
       "git-sync"
       "shell"

@@ -5,6 +5,16 @@
     {
       imports = [ inputs.aagl.nixosModules.default ];
 
+      boot = {
+        kernelModules = [ "ntsync" ]; # Sincronização NT para Proton / Wine
+        kernel.sysctl."kernel.split_lock_mitigate" = 0; # Previne penalidade a split locks em jogos e Wine
+      };
+
+      environment.variables = {
+        PROTON_ENABLE_NTSYNC = "1";
+        WINE_NT_SYNC = "1";
+      };
+
       environment.systemPackages = [
         pkgs.latencydevil
         pkgs.epic-games-launcher
