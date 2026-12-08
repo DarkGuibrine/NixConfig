@@ -3,10 +3,6 @@ result
 result-*
 .direnv
 .pre-commit-config.yaml
-skill-*
-skill
-skills-*
-skills
 
 # Graphify: índice/derivados regeneráveis (~grafo, HTML, relatório, caches)
 graphify-out/
