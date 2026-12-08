@@ -14,6 +14,13 @@
         game-performance
       ];
 
+      # Builds do daemon só usam CPU/disco ociosos (jogos e llama.cpp têm prioridade).
+      nix = {
+        daemonCPUSchedPolicy = "idle";
+        daemonIOSchedClass = "idle";
+        daemonIOSchedPriority = 7;
+      };
+
       security.pam.loginLimits = [
         {
           domain = "*";
