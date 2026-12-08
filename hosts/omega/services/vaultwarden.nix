@@ -114,30 +114,30 @@ in
           };
         };
       }
-      (import ./_cloud-backup.nix {
-        inherit config inventory pkgs;
-        serviceName = "vaultwarden-dropbox-backup";
-        templateName = "vaultwarden-backup.env";
-        user = "vaultwarden";
-        remoteDir = "vaultwarden";
-        prepareScript = ''
-          BACKUP_DIR="/var/backup/vaultwarden"
-          ARCHIVE_DIR="$BACKUP_DIR/archives"
-          mkdir -p "$ARCHIVE_DIR"
+      {
+        services.cloudBackup.jobs.vaultwarden-dropbox-backup = {
+          templateName = "vaultwarden-backup.env";
+          user = "vaultwarden";
+          remoteDir = "vaultwarden";
+          prepareScript = ''
+            BACKUP_DIR="/var/backup/vaultwarden"
+            ARCHIVE_DIR="$BACKUP_DIR/archives"
+            mkdir -p "$ARCHIVE_DIR"
 
-          TIMESTAMP=$(${pkgs.coreutils}/bin/date +"%Y-%m-%dT%H-%M-%S")
-          ARCHIVE_PATH="$ARCHIVE_DIR/vaultwarden-backup-$TIMESTAMP.tar.gz"
+            TIMESTAMP=$(${pkgs.coreutils}/bin/date +"%Y-%m-%dT%H-%M-%S")
+            ARCHIVE_PATH="$ARCHIVE_DIR/vaultwarden-backup-$TIMESTAMP.tar.gz"
 
-          # Empacota o backup local excluindo os arquivos já arquivados e dados transitórios
-          ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
-            --exclude='archives' \
-            --exclude='sends' \
-            -C "$BACKUP_DIR" .
-        '';
-        sourcePathExpr = ''"$ARCHIVE_PATH"'';
-        localPruneScript = ''
-          ${pkgs.findutils}/bin/find "$ARCHIVE_DIR" -name "vaultwarden-backup-*.tar.gz" -mtime +30 -delete
-        '';
-      })
+            # Empacota o backup local excluindo os arquivos já arquivados e dados transitórios
+            ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
+              --exclude='archives' \
+              --exclude='sends' \
+              -C "$BACKUP_DIR" .
+          '';
+          sourcePathExpr = ''"$ARCHIVE_PATH"'';
+          localPruneScript = ''
+            ${pkgs.findutils}/bin/find "$ARCHIVE_DIR" -name "vaultwarden-backup-*.tar.gz" -mtime +30 -delete
+          '';
+        };
+      }
     ];
 }

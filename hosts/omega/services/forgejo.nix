@@ -204,25 +204,20 @@ in
           };
         };
       }
-      (import ./_cloud-backup.nix {
-        inherit
-          config
-          inventory
-          lib
-          pkgs
-          ;
-        serviceName = "forgejo-cloud-backup";
-        user = "forgejo";
-        remoteDir = "forgejo";
-        enableDropbox = false;
-        prepareScript = ''
-          LATEST_DUMP=$(${pkgs.findutils}/bin/find /var/backup/forgejo -maxdepth 1 -type f -name "forgejo-dump-*.zip" -printf '%T@ %p\n' | ${pkgs.coreutils}/bin/sort -nr | ${pkgs.coreutils}/bin/head -n 1 | ${pkgs.coreutils}/bin/cut -d' ' -f2-)
-          if [ -z "$LATEST_DUMP" ]; then
-            echo "Erro: nenhum dump do Forgejo encontrado em /var/backup/forgejo" >&2
-            exit 1
-          fi
-        '';
-        sourcePathExpr = ''"$LATEST_DUMP"'';
-      })
+      {
+        services.cloudBackup.jobs.forgejo-cloud-backup = {
+          user = "forgejo";
+          remoteDir = "forgejo";
+          enableDropbox = false;
+          prepareScript = ''
+            LATEST_DUMP=$(${pkgs.findutils}/bin/find /var/backup/forgejo -maxdepth 1 -type f -name "forgejo-dump-*.zip" -printf '%T@ %p\n' | ${pkgs.coreutils}/bin/sort -nr | ${pkgs.coreutils}/bin/head -n 1 | ${pkgs.coreutils}/bin/cut -d' ' -f2-)
+            if [ -z "$LATEST_DUMP" ]; then
+              echo "Erro: nenhum dump do Forgejo encontrado em /var/backup/forgejo" >&2
+              exit 1
+            fi
+          '';
+          sourcePathExpr = ''"$LATEST_DUMP"'';
+        };
+      }
     ];
 }

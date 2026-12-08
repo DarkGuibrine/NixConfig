@@ -128,33 +128,33 @@ in
           };
         };
       }
-      (import ./_cloud-backup.nix {
-        inherit config inventory pkgs;
-        serviceName = "netbird-dns-dropbox-backup";
-        templateName = "netbird-dns-backup.env";
-        user = "root";
-        remoteDir = "netbird-dns";
-        prepareScript = ''
-          umask 0077
-          BACKUP_DIR="/var/backup/netbird-dns"
-          ARCHIVE_DIR="$BACKUP_DIR/archives"
-          install -d -m 0700 /var/backup/atuin "$ARCHIVE_DIR"
+      {
+        services.cloudBackup.jobs.netbird-dns-dropbox-backup = {
+          templateName = "netbird-dns-backup.env";
+          user = "root";
+          remoteDir = "netbird-dns";
+          prepareScript = ''
+            umask 0077
+            BACKUP_DIR="/var/backup/netbird-dns"
+            ARCHIVE_DIR="$BACKUP_DIR/archives"
+            install -d -m 0700 /var/backup/atuin "$ARCHIVE_DIR"
 
-          TIMESTAMP=$(${pkgs.coreutils}/bin/date +"%Y-%m-%dT%H-%M-%S")
-          ARCHIVE_PATH="$ARCHIVE_DIR/netbird-dns-backup-$TIMESTAMP.tar.gz"
+            TIMESTAMP=$(${pkgs.coreutils}/bin/date +"%Y-%m-%dT%H-%M-%S")
+            ARCHIVE_PATH="$ARCHIVE_DIR/netbird-dns-backup-$TIMESTAMP.tar.gz"
 
-          ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump atuin > /var/backup/atuin/atuin.sql
+            ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump atuin > /var/backup/atuin/atuin.sql
 
-          ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
-            --ignore-failed-read \
-            /var/lib/netbird \
-            /var/lib/technitium/dns \
-            /var/backup/atuin
-        '';
-        sourcePathExpr = ''"$ARCHIVE_PATH"'';
-        localPruneScript = ''
-          ${pkgs.findutils}/bin/find "$ARCHIVE_DIR" -name "netbird-dns-backup-*.tar.gz" -mtime +30 -delete
-        '';
-      })
+            ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
+              --ignore-failed-read \
+              /var/lib/netbird \
+              /var/lib/technitium/dns \
+              /var/backup/atuin
+          '';
+          sourcePathExpr = ''"$ARCHIVE_PATH"'';
+          localPruneScript = ''
+            ${pkgs.findutils}/bin/find "$ARCHIVE_DIR" -name "netbird-dns-backup-*.tar.gz" -mtime +30 -delete
+          '';
+        };
+      }
     ];
 }

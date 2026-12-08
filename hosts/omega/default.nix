@@ -22,6 +22,7 @@
       "shell"
       "alerts"
       "monitoring"
+      "cloud-backup"
     ];
   };
 
