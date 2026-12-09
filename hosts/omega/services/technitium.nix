@@ -277,7 +277,7 @@ in
       virtualisation.quadlet.containers.dns-server = {
         autoStart = true;
         containerConfig = {
-          image = "docker.io/technitium/dns-server:15.6.2";
+          image = "docker.io/technitium/dns-server:latest";
           pull = "missing";
           autoUpdate = "registry";
           networks = [ config.virtualisation.quadlet.networks.netbird.ref ];

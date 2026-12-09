@@ -40,7 +40,7 @@ in
               Requires = [ "dns-server.service" ];
             };
             containerConfig = {
-              image = "docker.io/netbirdio/netbird-server:0.84.1";
+              image = "docker.io/netbirdio/netbird-server:latest";
               pull = "missing";
               networks = [ netbirdNet ];
               ip = "172.30.0.2";
