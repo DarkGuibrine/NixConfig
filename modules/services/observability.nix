@@ -25,6 +25,11 @@ _: {
         };
 
         exporters = {
+          node = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "Habilita o node_exporter (CPU, RAM, disco, rede e ZFS ARC).";
+          };
           systemd = lib.mkOption {
             type = lib.types.bool;
             default = true;
@@ -62,6 +67,11 @@ _: {
       config = {
         services = {
           prometheus.exporters = {
+            node = lib.mkIf cfg.exporters.node {
+              enable = true;
+              listenAddress = cfg.exporterListenAddress;
+            };
+
             systemd = lib.mkIf cfg.exporters.systemd {
               enable = true;
               listenAddress = cfg.exporterListenAddress;
@@ -145,7 +155,8 @@ _: {
         networking.firewall.interfaces.wt0.allowedTCPPorts =
           lib.mkIf (cfg.exporterListenAddress != "127.0.0.1")
             (
-              lib.optional cfg.exporters.systemd 9558
+              lib.optional cfg.exporters.node 9100
+              ++ lib.optional cfg.exporters.systemd 9558
               ++ lib.optional cfg.exporters.wireguard 9586
               ++ lib.optional cfg.exporters.zfs 9134
               ++ lib.optional cfg.exporters.postgres 9187

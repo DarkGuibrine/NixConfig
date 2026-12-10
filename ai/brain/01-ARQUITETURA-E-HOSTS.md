@@ -59,7 +59,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | IA local | `services.llama-cpp` (Vulkan, `127.0.0.1:8080`, preset multi-modelo em `/var/lib/llama-cpp/models`) + socket `llama-cpp-netbird` em `100.104.157.198:11434` + Open-WebUI (container, `127.0.0.1:3080`, RAG via SearXNG do omega) |
 | Fotos | Immich **desativado temporariamente** em `hosts/alfa/services/immich.nix` |
 | Streaming | Sunshine restrito a `wt0` (47984/47989/47990/48010 TCP; 47998–48000, 48002, 48010 UDP) |
-| Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART); `observability` (exporters `systemd :9558`, `wireguard :9586`, `zfs :9134` na `wt0` + Alloy → VictoriaLogs) |
+| Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART); `observability` (exporters `node :9100`, `systemd :9558`, `wireguard :9586`, `zfs :9134` na `wt0` + Alloy → VictoriaLogs) |
 | Build Nix | `nix-daemon` com `TMPDIR=/var/tmp` (o `/tmp` é tmpfs 50 %) |
 | Usuário | `gui`: `wheel`, `docker`, `libvirtd`, `video`, `render`, `audio`, `gamemode`, `agents`, `i2c`, `networkmanager`; `linger = true` |
 
@@ -92,13 +92,13 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
 | Beszel | `metrics.*` | `127.0.0.1:8090` | `wt0-only` |
-| Grafana | `grafana.*` | `127.0.0.1:3003` | `wt0-only` |
+| Grafana | `grafana.*` | `127.0.0.1:3003` (5 dashboards + 9 regras de alerta → `ntfy`) | `wt0-only` |
 | ntfy | `ntfy.*` | `127.0.0.1:2586` | `wt0-only` |
 | Backrest | `backups.*` | `127.0.0.1:9898` (UI Restic) | `wt0-only` |
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, exporters (`postgres :9187`, `mysqld :9104`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 

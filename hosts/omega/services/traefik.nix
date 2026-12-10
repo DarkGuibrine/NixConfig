@@ -51,7 +51,10 @@ in
             log.level = "INFO";
             accessLog = {
               filePath = "/var/log/traefik/access.log";
-              filters.statusCodes = [ "400-499" ];
+              filters.statusCodes = [
+                "400-499"
+                "500-599"
+              ];
             };
             entryPoints = {
               web = {

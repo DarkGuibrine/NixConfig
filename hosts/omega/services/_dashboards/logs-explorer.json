@@ -1,0 +1,161 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "_time:6h | stats by (host, job) count() as total",
+          "refId": "A"
+        }
+      ],
+      "title": "Volume de Logs por Host & Job (6h)",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "job:systemd-journal level:~\"(err|crit|alert|emerg)\" _time:6h | stats by (host, unit) count() as errors",
+          "refId": "A"
+        }
+      ],
+      "title": "Erros / Críticos por Unit Systemd (6h)",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 7 },
+      "id": 3,
+      "options": {
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "enableLogDetails": true,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "host:~\"$host\" job:~\"$job\" $search",
+          "refId": "A"
+        }
+      ],
+      "title": "Stream Geral Filtrável",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 17 },
+      "id": 4,
+      "options": {
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "enableLogDetails": true,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "host:~\"$host\" job:systemd-journal level:~\"(err|crit|alert|emerg)\"",
+          "refId": "A"
+        }
+      ],
+      "title": "Stream de Erros Systemd",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 17 },
+      "id": 5,
+      "options": {
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "enableLogDetails": true,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "job:traefik",
+          "refId": "A"
+        }
+      ],
+      "title": "Stream Traefik Access Log (4xx / 5xx)",
+      "type": "logs"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["logs", "victorialogs", "omega", "alfa"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "Todos", "value": "omega|Alfa" },
+        "name": "host",
+        "options": [
+          { "selected": true, "text": "Todos", "value": "omega|Alfa" },
+          { "selected": false, "text": "omega", "value": "omega" },
+          { "selected": false, "text": "Alfa", "value": "Alfa" }
+        ],
+        "query": "Todos : omega|Alfa,omega : omega,Alfa : Alfa",
+        "type": "custom"
+      },
+      {
+        "current": { "selected": true, "text": "Todos", "value": "systemd-journal|traefik" },
+        "name": "job",
+        "options": [
+          { "selected": true, "text": "Todos", "value": "systemd-journal|traefik" },
+          { "selected": false, "text": "systemd-journal", "value": "systemd-journal" },
+          { "selected": false, "text": "traefik", "value": "traefik" }
+        ],
+        "query": "Todos : systemd-journal|traefik,systemd-journal : systemd-journal,traefik : traefik",
+        "type": "custom"
+      },
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "label": "Filtro LogsQL",
+        "name": "search",
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": { "from": "now-3h", "to": "now" },
+  "timezone": "America/Bahia",
+  "title": "05 · Explorador de Logs — VictoriaLogs",
+  "uid": "logs-explorer",
+  "version": 1
+}
