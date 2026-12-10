@@ -1,6 +1,14 @@
 { config, ... }:
 let
   inherit (config) inventory;
+  catalog = import ./_catalog.nix { inherit (inventory) domain; };
+  wt0Routers = map (s: "${s.id}@file") (builtins.filter (s: s.wt0Only or false) catalog) ++ [
+    "technitium-doh@file"
+    "vaultwarden-admin@file"
+    "forgejo-metrics@file"
+    "gatus-metrics@file"
+    "miniflux-metrics@file"
+  ];
 in
 {
   flake.modules.nixos.omega = _: {
@@ -60,6 +68,16 @@ in
                   "fe80::/10"
                   inventory.netbirdCidr
                 ];
+              };
+            }
+            {
+              name = "omega/wt0-only-403-whitelist";
+              description = "Ignora 403 do middleware wt0-only do Traefik (ex.: abas abertas fora da VPN)";
+              whitelist = {
+                reason = "Resposta 403 do ipAllowList wt0-only não indica ataque";
+                expression = map (
+                  router: "evt.Line.Raw contains '\" 403 ' && evt.Line.Raw contains '\"${router}\"'"
+                ) wt0Routers;
               };
             }
           ];

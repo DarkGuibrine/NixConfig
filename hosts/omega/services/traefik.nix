@@ -261,10 +261,10 @@ in
         };
       };
 
-      # Jail HTTP no Fail2ban lendo erros 401/403/429 do accessLog do Traefik
+      # Jail HTTP no Fail2ban lendo apenas 401/429 (evita auto-ban por 403 do middleware wt0-only)
       environment.etc."fail2ban/filter.d/traefik-auth.conf".text = ''
         [Definition]
-        failregex = ^<HOST> - \S+ \[.*\] "[A-Z]+ .* HTTP/[^"]+" (401|403|429) \d+
+        failregex = ^<HOST> - \S+ \[.*\] "[A-Z]+ .* HTTP/[^"]+" (401|429) \d+
         ignoreregex =
       '';
     };

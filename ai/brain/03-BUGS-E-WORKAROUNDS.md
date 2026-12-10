@@ -188,6 +188,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** `networking.networkmanager.settings.connection."ipv4.ignore-auto-dns" = true` + `"ipv6.ignore-auto-dns" = true`, `networking.hosts.${netbirdIps.omega}` gerado de `_catalog.nix` para todos os subdomínios `wt0Only`, e `after = [ "traefik.service" "dns-server.service" ]` em `systemd.services.gatus`.
 * **Evidência:** `hosts/omega/default.nix`, `hosts/omega/services/gatus.nix`, `resolvectl status` e `/var/log/traefik/access.log`.
 
+### Auto-ban do IP residencial ao desconectar da VPN com serviços `wt0-only` abertos
+
+* **Sintoma:** após `netbird down` no `Alfa`, `netbird up` e `ssh`/`https` para `163.176.158.134` passaram a dar *timeout* (enquanto probes externos continuavam respondendo).
+* **Causa:** abas abertas com polling automático (Grafana/Beszel/ntfy/Backrest/Technitium) continuaram batendo no Traefik pelo IP público, recebendo `403` do middleware `wt0-only` em rajada e disparando o CrowdSec (`nftables` global, bloqueando inclusive `22/tcp` e `443/tcp`) e o jail `traefik-auth` do Fail2ban (`401|403|429`).
+* **Correção:** remover `403` do `traefik-auth` no Fail2ban (mantendo `401|429`) e adicionar `omega/wt0-only-403-whitelist` em `services.crowdsec.settings.parsers.s02Enrich` ignorando linhas `403` dos routers `wt0-only` derivados de `_catalog.nix`.
+* **Evidência:** `hosts/omega/services/traefik.nix`, `hosts/omega/services/crowdsec.nix`, `journalctl -u netbird*` no `Alfa`.
+
 ### IPv6 externo do omega dá timeout
 
 * **Sintoma:** havia GUA `2603:c021:c00e:a8d1:.../128` aprendida por RA e default route via `fe80::200:17ff:fe19:2df6`, mas `ping6`/`curl -6` para a internet davam 100% loss. O metadata do VNIC confirmava IPv6 GUA e o virtual router do Oracle.
