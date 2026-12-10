@@ -19,15 +19,15 @@ in
 
         alloy.extraLogs = ''
           local.file_match "traefik_access" {
-            path_targets = [{ "__path__" = "/var/log/traefik/access.log" }]
+            path_targets = [{
+              "__path__" = "/var/log/traefik/access.log",
+              host       = "omega",
+              job        = "traefik",
+            }]
           }
 
           loki.source.file "traefik_access" {
             targets    = local.file_match.traefik_access.targets
-            labels     = {
-              host = "omega",
-              job  = "traefik",
-            }
             forward_to = [loki.write.victorialogs.receiver]
           }
         '';
