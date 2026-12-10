@@ -70,6 +70,13 @@ in
                   idleTimeout = "180s";
                 };
               };
+              metrics.address = "127.0.0.1:8082";
+            };
+            metrics.prometheus = {
+              entryPoint = "metrics";
+              addEntryPointsLabels = true;
+              addRoutersLabels = true;
+              addServicesLabels = true;
             };
             certificatesResolvers.letsencrypt.acme = {
               email = "darkgui@protonmail.com";
@@ -173,6 +180,30 @@ in
                     "auth-rate-limit"
                   ]
                   ++ defaultMiddlewares;
+                  tls.certResolver = "letsencrypt";
+                  priority = 100;
+                };
+                forgejo-metrics = {
+                  entryPoints = [ "websecure" ];
+                  rule = "Host(`git.${domain}`) && PathPrefix(`/metrics`)";
+                  service = "forgejo";
+                  middlewares = [ "wt0-only" ] ++ defaultMiddlewares;
+                  tls.certResolver = "letsencrypt";
+                  priority = 100;
+                };
+                gatus-metrics = {
+                  entryPoints = [ "websecure" ];
+                  rule = "Host(`status.${domain}`) && PathPrefix(`/metrics`)";
+                  service = "gatus";
+                  middlewares = [ "wt0-only" ] ++ defaultMiddlewares;
+                  tls.certResolver = "letsencrypt";
+                  priority = 100;
+                };
+                miniflux-metrics = {
+                  entryPoints = [ "websecure" ];
+                  rule = "Host(`rss.${domain}`) && PathPrefix(`/metrics`)";
+                  service = "miniflux";
+                  middlewares = [ "wt0-only" ] ++ defaultMiddlewares;
                   tls.certResolver = "letsencrypt";
                   priority = 100;
                 };

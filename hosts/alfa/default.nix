@@ -42,6 +42,7 @@
       "docker"
       "alerts"
       "monitoring"
+      "observability"
       "llama-cpp"
       "open-webui"
     ];
@@ -94,6 +95,12 @@
       listen = "${config.inventory.netbirdIps.alfa}:45876";
       skipGpu = false;
       gpuCollector = "intel_sysfs";
+    };
+
+    observability = {
+      logsEndpoint = "http://${config.inventory.netbirdIps.omega}:9428/insert/loki/api/v1/push";
+      exporterListenAddress = config.inventory.netbirdIps.alfa;
+      exporters.zfs = true;
     };
 
     programs.fish.shellAliases = {

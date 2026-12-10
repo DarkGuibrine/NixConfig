@@ -42,6 +42,7 @@
           "/var/lib/netbird"
           "/var/lib/technitium/dns"
           "/var/lib/traefik"
+          "/var/lib/grafana"
           "/srv/webdav"
         ];
 

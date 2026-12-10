@@ -95,6 +95,7 @@ in
               ENABLED = true;
               DEFAULT_ACTIONS_URL = "self";
             };
+            metrics.ENABLED = true;
           };
           lfs.enable = true;
           dump = {

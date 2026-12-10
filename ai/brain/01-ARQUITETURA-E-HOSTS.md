@@ -59,7 +59,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | IA local | `services.llama-cpp` (Vulkan, `127.0.0.1:8080`, preset multi-modelo em `/var/lib/llama-cpp/models`) + socket `llama-cpp-netbird` em `100.104.157.198:11434` + Open-WebUI (container, `127.0.0.1:3080`, RAG via SearXNG do omega) |
 | Fotos | Immich **desativado temporariamente** em `hosts/alfa/services/immich.nix` |
 | Streaming | Sunshine restrito a `wt0` (47984/47989/47990/48010 TCP; 47998–48000, 48002, 48010 UDP) |
-| Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART) |
+| Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART); `observability` (exporters `systemd :9558`, `wireguard :9586`, `zfs :9134` na `wt0` + Alloy → VictoriaLogs) |
 | Build Nix | `nix-daemon` com `TMPDIR=/var/tmp` (o `/tmp` é tmpfs 50 %) |
 | Usuário | `gui`: `wheel`, `docker`, `libvirtd`, `video`, `render`, `audio`, `gamemode`, `agents`, `i2c`, `networkmanager`; `linger = true` |
 
@@ -72,7 +72,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Rede | `nameservers = [ "172.30.0.53" ]` (Technitium local na bridge Podman), fallback `9.9.9.9`/`1.1.1.1`, `netbird.useRoutingFeatures = "server"` |
 | Containers | Podman + `quadlet-nix`; rede `netbird` `172.30.0.0/24` (`disableDns = true`); `pull = "missing"` + `autoUpdate` 04:00 |
 | IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` |
-| Firewall | público TCP `22,80,443,222`; UDP `3478`; `wt0` TCP `53,222`, UDP `53`; `allowPing = false` |
+| Firewall | público TCP `22,80,443,222`; UDP `3478`; `wt0` TCP `53,222,2586,8889,9428`, UDP `53`; `allowPing = false` |
 | DNS | Technitium (quadlet, ADR-028): recursão nativa só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled` (usa sem preferir); DNSSEC + QNAME min + serve stale/prefetch; blocklists HaGeZi (PRO++, TIF, DoH, gambling); DoH em `/dns-query` só via `wt0` |
 | Usuário | `nixos` (`wheel`, `podman`); `mutableUsers = true` (senha local do `sudo-rs`) |
 
@@ -92,12 +92,13 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
 | Beszel | `metrics.*` | `127.0.0.1:8090` | `wt0-only` |
+| Grafana | `grafana.*` | `127.0.0.1:3003` | `wt0-only` |
 | ntfy | `ntfy.*` | `127.0.0.1:2586` | `wt0-only` |
 | Backrest | `backups.*` | `127.0.0.1:9898` (UI Restic) | `wt0-only` |
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085`, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, exporters (`postgres :9187`, `mysqld :9104`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 
@@ -117,7 +118,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Crow
 
 | Rotina | Onde | Detalhe |
 | :--- | :--- | :--- |
-| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/srv/webdav`), `keep-daily 7`, `weekly 4`, `monthly 6`, `OnFailure` → ntfy |
+| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/var/lib/grafana` e `/srv/webdav`; exclui séries/logs de VictoriaMetrics/VictoriaLogs), `keep-daily 7`, `weekly 4`, `monthly 6`, `OnFailure` → ntfy |
 | Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), inspeção e restore de snapshots Restic |
 | Cloud backup `.tar.gz.age` | `modules/services/cloud-backup.nix` (`services.cloudBackup.jobs.<unit>`) | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
 | NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |

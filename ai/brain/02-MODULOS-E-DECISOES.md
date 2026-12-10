@@ -276,6 +276,14 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Como respeitar:** não redefinir `nixpkgs.hostPlatform` no host (conflita com o do facter). Hardware novo → `just facter` + `just facter-diff`.
 * **Rejeitado:** Lanzaboote — quebra um patch de boot usado pelo usuário; o Secure Boot segue com `sbctl sign` no `extraInstallCommands`.
 
+## ADR-039 · Observabilidade declarativa com Grafana + VictoriaMetrics + VictoriaLogs + Alloy
+
+* **Decisão:** feature reutilizável `observability` (`modules/services/observability.nix`) habilita exporters Prometheus (`systemd`, `wireguard`, e por host `postgres`/`mysqld`/`zfs`) + `services.alloy` enviando `journald` (e `/var/log/traefik/access.log` no `omega`) para o hub no `omega` (`hosts/omega/services/observability.nix`), que roda `services.victoriametrics` (`127.0.0.1:8428`, retenção `30d`), `services.victorialogs` (`:9428`, `wt0`, retenção `30d`) e `services.grafana` (`127.0.0.1:3003`, `grafana.darkgui.com.br` `wt0-only`) com provisionamento declarativo de datasources, dashboards (`_dashboards/`) e contact point webhook para o `ntfy`.
+* **Porquê:** complementa Beszel (host) e Gatus (uptime) com métricas internas de Traefik, CrowdSec, Gatus, Forgejo, Miniflux, ntfy, PostgreSQL, MySQL, ZFS e `llama.cpp`, além de logs centralizados, sem o peso/PHP/estado imperativo do Zabbix.
+* **Segurança & backup:** `/metrics` de Forgejo (`git.*`), Gatus (`status.*`) e Miniflux (`rss.*`) ficam protegidos por routers `wt0-only` no Traefik (`priority = 100`). `/var/lib/grafana` entra no Restic; `/var/lib/victoriametrics` e `/var/lib/victorialogs` ficam fora por volume e volatilidade. `secret_key` do Grafana usa `$__file{/var/lib/grafana/secret_key}` gerado no `preStart` (evita segredo no `/nix/store`).
+* **Evidência:** `modules/services/observability.nix`, `hosts/omega/services/observability.nix`, `hosts/omega/services/_dashboards/infra-overview.json`, `hosts/omega/services/traefik.nix`, `hosts/alfa/default.nix`.
+* **Como respeitar:** manter `pkgs.grafanaPlugins.prometheus` em `services.grafana.declarativePlugins` (definir `declarativePlugins` sobrescreve os plugins pré-instalados); manter `/metrics` bloqueado nos routers públicos do Traefik; nunca incluir bancos de séries/logs no Restic.
+
 ## Padrões de código
 
 ### Módulo dendritic (arquivo novo em `modules/` ou `hosts/`)

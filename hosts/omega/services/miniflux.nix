@@ -22,6 +22,8 @@ in
           BASE_URL = "https://rss.${inventory.domain}/";
           CLEANUP_ARCHIVE_UNREAD_DAYS = "-1";
           CLEANUP_ARCHIVE_READ_DAYS = "60";
+          METRICS_COLLECTOR = "1";
+          METRICS_ALLOWED_NETWORKS = "127.0.0.1/8";
         };
       };
     };

@@ -21,7 +21,15 @@ in
 
         settings = {
           # Porta 8085 para evitar colisão com o Vaultwarden em 127.0.0.1:8080
-          config.api.server.listen_uri = "127.0.0.1:8085";
+          config = {
+            api.server.listen_uri = "127.0.0.1:8085";
+            prometheus = {
+              enabled = true;
+              level = "full";
+              listen_addr = "127.0.0.1";
+              listen_port = 6060;
+            };
+          };
 
           acquisitions = [
             {

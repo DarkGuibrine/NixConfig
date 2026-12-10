@@ -181,6 +181,7 @@ in
 
           models-max = 1;
           sleep-idle-seconds = 600;
+          metrics = true;
         };
       };
 

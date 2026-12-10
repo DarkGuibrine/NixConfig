@@ -11,6 +11,8 @@ in
         listen-http = "0.0.0.0:2586";
         behind-proxy = true;
         visitor-request-limit-exempt-hosts = "127.0.0.1,${inventory.netbirdIps.omega},${inventory.netbirdIps.alfa}";
+        enable-metrics = true;
+        metrics-listen-http = "127.0.0.1:9095";
       };
     };
 

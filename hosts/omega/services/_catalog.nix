@@ -87,6 +87,20 @@ in
     inGlance = true;
   }
   {
+    id = "grafana";
+    title = "Grafana";
+    gatusName = "Grafana (Observabilidade)";
+    subdomain = "grafana";
+    backend = "http://127.0.0.1:3003";
+    wt0Only = true;
+    healthPath = "/api/health";
+    gatusGroup = "Core Services";
+    gatusConditions = defaultHttpsConditions;
+    glanceIcon = "si:grafana";
+    inGatus = true;
+    inGlance = true;
+  }
+  {
     id = "ntfy";
     title = "ntfy";
     gatusName = "ntfy (Push Notifications)";

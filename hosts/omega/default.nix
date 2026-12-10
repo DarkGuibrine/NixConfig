@@ -22,6 +22,7 @@
       "shell"
       "alerts"
       "monitoring"
+      "observability"
       "cloud-backup"
       "server"
     ];
