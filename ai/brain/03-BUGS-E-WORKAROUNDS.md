@@ -181,6 +181,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** tabela nftables `omega-dns-isolation` libera DNS apenas de `lo`, `wt0`, `podman*`, `netbird*`.
 * **Evidência:** `hosts/omega/firewall.nix`.
 
+### Gatus retorna 403 nos serviços `wt0Only`
+
+* **Sintoma:** `ntfy`, `technitium` e `backrest` falhavam no Gatus com `403 Forbidden` (condições `[STATUS] == 200` / `< 400`), aparecendo no `access.log` do Traefik com IP de origem público do próprio `omega` (`163.176.158.134`).
+* **Causa:** o DHCP da Oracle em `enp0s6` injetava `169.254.169.254` com `+DefaultRoute` no `systemd-resolved`, aparecendo junto de `172.30.0.53` em `/run/systemd/resolve/resolv.conf`. Quando `169.254.169.254` respondia primeiro, `*.darkgui.com.br` resolvia para o IP público em vez do split-horizon `100.104.151.223` (`wt0`), sendo barrado pelo middleware `wt0-only`; o pool HTTP keep-alive do Gatus mantinha a conexão aberta com `idleTimeout = 180s` do Traefik.
+* **Correção:** `networking.networkmanager.settings.connection."ipv4.ignore-auto-dns" = true` + `"ipv6.ignore-auto-dns" = true`, `networking.hosts.${netbirdIps.omega}` gerado de `_catalog.nix` para todos os subdomínios `wt0Only`, e `after = [ "traefik.service" "dns-server.service" ]` em `systemd.services.gatus`.
+* **Evidência:** `hosts/omega/default.nix`, `hosts/omega/services/gatus.nix`, `resolvectl status` e `/var/log/traefik/access.log`.
+
 ### IPv6 externo do omega dá timeout
 
 * **Sintoma:** havia GUA `2603:c021:c00e:a8d1:.../128` aprendida por RA e default route via `fe80::200:17ff:fe19:2df6`, mas `ping6`/`curl -6` para a internet davam 100% loss. O metadata do VNIC confirmava IPv6 GUA e o virtual router do Oracle.

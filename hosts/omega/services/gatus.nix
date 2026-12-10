@@ -19,7 +19,13 @@ in
       }) (lib.filter (s: s.inGatus or false) catalog);
     in
     {
-      systemd.services.gatus.unitConfig.OnFailure = "backup-failure-notify@%n.service";
+      systemd.services.gatus = {
+        after = [
+          "traefik.service"
+          "dns-server.service"
+        ];
+        unitConfig.OnFailure = "backup-failure-notify@%n.service";
+      };
 
       services.gatus = {
         enable = true;

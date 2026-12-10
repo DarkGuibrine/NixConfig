@@ -27,101 +27,114 @@
     ];
   };
 
-  flake.modules.nixos.omega = { pkgs, ... }: {
-    imports = [ inputs.disko.nixosModules.disko ];
+  flake.modules.nixos.omega =
+    { lib, pkgs, ... }:
+    {
+      imports = [ inputs.disko.nixosModules.disko ];
 
-    boot = {
-      loader = {
-        systemd-boot = {
-          enable = true;
-          configurationLimit = 10;
+      boot = {
+        loader = {
+          systemd-boot = {
+            enable = true;
+            configurationLimit = 10;
+          };
+          efi.canTouchEfiVariables = true;
         };
-        efi.canTouchEfiVariables = true;
+        tmp.useTmpfs = true;
       };
-      tmp.useTmpfs = true;
-    };
 
-    # Nix Store Optimisation (só no omega: store em ext4; no Alfa é ZFS CoW)
-    nix.optimise = {
-      automatic = true;
-      dates = [ "03:45" ];
-    };
-
-    zramSwap = {
-      enable = true;
-      memoryPercent = 50;
-      algorithm = "zstd";
-    };
-
-    networking = {
-      hostName = "omega";
-      networkmanager.enable = true;
-      enableIPv6 = true;
-      # Usa o Technitium local na bridge Podman para que serviços do próprio omega
-      # não dependam de DNS externo ou da VPS Oracle.
-      nameservers = [ "172.30.0.53" ];
-    };
-
-    # Users (mutableUsers mantido para senha local do sudo-rs)
-    users = {
-      mutableUsers = true;
-      groups.rclone-backup = { };
-      users.nixos = {
-        isNormalUser = true;
-        shell = pkgs.fish;
-        extraGroups = [
-          "networkmanager"
-          "wheel"
-          "podman"
-        ];
-        openssh.authorizedKeys.keys = config.inventory.authorizedKeys.server;
+      # Nix Store Optimisation (só no omega: store em ext4; no Alfa é ZFS CoW)
+      nix.optimise = {
+        automatic = true;
+        dates = [ "03:45" ];
       };
-    };
 
-    # deploy-rs ativa o perfil como `nixos` + `sudo`. Regra posterior à do wheel
-    # (que exige senha), então vence: sudo sem senha para o usuário de deploy.
-    # Consequência aceita: a chave SSH do `nixos` equivale a root nesta VPS.
-    security.sudo-rs.extraRules = [
-      {
-        users = [ "nixos" ];
-        commands = [
-          {
-            command = "ALL";
-            options = [ "NOPASSWD" ];
-          }
-        ];
-      }
-    ];
+      zramSwap = {
+        enable = true;
+        memoryPercent = 50;
+        algorithm = "zstd";
+      };
 
-    systemd = {
-      # Permissões em /etc/nixos para permitir sync automático via Git (serviço nixos-git-sync como usuário nixos)
-      tmpfiles.rules = [
-        "d /etc/nixos 0775 nixos wheel -"
-        "Z /etc/nixos - nixos wheel -"
-        "d /var/lib/rclone 2770 root rclone-backup -"
-        "z /var/lib/rclone/rclone.conf 0660 root rclone-backup -"
-        "z /var/lib/rclone/rclone.lock 0660 root rclone-backup -"
-      ];
-    };
+      networking = {
+        hostName = "omega";
+        networkmanager = {
+          enable = true;
+          settings.connection = {
+            "ipv4.ignore-auto-dns" = true;
+            "ipv6.ignore-auto-dns" = true;
+          };
+        };
+        enableIPv6 = true;
+        # Usa o Technitium local na bridge Podman para que serviços do próprio omega
+        # não dependam de DNS externo ou da VPS Oracle.
+        nameservers = [ "172.30.0.53" ];
+        hosts.${config.inventory.netbirdIps.omega} = map (s: "${s.subdomain}.${config.inventory.domain}") (
+          lib.filter (s: s.wt0Only or false) (
+            import ./services/_catalog.nix { inherit (config.inventory) domain; }
+          )
+        );
+      };
 
-    services = {
-      # Fallback seguro caso nenhum nameserver responda em bootstrap inicial
-      resolved.settings.Resolve.FallbackDNS = [
-        "9.9.9.9#dns.quad9.net"
-        "1.1.1.1#cloudflare-dns.com"
+      # Users (mutableUsers mantido para senha local do sudo-rs)
+      users = {
+        mutableUsers = true;
+        groups.rclone-backup = { };
+        users.nixos = {
+          isNormalUser = true;
+          shell = pkgs.fish;
+          extraGroups = [
+            "networkmanager"
+            "wheel"
+            "podman"
+          ];
+          openssh.authorizedKeys.keys = config.inventory.authorizedKeys.server;
+        };
+      };
+
+      # deploy-rs ativa o perfil como `nixos` + `sudo`. Regra posterior à do wheel
+      # (que exige senha), então vence: sudo sem senha para o usuário de deploy.
+      # Consequência aceita: a chave SSH do `nixos` equivale a root nesta VPS.
+      security.sudo-rs.extraRules = [
+        {
+          users = [ "nixos" ];
+          commands = [
+            {
+              command = "ALL";
+              options = [ "NOPASSWD" ];
+            }
+          ];
+        }
       ];
 
-      # NetBird Routing Features (server habilita ip_forward e regras de roteamento para Exit Node/rotas)
-      netbird.useRoutingFeatures = "server";
+      systemd = {
+        # Permissões em /etc/nixos para permitir sync automático via Git (serviço nixos-git-sync como usuário nixos)
+        tmpfiles.rules = [
+          "d /etc/nixos 0775 nixos wheel -"
+          "Z /etc/nixos - nixos wheel -"
+          "d /var/lib/rclone 2770 root rclone-backup -"
+          "z /var/lib/rclone/rclone.conf 0660 root rclone-backup -"
+          "z /var/lib/rclone/rclone.lock 0660 root rclone-backup -"
+        ];
+      };
 
-      getty.autologinUser = null;
+      services = {
+        # Fallback seguro caso nenhum nameserver responda em bootstrap inicial
+        resolved.settings.Resolve.FallbackDNS = [
+          "9.9.9.9#dns.quad9.net"
+          "1.1.1.1#cloudflare-dns.com"
+        ];
+
+        # NetBird Routing Features (server habilita ip_forward e regras de roteamento para Exit Node/rotas)
+        netbird.useRoutingFeatures = "server";
+
+        getty.autologinUser = null;
+      };
+
+      monitoring.beszel = {
+        hub = true;
+        listen = "127.0.0.1:45876";
+      };
+
+      system.stateVersion = "25.11";
     };
-
-    monitoring.beszel = {
-      hub = true;
-      listen = "127.0.0.1:45876";
-    };
-
-    system.stateVersion = "25.11";
-  };
 }
