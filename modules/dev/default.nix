@@ -69,7 +69,22 @@
           force = true;
           source = "${pkgs.gsd-core}/.opencode/plugins/gsd-statusline/tui.tsx";
         };
+        # Mesmo pacote, diretórios inteiros: o instalador deixava cópias soltas
+        # (8 MB) que ficavam para trás quando o pin do GSD subia.
+        ".config/opencode/hooks".source = "${pkgs.gsd-core}/hooks";
+        ".config/opencode/gsd-core".source = "${pkgs.gsd-core}/gsd-core";
       };
+
+      # Diretórios reais colidem com o symlink do Home Manager (`ln -Tsf` falha
+      # em diretório); remove a cópia antiga antes do linkGeneration.
+      home.activation.gsdDedupe = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+        for d in hooks gsd-core; do
+          target="$HOME/.config/opencode/$d"
+          if [ -d "$target" ] && [ ! -L "$target" ]; then
+            run rm -rf "$target"
+          fi
+        done
+      '';
 
       # `stylix.targets.opencode` gera `themes/stylix.json`, mas ainda seta
       # `programs.opencode.tui` (OpenCode 1, ignorado pelo OpenCode 2).
