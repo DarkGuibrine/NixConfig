@@ -85,6 +85,7 @@
           mode = "system";
         };
         validateFiles.cli = true;
+        validateFiles.config = true;
         cli.attention.notifications = true;
 
         commands.check = ''
