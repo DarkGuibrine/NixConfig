@@ -32,7 +32,7 @@
       ];
     };
   flake.modules.homeManager.dev =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     {
       imports = [ inputs.nox-extension-developer.homeModules.default ];
 
@@ -58,6 +58,17 @@
             PYTHONPATH="$site''${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$@"
           '';
         };
+
+        # GSD vem do pacote pinado em `pkgs/gsd-core.nix`; o instalador npm
+        # reescrevia estes arquivos a cada atualização, fora do lock.
+        ".config/opencode/plugins/gsd-core.js" = {
+          force = true;
+          source = "${pkgs.gsd-core}/.opencode/plugins/gsd-core.js";
+        };
+        ".config/opencode/plugins/gsd-statusline/tui.tsx" = {
+          force = true;
+          source = "${pkgs.gsd-core}/.opencode/plugins/gsd-statusline/tui.tsx";
+        };
       };
 
       # `stylix.targets.opencode` gera `themes/stylix.json`, mas ainda seta
@@ -74,6 +85,32 @@
           mode = "system";
         };
         validateFiles.cli = true;
+        cli.attention.notifications = true;
+
+        commands.check = ''
+          ---
+          description: Pipeline de CI do flake (fmt, lint, flake check, dry-build)
+          ---
+          Rode `nix run .#check` no repositório e reporte o resultado por etapa.
+          Em caso de falha, cole o erro exato e o arquivo:linha; não resuma o log.
+        '';
+
+        agents.nix-reviewer = ''
+          ---
+          description: Revisa diffs do flake /etc/nixos contra as regras de ai/AGENTS.md (dendritic, segredos, tack, cache de inputs).
+          mode: subagent
+          ---
+
+          Você revisa mudanças no flake NixOS em /etc/nixos. Não edite arquivos.
+
+          1. Leia ai/AGENTS.md e o diff (`git diff` e `git diff --staged`).
+          2. Aponte violações: `flake.nix` ou `.tack/default.nix` editados à mão,
+             `imports = [ ./arquivo ]`, feature fora de `flake.modules.nixos.<nome>`/`flake.modules.homeManager.<nome>`,
+             `specialArgs`, segredo em texto ou em `environment`, `follows` em inputs que não devem ter,
+             comentários desnecessários.
+          3. Aponte bugs prováveis de avaliação (atributo inexistente, tipo errado, opção renomeada).
+          4. Responda com uma lista curta: arquivo:linha, problema, correção sugerida. Sem resumo do diff.
+        '';
       };
     };
 }

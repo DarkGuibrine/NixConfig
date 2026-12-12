@@ -72,19 +72,19 @@
               "claude-code"
             ];
           };
-          context7 = {
-            type = "http";
-            url = "https://mcp.context7.com/mcp";
-          };
         };
 
         plugins =
           lib.genAttrs [
             "claude-md-management"
+            "claude-code-setup"
+            "code-review"
+            "code-simplifier"
+            "commit-commands"
             "hookify"
             "security-guidance"
-            "claude-code-setup"
             "session-report"
+            "skill-creator"
           ] (name: "${inputs.claude-plugins-official}/plugins/${name}")
           // lib.genAttrs [
             "insecure-defaults"
