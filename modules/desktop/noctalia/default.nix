@@ -73,7 +73,7 @@
         # Dependências de plugins/hooks no PATH do próprio binário.
         extraPackages = with pkgs; [
           ffmpeg-headless
-          jq
+          gpu-screen-recorder
           linux-wallpaperengine
           slurp
           ydotool
@@ -86,7 +86,9 @@
               "amirfarzamnia/autoclicker"
               "icefish/phone-connect"
               "noctalia/screen_recorder"
+              "srounce/systemd"
               "tadomika_ari/w-engine"
+              "zumik3-del/opencode-go-usage"
             ]
             ++ lib.optional isUmbriel "noctalia/umbriel-companion";
             auto_update = "none";

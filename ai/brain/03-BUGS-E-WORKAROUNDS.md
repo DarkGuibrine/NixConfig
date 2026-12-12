@@ -148,6 +148,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** `nixpkgs.config.problems.handlers.cups.broken = "warn"` no `Alfa` (impressão desligada).
 * **Evidência:** `hosts/alfa/default.nix`.
 
+### Plugins desativados no Nixcord (Equibop)
+
+* **`mentionAvatars`** — desativado: crash ao marcar usuários após updates recentes do Discord.
+* **`fakeNitro`** — desativado por escolha (só volta se o Nitro acabar); `betterFolders` também é opcional e fica desligado.
+* **Correção:** `enable = false` explícito removido do módulo (o default já é `false`); a decisão fica registrada aqui.
+* **Evidência:** `modules/desktop/social/plugins.nix`.
+
 ---
 
 ## Rede / DNS / Containers (omega)

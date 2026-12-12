@@ -15,7 +15,6 @@
         crashHandler.enable = true;
         disableDeepLinks.enable = true;
         equicordHelper.enable = true;
-        fakeNitro.enable = false; # ate durar o nitro
         fixFileExtensions.enable = true;
         fixImagesQuality.enable = true;
         forceOwnerCrown.enable = true;
@@ -49,7 +48,6 @@
 
         imageZoom.enable = true;
         pinDms.enable = true;
-        betterFolders.enable = false;
         messageLinkEmbeds.enable = true;
         reverseImageSearch.enable = true;
         whoReacted.enable = true;

@@ -38,6 +38,8 @@
             "autoclicker"
             "tray"
             "recorder"
+            "opencode-go-usage"
+            "systemd-units"
           ];
           dead_zone.actions = {
             right = "panel-toggle control-center";
@@ -82,6 +84,8 @@
           autoclicker.type = "amirfarzamnia/autoclicker:widget";
           recorder.type = "noctalia/screen_recorder:recorder";
           "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
+          opencode-go-usage.type = "zumik3-del/opencode-go-usage:bar";
+          systemd-units.type = "srounce/systemd:unit-status";
           tray.drawer = true;
           notifications.hide_when_no_unread = true;
           # Barra de 36 px: só o glifo, valor no hover.
