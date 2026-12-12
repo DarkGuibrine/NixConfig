@@ -56,8 +56,11 @@ in
 
             chain forward-filter {
               type filter hook forward priority filter - 10; policy accept;
+              ct state established,related accept
               iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 tcp dport { 53, 80, 443, 5380 } drop
               iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 udp dport { 53, 443, 5300 } drop
+              iifname != { "lo", "wt0", "podman*", "netbird*" } ip6 daddr fd00:172:30::53 tcp dport { 53, 80, 443, 5380 } drop
+              iifname != { "lo", "wt0", "podman*", "netbird*" } ip6 daddr fd00:172:30::53 udp dport { 53, 443, 5300 } drop
             }
           '';
         };

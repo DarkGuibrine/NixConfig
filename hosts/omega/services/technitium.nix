@@ -17,13 +17,12 @@ in
       recursionAcl = "127.0.0.0/8,172.30.0.0/24,${inventory.netbirdCidr},::1/128,fc00::/7,fe80::/10";
 
       blockListUrls = [
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.plus-onlydomains.txt" # HaGeZi Multi PRO++
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif-onlydomains.txt" # HaGeZi Threat Intelligence Feeds
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt" # HaGeZi Encrypted DNS
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/gambling-onlydomains.txt" # HaGeZi Gambling
+        "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/pro-onlydomains.txt" # HaGeZi Multi PRO
+        "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/tif.medium-onlydomains.txt" # HaGeZi Threat Intelligence Feeds (Medium)
+        "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/gambling-onlydomains.txt" # HaGeZi Gambling
       ];
 
-      # Exceções (Allowed Zone) para evitar falsos positivos comuns do HaGeZi Multi PRO++
+      # Exceções (Allowed Zone) para evitar falsos positivos comuns do HaGeZi Multi PRO
       allowedZones = [
         "app.link"
         "bnc.lt"
@@ -118,37 +117,37 @@ in
           --data-urlencode "enableDnsOverHttp=true" \
           --data-urlencode "dnsOverHttpPort=80" \
           --data-urlencode "dnsOverHttpRealIpHeader=X-Forwarded-For" \
-          --data-urlencode "dnsReverseProxyNetworkACL=172.30.0.1/32,127.0.0.0/8,::1/128" \
-          --data-urlencode "webServiceReverseProxyAddresses=172.30.0.1/32,127.0.0.0/8,::1/128" \
+          --data-urlencode "dnsReverseProxyNetworkACL=172.30.0.1/32,fd00:172:30::1/128,127.0.0.0/8,::1/128" \
+          --data-urlencode "webServiceReverseProxyAddresses=172.30.0.1/32,fd00:172:30::1/128,127.0.0.0/8,::1/128" \
           --data-urlencode "webServiceRealIpHeader=X-Forwarded-For" \
           --data-urlencode "recursion=UseSpecifiedNetworkACL" \
           --data-urlencode "recursionNetworkACL=${recursionAcl}" \
-          --data-urlencode "randomizeName=true" \
+          --data-urlencode "randomizeName=false" \
           --data-urlencode "qnameMinimization=true" \
           --data-urlencode "locallyServedDnsZones=true" \
           --data-urlencode "dnssecValidation=true" \
           --data-urlencode "eDnsClientSubnet=false" \
           --data-urlencode "saveCache=true" \
           --data-urlencode "cacheMaximumEntries=250000" \
-          --data-urlencode "cacheMinimumRecordTtl=30" \
+          --data-urlencode "cacheMinimumRecordTtl=60" \
           --data-urlencode "cacheMaximumRecordTtl=86400" \
-          --data-urlencode "cacheNegativeRecordTtl=300" \
+          --data-urlencode "cacheNegativeRecordTtl=60" \
           --data-urlencode "cacheFailureRecordTtl=60" \
           --data-urlencode "serveStale=true" \
           --data-urlencode "serveStaleTtl=259200" \
           --data-urlencode "serveStaleAnswerTtl=30" \
           --data-urlencode "serveStaleResetTtl=30" \
-          --data-urlencode "serveStaleMaxWaitTime=200" \
+          --data-urlencode "serveStaleMaxWaitTime=0" \
           --data-urlencode "enableCachePrefetch=true" \
           --data-urlencode "cachePrefetchEligibility=10" \
-          --data-urlencode "cachePrefetchTrigger=30" \
+          --data-urlencode "cachePrefetchTrigger=10" \
           --data-urlencode "forwarders=false" \
-          --data-urlencode "resolverRetries=3" \
-          --data-urlencode "resolverTimeout=2000" \
-          --data-urlencode "resolverConcurrency=2" \
+          --data-urlencode "resolverRetries=2" \
+          --data-urlencode "resolverTimeout=1500" \
+          --data-urlencode "resolverConcurrency=3" \
           --data-urlencode "resolverMaxStackCount=16" \
           --data-urlencode "maxConcurrentResolutionsPerCore=100" \
-          --data-urlencode "clientTimeout=4000" \
+          --data-urlencode "clientTimeout=3000" \
           --data-urlencode "udpSendBufferSizeKB=4096" \
           --data-urlencode "udpReceiveBufferSizeKB=4096" \
           --data-urlencode "dnsAppsEnableAutomaticUpdate=false" \
@@ -229,6 +228,16 @@ in
           --data-urlencode "createPtrZone=true" \
           --data-urlencode "overwrite=true" \
           --data-urlencode "comments=Split-Horizon NetBird (NixOS)" >/dev/null
+
+        ROOT_ZONE_TYPE=$(echo "$ZONES_RESP" | jq -r '.response.zones[]? | select(.name == "" or .name == ".") | .type // empty')
+        if [ -z "$ROOT_ZONE_TYPE" ]; then
+          api_post "zones/create" \
+            --data-urlencode "zone=." \
+            --data-urlencode "type=Secondary" \
+            --data-urlencode "primaryNameServerAddresses=192.0.32.132,192.0.47.132,199.9.14.201,192.33.4.12,192.5.5.241" \
+            --data-urlencode "protocol=Tcp" \
+            --data-urlencode "validateZone=true" >/dev/null || echo "Aviso: falha ao criar zona Secondary Root (RFC 8806); mantendo root hints." >&2
+        fi
       '';
     in
     {
@@ -277,11 +286,11 @@ in
       virtualisation.quadlet.containers.dns-server = {
         autoStart = true;
         containerConfig = {
-          image = "docker.io/technitium/dns-server:latest";
+          image = "docker.io/technitium/dns-server:15.6.2";
           pull = "missing";
-          autoUpdate = "registry";
           networks = [ config.virtualisation.quadlet.networks.netbird.ref ];
           ip = "172.30.0.53";
+          ip6 = "fd00:172:30::53";
           sysctl = {
             "net.ipv4.ip_local_port_range" = "1024 65535";
           };

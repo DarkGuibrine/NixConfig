@@ -23,8 +23,15 @@
         };
         networks.netbird.networkConfig = {
           driver = "bridge";
-          subnets = [ "172.30.0.0/24" ];
-          gateways = [ "172.30.0.1" ];
+          ipv6 = true;
+          subnets = [
+            "172.30.0.0/24"
+            "fd00:172:30::/64"
+          ];
+          gateways = [
+            "172.30.0.1"
+            "fd00:172:30::1"
+          ];
           disableDns = true;
         };
       };

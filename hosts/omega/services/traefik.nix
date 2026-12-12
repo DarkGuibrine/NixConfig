@@ -136,6 +136,10 @@ in
                   average = 100;
                   burst = 50;
                 };
+                doh-rate-limit.rateLimit = {
+                  average = 500;
+                  burst = 200;
+                };
                 compress.compress = { };
                 sec-headers.headers = {
                   stsSeconds = 31536000;
@@ -168,7 +172,7 @@ in
                   # Sem `compress` para preservar respostas binárias `application/dns-message` (RFC 8484).
                   middlewares = [
                     "wt0-only"
-                    "rate-limit"
+                    "doh-rate-limit"
                     "sec-headers"
                   ];
                   tls.certResolver = "letsencrypt";
