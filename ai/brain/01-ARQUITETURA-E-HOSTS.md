@@ -73,7 +73,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Containers | Podman + `quadlet-nix`; rede `netbird` dual-stack (`172.30.0.0/24` + `fd00:172:30::/64`, `disableDns = true`); `pull = "missing"` + `autoUpdate` 04:00 |
 | IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` / `fd00:172:30::53` |
 | Firewall | público TCP `22,80,443,222`; UDP `3478`; `wt0` TCP `53,222,2586,8889,9428`, UDP `53`; `allowPing = false` |
-| DNS | Technitium (quadlet, ADR-020/ADR-028): recursão nativa só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled` (dual-stack ULA NAT66); DNSSEC + QNAME min + Secondary Root (RFC 8806/ZONEMD) + `randomizeName=false`; `serveStaleMaxWaitTime=0` + prefetch `10/10`; blocklists HaGeZi (PRO, TIF Medium, gambling); DoH em `/dns-query` só via `wt0` (`doh-rate-limit` 500/200) |
+| DNS | Technitium (quadlet, ADR-020/ADR-028): recursão só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled` (dual-stack ULA NAT66); forwarders DoH Quad9 Unfiltered (`dns10.quad9.net`, IPv4 + IPv6, `concurrentForwarding=true`, `forwarderConcurrency=2`); `dnssecValidation=false` local (DNSSEC validado no Quad9); `serveStaleMaxWaitTime=0` + prefetch `10/10`; blocklists HaGeZi (`PRO++`, `TIF`, `DoH`, `gambling`); DoH em `/dns-query` só via `wt0` (`doh-rate-limit` 500/200) |
 | Usuário | `nixos` (`wheel`, `podman`); `mutableUsers = true` (senha local do `sudo-rs`) |
 
 ### Serviços do omega (via Traefik `*.darkgui.com.br`)
