@@ -1,5 +1,5 @@
 # Claude Code: MCPs do registro central, guards, hook do rtk, statusline,
-# CLAUDE.md global e skills compartilhadas de ~/.agents/skills.
+# CLAUDE.md global e skills compartilhadas arquivadas fora de ~/.agents/skills.
 { inputs, ... }:
 {
   flake.modules.homeManager.dev =
@@ -217,7 +217,7 @@
         lib.genAttrs' sharedSkills (
           name:
           lib.nameValuePair ".claude/skills/${name}" {
-            source = config.lib.file.mkOutOfStoreSymlink "${home}/.agents/skills/${name}";
+            source = config.lib.file.mkOutOfStoreSymlink "${home}/.local/share/antigravity/Nox-Workspace/dependencias/skills-archive/claude-shared/${name}";
           }
         )
         // {

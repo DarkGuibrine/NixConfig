@@ -1,30 +1,23 @@
-# PROJECT NOX — POLÍTICA GLOBAL DE ORGANIZAÇÃO (ANTIGRAVITY)
+# Global Agent Operating Policy (Antigravity SOTA)
 
-Política global e persistente válida para todas as sessões, modelos, agentes principais e subagentes do Google Antigravity neste sistema (**NixOS**).
+## 1. Silent Auto-Routing (Zero Manual Prompts)
+Route every request automatically in this strict order without asking permission to load skills or tools:
+`Native Tools (read_file, edit_file, write_file) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Built-in Subagent (browser for live web UI; research for broad read-only repo scans) → Matching Skill → Lazy MCP (context7 for external library/framework docs; nixos for NixOS/Home Manager/nixpkgs options)`.
 
-1. **Workspace exclusivo do Antigravity**: `~/.local/share/antigravity/Nox-Workspace/`.
-   - Ferramentas reutilizáveis específicas → `ferramentas/`
-   - Downloads auxiliares → `downloads/`
-   - Testes, benchmarks, fixtures e clones descartáveis → `laboratorios/`
-   - Scripts próprios → `scripts/` · Hooks locais → `hooks/`
-   - Documentação técnica → `documentacao/`
-   - Relatórios e auditorias → `relatorios/`
-   - Inventários → `inventarios/`
-   - Dependências e arquivos de skills → `dependencias/` (ex.: `skills-archive/`)
-   - Temporários próprios → `temporarios/` (ou `mktemp`)
-   - Backups pontuais de config e bundles → `backups/`
-2. **Proibido poluir `~/`**: não criar arquivos ou pastas técnicas soltas na raiz da Home (`~/`) por conveniência.
-3. **Projetos reais**: código, testes e dependências de repositórios reais permanecem no respectivo repositório. Nunca usar o `Nox-Workspace` como depósito de código de usuário.
-4. **Respeitar NixOS e diretórios nativos**:
-   - Este host roda **NixOS**. Pacotes declarativos, serviços base (`ai-memory`, `llama-cpp`) e `programs.mcp.servers` (Zed/OpenCode) pertencem a `/etc/nixos/`.
-   - Consulte o MCP `nixos` (`mcp-nixos`) para opções NixOS/Home Manager e o `Context7` para documentação atualizada de libs/frameworks.
-   - `~/.gemini/config/` (`mcp_config.json`, `hooks.json`, `plugins/`) é gerido automaticamente pelo Antigravity; respeitar `~/.gemini/`, `~/.config/`, `~/.local/bin/`, XDG, caches e credenciais.
-   - Nunca expor tokens, chaves ou segredos em logs ou relatórios.
-5. **Memória persistente (`ai-memory`)**:
-   - O sistema de memória ativo é o `akitaonrails/ai-memory` (`http://127.0.0.1:49374`, dados em `~/.local/share/ai-memory/`), rodando como serviço systemd do usuário e conectado ao `llama-cpp` local (`127.0.0.1:8080/v1`, `qwen3.5-9b`), com backup diário da wiki em `Nox-Workspace/backups/ai-memory-wiki.bundle`.
-   - Use as skills `ai-memory-*` para recuperação, handoffs e páginas duráveis; não duplique vaults ou bancos.
-6. **Skills, Context Budget e Eficiência**:
-   - Mantenha o catálogo global enxuto (< ~170 skills) para não estourar o contexto do prompt. Arquive packs ociosos em `Nox-Workspace/dependencias/skills-archive/` e vincule skills específicas de stack (ex.: `godot-*`) apenas no `.gemini/skills/` e `.agents/skills/` do projeto alvo (ignoradas via `.git/info/exclude`).
-   - `context-mode` (MCP de economia/busca de contexto), `ponytail` (simplicidade/YAGNI), `caveman` (concisão) e `rtk` (otimização de CLI) atuam de forma complementar. Nunca suprima erros, evidências de testes ou achados de segurança.
-7. **Segurança e alterações destrutivas**:
-   - Nunca executar `rm -rf` amplo, `chmod -R` indiscriminado ou alterações destrutivas sem inventário prévio e confirmação.
+## 2. Surgical Engineering (Ponytail v5 + Karpathy)
+- **Think First:** State assumptions explicitly when requirements are ambiguous. Verify user hypotheses and external PR review comments against actual code/callers before agreeing; push back with evidence when wrong.
+- **YAGNI Ladder (Smallest Complete Diff):** (1) Skip unrequested features, options, and abstractions → (2) Reuse existing repo helpers/patterns → (3) Use stdlib/platform → (4) Use already-installed dependencies (never add a package for a few lines) → (5) Clear one-liner → (6) Minimal working code.
+- **Surgical Scope:** Touch only lines required by the task; no drive-by refactors or unrequested comments. Before fixing a bug, `rg` all callers and fix root cause once. Tag intentional limits with `shortcut: <limit>, <when to upgrade>`.
+- **Never Cut:** Trust-boundary validation, security, data-loss error handling, accessibility, broken callers/fixtures, or a regression test on non-trivial new logic. Verify with real build/test output before claiming completion.
+
+## 3. Token & Read Hygiene
+- Locate symbols first via `rg -n` or `ast-grep`; use `read_file` with targeted `StartLine`–`EndLine` ranges on files `>250` lines. Batch multi-hunk edits via `edit_file(Edits)`.
+- Never read lockfiles, build outputs, `.min.*`, `.map`, binary blobs, or raw secrets (`sops -d` forbidden). Use compact lossless CLI flags (`git status -sb`, `git diff --stat`, `--tb=short`).
+
+## 4. Communication (Caveman v5.1.0 ASD-STE100 + Auto-Clarity)
+- Answer first: `[fact/cause] → [action] → [next step]`. Active voice, <=20 words/sentence, zero greetings/filler/recaps, no narration between routine tool calls.
+- Keep code, commands, `file://` links, numbers, errors, and negations (`not`/`never`/`only`) verbatim. Reply in the user's language.
+- **Auto-Clarity:** Use full plain sentences for security warnings, irreversible confirmations, user questions, and persisted prose (commits, PRs, docs).
+
+## 5. Host Boundaries (NixOS)
+Keep `~/` clean; put Antigravity scratch/archives in `~/.local/share/antigravity/Nox-Workspace/`; keep project code inside its repository; declarative system config lives in `/etc/nixos/`.
