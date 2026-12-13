@@ -73,6 +73,18 @@
         # (8 MB) que ficavam para trás quando o pin do GSD subia.
         ".config/opencode/hooks".source = "${pkgs.gsd-core}/hooks";
         ".config/opencode/gsd-core".source = "${pkgs.gsd-core}/gsd-core";
+        # Skills de segurança do Trail of Bits (antes só existiam como plugin
+        # do Claude Code); agora o OpenCode também as anuncia.
+        ".agents/skills/sharp-edges".source =
+          "${inputs.trailofbits-skills}/plugins/sharp-edges/skills/sharp-edges";
+        ".agents/skills/differential-review".source =
+          "${inputs.trailofbits-skills}/plugins/differential-review/skills/differential-review";
+        ".agents/skills/variant-analysis".source =
+          "${inputs.trailofbits-skills}/plugins/variant-analysis/skills/variant-analysis";
+        ".agents/skills/semgrep-rule-creator".source =
+          "${inputs.trailofbits-skills}/plugins/semgrep-rule-creator/skills/semgrep-rule-creator";
+        ".agents/skills/supply-chain-risk-auditor".source =
+          "${inputs.trailofbits-skills}/plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor";
       };
 
       # Diretórios reais colidem com o symlink do Home Manager (`ln -Tsf` falha
