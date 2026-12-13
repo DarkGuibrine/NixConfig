@@ -138,9 +138,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
-    "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
-    "lastModified": 1797038586,
+    "rev": "e07373d2912055ee814b53067971ab098ac153d6",
+    "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
+    "lastModified": 1797138132,
     "public": true
   },
   "import-tree": {
@@ -174,9 +174,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "58a16a31ac76f5b75393c8351f836236ea570650",
-    "narHash": "sha256-/B+y7dI1eHfbuZ7MEiYqpQCgeBhGR4QiaCD9+ceXsrM=",
-    "lastModified": 1797070823,
+    "rev": "428ae45b531853753cd09de94523b0691feec3c3",
+    "narHash": "sha256-ucsVAaU3NytWxd2iTk/WYncsn2NLQMFoiaRHExBxpfg=",
+    "lastModified": 1797129247,
     "public": true
   },
   "luciole": {
@@ -192,9 +192,9 @@
     "type": "github",
     "owner": "mangowm",
     "repo": "mango",
-    "rev": "fa5979c7aa6b95cde32af54d9c70e91c0035b732",
-    "narHash": "sha256-pjtjnDwoSTVmv4EzAtPgI8MGiVK3Agkx0cdj4fLx5PY=",
-    "lastModified": 1797064417,
+    "rev": "a91b7667927b3337bc7afa0d2c55cdc2177ca624",
+    "narHash": "sha256-U71WNNCh9/ytBsvY7gpww+AjUCbLPWyzxxPNyPMHktY=",
+    "lastModified": 1797136078,
     "public": true
   },
   "ncro": {
@@ -247,9 +247,9 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "262ba2d685ac73de87e83977a3e3af3095c9a6cf",
-    "narHash": "sha256-jG3PoYyPjYgLNiqG5U9UqMKnpd97aaarb5fgnW/smPM=",
-    "lastModified": 1797095529,
+    "rev": "0252edc68bd9fb291c1aa6cb1f5fa6eeb5d41a6d",
+    "narHash": "sha256-NPNbieDi5o8gBZZct8nBDxuNvoTEXfXyunYBTnBAx4Q=",
+    "lastModified": 1797141599,
     "public": true
   },
   "noctalia": {
@@ -406,9 +406,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "umbriel",
-    "rev": "9c9f77caf8354d5d1046a5ec890c2457c9f6efbc",
-    "narHash": "sha256-215dbJ8DTncuzPLhYhUcvUKsSN2Ah1VgmuSyt87dY3w=",
-    "lastModified": 1797122908,
+    "rev": "6475cee1b1d4739e6478299ede98d59829581f39",
+    "narHash": "sha256-+8mR2hSroMYv28gm1beQXJvBRQCTkQtL0v0qn4jR8uc=",
+    "lastModified": 1797126645,
     "public": true
   },
   "zen-browser": {
