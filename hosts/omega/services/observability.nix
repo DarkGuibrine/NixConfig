@@ -5,7 +5,7 @@ let
 in
 {
   flake.modules.nixos.omega =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     let
       inherit (inventory) domain;
       alfaIp = inventory.netbirdIps.alfa;
@@ -18,6 +18,7 @@ in
           for ? "5m",
           summary,
           severity ? "warning",
+          dashboardUid ? null,
         }:
         {
           inherit uid title for;
@@ -26,6 +27,9 @@ in
           execErrState = "Error";
           annotations = {
             inherit summary;
+          }
+          // lib.optionalAttrs (dashboardUid != null) {
+            runbook_url = "https://grafana.${domain}/d/${dashboardUid}";
           };
           labels = {
             inherit severity;
@@ -254,6 +258,15 @@ in
                   }
                 ];
               }
+              {
+                job_name = "grafana";
+                static_configs = [
+                  {
+                    targets = [ "127.0.0.1:3003" ];
+                    labels.host = "omega";
+                  }
+                ];
+              }
             ];
           };
         };
@@ -269,6 +282,12 @@ in
           declarativePlugins = with pkgs.grafanaPlugins; [
             prometheus
             victoriametrics-logs-datasource
+            victoriametrics-metrics-datasource
+            grafana-metricsdrilldown-app
+            grafana-polystat-panel
+            marcusolsson-dynamictext-panel
+            volkovlabs-echarts-panel
+            grafana-clock-panel
           ];
 
           settings = {
@@ -277,23 +296,48 @@ in
               http_port = 3003;
               domain = "grafana.${domain}";
               root_url = "https://grafana.${domain}/";
+              enforce_domain = true;
               enable_gzip = true;
+            };
+            database = {
+              type = "sqlite3";
+              wal = true;
+              cache_mode = "shared";
+              query_retries = 5;
+              transaction_retries = 5;
             };
             security = {
               admin_user = "darkgui";
               secret_key = "$__file{/var/lib/grafana/secret_key}";
               cookie_secure = true;
+              cookie_samesite = "strict";
               disable_gravatar = true;
             };
             users = {
               allow_sign_up = false;
+              allow_org_create = false;
               default_theme = "dark";
+              default_language = "pt-BR";
+              home_page = "/d/infra-overview";
             };
             analytics = {
               reporting_enabled = false;
               check_for_updates = false;
               check_for_plugin_updates = false;
               feedback_links_enabled = false;
+            };
+            news.news_feed_enabled = false;
+            snapshots.external_enabled = false;
+            dashboards.min_refresh_interval = "10s";
+            date_formats.default_timezone = "America/Bahia";
+            metrics.enabled = true;
+            "unified_alerting.state_history" = {
+              enabled = true;
+              backend = "annotations";
+            };
+            "unified_alerting.state_history.annotations" = {
+              max_age = "720h";
+              max_annotations_to_keep = 10000;
             };
           };
 
@@ -302,6 +346,7 @@ in
 
             datasources.settings = {
               apiVersion = 1;
+              prune = true;
               datasources = [
                 {
                   name = "VictoriaMetrics";
@@ -311,6 +356,25 @@ in
                   url = "http://127.0.0.1:8428";
                   isDefault = true;
                   editable = false;
+                  jsonData = {
+                    timeInterval = "30s";
+                    httpMethod = "POST";
+                    prometheusType = "Prometheus";
+                    manageAlerts = false;
+                  };
+                }
+                {
+                  name = "VictoriaMetrics (MetricsQL)";
+                  uid = "victoriametrics-native";
+                  type = "victoriametrics-metrics-datasource";
+                  access = "proxy";
+                  url = "http://127.0.0.1:8428";
+                  isDefault = false;
+                  editable = false;
+                  jsonData = {
+                    timeInterval = "30s";
+                    httpMethod = "POST";
+                  };
                 }
                 {
                   name = "VictoriaLogs";
@@ -320,6 +384,9 @@ in
                   url = "http://127.0.0.1:9428";
                   isDefault = false;
                   editable = false;
+                  jsonData = {
+                    maxLines = 1000;
+                  };
                 }
               ];
             };
@@ -331,6 +398,8 @@ in
                   name = "Infra";
                   type = "file";
                   allowUiUpdates = true;
+                  disableDeletion = false;
+                  updateIntervalSeconds = 30;
                   options.path = ./_dashboards;
                 }
               ];
@@ -348,7 +417,21 @@ in
                         uid = "ntfy-infra-alerts";
                         type = "webhook";
                         settings = {
-                          url = "http://127.0.0.1:2586/infra-alerts";
+                          url = "http://127.0.0.1:2586/infra-alerts?template=grafana&priority=high&tags=warning,grafana";
+                          httpMethod = "POST";
+                        };
+                      }
+                    ];
+                  }
+                  {
+                    orgId = 1;
+                    name = "ntfy-critical";
+                    receivers = [
+                      {
+                        uid = "ntfy-infra-alerts-critical";
+                        type = "webhook";
+                        settings = {
+                          url = "http://127.0.0.1:2586/infra-alerts?template=grafana&priority=urgent&tags=rotating_light,grafana";
                           httpMethod = "POST";
                         };
                       }
@@ -370,6 +453,21 @@ in
                     group_wait = "30s";
                     group_interval = "5m";
                     repeat_interval = "4h";
+                    routes = [
+                      {
+                        receiver = "ntfy-critical";
+                        object_matchers = [
+                          [
+                            "severity"
+                            "="
+                            "critical"
+                          ]
+                        ];
+                        group_wait = "15s";
+                        group_interval = "5m";
+                        repeat_interval = "1h";
+                      }
+                    ];
                   }
                 ];
               };
@@ -390,6 +488,7 @@ in
                         mathExpr = "$A == 0";
                         for = "5m";
                         severity = "critical";
+                        dashboardUid = "infra-overview";
                         summary = "Um target monitorado no omega está inacessível há mais de 5 minutos.";
                       })
                       (mkAlertRule {
@@ -399,6 +498,7 @@ in
                         mathExpr = "$A == 1";
                         for = "2m";
                         severity = "critical";
+                        dashboardUid = "infra-overview";
                         summary = "Unidade systemd em estado failed detectada.";
                       })
                       (mkAlertRule {
@@ -408,6 +508,7 @@ in
                         mathExpr = "$A != 0";
                         for = "1m";
                         severity = "critical";
+                        dashboardUid = "infra-overview";
                         summary = "Pool ZFS não está em estado ONLINE (health != 0).";
                       })
                       (mkAlertRule {
@@ -417,6 +518,7 @@ in
                         mathExpr = "$A > 0.85";
                         for = "10m";
                         severity = "warning";
+                        dashboardUid = "infra-overview";
                         summary = "Ocupação do pool ZFS no Alfa ultrapassou 85%.";
                       })
                       (mkAlertRule {
@@ -426,6 +528,7 @@ in
                         mathExpr = "$A > 0.1";
                         for = "3m";
                         severity = "critical";
+                        dashboardUid = "edge-security";
                         summary = "Taxa de respostas HTTP 5xx no Traefik acima de 0.1 req/s.";
                       })
                       (mkAlertRule {
@@ -435,6 +538,7 @@ in
                         mathExpr = "$A < 1209600";
                         for = "1h";
                         severity = "warning";
+                        dashboardUid = "infra-overview";
                         summary = "Certificado TLS com menos de 14 dias restantes antes da expiração.";
                       })
                       (mkAlertRule {
@@ -444,6 +548,7 @@ in
                         mathExpr = "$A == 0";
                         for = "2m";
                         severity = "critical";
+                        dashboardUid = "databases-apps";
                         summary = "Exporter do PostgreSQL no omega reportou pg_up == 0.";
                       })
                       (mkAlertRule {
@@ -453,6 +558,7 @@ in
                         mathExpr = "$A == 0";
                         for = "2m";
                         severity = "critical";
+                        dashboardUid = "databases-apps";
                         summary = "Exporter do MariaDB/MySQL no omega reportou mysql_up == 0.";
                       })
                       (mkAlertRule {
@@ -462,7 +568,38 @@ in
                         mathExpr = "$A > 5";
                         for = "1h";
                         severity = "warning";
+                        dashboardUid = "databases-apps";
                         summary = "Miniflux acumulou mais de 5 feeds com erro de atualização.";
+                      })
+                      (mkAlertRule {
+                        uid = "root-disk-high-usage";
+                        title = "Disco raiz (/) acima de 85%";
+                        expr = ''1 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"})'';
+                        mathExpr = "$A > 0.85";
+                        for = "10m";
+                        severity = "warning";
+                        dashboardUid = "infra-overview";
+                        summary = "Uso do disco raiz (/) ultrapassou 85%.";
+                      })
+                      (mkAlertRule {
+                        uid = "omega-memory-high-usage";
+                        title = "Memória RAM do omega acima de 90%";
+                        expr = ''1 - (node_memory_MemAvailable_bytes{host="omega"} / node_memory_MemTotal_bytes{host="omega"})'';
+                        mathExpr = "$A > 0.90";
+                        for = "10m";
+                        severity = "warning";
+                        dashboardUid = "infra-overview";
+                        summary = "Memória RAM do omega acima de 90% por mais de 10 minutos.";
+                      })
+                      (mkAlertRule {
+                        uid = "gatus-endpoint-down";
+                        title = "Endpoint Gatus fora do ar";
+                        expr = "min by (name) (gatus_results_endpoint_success)";
+                        mathExpr = "$A == 0";
+                        for = "3m";
+                        severity = "critical";
+                        dashboardUid = "infra-overview";
+                        summary = "Endpoint monitorado pelo Gatus falhou no healthcheck por mais de 3 minutos.";
                       })
                     ];
                   }
@@ -481,6 +618,7 @@ in
           unitConfig.OnFailure = "backup-failure-notify@%n.service";
           preStart = ''
             if [ ! -s /var/lib/grafana/secret_key ]; then
+              umask 0077
               ${pkgs.openssl}/bin/openssl rand -hex 32 > /var/lib/grafana/secret_key
               chmod 0600 /var/lib/grafana/secret_key
             fi

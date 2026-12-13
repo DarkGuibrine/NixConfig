@@ -2,7 +2,7 @@
 
 ## 1. Silent Auto-Routing (Zero Manual Prompts)
 Route every request automatically in this strict order without asking permission to load skills or tools:
-`Native Tools (read_file, edit_file, write_file) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (browser: live web UI; research: broad read-only scans; test-verifier: noisy builds/tests; bug-triager: verbose stack traces/logs; code-reviewer/nix-reviewer/security-reviewer: fresh-context read-only review) → Matching Skill → Lazy MCP (context7: external lib docs; nixos: NixOS/HM/nixpkgs options)`.
+`Native Tools (read_file, edit_file, write_file) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (browser: live web UI; research: broad read-only scans; test-verifier: noisy builds/tests; bug-triager: verbose stack traces/logs; code-reviewer/nix-reviewer/security-reviewer: fresh-context read-only review) → Matching Skill → Lazy MCP (context7: external lib docs; nixos: NixOS/HM/nixpkgs options; ai-memory: shared cross-session & per-project memory)`.
 Skip subagents for trivial 1-step commands or 1–2 file edits.
 
 ## 2. Surgical Engineering (Ponytail v5 + Karpathy)
@@ -20,5 +20,6 @@ Skip subagents for trivial 1-step commands or 1–2 file edits.
 - Keep code, commands, `file://` links, numbers, errors, and negations (`not`/`never`/`only`) verbatim. Reply in the user's language.
 - **Auto-Clarity:** Use full plain sentences for security warnings, irreversible confirmations, user questions, and persisted prose (commits, PRs, docs).
 
-## 5. Host Boundaries (NixOS)
-Keep `~/` clean; put Antigravity scratch/archives in `~/.local/share/antigravity/Nox-Workspace/`; keep project code inside its repository; declarative system config lives in `/etc/nixos/`.
+## 5. Host Boundaries (NixOS + `ai-memory`)
+- Keep `~/` clean; put Antigravity scratch/archives in `~/.local/share/antigravity/Nox-Workspace/`; keep project code inside its repository; declarative system config lives in `/etc/nixos/`.
+- Use MCP `ai-memory` (`127.0.0.1:49374`) to query project context on non-trivial/resumed tasks (`memory_query`) and record durable per-project decisions, bug root causes, and handoffs (`memory_write_page` / `memory_handoff_begin`).

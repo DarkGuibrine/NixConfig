@@ -5,9 +5,17 @@ let
 in
 {
   flake.modules.homeManager.dev =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       toolGuard = shared.mkToolGuard pkgs;
+      aiMemoryHookCmd =
+        event:
+        "\"${shared.aiMemoryBin config.home.homeDirectory}\" --data-dir \"${config.home.homeDirectory}/.local/share/ai-memory\" hook --event ${event} --agent antigravity-cli --server-url http://127.0.0.1:${toString shared.aiMemoryPort} --project-strategy repo-root";
 
       agyUseSkill = pkgs.writeShellApplication {
         name = "agy-use-skill";
@@ -88,6 +96,15 @@ in
       mcpSeedFile = pkgs.writeText "antigravity-mcp-seed.json" (
         builtins.toJSON {
           mcpServers = {
+            ai-memory = {
+              command = shared.aiMemoryBin config.home.homeDirectory;
+              args = [
+                "mcp-bridge"
+                "--no-session-id"
+                "--server-url"
+                shared.aiMemoryUrl
+              ];
+            };
             context7.url = shared.context7Url;
             nixos = {
               command = lib.getExe pkgs.mcp-nixos;
@@ -131,6 +148,63 @@ in
                   ];
                 }
               ];
+              ai-memory = {
+                PreToolUse = [
+                  {
+                    matcher = "";
+                    hooks = [
+                      {
+                        type = "command";
+                        command = aiMemoryHookCmd "pre-tool-use";
+                      }
+                    ];
+                  }
+                ];
+                PostToolUse = [
+                  {
+                    matcher = "";
+                    hooks = [
+                      {
+                        type = "command";
+                        command = aiMemoryHookCmd "post-tool-use";
+                      }
+                    ];
+                  }
+                ];
+                SessionStart = [
+                  {
+                    matcher = "";
+                    hooks = [
+                      {
+                        type = "command";
+                        command = aiMemoryHookCmd "session-start";
+                      }
+                    ];
+                  }
+                ];
+                PreInvocation = [
+                  {
+                    matcher = "";
+                    hooks = [
+                      {
+                        type = "command";
+                        command = aiMemoryHookCmd "pre-invocation";
+                      }
+                    ];
+                  }
+                ];
+                Stop = [
+                  {
+                    matcher = "";
+                    hooks = [
+                      {
+                        type = "command";
+                        command = aiMemoryHookCmd "stop";
+                      }
+                    ];
+                  }
+                ];
+              };
             };
           };
         };

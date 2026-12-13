@@ -1,0 +1,385 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "criticalColor": "#d40303",
+        "defaultColor": "#0066cc",
+        "displayMode": "all",
+        "inactiveColor": "#444444",
+        "layout": "auto",
+        "okColor": "#299c46",
+        "shape": "hexagon",
+        "sortOrder": "ALPHA",
+        "thresholds": {
+          "mode": "absolute",
+          "steps": [
+            { "color": "red", "value": null },
+            { "color": "green", "value": 1 }
+          ]
+        },
+        "tooltips": { "enabled": true },
+        "valueName": "current",
+        "warnColor": "#e5ac0e"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "up",
+          "legendFormat": "{{job}} ({{host}})",
+          "refId": "A"
+        }
+      ],
+      "title": "Saúde da Stack & Targets",
+      "type": "grafana-polystat-panel"
+    },
+    {
+      "gridPos": { "h": 6, "w": 4, "x": 12, "y": 0 },
+      "id": 2,
+      "options": {
+        "clockType": "24 hour",
+        "dateSettings": {
+          "dateFormat": "YYYY-MM-DD",
+          "fontSize": "14px",
+          "showDate": true
+        },
+        "mode": "time",
+        "timeSettings": {
+          "fontSize": "28px"
+        },
+        "timezone": "America/Bahia"
+      },
+      "title": "Horário · Bahia",
+      "type": "grafana-clock-panel"
+    },
+    {
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "options": {
+        "content": "### Atalhos Operacionais\n\n- [Metrics Drilldown](/a/grafana-metricsdrilldown-app) — navegação sem PromQL\n- [Explore (MetricsQL / Logs)](/explore) — queries ad-hoc\n- [Regras de Alerta](/alerting/list) — estado & silêncios\n- [Gatus Status](https://status.darkgui.com.br) — healthchecks externos\n- [Beszel](https://metrics.darkgui.com.br) — métricas de hardware",
+        "defaultContent": "Atalhos indisponíveis",
+        "editors": [],
+        "renderMode": "data",
+        "wrap": true
+      },
+      "title": "Atalhos Operacionais",
+      "type": "marcusolsson-dynamictext-panel"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 6 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "vm_rows",
+          "legendFormat": "Séries",
+          "refId": "A"
+        }
+      ],
+      "title": "VictoriaMetrics — Séries Ativas",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 6 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(rate(vm_rows_inserted_total[5m]))",
+          "legendFormat": "rows/s",
+          "refId": "A"
+        }
+      ],
+      "title": "VM — Ingestão/s",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 6 },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(vm_data_size_bytes)",
+          "legendFormat": "VM Data",
+          "refId": "A"
+        }
+      ],
+      "title": "VM — Armazenamento",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 6 },
+      "id": 7,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(rate(vl_rows_ingested_total[5m]))",
+          "legendFormat": "logs/s",
+          "refId": "A"
+        }
+      ],
+      "title": "VictoriaLogs — Ingestão/s",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 6 },
+      "id": 8,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(vl_data_size_bytes)",
+          "legendFormat": "VLogs Data",
+          "refId": "A"
+        }
+      ],
+      "title": "VLogs — Armazenamento",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 6 },
+      "id": 9,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(grafana_alerting_active_alerts) or vector(0)",
+          "legendFormat": "Ativos",
+          "refId": "A"
+        }
+      ],
+      "title": "Alertas Ativos (Grafana)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "id": 10,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(rate(vm_rows_inserted_total[5m]))",
+          "legendFormat": "VictoriaMetrics rows/s",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(rate(vl_rows_ingested_total[5m]))",
+          "legendFormat": "VictoriaLogs rows/s",
+          "refId": "B"
+        }
+      ],
+      "title": "Ingestão — VictoriaMetrics & VictoriaLogs",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
+      "id": 11,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "process_resident_memory_bytes{job=~\"grafana|victoriametrics|victorialogs\"}",
+          "legendFormat": "{{job}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Uso de Memória (RSS) — Stack de Observabilidade",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 18 },
+      "id": 12,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(vm_data_size_bytes)",
+          "legendFormat": "VM Data",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(vm_cache_size_bytes)",
+          "legendFormat": "VM Cache",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(vl_data_size_bytes)",
+          "legendFormat": "VLogs Data",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "min(vl_free_disk_space_bytes)",
+          "legendFormat": "Disco Livre",
+          "refId": "D"
+        }
+      ],
+      "title": "Armazenamento & Disco Livre",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": { "unit": "reqps" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 18 },
+      "id": 13,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+          "expr": "sum(rate(grafana_http_request_duration_seconds_count[5m]))",
+          "legendFormat": "Grafana HTTP req/s",
+          "refId": "A"
+        }
+      ],
+      "title": "Grafana — Requests HTTP/s",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 26 },
+      "id": 14,
+      "options": {
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "enableLogDetails": true,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "host:omega unit:~\"(grafana|victoriametrics|victorialogs|alloy).*\" _time:1h",
+          "refId": "A"
+        }
+      ],
+      "title": "Logs da Stack (Grafana, VictoriaMetrics, VictoriaLogs & Alloy)",
+      "type": "logs"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["observability", "grafana", "victoriametrics", "victorialogs", "omega"],
+  "templating": { "list": [] },
+  "time": { "from": "now-3h", "to": "now" },
+  "timezone": "America/Bahia",
+  "title": "06 · Observabilidade — Grafana, VictoriaMetrics & VictoriaLogs",
+  "uid": "observability-stack",
+  "version": 1
+}

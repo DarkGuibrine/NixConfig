@@ -21,7 +21,6 @@ Skip subagents for trivial 1-step commands or 1–2 file edits.
 - Keep code, commands, paths, numbers, errors, and negations (`not`/`never`/`only`) verbatim. Reply in the user's language.
 - **Auto-Clarity:** Use full plain sentences for security warnings, irreversible confirmations, user questions, and persisted prose (commits, PRs, docs).
 
-## 5. Host Boundaries (NixOS + Obsidian + `ai-memory`)
+## 5. Host Boundaries (NixOS + `ai-memory`)
 - Keep `~/` clean; declarative system config lives in `/etc/nixos/`. Never run `sudo`.
-- Obsidian vault lives exclusively at `/home/gui/Documentos/Obsidian Vault` (CLI: `vault="Obsidian Vault"`; headless `ob`: `--path "/home/gui/Documentos/Obsidian Vault"`). Never create another vault.
-- Use MCP `ai-memory` (`127.0.0.1:49374`) for durable cross-session context and handoffs.
+- Use MCP `ai-memory` (`127.0.0.1:49374`) to query project context on non-trivial/resumed tasks (`memory_query`) and record durable per-project decisions, bug root causes, and handoffs (`memory_write_page` / `memory_handoff_begin`).

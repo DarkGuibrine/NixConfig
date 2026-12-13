@@ -92,7 +92,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
 | Beszel | `metrics.*` | `127.0.0.1:8090` | `wt0-only` |
-| Grafana | `grafana.*` | `127.0.0.1:3003` (5 dashboards + 9 regras de alerta → `ntfy`) | `wt0-only` |
+| Grafana | `grafana.*` | `127.0.0.1:3003` (6 dashboards + 12 regras de alerta → `ntfy`) | `wt0-only` |
 | ntfy | `ntfy.*` | `127.0.0.1:2586` | `wt0-only` |
 | Backrest | `backups.*` | `127.0.0.1:9898` (UI Restic) | `wt0-only` |
 
