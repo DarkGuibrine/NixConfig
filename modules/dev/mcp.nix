@@ -60,10 +60,6 @@
             context7 = {
               url = "https://mcp.context7.com/mcp";
             };
-            gsd = {
-              command = lib.getExe pkgs.nodejs;
-              args = [ "${pkgs.gsd-core}/bin/gsd-mcp-server.js" ];
-            };
           };
         };
       };

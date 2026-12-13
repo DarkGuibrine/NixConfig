@@ -143,18 +143,18 @@
         file = {
           ".gemini/AGENTS.md" = {
             force = true;
-            text = builtins.readFile ./assets/antigravity-AGENTS.md;
+            text = builtins.readFile ./assets/antigravity/AGENTS.md;
           };
           ".gemini/.geminiignore.template" = {
             force = true;
-            source = ./assets/antigravity/geminiignore;
+            source = ./assets/ai/ignore/geminiignore;
           };
           ".gemini/config/agents".source = ./assets/antigravity/agents;
-          ".gemini/config/rules".source = ./assets/antigravity/rules;
-          ".gemini/config/skills".source = ./assets/antigravity/skills;
-          ".gemini/catalog/agents".source = ./assets/antigravity/catalog/agents;
-          ".gemini/catalog/skills".source = ./assets/antigravity/catalog/skills;
-          ".gemini/catalog/workspace-template".source = ./assets/antigravity/catalog/workspace-template;
+          ".gemini/config/rules".source = ./assets/ai/rules;
+          ".gemini/config/skills".source = ./assets/ai/skills;
+          ".gemini/catalog/agents".source = ./assets/ai/catalog/agents;
+          ".gemini/catalog/skills".source = ./assets/ai/catalog/skills;
+          ".gemini/catalog/workspace-template".source = ./assets/ai/catalog/workspace-template;
           ".gemini/config/hooks.json" = {
             force = true;
             text = builtins.toJSON {

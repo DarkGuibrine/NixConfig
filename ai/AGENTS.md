@@ -125,7 +125,7 @@ que precisam saber qual compositor está ativo).
 | **Wayland / greeter** | O greeter não fixa `wallpaper`/`theme_mode` (quebra o `greeter_sync`). O comando de sessão é declarado pelo compositor (`initial_session.command`). Noctalia sobe por `wayland.systemd.target` = target do compositor (ADR-032) e seus plugins `official` vêm do flake, não de git solto (ADR-030). |
 | **Tokens no shell** | Nunca exporte tokens na sessão (`set -gx`): agentes herdam o ambiente. Use `shell.ghTokenFile` + `with-gh-token`. |
 | **Shell** | Preserve a guarda Bash→Fish em `modules/system/shell.nix` (`$-` interativo, sem `BASH_EXECUTION_STRING`, sem `IN_NIX_SHELL`); sem ela `deploy-rs`, `scp`, `rsync` e `nix develop` quebram. |
-| **IA / `ai-memory`** | `modules/dev/` gerencia serviço, backup da wiki e `programs.mcp`. `antigravity.nix` declara `AGENTS.md`, `agents/`, `rules/`, `skills/`, `catalog/` e `hooks.json`; `config.json`, `mcp_config.json` e `plugins/` seguem mutáveis. |
+| **IA / `ai-memory`** | `modules/dev/` gerencia serviço, backup da wiki e `programs.mcp`. `assets/ai/` é a fonte única de skills/regras/catálogo para `antigravity.nix` e `opencode.nix`; `config.json`, `mcp_config.json`, `plugins/` e `opencode.jsonc` seguem mutáveis. |
 
 ---
 
