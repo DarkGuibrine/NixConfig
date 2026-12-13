@@ -7,6 +7,10 @@ result-*
 # Graphify: índice/derivados regeneráveis (~grafo, HTML, relatório, caches)
 graphify-out/
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
 # Obsidian: estado de workspace do cofre `ai/brain/` (nunca versionar)
 .obsidian/workspace*.json
 ai/brain/.obsidian/workspace*.json
