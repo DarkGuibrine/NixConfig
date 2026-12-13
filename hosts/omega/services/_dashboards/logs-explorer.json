@@ -30,36 +30,152 @@
   ],
   "panels": [
     {
+      "gridPos": { "h": 3, "w": 8, "x": 0, "y": 0 },
+      "id": 10,
+      "options": {
+        "customValue": false,
+        "displayMode": "button",
+        "emptyValue": false,
+        "name": "host",
+        "showLabel": false,
+        "sticky": false
+      },
+      "title": "Host",
+      "type": "volkovlabs-variable-panel"
+    },
+    {
+      "gridPos": { "h": 3, "w": 8, "x": 8, "y": 0 },
+      "id": 11,
+      "options": {
+        "customValue": false,
+        "displayMode": "button",
+        "emptyValue": false,
+        "name": "job",
+        "showLabel": false,
+        "sticky": false
+      },
+      "title": "Job",
+      "type": "volkovlabs-variable-panel"
+    },
+    {
+      "gridPos": { "h": 3, "w": 8, "x": 16, "y": 0 },
+      "id": 12,
+      "options": {
+        "customValue": false,
+        "displayMode": "button",
+        "emptyValue": false,
+        "name": "level",
+        "showLabel": false,
+        "sticky": false
+      },
+      "title": "Nível",
+      "type": "volkovlabs-variable-panel"
+    },
+    {
       "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "stacking": { "group": "A", "mode": "normal" }
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "/^(err|crit|alert|emerg)$/" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "/^warning$/" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "/^info$/" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 3 },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": ["sum"],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "host:~\"$host\" job:systemd-journal level:~\"$level\" | stats by (level) count() as logs",
+          "legendFormat": "{{level}}",
+          "queryType": "statsRange",
+          "refId": "A",
+          "step": "$__interval"
+        }
+      ],
+      "title": "Volume de Logs por Nível",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 9 },
       "id": 1,
       "targets": [
         {
           "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-          "expr": "_time:6h | stats by (host, job) count() as total",
+          "expr": "host:~\"$host\" job:~\"$job\" | stats by (host, job) count() as total | sort by (total desc)",
+          "queryType": "stats",
           "refId": "A"
         }
       ],
-      "title": "Volume de Logs por Host & Job (6h)",
+      "title": "Volume por Host & Job",
       "type": "table"
     },
     {
       "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 0 },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 9 },
       "id": 2,
       "targets": [
         {
           "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-          "expr": "job:systemd-journal level:~\"(err|crit|alert|emerg)\" _time:6h | stats by (host, unit) count() as errors",
+          "expr": "host:~\"$host\" job:systemd-journal level:~\"(err|crit|alert|emerg)\" | stats by (host, unit) count() as errors | sort by (errors desc) limit 25",
+          "queryType": "stats",
           "refId": "A"
         }
       ],
-      "title": "Erros / Críticos por Unit Systemd (6h)",
+      "title": "Erros / Críticos por Unit Systemd",
       "type": "table"
     },
     {
       "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 7 },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 9 },
+      "id": 14,
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "expr": "job:traefik | stats by (router, status) count() as hits | sort by (hits desc) limit 20",
+          "queryType": "stats",
+          "refId": "A"
+        }
+      ],
+      "title": "Top Routers & Status (Traefik)",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 16 },
       "id": 3,
       "options": {
         "dedupStrategy": "none",
@@ -83,7 +199,7 @@
     },
     {
       "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 17 },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 26 },
       "id": 4,
       "options": {
         "dedupStrategy": "none",
@@ -97,7 +213,7 @@
       "targets": [
         {
           "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-          "expr": "host:~\"$host\" job:systemd-journal level:~\"(err|crit|alert|emerg)\"",
+          "expr": "host:~\"$host\" job:systemd-journal level:~\"(err|crit|alert|emerg)\" unit:~\"$unit\"",
           "refId": "A"
         }
       ],
@@ -106,7 +222,7 @@
     },
     {
       "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 17 },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 26 },
       "id": 5,
       "options": {
         "dedupStrategy": "none",
@@ -120,7 +236,7 @@
       "targets": [
         {
           "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-          "expr": "job:traefik",
+          "expr": "job:traefik $search",
           "refId": "A"
         }
       ],
@@ -156,6 +272,25 @@
         "type": "custom"
       },
       {
+        "current": { "selected": true, "text": "Todos", "value": ".*" },
+        "name": "level",
+        "options": [
+          { "selected": true, "text": "Todos", "value": ".*" },
+          { "selected": false, "text": "Erros (err+)", "value": "err|crit|alert|emerg" },
+          { "selected": false, "text": "Avisos+", "value": "warning|err|crit|alert|emerg" },
+          { "selected": false, "text": "Info", "value": "info" }
+        ],
+        "query": "Todos : .*,Erros (err+) : err|crit|alert|emerg,Avisos+ : warning|err|crit|alert|emerg,Info : info",
+        "type": "custom"
+      },
+      {
+        "current": { "selected": false, "text": ".*", "value": ".*" },
+        "label": "Filtro Unit (regex)",
+        "name": "unit",
+        "query": ".*",
+        "type": "textbox"
+      },
+      {
         "current": { "selected": false, "text": "", "value": "" },
         "label": "Filtro LogsQL",
         "name": "search",
@@ -168,5 +303,5 @@
   "timezone": "America/Bahia",
   "title": "05 · Explorador de Logs — VictoriaLogs",
   "uid": "logs-explorer",
-  "version": 1
+  "version": 2
 }

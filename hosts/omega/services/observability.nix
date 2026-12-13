@@ -288,6 +288,12 @@ in
             marcusolsson-dynamictext-panel
             volkovlabs-echarts-panel
             grafana-clock-panel
+            volkovlabs-variable-panel
+            marcusolsson-json-datasource
+            marcusolsson-calendar-panel
+            grafana-github-datasource
+            volkovlabs-form-panel
+            yesoreyeram-infinity-datasource
           ];
 
           settings = {
@@ -296,7 +302,6 @@ in
               http_port = 3003;
               domain = "grafana.${domain}";
               root_url = "https://grafana.${domain}/";
-              enforce_domain = true;
               enable_gzip = true;
             };
             database = {
@@ -386,6 +391,23 @@ in
                   editable = false;
                   jsonData = {
                     maxLines = 1000;
+                  };
+                }
+                {
+                  name = "Infinity";
+                  uid = "infinity";
+                  type = "yesoreyeram-infinity-datasource";
+                  access = "proxy";
+                  isDefault = false;
+                  editable = false;
+                  jsonData = {
+                    allowedHosts = [
+                      "http://127.0.0.1:3001"
+                      "http://127.0.0.1:3000"
+                      "http://172.30.0.53:5380"
+                      "https://api.github.com"
+                    ];
+                    timeoutInSeconds = 30;
                   };
                 }
               ];
