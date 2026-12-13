@@ -1,4 +1,4 @@
-# Configuração declarativa do Antigravity (regras, skills, catálogo e hook);
+# Configuração declarativa do Antigravity (regras, skills, agents, catálogo e hook);
 # `config.json`, `mcp_config.json` e `plugins/` seguem mutáveis para o app.
 {
   flake.modules.homeManager.dev =
@@ -57,13 +57,34 @@
         ];
         text = ''
           CATALOG_DIR="$HOME/.gemini/catalog/skills"
+          AGENT_DIR="$HOME/.gemini/catalog/agents"
           IGNORE_TPL="$HOME/.gemini/.geminiignore.template"
 
           if [ "''${1:-}" = "--list" ] || [ $# -eq 0 ]; then
             echo "Available catalog skills ($CATALOG_DIR):"
             find -L "$CATALOG_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
+            if [ -d "$AGENT_DIR" ]; then
+              echo ""
+              echo "Available catalog agents ($AGENT_DIR):"
+              find -L "$AGENT_DIR" -mindepth 1 -maxdepth 1 -name '*.md' -printf '%f\n' | sort | while IFS= read -r f; do
+                printf '%s\n' "''${f%.md}"
+              done
+            fi
             echo ""
-            echo "Usage: agy-use-skill <skill1> [skill2...]"
+            echo "Usage: agy-use-skill <skill1> [skill2...] | agy-use-skill --agent <agent1> [agent2...]"
+            exit 0
+          fi
+
+          if [ "''${1:-}" = "--agent" ]; then
+            shift
+            [ $# -gt 0 ] || { echo "Error: specify at least one agent name" >&2; exit 1; }
+            mkdir -p .agents/agents
+            for agent in "$@"; do
+              src="$AGENT_DIR/$agent.md"
+              [ -f "$src" ] || { echo "Error: agent '$agent' not found in $AGENT_DIR" >&2; exit 1; }
+              cp -f "$src" ".agents/agents/$agent.md"
+              echo "Installed .agents/agents/$agent.md"
+            done
             exit 0
           fi
 
@@ -128,8 +149,10 @@
             force = true;
             source = ./assets/antigravity/geminiignore;
           };
+          ".gemini/config/agents".source = ./assets/antigravity/agents;
           ".gemini/config/rules".source = ./assets/antigravity/rules;
           ".gemini/config/skills".source = ./assets/antigravity/skills;
+          ".gemini/catalog/agents".source = ./assets/antigravity/catalog/agents;
           ".gemini/catalog/skills".source = ./assets/antigravity/catalog/skills;
           ".gemini/catalog/workspace-template".source = ./assets/antigravity/catalog/workspace-template;
           ".gemini/config/hooks.json" = {
@@ -152,7 +175,7 @@
         };
 
         activation.antigravitySetup = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-          for rel in ".gemini/config/rules" ".gemini/config/skills" ".gemini/catalog/skills" ".gemini/catalog/workspace-template" ".gemini/catalog/scripts"; do
+          for rel in ".gemini/config/agents" ".gemini/config/rules" ".gemini/config/skills" ".gemini/catalog/agents" ".gemini/catalog/skills" ".gemini/catalog/workspace-template" ".gemini/catalog/scripts"; do
             target="$HOME/$rel"
             if [ -d "$target" ] && [ ! -L "$target" ]; then
               run rm -rf "$target"

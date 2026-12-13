@@ -14,8 +14,10 @@ Only fan out when 3+ subtasks have **disjoint file ownership** or read-only expl
 ## Dispatch Protocol
 1. **Choose the Right Subagent & Workspace:**
    - Broad read-only search/audit → `research` (`Workspace: "inherit"`).
-   - Parallel code edits in disjoint modules → `self` or `cavecrew-builder` (`Workspace: "share"` or `"branch"`).
-   - Diff/branch review → `cavecrew-reviewer` (`Workspace: "inherit"`).
+   - Parallel code edits in disjoint modules → `self` (`Workspace: "share"` or `"branch"`).
+   - Noisy builds/linters/test suites → `test-verifier` (`model: flash`, read-only).
+   - Stack traces, logs, and caller tracing → `bug-triager` (`model: flash`, read-only).
+   - Adversarial diff/security review → `code-reviewer` or `security-reviewer` (`Workspace: "inherit"`, read-only).
 2. **Write Self-Contained Briefs:** Subagents do not see prior chat context unless told. Every brief must include:
    - Exact files owned (and forbidden files).
    - Concrete goal, YAGNI constraints, and surgical read rules (`rg -n` + ranged `read_file`).

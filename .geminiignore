@@ -1,0 +1,11 @@
+# Graphify, Nix builds & direnv caches
+graphify-out/
+result
+result-*
+.direnv/
+
+# SOPS secrets & keys (never read or decrypt)
+secrets/
+*.age
+*.key
+*.pem
