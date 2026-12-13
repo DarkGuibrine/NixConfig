@@ -37,11 +37,6 @@
       imports = [ inputs.nox-extension-developer.homeModules.default ];
 
       home.file = {
-        ".gemini/AGENTS.md" = {
-          force = true;
-          text = builtins.readFile ./assets/antigravity-AGENTS.md;
-        };
-
         # O pacote Nix do graphify não expõe o interpretador com o módulo
         # `graphify` no sys.path. Este wrapper permite `python -c "import graphify"`,
         # que a skill usa nas etapas 2+.

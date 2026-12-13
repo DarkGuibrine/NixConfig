@@ -1,0 +1,51 @@
+# Dependencies & Virtual Environments
+node_modules/
+.pnp.*
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+target/
+vendor/
+
+# Build Outputs, Caches & Nix Artifacts
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.astro/
+.turbo/
+.cache/
+.direnv/
+result
+result-*
+coverage/
+graphify-out/
+
+# Heavy Lockfiles & Minified/Generated Assets
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+Cargo.lock
+uv.lock
+poetry.lock
+composer.lock
+*.min.js
+*.min.css
+*.bundle.js
+*.map
+*.tsbuildinfo
+
+# Secrets & Credentials
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
