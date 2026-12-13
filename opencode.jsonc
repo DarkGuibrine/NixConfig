@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // O guia completo vive em ai/AGENTS.md; entra em toda sessão deste repo.
+  "instructions": ["ai/AGENTS.md"],
+
+  "watcher": {
+    "ignore": [
+      "**/.git/**",
+      "**/.direnv/**",
+      "**/result",
+      "**/result-*",
+      "**/graphify-out/**",
+      "**/ai/brain/.obsidian/**",
+      "**/*.log"
+    ]
+  },
+
+  "permissions": [
+    // Regra do repo: flake.nix e .tack/ só mudam via `nix run .#tack`.
+    { "action": "edit", "resource": "flake.nix", "effect": "deny" },
+    { "action": "edit", "resource": "*/flake.nix", "effect": "deny" },
+    { "action": "edit", "resource": ".tack/*", "effect": "deny" },
+    { "action": "edit", "resource": "*/.tack/*", "effect": "deny" },
+
+    // Mudanças de sistema/disco pedem confirmação explícita.
+    { "action": "shell", "resource": "nh os switch *", "effect": "ask" },
+    { "action": "shell", "resource": "nh os boot *", "effect": "ask" },
+    { "action": "shell", "resource": "nixos-rebuild *", "effect": "ask" },
+    { "action": "shell", "resource": "deploy *", "effect": "ask" }
+  ]
+}
