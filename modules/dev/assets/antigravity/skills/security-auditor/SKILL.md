@@ -9,6 +9,7 @@ compatibility: "Antigravity 2.0, Linux/NixOS"
 Perform adversarial, high-confidence security auditing focused on real exploit paths rather than generic lint noise.
 
 ## Audit Workflow
+- For non-trivial auth, crypto, secret, or CI diffs, delegate an isolated read-only pass to `security-reviewer`.
 1. **Map Trust Boundaries & Entry Points:** Identify every attacker-controlled input (HTTP params, headers, webhooks, files, CLI args, CI event payloads, DB rows from untrusted tenants).
 2. **Verify High-Impact Vulnerability Classes:**
    - **Authn / Authz:** Missing middleware, broken object-level auth (IDOR), tenant isolation/RLS gaps, JWT/session validation flaws, privilege escalation.

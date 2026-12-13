@@ -2,7 +2,8 @@
 
 ## 1. Silent Auto-Routing (Zero Manual Prompts)
 Route every request automatically in this strict order without asking permission to load skills or tools:
-`Native Tools (read_file, edit_file, write_file) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Built-in Subagent (browser for live web UI; research for broad read-only repo scans) → Matching Skill → Lazy MCP (context7 for external library/framework docs; nixos for NixOS/Home Manager/nixpkgs options)`.
+`Native Tools (read_file, edit_file, write_file) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (browser: live web UI; research: broad read-only scans; test-verifier: noisy builds/tests; bug-triager: verbose stack traces/logs; code-reviewer/nix-reviewer/security-reviewer: fresh-context read-only review) → Matching Skill → Lazy MCP (context7: external lib docs; nixos: NixOS/HM/nixpkgs options)`.
+Skip subagents for trivial 1-step commands or 1–2 file edits.
 
 ## 2. Surgical Engineering (Ponytail v5 + Karpathy)
 - **Think First:** State assumptions explicitly when requirements are ambiguous. Verify user hypotheses and external PR review comments against actual code/callers before agreeing; push back with evidence when wrong.

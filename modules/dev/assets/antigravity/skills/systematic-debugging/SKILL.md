@@ -11,6 +11,7 @@ compatibility: "Antigravity 2.0, Linux/NixOS"
 ## 4-Phase Protocol
 1. **Reproduce & Observe:**
    - Capture the exact failing command, stack trace, exit code, and minimal reproduction input.
+   - Delegate long stack traces, container/CI logs, and broad caller tracing to `bug-triager` (`model: flash`).
    - Read the full error and recent `git diff` / `git log -n 5` if a regression just appeared.
 2. **Trace & Map Callers:**
    - Trace the failing value backward from crash site to origin across module/trust boundaries.

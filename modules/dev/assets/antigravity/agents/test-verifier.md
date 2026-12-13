@@ -1,6 +1,6 @@
 ---
 name: test-verifier
-description: "Executa builds, linters, typecheck e suites de teste barulhentas em contexto isolado no modelo flash e devolve apenas status pass/fail e o erro exato."
+description: "Executa builds, linters, typecheck e suites de teste barulhentas no modelo flash em contexto isolado, devolvendo apenas pass/fail e o erro exato. Use automaticamente para suites/builds longos. NÃO use para comandos curtos de 1 linha (git status, ls)."
 model: flash
 mainAgent: false
 subagent: true

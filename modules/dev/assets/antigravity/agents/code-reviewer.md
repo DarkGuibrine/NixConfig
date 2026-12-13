@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: "Revisor adversarial somente-leitura em janela limpa (Ponytail v5 Review + spec-to-code). Delegue antes de commits/PRs para revisar diffs, callers, escala e testes sem vies."
+description: "Revisor adversarial somente-leitura em janela limpa (Ponytail v5 + spec-to-code). Use automaticamente antes de PRs ou mudancas nao triviais para revisar diffs, callers e escala sem vies. NÃO use para edicoes triviais ou diffs Nix em /etc/nixos (use nix-reviewer)."
 model: inherit
 mainAgent: false
 subagent: true

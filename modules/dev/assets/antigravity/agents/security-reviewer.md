@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: "Auditor de seguranca somente-leitura (Trail of Bits: OWASP, authn/authz, injecao, segredos, cripto e CI/supply-chain). Delegue em mudancas sensiveis de seguranca."
+description: "Auditor de seguranca somente-leitura (Trail of Bits: OWASP, authn/authz, injecao, segredos, cripto e CI). Use automaticamente ao alterar auth, APIs expostas, cripto, CI ou segredos. NÃO use para code review comum de estilo."
 model: inherit
 mainAgent: false
 subagent: true

@@ -9,6 +9,7 @@ compatibility: "Antigravity 2.0, Linux/NixOS"
 Operate in **Mode A (Reviewing Changes)** or **Mode B (Receiving External Review Feedback)**. Do not edit code in Mode A unless asked.
 
 ## Mode A: Reviewing a Diff / Branch / PR (Ponytail v5 + Osmani)
+- When reviewing your own non-trivial edits, delegate an independent read-only pass to `code-reviewer` (or `nix-reviewer` in `/etc/nixos`) to eliminate self-review bias.
 1. **Understand Connected Code:** Inspect the diff (`git diff`), then read callers, callees, tests, and assumed runtime load (single script vs concurrent service). Never judge a diff in isolation.
 2. **Audit in Priority Order:**
    1. **Bug / Edge Case:** Wrong output, broken caller, `empty/0/null/timezone` failure, swallowed error.

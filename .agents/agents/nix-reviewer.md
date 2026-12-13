@@ -1,6 +1,6 @@
 ---
 name: nix-reviewer
-description: "Revisa diffs do flake /etc/nixos contra ai/AGENTS.md (dendritic, segredos, tack, cache de inputs, opcoes via MCP nixos). Use antes de commitar modulos Nix."
+description: "Revisa diffs do flake /etc/nixos contra ai/AGENTS.md (dendritic, segredos, tack, cache de inputs, opcoes via MCP nixos). Use automaticamente antes de commitar modulos Nix em /etc/nixos. NÃO use fora de /etc/nixos."
 model: inherit
 mainAgent: false
 subagent: true

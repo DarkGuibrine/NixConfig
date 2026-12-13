@@ -10,6 +10,7 @@ Never claim work is done, fixed, or passing without fresh verification evidence 
 
 ## 1. Evidence Gate
 - Identify the exact verification commands required (tests, typecheck, linter, build, `just check`).
+- Delegate noisy builds/test suites (`just check`, full test runners) to `test-verifier` (`model: flash`) and non-trivial pre-commit diffs to `code-reviewer` (`nix-reviewer` in `/etc/nixos`).
 - Run them and inspect real output + exit codes **after your last edit**. Never extrapolate from earlier runs or skip failing assertions.
 
 ## 2. Spec & Hygiene Check (`spec-to-code-compliance`)

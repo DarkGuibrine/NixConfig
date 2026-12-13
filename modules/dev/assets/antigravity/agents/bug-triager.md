@@ -1,6 +1,6 @@
 ---
 name: bug-triager
-description: "Isola stack traces longos, logs de erro/Docker/CI e rastreia callers via rg em contexto isolado no modelo flash, devolvendo causa-raiz provavel e reproducao minima."
+description: "Isola stack traces longos, logs de erro/Docker/CI e rastreia callers via rg no modelo flash, devolvendo reproducao minima e causa-raiz. Use automaticamente em logs extensos ou bugs multi-arquivo. NÃO use para erros obvios de 1 linha."
 model: flash
 mainAgent: false
 subagent: true
