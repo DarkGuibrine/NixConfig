@@ -1,5 +1,6 @@
-{ inputs, ... }:
-{
+# Base da feature `dev`: políticas Nix/angrr para build local, toolchains no sistema,
+# `direnv` com integração `nix-direnv`/`angrr` e variáveis de sessão do SOPS.
+_: {
   flake.modules.nixos.dev =
     { pkgs, ... }:
     {
@@ -26,33 +27,32 @@
       environment.systemPackages = with pkgs; [
         gcc
         gnumake
-        mcp-nixos
         nixpkgs-review
         php
       ];
     };
-  flake.modules.homeManager.dev =
-    { ... }:
-    {
-      imports = [ inputs.nox-extension-developer.homeModules.default ];
 
-      home.file = {
-        # O pacote Nix do graphify não expõe o interpretador com o módulo
-        # `graphify` no sys.path. Este wrapper permite `python -c "import graphify"`,
-        # que a skill usa nas etapas 2+.
-        ".local/bin/graphify-python" = {
-          executable = true;
-          text = ''
-            #!/bin/sh
-            set -eu
-            bin=$(command -v graphify || true)
-            [ -n "$bin" ] || { echo "graphify nao encontrado no PATH" >&2; exit 1; }
-            dir=$(dirname "$(realpath "$bin")")
-            site=$(echo "$dir/../lib"/python*/site-packages)
-            py=$(head -n1 "$dir/.graphify-wrapped" | sed 's/^#! *//')
-            PYTHONPATH="$site''${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$@"
-          '';
-        };
+  flake.modules.homeManager.dev =
+    { pkgs, ... }:
+    {
+      home.sessionVariables = {
+        # O `sops` 3.13 não casa a chave SSH via `SOPS_AGE_SSH_PRIVATE_KEY_FILE`;
+        # converter a ed25519 do usuário (recipient `gui_alfa`) em identidade age sob demanda.
+        SOPS_AGE_KEY_CMD = "ssh-to-age -private-key -i $HOME/.ssh/id_ed25519";
+        # Editor dedicado do sops; `EDITOR`/`VISUAL` continuam `vim` para o resto do sistema.
+        SOPS_EDITOR = "nano";
+      };
+
+      programs.direnv = {
+        enable = true;
+        nix-direnv.enable = true;
+        # Atualiza o mtime dos GC roots em `.direnv/` ao entrar no projeto para integração com `services.angrr`
+        stdlib = ''
+          if command -v angrr >/dev/null 2>&1; then
+            source "${pkgs.angrr}/share/direnv/lib/angrr.sh"
+            _angrr_auto_use "$@"
+          fi
+        '';
       };
     };
 }

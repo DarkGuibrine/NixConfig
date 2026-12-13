@@ -246,14 +246,6 @@ url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable"
 url = "github:anthropics/claude-plugins-official"
 type = "fetch"
 
-[inputs.trailofbits-skills]
-url = "github:trailofbits/skills"
-type = "fetch"
-
-[inputs.superpowers-lab]
-url = "github:obra/superpowers-lab"
-type = "fetch"
-
 [inputs.noctalia-community-plugins]
 url = "github:noctalia-dev/community-plugins"
 type = "fetch"

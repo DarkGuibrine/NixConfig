@@ -2,7 +2,7 @@
 
 ## 1. Silent Auto-Routing (Zero Manual Prompts)
 Route every request automatically in this strict order without asking permission to load skills or tools:
-`Native Tools (read, edit, grep, glob) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (oh-my-opencode-slim: explorer/oracle/designer/fixer; read-only specialists: test-verifier for noisy builds/tests, code-reviewer/nix-reviewer/security-reviewer for unbiased review) → Skill (use_skill on exact match from the 17 SOTA skills) → MCP (context7 for external lib docs; nixos for NixOS/HM/nixpkgs options; ai-memory for persistent cross-session memory)`.
+`Native Tools (read, edit, grep, glob) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (oh-my-opencode-slim: explorer/oracle/designer/fixer; read-only specialists: test-verifier for noisy builds/tests, bug-triager for verbose stack traces/logs, code-reviewer/nix-reviewer/security-reviewer for unbiased review) → Skill (use_skill on exact match from the 17 SOTA skills) → MCP (context7 for external lib docs; nixos for NixOS/HM/nixpkgs options; ai-memory for persistent cross-session memory)`.
 Skip subagents for trivial 1-step commands or 1–2 file edits.
 
 ## 2. Surgical Engineering (Ponytail v5 + Karpathy)

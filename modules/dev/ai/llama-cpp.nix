@@ -1,3 +1,6 @@
+let
+  models = import ./_models.nix;
+in
 { config, ... }:
 let
   inherit (config) inventory;
@@ -6,129 +9,19 @@ in
   flake.modules.nixos.llama-cpp =
     { lib, pkgs, ... }:
     let
-      proxyAddr = "127.0.0.1";
-      serverPort = 8080;
-
-      # Parâmetros de sampling e decoding especulativo para coding
-      codingParams = {
-        temp = "0.1";
-        top-p = "0.95";
-        top-k = "40";
-        repeat-penalty = "1.1";
-        # Draftless n-gram speculative decoding: acelera refatoração/edição sem gastar VRAM extra
-        spec-type = "ngram-mod";
-      };
-
-      # Equivalentes GGUF baixados sob demanda do HuggingFace pelo router do llama-server
-      modelsPreset = {
-        "qwen3.5-9b" = {
-          hf-repo = "unsloth/Qwen3.5-9B-GGUF:Q4_K_M";
-          alias = "qwen3.5:9b";
-          temp = "0.6";
-          top-p = "0.95";
-          top-k = "20";
-          repeat-penalty = "1.05";
-        };
-        "qwen3-14b" = {
-          hf-repo = "bartowski/Qwen_Qwen3-14B-GGUF:IQ4_XS";
-          alias = "qwen3:14b";
-          ctx-size = "16384";
-          temp = "0.6";
-          top-p = "0.95";
-          top-k = "20";
-          repeat-penalty = "1.1";
-        };
-        "qwen3-8b" = {
-          hf-repo = "Qwen/Qwen3-8B-GGUF";
-          hf-file = "Qwen3-8B-Q4_K_M.gguf";
-          alias = "qwen3:8b";
-          temp = "0.6";
-          top-p = "0.95";
-          top-k = "20";
-          repeat-penalty = "1.1";
-        };
-        "qwen3.5-4b" = {
-          hf-repo = "unsloth/Qwen3.5-4B-GGUF:Q4_K_M";
-          alias = "qwen3.5:4b";
-          temp = "0.6";
-          top-p = "0.95";
-          top-k = "20";
-          repeat-penalty = "1.05";
-        };
-
-        # MoE híbrido (30.5B totais / 3.3B ativos por token): atenção na VRAM + experts na RAM DDR4
-        "qwen3-coder-30b-a3b" = {
-          hf-repo = "ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF:Q4_K_M";
-          alias = "qwen3-coder:30b-a3b";
-        }
-        // codingParams;
-        "qwen2.5-coder-14b" = {
-          hf-repo = "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF";
-          hf-file = "Qwen2.5-Coder-14B-Instruct-IQ4_XS.gguf";
-          alias = "qwen2.5-coder:14b";
-        }
-        // codingParams;
-        "qwen2.5-coder-7b" = {
-          hf-repo = "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF";
-          hf-file = "qwen2.5-coder-7b-instruct-q4_k_m.gguf";
-          alias = "qwen2.5-coder:7b";
-        }
-        // codingParams;
-        "qwen2.5-coder-3b" = {
-          hf-repo = "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF";
-          hf-file = "qwen2.5-coder-3b-instruct-q4_k_m.gguf";
-          alias = "qwen2.5-coder:3b";
-        }
-        // codingParams;
-        "qwen2.5-coder-1.5b" = {
-          hf-repo = "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF";
-          hf-file = "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf";
-          alias = "qwen2.5-coder:1.5b";
-        }
-        // codingParams;
-
-        "deepseek-r1-8b" = {
-          hf-repo = "bartowski/deepseek-ai_DeepSeek-R1-0528-Qwen3-8B-GGUF:Q4_K_M";
-          alias = "deepseek-r1:8b";
-          temp = "0.6";
-          top-p = "0.95";
-          top-k = "20";
-        };
-
-        "gemma4-12b" = {
-          hf-repo = "ggml-org/gemma-4-12B-it-GGUF:Q4_K_M";
-          alias = "gemma4:12b";
-          ctx-size = "16384";
-          temp = "1.0";
-          top-p = "0.95";
-          top-k = "64";
-        };
-        "gemma4-e4b" = {
-          hf-repo = "ggml-org/gemma-4-E4B-it-GGUF:Q4_K_M";
-          alias = "gemma4:e4b";
-          temp = "1.0";
-          top-p = "0.95";
-          top-k = "64";
-        };
-
-        "qwen3-embedding-0.6b" = {
-          hf-repo = "Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0";
-          alias = "qwen3-embedding:0.6b";
-          embeddings = "true";
-          ctx-size = "8192";
-        };
-      };
+      proxyAddr = models.host;
+      serverPort = models.port;
 
       presetFile = pkgs.writeText "models-preset.ini" ''
         version = 1
 
         ${lib.concatStringsSep "\n" (
-          lib.mapAttrsToList (
-            name: params:
-            "[${name}]\n${
-              lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${toString v}") params)
+          map (
+            m:
+            "[${m.id}]\n${
+              lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${toString v}") m.preset)
             }\n"
-          ) modelsPreset
+          ) models.catalog
         )}
       '';
     in
@@ -167,10 +60,10 @@ in
           batch-size = 4096;
           ubatch-size = 2048; # satura as unidades matriciais XMX Xe2 da Battlemage em prompts longos de código
 
-          ctx-size = 32768;
+          ctx-size = models.defaultCtxSize;
           parallel = 2;
           kv-unified = true;
-          kv-unified-per-slot = 32768;
+          kv-unified-per-slot = models.defaultCtxSize;
 
           cache-type-k = "q8_0";
           cache-type-v = "q8_0";
@@ -203,7 +96,7 @@ in
               "llama-cpp.service"
             ];
             serviceConfig = {
-              ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:8080";
+              ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd ${proxyAddr}:${toString serverPort}";
               DynamicUser = true;
               PrivateTmp = true;
             };

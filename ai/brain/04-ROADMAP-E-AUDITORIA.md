@@ -22,7 +22,7 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 * **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake + links do `ai/brain/`, mas não verifica drift do grafo. Opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato.
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.
 * **Atualizar tags fixas de containers:** NetBird (`0.84.1`/`v2.100.0`), `vault-mirror` (`0.9.4`) e `open-webui` (`v0.13.4`) agora são fixados; subir versão é manual (editar a tag + `deploy`).
-* **Partes fora do Nix:** binário do `ai-memory` em `~/.local/bin` e `context-mode` em `~/.gemini/config` não são reprodutíveis; empacotar em `pkgs/` quando estabilizar.
+* **Partes fora do Nix:** binário do `ai-memory` em `~/.local/bin` não é reprodutível; empacotar em `pkgs/` quando estabilizar.
 * **Chaotic-Nyx:** o repo foi arquivado em dez/2025 e voltou depois; `nixpkgs` segue `chaotic/nixpkgs`. Decisão atual: manter. Alternativa para o kernel, se precisar: `xddxdd/nix-cachyos-kernel`.
 * **Documentação × código:** ao mudar portas/serviços, atualizar `hosts/omega/services/_catalog.nix`, [[01-ARQUITETURA-E-HOSTS]] e o catálogo do `README.md` na mesma mudança.
 

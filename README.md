@@ -87,9 +87,9 @@ flowchart LR
     ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
     ├── system/                     # Camada de SO: base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
     ├── hardware/                   # Drivers/tuning reutilizáveis (intel-arc, audio-lowlatency)
-    ├── services/                   # Serviços reutilizáveis (alerts, monitoring, llama-cpp, open-webui)
+    ├── services/                   # Serviços reutilizáveis (alerts, monitoring)
     ├── desktop/                    # Desktop: apps/tema/shell + sessions/ (Umbriel ativo; Hyprland, Niri, Mango, KDE, GNOME, COSMIC alternativos)
-    ├── dev/                        # Toolchain e agentes de IA do usuário
+    ├── dev/                        # Toolchain, LSPs, `direnv` e stack de IA unificada em `dev/ai/`
     └── gaming/                     # Steam, gamemode, gamescope e MangoHud
 ```
 

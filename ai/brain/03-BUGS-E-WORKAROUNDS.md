@@ -13,8 +13,8 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** `graphify cluster-only .` (ou `extract`/`update`) aborta com `python3.x: No module named graphify`.
 * **Causa:** comandos que fixam `PYTHONHASHSEED` fazem `os.execvpe(sys.executable, "-m graphify")`; o wrapper do nixpkgs injeta `sys.path` via bootstrap, que se perde no re-exec.
-* **Correção:** exportar `PYTHONHASHSEED=0` antes da chamada (o graphify não re-executa) — já feito em `pkgs/graphify-nix.nix`. Alternativa manual: wrapper `graphify-python` gerado em `modules/dev/home.nix` (`~/.local/bin/graphify-python`).
-* **Evidência:** `pkgs/graphify-nix.nix`, `modules/dev/home.nix`.
+* **Correção:** exportar `PYTHONHASHSEED=0` antes da chamada (o graphify não re-executa) — já feito em `pkgs/graphify-nix.nix`. Alternativa manual: wrapper `graphify-python` gerado em `modules/dev/ai/memory.nix` (`~/.local/bin/graphify-python`).
+* **Evidência:** `pkgs/graphify-nix.nix`, `modules/dev/ai/memory.nix`.
 
 ### Graphify ignora arquivos `.nix`
 
@@ -56,7 +56,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** `Failed to get the data key required to decrypt the SOPS file` / `no identity matched any of the recipients`.
 * **Causa:** não existe `~/.config/sops/age/keys.txt` e a `id_ed25519` do `gui` só é aceita quando convertida; `SOPS_AGE_SSH_PRIVATE_KEY_FILE` não funciona com o `sops` 3.13 empacotado (testado: falha mesmo com a chave correta).
 * **Correção:** `SOPS_AGE_KEY_CMD="ssh-to-age -private-key -i $HOME/.ssh/id_ed25519"` (definido em `home.sessionVariables`) e `SOPS_EDITOR=nano` para editar com o `nano`.
-* **Evidência:** `modules/dev/home.nix`, `.sops.yaml` (recipient `gui_alfa` = `age16epccp…`), decriptação validada com saída para `/dev/null`.
+* **Evidência:** `modules/dev/default.nix`, `.sops.yaml` (recipient `gui_alfa` = `age16epccp…`), decriptação validada com saída para `/dev/null`.
 
 ---
 
@@ -163,7 +163,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** `cannot assign requested address` antes do handshake NetBird.
 * **Correção:** `net.ipv4.ip_nonlocal_bind = 1` (ambos hosts) e, para sockets systemd, `FreeBind = true` (ex.: `llama-cpp-netbird.socket`).
-* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/omega/sysctl.nix`, `modules/services/llama-cpp.nix`.
+* **Evidência:** `hosts/alfa/hardware/tuning.nix`, `hosts/omega/sysctl.nix`, `modules/dev/ai/llama-cpp.nix`.
 
 ### DNS do omega quebrado após reinício
 
@@ -307,7 +307,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** `ncro` reinicia a cada 5 s (`Error: bind 127.0.0.1:8080`) e o `switch-to-configuration` aborta com `status 4/NOPERMISSION` (código 4 = alguma unit não subiu, não é permissão).
 * **Causa:** a porta padrão 8080 do ncro colide com o `llama-cpp` no Alfa e com o Vaultwarden (`ROCKET_PORT`) no omega.
 * **Correção:** `services.ncro.port = 8081` em `caches.nix` (o `server.listen` e o substituter derivam da opção).
-* **Evidência:** `modules/system/caches.nix`, `modules/services/llama-cpp.nix`, `hosts/omega/services/vaultwarden.nix`.
+* **Evidência:** `modules/system/caches.nix`, `modules/dev/ai/llama-cpp.nix`, `hosts/omega/services/vaultwarden.nix`.
 
 ### `zfs-dataset-tuning` falha em host novo
 

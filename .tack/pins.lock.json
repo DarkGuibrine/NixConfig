@@ -34,9 +34,7 @@
     "sops-nix": "github:Mic92/sops-nix",
     "srvos": "github:nix-community/srvos",
     "stylix": "github:nix-community/stylix",
-    "superpowers-lab": "github:obra/superpowers-lab",
     "tack": "github:manic-systems/tack",
-    "trailofbits-skills": "github:trailofbits/skills",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
     "zen-browser": "github:0xc000022070/zen-browser-flake"
@@ -358,19 +356,6 @@
     "lastModified": 1796772142,
     "public": true
   },
-  "superpowers-lab": {
-    "type": "github",
-    "owner": "obra",
-    "repo": "superpowers-lab",
-    "rev": "51111f74f24058117752d9aa917cb19859f8ec86",
-    "narHash": "sha256-wj1RK2yWrJq0yUjXDau0uxP4PR8pRes4vBJtzrBpCBI=",
-    "lastModified": 1780350176,
-    "archive": {
-      "hash": "sha256-WTxQMvAwDalGSkvTB7xImX1YE4Ii23ppB7Du11elqGw=",
-      "outHash": "sha256-zmDIXrUf09nn5adg+oLo1y35395SWCvSROgYHRfmWb8="
-    },
-    "public": true
-  },
   "tack": {
     "type": "github",
     "owner": "manic-systems",
@@ -378,19 +363,6 @@
     "rev": "673997981720feebb3870645932b6cfe6657db9f",
     "narHash": "sha256-iRVnAKvQh5vC76QppovlxTklJf98EA+GYEY91loasy4=",
     "lastModified": 1795748364,
-    "public": true
-  },
-  "trailofbits-skills": {
-    "type": "github",
-    "owner": "trailofbits",
-    "repo": "skills",
-    "rev": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
-    "narHash": "sha256-ew/kU7S/xbXe/7GNb1caiPRzaKhKahKYVgowDgnuzZI=",
-    "lastModified": 1796907664,
-    "archive": {
-      "hash": "sha256-VrNR7j7zpqVF02tQR6/IYpde7jz50j9xP/FmZXC5KSg=",
-      "outHash": "sha256-taQcspYFq2SBaCoALjtDgmvgBidguUOKiCq6KcaJj0s="
-    },
     "public": true
   },
   "treefmt-nix": {

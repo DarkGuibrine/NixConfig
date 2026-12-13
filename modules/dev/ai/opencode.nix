@@ -1,30 +1,24 @@
-# Configuração declarativa do OpenCode 2: skills SOTA compartilhadas de `assets/ai/`,
-# política em `AGENTS.md`, subagents dedicados e 3 MCPs essenciais.
+# Configuração declarativa do OpenCode 2: skills SOTA compartilhadas,
+# política em `AGENTS.md`, 5 subagents dedicados e MCPs integrados via `programs.mcp`.
+let
+  shared = import ./_shared.nix;
+in
 {
   flake.modules.homeManager.dev =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { lib, ... }:
     let
-      sharedSkillsDir = ./assets/ai/skills;
-      sharedSkillNames = builtins.attrNames (
-        lib.filterAttrs (_: type: type == "directory") (builtins.readDir sharedSkillsDir)
-      );
-      aiMemoryBin = "${config.home.homeDirectory}/.local/bin/ai-memory";
+      skillNames = shared.skillNames lib;
     in
     {
       home.activation.opencodeCleanSlate = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-        for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md"; do
+        for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/bug-triager.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md"; do
           target="$HOME/$f"
           if [ -e "$target" ] && [ ! -L "$target" ]; then
             run rm -f "$target"
           fi
         done
 
-        for d in ${lib.concatStringsSep " " sharedSkillNames}; do
+        for d in ${lib.concatStringsSep " " skillNames}; do
           target="$HOME/.config/opencode/skills/$d"
           if [ -d "$target" ] && [ ! -L "$target" ]; then
             run rm -rf "$target"
@@ -38,7 +32,7 @@
       # sem sobrescrever o `cli.json` mutável do app.
       programs.opencode = {
         enable = true;
-        enableMcpIntegration = false;
+        enableMcpIntegration = true;
         mutableSettings = true;
         tui = lib.mkForce { };
         cli = {
@@ -54,10 +48,11 @@
         };
 
         context = ./assets/opencode/AGENTS.md;
-        skills = lib.genAttrs sharedSkillNames (name: sharedSkillsDir + "/${name}");
+        skills = shared.skillsAttrset lib;
 
         agents = {
           test-verifier = ./assets/opencode/agents/test-verifier.md;
+          bug-triager = ./assets/opencode/agents/bug-triager.md;
           code-reviewer = ./assets/opencode/agents/code-reviewer.md;
           security-reviewer = ./assets/opencode/agents/security-reviewer.md;
           nix-reviewer = ./assets/opencode/agents/nix-reviewer.md;
@@ -70,27 +65,6 @@
           Rode `nix run .#check` no repositório e reporte o resultado por etapa.
           Em caso de falha, cole o erro exato e o arquivo:linha; não resuma o log.
         '';
-
-        settings.mcp = {
-          ai-memory = {
-            type = "local";
-            command = [
-              aiMemoryBin
-              "mcp-bridge"
-              "--no-session-id"
-              "--server-url"
-              "http://127.0.0.1:49374/mcp"
-            ];
-          };
-          context7 = {
-            type = "remote";
-            url = "https://mcp.context7.com/mcp";
-          };
-          nixos = {
-            type = "local";
-            command = [ (lib.getExe pkgs.mcp-nixos) ];
-          };
-        };
       };
     };
 }

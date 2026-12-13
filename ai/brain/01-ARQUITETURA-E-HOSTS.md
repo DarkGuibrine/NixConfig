@@ -141,7 +141,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Crow
 | Usuário (gui) | `modules/system/home-base.nix` + metades `flake.modules.homeManager.<feature>` de cada módulo |
 | Driver GPU / áudio reutilizáveis | `modules/hardware/` |
 | Boot/ZFS/periféricos do Alfa | `hosts/alfa/hardware/` |
-| IA local (llama.cpp, Open-WebUI) | `modules/services/{llama-cpp,open-webui}.nix` |
+| IA local (llama.cpp, Open-WebUI) | `modules/dev/ai/{llama-cpp,open-webui}.nix` |
 | Serviços exclusivos do Alfa | `hosts/alfa/services/` |
 | Serviços e catálogo HTTP da VPS | `hosts/omega/services/` + `hosts/omega/services/_catalog.nix` |
 | Firewall/DNS do omega | `hosts/omega/firewall.nix`, `hosts/omega/services/technitium.nix` |

@@ -1,52 +1,13 @@
 # Configuração declarativa do Antigravity (regras, skills, agents, catálogo e hook);
 # `config.json`, `mcp_config.json` e `plugins/` seguem mutáveis para o app.
+let
+  shared = import ./_shared.nix;
+in
 {
   flake.modules.homeManager.dev =
     { lib, pkgs, ... }:
     let
-      preToolGuard = pkgs.writeShellApplication {
-        name = "antigravity-pre-tool-guard";
-        runtimeInputs = [
-          pkgs.jq
-          pkgs.gnugrep
-        ];
-        text = ''
-          INPUT=$(cat || true)
-          [ -n "$INPUT" ] || { printf '{"decision":"allow"}\n'; exit 0; }
-
-          TOOL=$(printf '%s' "$INPUT" | jq -r '.toolCall.name // ""' 2>/dev/null || echo "")
-          CMD=$(printf '%s' "$INPUT" | jq -r '.toolCall.args.CommandLine // ""' 2>/dev/null || echo "")
-          PATH_ARG=$(printf '%s' "$INPUT" | jq -r '.toolCall.args.Path // ""' 2>/dev/null || echo "")
-
-          deny() {
-            jq -nc --arg reason "$1" '{"decision":"deny","reason":$reason}'
-            exit 0
-          }
-
-          if [ "$TOOL" = "run_command" ] && [ -n "$CMD" ]; then
-            if printf '%s' "$CMD" | grep -qE '(^|[;&|[:space:]])rm[[:space:]]+-[a-zA-Z]*[rR][a-zA-Z]*f[a-zA-Z]*[[:space:]]+(/(\*|[[:space:]]*$)|~(/|\*|[[:space:]]*$)|[$]HOME(/|\*|[[:space:]]*$))'; then
-              deny "Blocked by safety guard: destructive rm -rf on root or home directory."
-            fi
-            if printf '%s' "$CMD" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+push[[:space:]]+.*(--force|-f)([[:space:]]|$).*([[:space:]](main|master)([[:space:]]|$)|^[^#]*origin[[:space:]]+(main|master))'; then
-              deny "Blocked by safety guard: force push to main/master."
-            fi
-            if printf '%s' "$CMD" | grep -qE '(^|[;&|[:space:]])sops[[:space:]]+(-d|--decrypt)([[:space:]]|$)'; then
-              deny "Blocked by safety guard: sops decryption is forbidden."
-            fi
-            if printf '%s' "$CMD" | grep -qE '(\.ssh/id_|jetski-standalone-oauth-token)'; then
-              deny "Blocked by safety guard: access to SSH private keys or Antigravity OAuth token."
-            fi
-          fi
-
-          if [ "$TOOL" = "read_file" ] && [ -n "$PATH_ARG" ]; then
-            if printf '%s' "$PATH_ARG" | grep -qE '(\.ssh/id_|jetski-standalone-oauth-token|/secrets/[^/]+\.yaml$)'; then
-              deny "Blocked by safety guard: reading private keys, OAuth tokens, or sops secret files."
-            fi
-          fi
-
-          printf '{"decision":"allow"}\n'
-        '';
-      };
+      toolGuard = shared.mkToolGuard pkgs;
 
       agyUseSkill = pkgs.writeShellApplication {
         name = "agy-use-skill";
@@ -127,7 +88,7 @@
       mcpSeedFile = pkgs.writeText "antigravity-mcp-seed.json" (
         builtins.toJSON {
           mcpServers = {
-            context7.url = "https://mcp.context7.com/mcp";
+            context7.url = shared.context7Url;
             nixos = {
               command = lib.getExe pkgs.mcp-nixos;
               args = [ ];
@@ -147,24 +108,24 @@
           };
           ".gemini/.geminiignore.template" = {
             force = true;
-            source = ./assets/ai/ignore/geminiignore;
+            source = shared.ignoreTemplate;
           };
           ".gemini/config/agents".source = ./assets/antigravity/agents;
-          ".gemini/config/rules".source = ./assets/ai/rules;
-          ".gemini/config/skills".source = ./assets/ai/skills;
-          ".gemini/catalog/agents".source = ./assets/ai/catalog/agents;
-          ".gemini/catalog/skills".source = ./assets/ai/catalog/skills;
-          ".gemini/catalog/workspace-template".source = ./assets/ai/catalog/workspace-template;
+          ".gemini/config/rules".source = shared.rulesDir;
+          ".gemini/config/skills".source = shared.skillsDir;
+          ".gemini/catalog/agents".source = shared.catalogDir + "/agents";
+          ".gemini/catalog/skills".source = shared.catalogDir + "/skills";
+          ".gemini/catalog/workspace-template".source = shared.catalogDir + "/workspace-template";
           ".gemini/config/hooks.json" = {
             force = true;
             text = builtins.toJSON {
               safety-guard.PreToolUse = [
                 {
-                  matcher = "run_command|read_file";
+                  matcher = "run_command|read_file|write_file|edit_file";
                   hooks = [
                     {
                       type = "command";
-                      command = lib.getExe preToolGuard;
+                      command = "${toolGuard} --mode antigravity";
                       timeout = 5;
                     }
                   ];
