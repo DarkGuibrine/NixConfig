@@ -9,9 +9,21 @@ let
   aiMemoryBin = home: "${home}/.local/bin/ai-memory";
   context7Url = "https://mcp.context7.com/mcp";
 
+  catalogSkillNames = [
+    "accessibility-audit-wcag"
+    "document-workflows"
+    "find-skills"
+    "modern-python-uv"
+    "observability-and-instrumentation"
+    "skill-creator"
+    "spec-to-code-compliance"
+    "webapp-testing-playwright"
+  ];
+
   skillNames =
     lib:
-    builtins.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillsDir));
+    builtins.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillsDir))
+    ++ catalogSkillNames;
 in
 {
   inherit
@@ -26,7 +38,15 @@ in
     skillNames
     ;
 
-  skillsAttrset = lib: lib.genAttrs (skillNames lib) (name: skillsDir + "/${name}");
+  skillsAttrset =
+    lib:
+    lib.genAttrs (skillNames lib) (
+      name:
+      if builtins.elem name catalogSkillNames then
+        catalogDir + "/skills/${name}"
+      else
+        skillsDir + "/${name}"
+    );
 
   mkToolGuard =
     pkgs:
