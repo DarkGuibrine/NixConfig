@@ -51,6 +51,19 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** está no `.gitignore` — nunca versione.
 * **Evidência:** `.gitignore`, `flake.nix` (git-hooks).
 
+### OpenCode 2 falha o probe MCP 2026-07-28 em `nixos`/`ai-memory`
+
+* **Sintoma:** logs `mcp transport error` / `MCP server process exited` com `server/discover` rejeitado (`Method not found`/literal_error).
+* **Causa:** OpenCode 2 sonda a revisão MCP 2026-07-28 e cai para o handshake clássico; `mcp-nixos 3.0.2` e o bridge do `ai-memory` ainda não falam a revisão nova. O `enableMcpIntegration` do HM também gerava o formato V1 (`mcp.<nome>`), misturando versões.
+* **Correção:** declarar `programs.opencode.settings.mcp.servers` em `modules/dev/ai/mcp.nix` com `protocol = "legacy"` em `nixos` e `ai-memory`, e usar `enableMcpIntegration = false` no OpenCode; `programs.mcp.servers` continua para Zed/Claude Code. Validado contra o schema do OpenCode 2 (`validateFiles.config = true`).
+* **Evidência:** `modules/dev/ai/mcp.nix`, `modules/dev/ai/opencode.nix`, `/home/gui/.config/opencode/home-manager.json`.
+
+### Agents do OpenCode 2 ainda em frontmatter V1
+
+* **Sintoma:** `permission:`/`task: deny` depreciados; o V2 espera `permissions:` ordenado e a ação `subagent`.
+* **Correção:** os 5 subagents em `assets/opencode/agents/` usam `permissions` V2, `model` com `#variant`, `steps` limitado e allowlist de `skill` (deny `*` + allow do domínio), reduzindo custo e prompt.
+* **Evidência:** `modules/dev/ai/assets/opencode/agents/*.md`, `modules/dev/ai/opencode.nix` (comandos `/review`, `/security`, `/debug`, `/verify`, `/nix-review`).
+
 ### `sops` não encontra a identidade age do usuário
 
 * **Sintoma:** `Failed to get the data key required to decrypt the SOPS file` / `no identity matched any of the recipients`.

@@ -1,11 +1,16 @@
 ---
 description: "Revisor adversarial somente-leitura em janela limpa (Ponytail v5 Review + spec-to-code). Use automaticamente antes de PRs ou mudancas nao triviais para revisar diffs, callers e escala sem vies. NÃO use para edicoes triviais ou diffs Nix em /etc/nixos (use nix-reviewer)."
 mode: subagent
-permission:
-  edit: deny
-  webfetch: deny
-  websearch: deny
-  task: deny
+model: opencode-go/deepseek-v4-pro#high
+steps: 14
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: websearch, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: skill, resource: "*", effect: deny }
+  - { action: skill, resource: "code-review-and-quality", effect: allow }
+  - { action: skill, resource: "security-auditor", effect: allow }
 ---
 
 # Adversarial Code Reviewer (Read-Only)

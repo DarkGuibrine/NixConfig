@@ -1,11 +1,15 @@
 ---
 description: "Auditor de seguranca somente-leitura (Trail of Bits: OWASP, authn/authz, injecao, segredos, cripto e CI). Use automaticamente ao alterar auth, APIs expostas, cripto, CI ou segredos. NÃO use para code review comum de estilo."
 mode: subagent
-permission:
-  edit: deny
-  webfetch: deny
-  websearch: deny
-  task: deny
+model: opencode-go/deepseek-v4-pro#high
+steps: 14
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: websearch, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: skill, resource: "*", effect: deny }
+  - { action: skill, resource: "security-auditor", effect: allow }
 ---
 
 # Security Reviewer (Read-Only, Trail of Bits Style)

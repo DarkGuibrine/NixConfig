@@ -2,8 +2,13 @@
 
 ## 1. Silent Auto-Routing (Zero Manual Prompts)
 Route every request automatically in this strict order without asking permission to load skills or tools:
-`Native Tools (read, edit, grep, glob) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (oh-my-opencode-slim: explorer/oracle/designer/fixer; read-only specialists: test-verifier for noisy builds/tests, bug-triager for verbose stack traces/logs, code-reviewer/nix-reviewer/security-reviewer for unbiased review) → Skill (use_skill on exact match from the 17 SOTA skills) → MCP (context7 for external lib docs; nixos for NixOS/HM/nixpkgs options; ai-memory for persistent cross-session memory)`.
-Skip subagents for trivial 1-step commands or 1–2 file edits.
+`Native Tools (read, edit, grep, glob) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (oh-my-opencode-slim: explorer/oracle/designer/fixer/observer; read-only specialists: test-verifier for noisy builds/tests, bug-triager for verbose stack traces/logs, code-reviewer/nix-reviewer/security-reviewer for unbiased review) → Skill (call the skill tool with the exact ID, or mention @skill-id, on exact match) → MCP (context7 for external lib docs; nixos for NixOS/HM/nixpkgs options; ai-memory for persistent cross-session memory)`.
+Skip subagents for trivial 1-step commands or 1–2 file edits. Subagents run in the background with fresh context: give paths, scope, and acceptance criteria; reuse the returned `sessionID` for follow-ups on the same deliverable instead of launching a new child.
+
+### Subagent Delegation Contract
+- Match the specialist to the job: `explorer` recon, `oracle` architecture/high-risk trade-offs, `designer` UI/UX, `fixer` bounded edits, `observer` images/PDFs, `bug-triager` logs/stack traces, `test-verifier` noisy builds/tests, `code-reviewer` adversarial diff review, `nix-reviewer` `/etc/nixos` flake changes, `security-reviewer` auth/secrets/exposed APIs.
+- Every brief states objective, target paths or scope, acceptance check, and expected output shape (`path:line`, concise report). Read-only agents must return findings without edits.
+- Parallelize only independent read-only lanes (typically 2–4); never overlap write scopes. Use slash commands (`/review`, `/security`, `/debug`, `/verify`, `/nix-review`) when they match the workflow.
 
 ## 2. Surgical Engineering (Ponytail v5 + Karpathy)
 - **Think First:** State assumptions explicitly when requirements are ambiguous. Verify user hypotheses and external PR review comments against actual code/callers before agreeing; push back with evidence when wrong.
@@ -23,4 +28,4 @@ Skip subagents for trivial 1-step commands or 1–2 file edits.
 
 ## 5. Host Boundaries (NixOS + `ai-memory`)
 - Keep `~/` clean; declarative system config lives in `/etc/nixos/`.
-- Use MCP `ai-memory` (`127.0.0.1:49374`) to query project context on non-trivial/resumed tasks (`memory_query`) and record durable per-project decisions, bug root causes, and handoffs (`memory_write_page` / `memory_handoff_begin`).
+- Use MCP `ai-memory` (`127.0.0.1:49374`) to query project context on non-trivial/resumed tasks (`memory_query`) and read maintained pages when relevant. Write a durable page (`memory_write_page`) only when the user explicitly asks to remember something; use `memory_handoff_begin` only when the session is wrapping up.

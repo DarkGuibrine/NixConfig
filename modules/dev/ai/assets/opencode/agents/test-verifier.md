@@ -1,12 +1,15 @@
 ---
 description: "Executa builds, linters, typecheck e suites de teste barulhentas no modelo flash em contexto isolado, devolvendo apenas pass/fail e o erro exato. Use automaticamente para suites/builds longos. NÃO use para comandos curtos de 1 linha (git status, ls)."
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash
-permission:
-  edit: deny
-  webfetch: deny
-  websearch: deny
-  task: deny
+model: opencode-go/deepseek-v4.1-flash#high
+steps: 12
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: websearch, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: skill, resource: "*", effect: deny }
+  - { action: skill, resource: "verification-and-ship", effect: allow }
 ---
 
 # Test & Build Verifier (Read-Only)

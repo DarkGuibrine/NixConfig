@@ -1,11 +1,14 @@
 ---
 description: "Revisa diffs do flake /etc/nixos contra ai/AGENTS.md (dendritic, segredos, tack, cache de inputs, opcoes via MCP nixos). Use automaticamente antes de commitar modulos Nix em /etc/nixos. NÃO use fora de /etc/nixos."
 mode: subagent
-permission:
-  edit: deny
-  webfetch: deny
-  websearch: deny
-  task: deny
+model: opencode-go/deepseek-v4-pro#high
+steps: 14
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: websearch, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: skill, resource: "*", effect: deny }
 ---
 
 # NixOS Flake Reviewer (Read-Only)

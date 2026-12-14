@@ -1,12 +1,15 @@
 ---
 description: "Isola stack traces longos, logs de erro/Docker/CI e rastreia callers via rg no modelo flash, devolvendo reproducao minima e causa-raiz. Use automaticamente em logs extensos ou bugs multi-arquivo. NÃO use para erros obvios de 1 linha."
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash
-permission:
-  edit: deny
-  webfetch: deny
-  websearch: deny
-  task: deny
+model: opencode-go/deepseek-v4.1-flash#high
+steps: 12
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: websearch, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: skill, resource: "*", effect: deny }
+  - { action: skill, resource: "systematic-debugging", effect: allow }
 ---
 
 # Bug Triager (Read-Only)
