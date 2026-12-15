@@ -11,6 +11,7 @@ let
 
   catalogSkillNames = [
     "accessibility-audit-wcag"
+    "caveman-compress"
     "document-workflows"
     "find-skills"
     "modern-python-uv"

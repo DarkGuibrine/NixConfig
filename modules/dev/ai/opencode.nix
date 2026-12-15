@@ -182,6 +182,18 @@ in
             ---
             Para os pins $ARGUMENTS (ou todos se vazio): rode primeiro `nix run .#tack -- look`, liste o drift e peça confirmação antes de rodar `nix run .#tack -- update ...`; depois valide com `nix run .#check`. Nunca edite `flake.nix` ou `.tack` à mão.
           '';
+          skill = ''
+            ---
+            description: Carrega qualquer skill pelo ID e aplica no pedido
+            ---
+            Carregue a skill `$1` com o tool `skill` e aplique-a ao pedido a seguir: $2
+          '';
+          caveman = ''
+            ---
+            description: Comprime AGENTS.md/CLAUDE.md/docs com caveman-compress
+            ---
+            Carregue a skill `caveman-compress` e aplique-a em: $ARGUMENTS
+          '';
         };
       };
     };

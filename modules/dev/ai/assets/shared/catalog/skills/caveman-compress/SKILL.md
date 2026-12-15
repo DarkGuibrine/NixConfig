@@ -2,6 +2,8 @@
 name: caveman-compress
 description: "Comprime arquivos AGENTS.md, CLAUDE.md ou docs de memoria para formato ultra-enxuto preservando 100% dos fatos e comandos. Use quando o usuario pedir para comprimir arquivos de contexto. NÃO use para editar codigo-fonte ou textos autorais (human-writing)."
 compatibility: "Antigravity 2.0, Linux/NixOS"
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Caveman Compress (Lossless Context Shrinker)
