@@ -1,0 +1,457 @@
+{
+  "default_agent": "orchestrator",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "websearch": {
+    "provider": "random"
+  },
+  "agents": {
+    "title": {
+      "model": "opencode/hy4-flash-free"
+    },
+    "compaction": {
+      "model": "opencode/hy4-flash-free"
+    },
+    "summary": {
+      "model": "opencode/hy4-flash-free"
+    }
+  },
+  "update": "disable",
+  "share": "disabled",
+  "formatter": true,
+  "tool_output": {
+    "max_lines": 800,
+    "max_bytes": 25600
+  },
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 12000
+    },
+    "buffer": "15%"
+  },
+  "watcher": {
+    "ignore": [
+      "node_modules/**",
+      ".git/**",
+      "dist/**",
+      "build/**",
+      "result/**",
+      ".direnv/**",
+      "target/**",
+      "graphify-out/**",
+      "*.log"
+    ]
+  },
+  "media": {
+    "image": {
+      "auto_resize": true,
+      "max_width": 1600,
+      "max_height": 1600,
+      "max_base64_bytes": 3145728
+    }
+  },
+  "experimental": {
+    "location_idle_timeout": "4 hours",
+    "todo": true,
+    "subagent_depth": 2
+  },
+  "plugins": [
+    {
+      "package": "/home/gui/.local/share/opencode/nox-workspace/rich-opencode",
+      "options": {
+        "details": [
+          "modelName",
+          "variant"
+        ],
+        "state": [
+          "tokens",
+          "tokenPercent",
+          "status"
+        ],
+        "separator": " · ",
+        "tokens": {
+          "mode": "cumulative",
+          "showInput": true,
+          "showOutput": true,
+          "inputPrefix": "↓",
+          "outputPrefix": "↑"
+        },
+        "timer": {
+          "enabled": true,
+          "idleResetMinutes": 30
+        },
+        "largeImage": {
+          "key": "logo",
+          "text": "OpenCode"
+        },
+        "smallImage": {
+          "enabled": true
+        },
+        "leaderLock": true,
+        "debug": false
+      }
+    },
+    "github:psygreg/prompt-blocker#d6682c181bb58b830ae9d7f2e8e4abfef66e4ea2",
+    "@slkiser/opencode-quota@6.3.1",
+    "oh-my-opencode-slim@3.0.9"
+  ],
+  "permissions": [
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.agents/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.config/opencode/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.claude/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.local/share/opencode/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.cache/opencode/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/Documentos/Obsidian Vault/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/nix/store/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.kube/config",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.config/sops/age/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*secrets/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*secrets/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.aws/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.gnupg/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.netrc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.docker/config.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.kube/config",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.config/gh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.config/sops/age/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*id_ecdsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.git/*",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "claude-code-home-manager",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "claude-code-setup",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "claude-md-management",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "claude-md-improver",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "claude-automation-recommender",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "hookify",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "writing-hookify-rules",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "session-report",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "pkexec *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -r*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm --recursive*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean -*",
+      "effect": "ask"
+    }
+  ],
+  "policies": [
+    {
+      "action": "tool.use",
+      "resource": "shell:sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:pkexec *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:sops -d*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:sops --decrypt*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.config/sops/age/*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "experimental.server.pair",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ]
+}

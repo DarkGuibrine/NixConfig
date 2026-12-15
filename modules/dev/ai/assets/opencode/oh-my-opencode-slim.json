@@ -1,0 +1,147 @@
+{
+  "preset": "opencode-go",
+  "presets": {
+    "openai": {
+      "orchestrator": {
+        "model": "openai/gpt-6.1-sol",
+        "variant": "medium",
+        "skills": [
+          "*"
+        ]
+      },
+      "oracle": {
+        "model": "openai/gpt-6.1-sol",
+        "variant": "high",
+        "skills": [
+          "code-simplifier",
+          "code-review-and-quality",
+          "security-auditor"
+        ]
+      },
+      "explorer": {
+        "model": "openai/gpt-6-luna",
+        "variant": "low",
+        "skills": []
+      },
+      "designer": {
+        "model": "openai/gpt-6-luna",
+        "variant": "medium",
+        "skills": [
+          "frontend-design"
+        ]
+      },
+      "fixer": {
+        "model": "openai/gpt-6.1-sol",
+        "variant": "low",
+        "skills": []
+      }
+    },
+    "opencode-go": {
+      "orchestrator": {
+        "model": [
+          {
+            "id": "opencode-go/deepseek-v4.1-flash",
+            "variant": "high"
+          },
+          {
+            "id": "opencode-go/deepseek-v4-pro"
+          }
+        ],
+        "skills": [
+          "*"
+        ]
+      },
+      "oracle": {
+        "model": [
+          {
+            "id": "opencode-go/deepseek-v4-pro"
+          },
+          "opencode-go/deepseek-v4.1-flash"
+        ],
+        "skills": [
+          "code-simplifier",
+          "code-review-and-quality",
+          "security-auditor"
+        ]
+      },
+      "explorer": {
+        "model": [
+          {
+            "id": "opencode-go/deepseek-v4.1-flash",
+            "variant": "high"
+          },
+          "opencode/hy4-flash-free",
+          "llamacpp/qwen3-coder-30b-a3b"
+        ],
+        "skills": []
+      },
+      "designer": {
+        "model": "opencode-go/qwen3.8-flash",
+        "skills": [
+          "frontend-design"
+        ]
+      },
+      "fixer": {
+        "model": [
+          "opencode-go/deepseek-v4.1-flash",
+          "llamacpp/qwen3-coder-30b-a3b"
+        ],
+        "variant": "high",
+        "skills": []
+      },
+      "observer": {
+        "model": "opencode-go/mimo-v2.6-flash",
+        "skills": []
+      }
+    }
+  },
+  "disabled_agents": [],
+  "disabled_mcps": [
+    "context7",
+    "gh_grep"
+  ],
+  "autoinvoke_skills": [
+    "*"
+  ],
+  "tui": false,
+  "autoUpdate": false,
+  "liveConfigRefresh": true,
+  "freshForIndependentWork": true,
+  "marketplace": {
+    "enabled": false
+  },
+  "companion": {
+    "enabled": false
+  },
+  "interview": {
+    "enabled": false
+  },
+  "image_routing": "auto",
+  "multiplexer": {
+    "type": "auto",
+    "layout": "main-vertical",
+    "main_pane_size": 60
+  },
+  "council": {
+    "default_preset": "default",
+    "presets": {
+      "default": {
+        "alpha": {
+          "model": "opencode-go/qwen3.8-max",
+          "variant": "xhigh"
+        },
+        "beta": {
+          "model": "opencode-go/deepseek-v4-pro"
+        },
+        "gamma": {
+          "model": "opencode-go/kimi-k3.1-pro"
+        }
+      }
+    }
+  },
+  "agents": {
+    "council": {
+      "model": "opencode-go/deepseek-v4-pro"
+    }
+  }
+}

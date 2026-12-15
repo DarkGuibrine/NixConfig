@@ -51,7 +51,6 @@ in
         mutableSettings = true;
         enableMcpIntegration = true;
         context = ./assets/claude/CLAUDE.md;
-        skills = shared.skillsAttrset lib;
         agentsDir = ./assets/claude/agents;
 
         plugins = lib.genAttrs [
@@ -91,12 +90,22 @@ in
               "Read(~/.gnupg/**)"
               "Read(~/.aws/**)"
               "Read(~/.netrc)"
-              "Read(~/.config/gh/hosts.yml)"
+              "Read(~/.config/gh/**)"
+              "Read(~/.config/sops/age/**)"
+              "Read(**/.git-credentials)"
+              "Read(~/.docker/config.json)"
+              "Read(~/.kube/config)"
               "Read(**/secrets/**)"
               "Edit(**/secrets/**)"
               "Read(**/*.pem)"
+              "Edit(**/*.pem)"
+              "Read(**/*.key)"
+              "Edit(**/*.key)"
               "Read(**/auth.json)"
+              "Edit(**/.git/**)"
               "Bash(sudo:*)"
+              "Bash(doas:*)"
+              "Bash(pkexec:*)"
             ];
             ask = [ "Bash(rm -rf:*)" ];
           };

@@ -1,14 +1,23 @@
-# Configuração declarativa do OpenCode 2: skills SOTA compartilhadas,
-# política em `AGENTS.md`, 5 subagents dedicados e MCPs V2 definidos em `mcp.nix`.
+# Configuração declarativa do OpenCode 2: settings em JSON versionado,
+# política em `AGENTS.md`, 7 subagents e MCPs V2 derivados de `_mcp.nix`.
 let
-  shared = import ./_shared.nix;
   models = import ./_models.nix;
+  mcp = import ./_mcp.nix;
 in
 {
   flake.modules.homeManager.dev =
-    { lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      skillNames = shared.skillNames lib;
+      opencodeSettings = builtins.fromJSON (builtins.readFile ./assets/opencode/settings.json);
+      mcpServers = mcp {
+        inherit pkgs lib;
+        home = config.home.homeDirectory;
+      };
       localModels = lib.listToAttrs (
         map (
           m:
@@ -30,20 +39,18 @@ in
     in
     {
       home.activation.opencodeCleanSlate = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-        for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/bug-triager.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md" ".config/opencode/agents/infra-ops-auditor.md" ".config/opencode/agents/ui-qa-auditor.md"; do
+        for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/bug-triager.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md" ".config/opencode/agents/infra-ops-auditor.md" ".config/opencode/agents/ui-qa-auditor.md" ".config/opencode/oh-my-opencode-slim.json" ".config/opencode/opencode.jsonc"; do
           target="$HOME/$f"
           if [ -e "$target" ] && [ ! -L "$target" ]; then
             run rm -f "$target"
           fi
         done
-
-        for d in ${lib.concatStringsSep " " skillNames}; do
-          target="$HOME/.config/opencode/skills/$d"
-          if [ -d "$target" ] && [ ! -L "$target" ]; then
-            run rm -rf "$target"
-          fi
-        done
       '';
+
+      home.file.".config/opencode/oh-my-opencode-slim.json".source =
+        pkgs.writeText "oh-my-opencode-slim.json" (
+          builtins.toJSON (builtins.fromJSON (builtins.readFile ./assets/opencode/oh-my-opencode-slim.json))
+        );
 
       # `stylix.targets.opencode` gera `themes/stylix.json`, mas ainda seta
       # `programs.opencode.tui` (OpenCode 1, ignorado pelo OpenCode 2).
@@ -87,18 +94,26 @@ in
           config = true;
         };
 
-        settings.providers.llamacpp = {
-          name = "llama.cpp local";
-          package = "@opencode/ai/providers/openai-compatible";
-          settings = {
-            baseURL = models.apiBaseUrl;
-            apiKey = "llama-cpp-local";
+        settings = opencodeSettings // {
+          mcp = {
+            timeout = {
+              startup = 30000;
+              catalog = 45000;
+            };
+            servers = mcpServers.opencodeServers;
           };
-          models = localModels;
+          providers.llamacpp = {
+            name = "llama.cpp local";
+            package = "@opencode/ai/providers/openai-compatible";
+            settings = {
+              baseURL = models.apiBaseUrl;
+              apiKey = "llama-cpp-local";
+            };
+            models = localModels;
+          };
         };
 
         context = ./assets/opencode/AGENTS.md;
-        skills = shared.skillsAttrset lib;
 
         agents = {
           test-verifier = ./assets/opencode/agents/test-verifier.md;
@@ -193,6 +208,22 @@ in
             description: Comprime AGENTS.md/CLAUDE.md/docs com caveman-compress
             ---
             Carregue a skill `caveman-compress` e aplique-a em: $ARGUMENTS
+          '';
+          "infra-audit" = ''
+            ---
+            description: Auditoria de containers, rede e CI (infra-ops-auditor)
+            agent: infra-ops-auditor
+            subagent: true
+            ---
+            Audite infraestrutura/containers/CI em: $ARGUMENTS. Verifique tags fixas, exposição de rede, segredos e workflows; reporte severidade, path:line e correção mínima.
+          '';
+          "ui-qa" = ''
+            ---
+            description: Auditoria de UI/acessibilidade (ui-qa-auditor)
+            agent: ui-qa-auditor
+            subagent: true
+            ---
+            Audite UI/UX e acessibilidade WCAG 2.2 AA de: $ARGUMENTS. Reporte problemas com path:line e correção mínima.
           '';
         };
       };

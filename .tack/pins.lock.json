@@ -1,7 +1,11 @@
 {
   "$declared": {
     "aagl": "github:ezKEa/aagl-gtk-on-nix",
+    "addyosmani_skills": "github:addyosmani/agent-skills",
+    "agent-skills": "github:Kyure-A/agent-skills-nix",
+    "anthropic_skills": "github:anthropics/skills",
     "antigravity-nix": "github:jacopone/antigravity-nix",
+    "caveman_skills": "github:JuliusBrussee/caveman",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "darkgui-site": "git+https://git.darkgui.com.br/DarkGui/darkgui-site.git?ref=main",
@@ -29,14 +33,18 @@
     "noctalia-plugins": "github:noctalia-dev/official-plugins",
     "nox-extension-developer": "github:ProjectNox-org/nox-extension-developer",
     "optiscaler-client": "github:Optiscaler-Client/Optiscaler-Client",
+    "ponytail_skills": "github:DietrichGebert/ponytail",
     "punktfunk": "git+https://git.unom.io/unom/punktfunk?ref=nix-stable",
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
     "sops-nix": "github:Mic92/sops-nix",
     "srvos": "github:nix-community/srvos",
     "stylix": "github:nix-community/stylix",
+    "superpowers_skills": "github:obra/superpowers",
     "tack": "github:manic-systems/tack",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
+    "vercel_agent_skills": "github:vercel-labs/agent-skills",
+    "vercel_skills": "github:vercel-labs/skills",
     "zen-browser": "github:0xc000022070/zen-browser-flake"
   },
   "aagl": {
@@ -48,6 +56,41 @@
     "lastModified": 1796565028,
     "public": true
   },
+  "addyosmani_skills": {
+    "type": "github",
+    "owner": "addyosmani",
+    "repo": "agent-skills",
+    "rev": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+    "narHash": "sha256-AjTH0d/+BcRkmM1Ltzxl8XqJ98ZxBSl5RF6TbUrpgPA=",
+    "lastModified": 1796276778,
+    "archive": {
+      "hash": "sha256-JAbkMGnPhqn8RQ1NBEcOiX1QSpPOhxfOZBBcmKoDJoE=",
+      "outHash": "sha256-/hFiGB652YPVOq50OYkTj8XlIwOnJFLdOslpU2qqWXU="
+    },
+    "public": true
+  },
+  "agent-skills": {
+    "type": "github",
+    "owner": "Kyure-A",
+    "repo": "agent-skills-nix",
+    "rev": "6286dc27cb0dc3eb8eb3eea50d750efd54bdfc07",
+    "narHash": "sha256-oclABsy5ng/iVA4OHtdxQVVN2ooVNBniWINnybJDJd4=",
+    "lastModified": 1795905462,
+    "public": true
+  },
+  "anthropic_skills": {
+    "type": "github",
+    "owner": "anthropics",
+    "repo": "skills",
+    "rev": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+    "narHash": "sha256-nRGOpLtU+chTbXIm5j9nKTLWFhGz4I16NF3f0GAZibU=",
+    "lastModified": 1796405336,
+    "archive": {
+      "hash": "sha256-BiZ0tEh96tndm0o2iRKb7X/pZ9XmOmiGcsuzTy2HWNg=",
+      "outHash": "sha256-b7aZOLTiiF3rJwEQ8XRIw6HjG9+MHIYgoes8piLSjL4="
+    },
+    "public": true
+  },
   "antigravity-nix": {
     "type": "github",
     "owner": "jacopone",
@@ -55,6 +98,19 @@
     "rev": "a6ebb37124ae7097ec03dc864035ff6c9824d642",
     "narHash": "sha256-m/bk4I9ks8oJleA2nwFWxeuRFDzuR1MF6LFL+uUDKKw=",
     "lastModified": 1797116464,
+    "public": true
+  },
+  "caveman_skills": {
+    "type": "github",
+    "owner": "JuliusBrussee",
+    "repo": "caveman",
+    "rev": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
+    "narHash": "sha256-Hra/NLY0SHebQ/UtflCmbmQ2+jGlYnNFcRpi0lqNTpE=",
+    "lastModified": 1796727811,
+    "archive": {
+      "hash": "sha256-XuVBTJHs70duHzWfdnVO025iHU9T7UZQLESQdglJwus=",
+      "outHash": "sha256-Mhd9N1tU8R9GlsSQdRap5WbfYZh5QagdFb+RzT7a2Jg="
+    },
     "public": true
   },
   "chaotic": {
@@ -312,6 +368,19 @@
     "lastModified": 1796575984,
     "public": true
   },
+  "ponytail_skills": {
+    "type": "github",
+    "owner": "DietrichGebert",
+    "repo": "ponytail",
+    "rev": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+    "narHash": "sha256-HEOaEVuNmyjMYNSpZwHJxjfgYRbBqvaqqzYOs4zl7g8=",
+    "lastModified": 1797270297,
+    "archive": {
+      "hash": "sha256-RzyrOVpiutlhNkwtY7uixKIPMpnai7Wbv5logi4vJgg=",
+      "outHash": "sha256-bXmTQAABzRqBAmOufsHG9Z7PKV/deXINTIcJg+z1CPA="
+    },
+    "public": true
+  },
   "punktfunk": {
     "type": "git",
     "url": "https://git.unom.io/unom/punktfunk",
@@ -356,6 +425,19 @@
     "lastModified": 1796772142,
     "public": true
   },
+  "superpowers_skills": {
+    "type": "github",
+    "owner": "obra",
+    "repo": "superpowers",
+    "rev": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "narHash": "sha256-uAzQlxQtuWLyT1XQqm/NOSzkT5TXpQgWLH+tUWMiXSM=",
+    "lastModified": 1797033615,
+    "archive": {
+      "hash": "sha256-tFyfyV3O4/G7rWsQLKzDROdeAZqtOO0UUpExk6nOLNc=",
+      "outHash": "sha256-VX6AqyFqjtQm5WXUtqno43yoi5zboGop99T50m+mt9o="
+    },
+    "public": true
+  },
   "tack": {
     "type": "github",
     "owner": "manic-systems",
@@ -381,6 +463,32 @@
     "rev": "6475cee1b1d4739e6478299ede98d59829581f39",
     "narHash": "sha256-+8mR2hSroMYv28gm1beQXJvBRQCTkQtL0v0qn4jR8uc=",
     "lastModified": 1797126645,
+    "public": true
+  },
+  "vercel_agent_skills": {
+    "type": "github",
+    "owner": "vercel-labs",
+    "repo": "agent-skills",
+    "rev": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "narHash": "sha256-Rb5i3wzD1HGmRdugEaF2CumdKrvGhL836EwHmWmFawQ=",
+    "lastModified": 1796992437,
+    "archive": {
+      "hash": "sha256-ycr/opKG+/4EsOPthLl4Shk1MD+BorNks9h3MtC4+ng=",
+      "outHash": "sha256-vsXe3Eo8TqHbsgOIGrqH/5Y/qCYimk5j1xw/VFVomI0="
+    },
+    "public": true
+  },
+  "vercel_skills": {
+    "type": "github",
+    "owner": "vercel-labs",
+    "repo": "skills",
+    "rev": "5a6667828c196eb777dd1dc55189464b6f08a333",
+    "narHash": "sha256-47CkmTmZz4y48XY4RCTQylELMxalOEHh9jiK1UDfI70=",
+    "lastModified": 1797226308,
+    "archive": {
+      "hash": "sha256-31ifNtx/RRRc0lYfQmKGf/pfOOlWoU+l1ZRiF2PMbrM=",
+      "outHash": "sha256-nU93B4imuHCGbZS++OVdaiVOssQtmj8T6h/qqNH5Ros="
+    },
     "public": true
   },
   "zen-browser": {

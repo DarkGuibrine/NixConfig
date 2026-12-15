@@ -263,3 +263,37 @@ nixpkgs = "nixpkgs"
 [inputs.darkgui-site]
 url = "git+https://git.darkgui.com.br/DarkGui/darkgui-site.git?ref=main"
 type = "fetch"
+
+[inputs.addyosmani_skills]
+url = "github:addyosmani/agent-skills"
+type = "fetch"
+
+[inputs.superpowers_skills]
+url = "github:obra/superpowers"
+type = "fetch"
+
+[inputs.ponytail_skills]
+url = "github:DietrichGebert/ponytail"
+type = "fetch"
+
+[inputs.caveman_skills]
+url = "github:JuliusBrussee/caveman"
+type = "fetch"
+
+[inputs.anthropic_skills]
+url = "github:anthropics/skills"
+type = "fetch"
+
+[inputs.vercel_skills]
+url = "github:vercel-labs/skills"
+type = "fetch"
+
+[inputs.vercel_agent_skills]
+url = "github:vercel-labs/agent-skills"
+type = "fetch"
+
+[inputs.agent-skills]
+url = "github:Kyure-A/agent-skills-nix"
+
+[inputs.agent-skills.follows]
+nixpkgs = "nixpkgs"

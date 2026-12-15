@@ -20,6 +20,7 @@ DENY_COMMANDS = [
     (r"\bgit\s+clean\s+-[^\n]*f", "git clean -f apaga arquivos não rastreados."),
     (r"\b(mkfs\.[a-z0-9]+|dd\s+if=[^\n]*of=/dev/)", "Operação destrutiva de disco."),
     (r"\bsops\s+(-d|--decrypt|decrypt)\b", "Nunca decifrar segredos do sops."),
+    (r"(^|[;&|]\s*)(sudo|doas|pkexec)\b", "Escalonamento de privilégio bloqueado."),
     (
         r"(^|[;&|\s])(cat|head|tail|less|more|bat|grep|rg|sed|awk|cp|mv|scp|curl)\b[^\n]*"
         r"(\.env(\.(?!example|sample|template)\S+)?\b|id_rsa|id_ed25519|\.pem\b|\.ssh/|jetski-standalone-oauth-token|gh/hosts\.yml|auth\.json)",
@@ -39,6 +40,8 @@ SECRET_PATH = re.compile(
     r"(^|/)\.env(\.(?!example$|sample$|template$)[^/]+)?$"
     r"|/\.ssh/|/\.gnupg/|/\.aws/"
     r"|/(id_rsa|id_ed25519|credentials\.json|auth\.json|\.netrc|jetski-standalone-oauth-token)$|/gh/hosts\.yml$"
+    r"|\.git-credentials$|\.docker/config\.json$|\.kube/config$|/gh/hosts\.yml$"
+    r"|/\.config/sops/age/|/\.config/gh/"
     r"|/secrets/[^/]+\.yaml$"
     r"|\.(pem|key|p12|pfx)$",
     re.IGNORECASE,
