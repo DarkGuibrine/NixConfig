@@ -1,5 +1,5 @@
 # Gestão declarativa das Agent Skills: fontes upstream pinadas pelo tack,
-# skills autorais em `./skills`, um único bundle materializado nos 4 alvos.
+# skills compostas autorais em `./skills`, um bundle materializado nos 4 alvos.
 { inputs, ... }:
 {
   flake.modules.homeManager.dev =
@@ -17,6 +17,12 @@
             path = inputs.addyosmani_skills;
             subdir = "skills";
             filter.nameRegex = "^(accessibility-engineering|api-and-interface-design|code-review-and-quality|code-simplification|deprecation-and-migration|observability-and-instrumentation|performance-optimization|security-and-hardening)$";
+          };
+
+          affaan = {
+            path = inputs.affaan_skills;
+            subdir = "skills";
+            filter.nameRegex = "^(database-migrations|postgres-patterns|rust-patterns)$";
           };
 
           superpowers = {
@@ -40,8 +46,36 @@
           anthropic = {
             path = inputs.anthropic_skills;
             subdir = "skills";
-            filter.nameRegex = "^(frontend-design|mcp-builder|skill-creator|webapp-testing)$";
+            filter.nameRegex = "^(docx|frontend-design|mcp-builder|pdf|skill-creator|webapp-testing|xlsx)$";
           };
+
+          trailofbitsPython = {
+            path = inputs.trailofbits_skills;
+            subdir = "plugins/modern-python/skills";
+            filter.nameRegex = "^modern-python$";
+          };
+
+          trailofbitsSpec = {
+            path = inputs.trailofbits_skills;
+            subdir = "plugins/spec-to-code-compliance/skills";
+            filter.nameRegex = "^spec-to-code-compliance$";
+          };
+
+          mattpocock = {
+            path = inputs.mattpocock_skills;
+            subdir = "skills/engineering";
+            filter.nameRegex = "^domain-modeling$";
+          };
+
+          gemini = {
+            path = inputs.google_gemini_skills;
+            subdir = "skills";
+            filter.nameRegex = "^gemini-api-dev$";
+          };
+
+          "stop-slop".path = inputs.stop_slop;
+
+          humanizer.path = inputs.humanizer;
 
           vercel = {
             path = inputs.vercel_skills;
@@ -58,24 +92,30 @@
 
         skills = {
           enable = [
-            "database-and-sql"
             "deep-research-and-architecture"
-            "document-workflows"
-            "human-writing"
-            "modern-python-uv"
-            "spec-to-code-compliance"
+            "nextjs-cache-and-app-router"
             "subagent-orchestration"
             "verification-and-ship"
             "api-and-interface-design"
             "brainstorming"
             "code-review-and-quality"
+            "database-migrations"
+            "docx"
+            "domain-modeling"
             "frontend-design"
+            "gemini-api-dev"
+            "humanizer"
             "observability-and-instrumentation"
+            "pdf"
             "performance-optimization"
             "ponytail-audit"
+            "postgres-patterns"
+            "rust-patterns"
+            "stop-slop"
             "systematic-debugging"
             "test-driven-development"
             "writing-plans"
+            "xlsx"
           ];
 
           explicit = {
@@ -93,6 +133,10 @@
             "find-skills" = {
               from = "vercel";
             };
+            "modern-python-uv" = {
+              from = "trailofbitsPython";
+              path = "modern-python";
+            };
             "safe-migration-and-upgrade" = {
               from = "addyosmani";
               path = "deprecation-and-migration";
@@ -103,6 +147,9 @@
             };
             "skill-creator" = {
               from = "anthropic";
+            };
+            "spec-to-code-compliance" = {
+              from = "trailofbitsSpec";
             };
             "webapp-testing-playwright" = {
               from = "anthropic";

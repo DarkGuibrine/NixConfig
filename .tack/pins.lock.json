@@ -2,6 +2,7 @@
   "$declared": {
     "aagl": "github:ezKEa/aagl-gtk-on-nix",
     "addyosmani_skills": "github:addyosmani/agent-skills",
+    "affaan_skills": "github:affaan-m/ECC",
     "agent-skills": "github:Kyure-A/agent-skills-nix",
     "anthropic_skills": "github:anthropics/skills",
     "antigravity-nix": "github:jacopone/antigravity-nix",
@@ -14,13 +15,16 @@
     "flake-parts": "github:hercules-ci/flake-parts",
     "flake-utils": "github:numtide/flake-utils",
     "git-hooks": "github:cachix/git-hooks.nix",
+    "google_gemini_skills": "github:google-gemini/gemini-skills",
     "home-manager": "github:nix-community/home-manager/master",
+    "humanizer": "github:blader/humanizer",
     "import-tree": "github:denful/import-tree",
     "latencydevil": "github:psygreg/latencydevil",
     "linuxtoys": "github:psygreg/linuxtoys",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole/cachix",
     "mangowm": "github:mangowm/mango",
+    "mattpocock_skills": "github:mattpocock/skills",
     "ncro": "github:manic-systems/ncro",
     "niri": "git+https://codeberg.org/BANanaD3V/niri-nix",
     "nix-flatpak": "github:gmodena/nix-flatpak",
@@ -38,9 +42,11 @@
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
     "sops-nix": "github:Mic92/sops-nix",
     "srvos": "github:nix-community/srvos",
+    "stop_slop": "github:hardikpandya/stop-slop",
     "stylix": "github:nix-community/stylix",
     "superpowers_skills": "github:obra/superpowers",
     "tack": "github:manic-systems/tack",
+    "trailofbits_skills": "github:trailofbits/skills",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
     "vercel_agent_skills": "github:vercel-labs/agent-skills",
@@ -66,6 +72,19 @@
     "archive": {
       "hash": "sha256-JAbkMGnPhqn8RQ1NBEcOiX1QSpPOhxfOZBBcmKoDJoE=",
       "outHash": "sha256-/hFiGB652YPVOq50OYkTj8XlIwOnJFLdOslpU2qqWXU="
+    },
+    "public": true
+  },
+  "affaan_skills": {
+    "type": "github",
+    "owner": "affaan-m",
+    "repo": "ECC",
+    "rev": "a708b41a936c9aeb073f5cf0baaa4b5ff003f7ad",
+    "narHash": "sha256-u4kNRll6V3naUXz++VqRDK1BxlnrLk9EKJ4XQ4bbtjI=",
+    "lastModified": 1797271552,
+    "archive": {
+      "hash": "sha256-M0SM+zfUSOHEt5mEhtddyPiZyAnK3BNw4CZ9DN+2YgM=",
+      "outHash": "sha256-YeRD2f1yRf2dt/vRL9wRrddmH6+ZBHLzOWns7TYR74c="
     },
     "public": true
   },
@@ -188,6 +207,19 @@
     "lastModified": 1796777749,
     "public": true
   },
+  "google_gemini_skills": {
+    "type": "github",
+    "owner": "google-gemini",
+    "repo": "gemini-skills",
+    "rev": "e9035ea4a51f2711b0e8c78570338f49668f666e",
+    "narHash": "sha256-40Xr73nXJ1xASvfL8mgSvo6TemQAhSjlgpb74XyyAS4=",
+    "lastModified": 1797250808,
+    "archive": {
+      "hash": "sha256-o565OFJocOyBUhaa8zpiTHPfBXWayXR3a17ZO2h6jxQ=",
+      "outHash": "sha256-VupjXguBQKvCguGVeb5sHd95XYtHK19kUtIKleyfRM8="
+    },
+    "public": true
+  },
   "home-manager": {
     "type": "github",
     "owner": "nix-community",
@@ -195,6 +227,19 @@
     "rev": "e07373d2912055ee814b53067971ab098ac153d6",
     "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
     "lastModified": 1797138132,
+    "public": true
+  },
+  "humanizer": {
+    "type": "github",
+    "owner": "blader",
+    "repo": "humanizer",
+    "rev": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
+    "narHash": "sha256-68wIor6AOHc5s49HX4872VFlnTpNkgplGIlDMzSQqjg=",
+    "lastModified": 1797148105,
+    "archive": {
+      "hash": "sha256-TetILjE+IOL98vrl5LEOG8FO98qmsNoIQppFNMu0a/o=",
+      "outHash": "sha256-aVj94FV7UJbZmmQzAfeirzB7+5JvdcVwPhfdxmWpiVA="
+    },
     "public": true
   },
   "import-tree": {
@@ -249,6 +294,19 @@
     "rev": "a91b7667927b3337bc7afa0d2c55cdc2177ca624",
     "narHash": "sha256-U71WNNCh9/ytBsvY7gpww+AjUCbLPWyzxxPNyPMHktY=",
     "lastModified": 1797136078,
+    "public": true
+  },
+  "mattpocock_skills": {
+    "type": "github",
+    "owner": "mattpocock",
+    "repo": "skills",
+    "rev": "665a2d04a818b88e57e5f535f958794134857c25",
+    "narHash": "sha256-XxZJxw/ZTwsyE2tGZcrIAKC0RB3VWcmFxRe2nCW5Bro=",
+    "lastModified": 1797266246,
+    "archive": {
+      "hash": "sha256-lcXwmxfF0jr1b4YCDSliuPyh5QcIe2unGeP3sTXke8s=",
+      "outHash": "sha256-ORU/eGhPU389IayeLENpiTHwO8WBfvOZzuZIAN/emgw="
+    },
     "public": true
   },
   "ncro": {
@@ -416,6 +474,19 @@
     "lastModified": 1796869627,
     "public": true
   },
+  "stop_slop": {
+    "type": "github",
+    "owner": "hardikpandya",
+    "repo": "stop-slop",
+    "rev": "8da1f030185bdfe8471220585162991eaeb970e9",
+    "narHash": "sha256-JMqlCRVEAfwG1TLMDpnamznkBfkmX6e2XyETTTH/TSE=",
+    "lastModified": 1773773436,
+    "archive": {
+      "hash": "sha256-NWvw641UQPVJ/nmRqLJRXD6W+kQt6HoB5stGh3sCAwg=",
+      "outHash": "sha256-d0I44fjMkb8WYC+D0BqYw5DP5LzFBmiltX8BvM5uF5E="
+    },
+    "public": true
+  },
   "stylix": {
     "type": "github",
     "owner": "nix-community",
@@ -445,6 +516,19 @@
     "rev": "673997981720feebb3870645932b6cfe6657db9f",
     "narHash": "sha256-iRVnAKvQh5vC76QppovlxTklJf98EA+GYEY91loasy4=",
     "lastModified": 1795748364,
+    "public": true
+  },
+  "trailofbits_skills": {
+    "type": "github",
+    "owner": "trailofbits",
+    "repo": "skills",
+    "rev": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+    "narHash": "sha256-ew/kU7S/xbXe/7GNb1caiPRzaKhKahKYVgowDgnuzZI=",
+    "lastModified": 1796907664,
+    "archive": {
+      "hash": "sha256-VrNR7j7zpqVF02tQR6/IYpde7jz50j9xP/FmZXC5KSg=",
+      "outHash": "sha256-taQcspYFq2SBaCoALjtDgmvgBidguUOKiCq6KcaJj0s="
+    },
     "public": true
   },
   "treefmt-nix": {

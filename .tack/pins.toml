@@ -297,3 +297,27 @@ url = "github:Kyure-A/agent-skills-nix"
 
 [inputs.agent-skills.follows]
 nixpkgs = "nixpkgs"
+
+[inputs.affaan_skills]
+url = "github:affaan-m/ECC"
+type = "fetch"
+
+[inputs.trailofbits_skills]
+url = "github:trailofbits/skills"
+type = "fetch"
+
+[inputs.mattpocock_skills]
+url = "github:mattpocock/skills"
+type = "fetch"
+
+[inputs.google_gemini_skills]
+url = "github:google-gemini/gemini-skills"
+type = "fetch"
+
+[inputs.stop_slop]
+url = "github:hardikpandya/stop-slop"
+type = "fetch"
+
+[inputs.humanizer]
+url = "github:blader/humanizer"
+type = "fetch"
