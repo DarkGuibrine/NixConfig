@@ -6,9 +6,9 @@ Route every request automatically in this strict order without asking permission
 Skip subagents for trivial 1-step commands or 1–2 file edits. Subagents run in the background with fresh context: give paths, scope, and acceptance criteria; reuse the returned `sessionID` for follow-ups on the same deliverable instead of launching a new child.
 
 ### Subagent Delegation Contract
-- Match the specialist to the job: `explorer` recon, `oracle` architecture/high-risk trade-offs, `designer` UI/UX, `fixer` bounded edits, `observer` images/PDFs, `bug-triager` logs/stack traces, `test-verifier` noisy builds/tests, `code-reviewer` adversarial diff review, `nix-reviewer` `/etc/nixos` flake changes, `security-reviewer` auth/secrets/exposed APIs.
+- Match the specialist to the job: `explorer` recon, `oracle` architecture/high-risk trade-offs, `designer` UI/UX, `fixer` bounded edits, `observer` images/PDFs, `bug-triager` logs/stack traces, `test-verifier` noisy builds/tests, `code-reviewer` adversarial diff review, `nix-reviewer` `/etc/nixos` flake changes, `security-reviewer` auth/secrets/exposed APIs, `infra-ops-auditor` Quadlets/firewall/CI, `ui-qa-auditor` WCAG/UI QA.
 - Every brief states objective, target paths or scope, acceptance check, and expected output shape (`path:line`, concise report). Read-only agents must return findings without edits.
-- Parallelize only independent read-only lanes (typically 2–4); never overlap write scopes. Use slash commands (`/review`, `/security`, `/debug`, `/verify`, `/nix-review`) when they match the workflow.
+- Parallelize only independent read-only lanes (typically 2–4); never overlap write scopes. Use slash commands (`/review`, `/security`, `/debug`, `/verify`, `/nix-review`, `/plan`, `/commit`, `/pr`, `/pins-update`) when they match the workflow.
 
 ## 2. Surgical Engineering (Ponytail v5 + Karpathy)
 - **Think First:** State assumptions explicitly when requirements are ambiguous. Verify user hypotheses and external PR review comments against actual code/callers before agreeing; push back with evidence when wrong.

@@ -2,6 +2,8 @@
 name: find-skills
 description: "Pesquisa skills no registro skills.sh via npx skills find, audita seguranca e instala apenas no catalogo offline. Use quando o usuario pedir explicitamente para procurar ou baixar uma nova skill. NÃO use para responder perguntas comuns de codigo."
 compatibility: "Antigravity 2.0, Linux/NixOS"
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Find Skills (Hardened Catalog Workflow)

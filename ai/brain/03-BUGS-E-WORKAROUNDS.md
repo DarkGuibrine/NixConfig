@@ -61,7 +61,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 ### Agents do OpenCode 2 ainda em frontmatter V1
 
 * **Sintoma:** `permission:`/`task: deny` depreciados; o V2 espera `permissions:` ordenado e a ação `subagent`.
-* **Correção:** os 5 subagents em `assets/opencode/agents/` usam `permissions` V2, `model` com `#variant`, `steps` limitado e allowlist de `skill` (deny `*` + allow do domínio), reduzindo custo e prompt.
+* **Correção:** os 7 subagents em `assets/opencode/agents/` usam `permissions` V2, `model` com `#variant`, `steps` limitado e allowlist de `skill` (deny `*` + allow do domínio), reduzindo custo e prompt.
 * **Evidência:** `modules/dev/ai/assets/opencode/agents/*.md`, `modules/dev/ai/opencode.nix` (comandos `/review`, `/security`, `/debug`, `/verify`, `/nix-review`).
 
 ### `sops` não encontra a identidade age do usuário

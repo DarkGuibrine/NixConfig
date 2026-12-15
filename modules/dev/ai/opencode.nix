@@ -2,16 +2,35 @@
 # política em `AGENTS.md`, 5 subagents dedicados e MCPs V2 definidos em `mcp.nix`.
 let
   shared = import ./_shared.nix;
+  models = import ./_models.nix;
 in
 {
   flake.modules.homeManager.dev =
     { lib, ... }:
     let
       skillNames = shared.skillNames lib;
+      localModels = lib.listToAttrs (
+        map (
+          m:
+          lib.nameValuePair m.id {
+            modelID = m.preset.alias;
+            name = m.displayName;
+            capabilities = {
+              tools = true;
+              input = [ "text" ];
+              output = [ "text" ];
+            };
+            limit = {
+              context = if m.preset ? ctx-size then lib.toInt m.preset.ctx-size else models.defaultCtxSize;
+              output = 8192;
+            };
+          }
+        ) (builtins.filter (m: m.displayName != null) models.catalog)
+      );
     in
     {
       home.activation.opencodeCleanSlate = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-        for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/bug-triager.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md"; do
+        for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/bug-triager.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md" ".config/opencode/agents/infra-ops-auditor.md" ".config/opencode/agents/ui-qa-auditor.md"; do
           target="$HOME/$f"
           if [ -e "$target" ] && [ ! -L "$target" ]; then
             run rm -f "$target"
@@ -40,11 +59,42 @@ in
             name = "stylix";
             mode = "system";
           };
-          attention.notifications = true;
+          attention = {
+            notifications = true;
+            sound = true;
+            volume = 0.4;
+          };
+          diffs = {
+            source = "branch";
+            wrap = "word";
+            tree = true;
+            view = "auto";
+          };
+          session = {
+            tps = true;
+            sidebar = "auto";
+            markdown = "rendered";
+          };
+          tabs = {
+            mode = "auto";
+            scope = "cwd";
+            layout = "horizontal";
+          };
+          debug.turn_tokens = "verbose";
         };
         validateFiles = {
           cli = true;
           config = true;
+        };
+
+        settings.providers.llamacpp = {
+          name = "llama.cpp local";
+          package = "@opencode/ai/providers/openai-compatible";
+          settings = {
+            baseURL = models.apiBaseUrl;
+            apiKey = "llama-cpp-local";
+          };
+          models = localModels;
         };
 
         context = ./assets/opencode/AGENTS.md;
@@ -56,6 +106,8 @@ in
           code-reviewer = ./assets/opencode/agents/code-reviewer.md;
           security-reviewer = ./assets/opencode/agents/security-reviewer.md;
           nix-reviewer = ./assets/opencode/agents/nix-reviewer.md;
+          infra-ops-auditor = ./assets/opencode/agents/infra-ops-auditor.md;
+          ui-qa-auditor = ./assets/opencode/agents/ui-qa-auditor.md;
         };
 
         commands = {
@@ -105,6 +157,30 @@ in
             subagent: true
             ---
             Revise o diff atual em /etc/nixos $ARGUMENTS contra `ai/AGENTS.md`: dendricidade, segredos, tack, cache de inputs e opções NixOS/Home Manager. Liste só problemas com path:line e correção sugerida.
+          '';
+          plan = ''
+            ---
+            description: Planeja uma mudança antes de implementar
+            ---
+            Elabore um plano técnico atômico e verificável para: $ARGUMENTS. Use a skill `writing-plans`; não edite arquivos ainda. Liste arquivos, passos, validação e riscos.
+          '';
+          commit = ''
+            ---
+            description: Cria commit atômico convencional após validar
+            ---
+            Revise `git status -sb` e `git diff` (staged/unstaged), rode `nix run .#check` se ainda não passou nesta rodada e crie um commit atômico no padrão `<tipo>(<escopo>): <imperativo>` conforme `ai/AGENTS.md`. Contexto: $ARGUMENTS. Não use `--no-verify`.
+          '';
+          pr = ''
+            ---
+            description: Prepara PR com gh e pede confirmação
+            ---
+            Prepare um PR para as mudanças atuais $ARGUMENTS: rode `just check`, resuma o diff em PT-BR, proponha título e descrição conforme o repo e pergunte antes de criar o PR com `gh`. Não faça push de branch default.
+          '';
+          "pins-update" = ''
+            ---
+            description: Audita e atualiza pins do tack com validação
+            ---
+            Para os pins $ARGUMENTS (ou todos se vazio): rode primeiro `nix run .#tack -- look`, liste o drift e peça confirmação antes de rodar `nix run .#tack -- update ...`; depois valide com `nix run .#check`. Nunca edite `flake.nix` ou `.tack` à mão.
           '';
         };
       };

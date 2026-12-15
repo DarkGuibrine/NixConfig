@@ -2,6 +2,8 @@
 name: accessibility-audit-wcag
 description: "Conduz auditoria completa WCAG 2.2 AA cobrindo navegacao por teclado, leitores de tela, ARIA, contraste e formularios. Use quando auditar conformidade a11y dedicada. NÃO use para desenho visual inicial (frontend-design)."
 compatibility: "Antigravity 2.0, Linux/NixOS"
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Accessibility Audit (WCAG 2.2 AA)

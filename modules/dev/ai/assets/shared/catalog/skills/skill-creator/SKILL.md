@@ -2,6 +2,8 @@
 name: skill-creator
 description: "Cria e valida novas Agent Skills no padrao Antigravity 2026 com frontmatter cirurgico e progressive disclosure. Use quando o usuario pedir para criar ou refatorar uma skill. NÃO use para buscar skills prontas na internet (find-skills)."
 compatibility: "Antigravity 2.0, Linux/NixOS"
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Skill Creator (Antigravity 2026 Standard)

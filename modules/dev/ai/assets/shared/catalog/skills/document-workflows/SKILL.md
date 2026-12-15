@@ -2,6 +2,8 @@
 name: document-workflows
 description: "Processa, extrai e gera documentos PDF, DOCX, XLSX e CSV via scripts Python/uv e CLIs locais sem poluir o contexto. Use quando manipular arquivos binarios de escritorio ou planilhas. NÃO use para arquivos Markdown comuns."
 compatibility: "Antigravity 2.0, Linux/NixOS"
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Document Workflows (PDF / DOCX / XLSX)
