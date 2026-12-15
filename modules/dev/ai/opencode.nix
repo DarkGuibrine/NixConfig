@@ -149,7 +149,7 @@ in
             agent: security-reviewer
             subagent: true
             ---
-            Audite a segurança de $ARGUMENTS (por padrão, o diff atual). Mapeie entradas não confiáveis, autenticação/autorização, segredos e injeção; reporte só caminhos verificáveis com severidade e correção mínima.
+            Audite a segurança de $ARGUMENTS (por padrão, o diff atual), mantendo o escopo pequeno (poucos arquivos; se amplo, divida). Mapeie entradas não confiáveis, autenticação/autorização, segredos e injeção; reporte só caminhos verificáveis com severidade e correção mínima.
           '';
           debug = ''
             ---
