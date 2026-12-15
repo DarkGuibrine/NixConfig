@@ -57,7 +57,7 @@
   },
   "plugins": [
     {
-      "package": "/home/gui/.local/share/opencode/nox-workspace/rich-opencode",
+      "package": "{env:HOME}/.local/share/opencode/nox-workspace/rich-opencode",
       "options": {
         "details": [
           "modelName",
@@ -446,6 +446,21 @@
     {
       "action": "tool.use",
       "resource": "read:*/.git-credentials",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:env *sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:env *doas *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:env *pkexec *",
       "effect": "deny"
     },
     {

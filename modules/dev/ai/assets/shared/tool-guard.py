@@ -20,7 +20,7 @@ DENY_COMMANDS = [
     (r"\bgit\s+clean\s+-[^\n]*f", "git clean -f apaga arquivos não rastreados."),
     (r"\b(mkfs\.[a-z0-9]+|dd\s+if=[^\n]*of=/dev/)", "Operação destrutiva de disco."),
     (r"\bsops\s+(-d|--decrypt|decrypt)\b", "Nunca decifrar segredos do sops."),
-    (r"(^|[;&|]\s*)(sudo|doas|pkexec)\b", "Escalonamento de privilégio bloqueado."),
+    (r"(^|[;&|()\s\"'])\s*(env\s+(?:-i\s+)?(?:\w+=\S+\s+)*)?(sudo|doas|pkexec)\b", "Escalonamento de privilégio bloqueado."),
     (
         r"(^|[;&|\s])(cat|head|tail|less|more|bat|grep|rg|sed|awk|cp|mv|scp|curl)\b[^\n]*"
         r"(\.env(\.(?!example|sample|template)\S+)?\b|id_rsa|id_ed25519|\.pem\b|\.ssh/|jetski-standalone-oauth-token|gh/hosts\.yml|auth\.json)",

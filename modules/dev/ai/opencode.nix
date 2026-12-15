@@ -102,14 +102,16 @@ in
             };
             servers = mcpServers.opencodeServers;
           };
-          providers.llamacpp = {
-            name = "llama.cpp local";
-            package = "@opencode/ai/providers/openai-compatible";
-            settings = {
-              baseURL = models.apiBaseUrl;
-              apiKey = "llama-cpp-local";
+          providers = (opencodeSettings.providers or { }) // {
+            llamacpp = {
+              name = "llama.cpp local";
+              package = "@opencode/ai/providers/openai-compatible";
+              settings = {
+                baseURL = models.apiBaseUrl;
+                apiKey = "llama-cpp-local";
+              };
+              models = localModels;
             };
-            models = localModels;
           };
         };
 
