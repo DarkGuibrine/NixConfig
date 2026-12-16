@@ -128,7 +128,7 @@ in
   flake.modules.nixos = {
     # Todos os hosts recebem automaticamente os caches essenciais multi-arquitetura
     caches =
-      { config, pkgs, ... }:
+      { config, ... }:
       {
         nix.settings = coreSettings // {
           # O proxy fica na frente dos substituters diretos, que continuam na lista
@@ -149,14 +149,6 @@ in
           # precisa de uma porta só dele em loopback (o `server.listen` e o
           # substituter derivam desta opção).
           port = lib.mkDefault 8081;
-          # O `nix/package.nix` upstream usa um `src` de fileset (snapshot criado
-          # durante a avaliação) como base do `cargoLock.lockFile`. Em máquinas
-          # onde esse snapshot não existe — o CI, por exemplo — o
-          # `nix flake check --no-build` falha com "path ... did not exist in the
-          # store during evaluation". A árvore do flake já é um store path.
-          package = (pkgs.callPackage "${inputs.ncro.outPath}/nix/package.nix" { }).overrideAttrs (_: {
-            src = inputs.ncro.outPath;
-          });
           addUpstreamPublicKeys = false; # as chaves já vêm de `coreSettings`
           settings = {
             server = {
