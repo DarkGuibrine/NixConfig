@@ -4,7 +4,12 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.desktop-social =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
 
@@ -14,10 +19,18 @@
         thunderbird
       ];
 
+      # O alvo `nixcord` do Stylix ainda lê opções antigas do Nixcord, removidas
+      # no refactor de clientes opt-in. Geramos o tema do Equibop com as mesmas
+      # peças do Stylix até o upstream se adaptar.
+      stylix.targets.nixcord.enable = false;
+      xdg.configFile."equibop/themes/stylix.theme.css".text = lib.concatStringsSep "\n" [
+        (import "${inputs.stylix}/modules/discord/common/theme-header.nix")
+        (import "${inputs.stylix}/modules/discord/common/font-theme.nix" config.stylix.fonts)
+        (import "${inputs.stylix}/modules/discord/common/color-theme.nix" config.lib.stylix.colors)
+      ];
+
       programs.nixcord = {
         enable = true;
-        discord.enable = false;
-        vesktop.enable = false;
         equibop = {
           enable = true;
           settings = {
@@ -42,6 +55,7 @@
           useQuickCss = true;
 
           themes = { };
+          enabledThemes = [ "stylix.theme.css" ];
         };
 
         extraConfig = {

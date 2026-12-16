@@ -161,6 +161,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** `nixpkgs.config.problems.handlers.cups.broken = "warn"` no `Alfa` (impressão desligada).
 * **Evidência:** `hosts/alfa/default.nix`.
 
+### Update automático quebra a avaliação com Nixcord 2b1cadb
+
+* **Sintoma:** o job `Update tack pins, Dry-Build & Verify All Hosts` falha em `nix flake check` com `option programs.nixcord.discord.equicord.enable was accessed but has no value defined`, após o aviso de renomeação de `programs.nixcord.discord.enable`.
+* **Causa:** o refactor de clientes opt-in do Nixcord removeu `discord.enable`/`vesktop.enable` e deixou os shims legados sem default para `discord.equicord.enable`; o alvo `nixcord` do Stylix ainda lê essas opções antigas.
+* **Correção:** remover as opções antigas do módulo social (Equibop já é opt-in), desativar `stylix.targets.nixcord` e gerar `equibop/themes/stylix.theme.css` diretamente com os templates do Stylix (`theme-header.nix`, `font-theme.nix`, `color-theme.nix`), habilitando `stylix.theme.css` em `config.enabledThemes`. Reverter quando o Stylix suportar o novo Nixcord.
+* **Evidência:** `modules/desktop/social/default.nix`, `modules/desktop/theme.nix`, `.tack/pins.lock.json`, run 164 do Forgejo.
+
 ### Plugins desativados no Nixcord (Equibop)
 
 * **`mentionAvatars`** — desativado: crash ao marcar usuários após updates recentes do Discord.

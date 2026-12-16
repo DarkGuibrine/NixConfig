@@ -151,7 +151,6 @@
         zen-browser.enable = true;
         zed.enable = true;
         mpv.enable = true;
-        nixcord.enable = true;
       };
     };
   };
