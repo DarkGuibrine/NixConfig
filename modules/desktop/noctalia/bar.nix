@@ -68,7 +68,7 @@
             "org.telegram.desktop"
             "kitty"
             "com.github.th-ch.youtube-music"
-            "equibop"
+            "com.discord.libdiscord"
             "zen-beta"
           ];
           reserve_space = false;

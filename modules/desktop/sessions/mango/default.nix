@@ -56,7 +56,7 @@
 
         autostart_sh = ''
           zen-beta &
-          equibop &
+          discord-phoenix &
           steam -silent &
         '';
 

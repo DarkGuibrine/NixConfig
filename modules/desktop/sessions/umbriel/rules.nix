@@ -34,7 +34,7 @@ _: {
           default_fullscreen = true;
         }
         {
-          match.app_id = "^(com\\.obsproject\\.Studio|discord|vesktop|equibop)$";
+          match.app_id = "^(com\\.obsproject\\.Studio|discord|vesktop|com\\.discord\\.libdiscord|discord-phoenix)$";
           background_render = true;
         }
         {
