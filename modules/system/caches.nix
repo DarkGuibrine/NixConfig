@@ -54,6 +54,13 @@ let
       keys = [ "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o=" ];
       priority = 40;
     };
+    # Pacotes do llm-agents (ccusage, git-ai etc.); o flake declara esse cache,
+    # mas `accept-flake-config = false` impede o uso automático.
+    "cache.numtide.com" = {
+      urls = [ "https://cache.numtide.com" ];
+      keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+      priority = 30;
+    };
   };
 
   # Substituters/trusted keys do Nix a partir dos provedores habilitados.
@@ -99,13 +106,14 @@ let
 
   coreSettings = settingsFor coreProviders;
 
-  # Caches gráficos comuns ao perfil desktop. Os específicos de compositor ficam
-  # em `compositorCaches` e só entram no host que ativa aquela feature.
+  # Caches do perfil desktop (gráficos e tooling de IA/dev). Os específicos de
+  # compositor ficam em `compositorCaches` e só entram no host que ativa aquela feature.
   desktopProviders = [
     "chaotic"
     "aagl"
     "zen-browser.cachix.org"
     "nix.unom.io"
+    "cache.numtide.com"
   ];
 
   # Substituter próprio de cada compositor: declarado aqui porque este arquivo é
