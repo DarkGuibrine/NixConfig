@@ -118,6 +118,52 @@
       openInApp.enable = true;
       imageLink.enable = true;
       serverListIndicators.enable = true;
+
+      openInMpv.enable = true;
+      messageTranslate = {
+        enable = true;
+        targetLanguage = "pt";
+        excludedLanguages = "pt";
+      };
+      scheduledMessages.enable = true;
+      markdownTables.enable = true;
+      unindent.enable = true;
+      copyFileContents.enable = true;
+      noBlockedMessages.enable = true;
+      blockKeywords.enable = true;
+      autoDndWhilePlaying.enable = true;
+      noMiddleClickPaste.enable = true;
+      noF1.enable = true;
+
+      commandPalette.enable = true;
+      channelTabs.enable = true;
+      recentDmSwitcher.enable = true;
+      frequentQuickSwitcher.enable = true;
+      serverSearch.enable = true;
+      sidebarChat.enable = true;
+      messageLinkTooltip.enable = true;
+      imageFilename.enable = true;
+      downloadAllAttachments.enable = true;
+      directFileDownload.enable = true;
+      zipPreview.enable = true;
+      pictureInPicture.enable = true;
+      mediaPlaybackSpeed.enable = true;
+
+      voiceMessageTranscriber.enable = true;
+      voiceMessagesInBackground.enable = true;
+      voiceRejoin.enable = true;
+      disableCallIdle.enable = true;
+      voiceJoinMessages.enable = true;
+      streamerModeOn.enable = true;
+
+      ignoreCalls.enable = true;
+      silenceUsers.enable = true;
+      noOnboardingDelay.enable = true;
+      noPendingCount.enable = true;
+      declutter.enable = true;
+      hideServers.enable = true;
+      noProfileThemes.enable = true;
+      noSystemBadge.enable = true;
     };
   };
 }
