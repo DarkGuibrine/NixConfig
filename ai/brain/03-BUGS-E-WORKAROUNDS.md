@@ -176,6 +176,19 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** `enable = false` explícito removido do módulo (o default já é `false`); a decisão fica registrada aqui.
 * **Evidência:** `modules/desktop/social/plugins.nix`.
 
+### Kernel padrão não boota após atualização (`Secure Boot`), só a especialização `eac`
+
+* **Sintoma:** systemd-boot recusa o kernel padrão da geração nova (imagem sem assinatura válida); a especialização `eac` inicia normalmente.
+* **Causa:** `extraInstallCommands` usava `find ... -exec sbctl sign -s {} +`, mas o `sbctl sign` só lê `args[0]`; quando havia mais de um `*-bzImage.efi` não-`eac`, só o primeiro era assinado. A imagem `eac` já vem assinada pela CachyOS EAC CA (e é excluída pelo `! -name '*eac*'`), por isso funciona.
+* **Correção:** trocar `+` por `\;` em `hosts/alfa/hardware/boot.nix` e reinstalar o bootloader (`nh os boot`) para assinar todos os kernels.
+* **Evidência:** `hosts/alfa/hardware/boot.nix`, `/var/lib/sbctl/files.json` sem o kernel novo, log do bootloader assinando só `wy652...`.
+
+### `home-manager-gui.service` falha ao migrar `.gemini/config/skills` e quebra o Discord
+
+* **Sintoma:** `mv: cannot move '/home/gui/.gemini/config/skills/...' ... Sistema de arquivos somente para leitura`, `home-manager-gui.service` falha e o launcher do Noctalia tenta abrir o AppImage antigo do Discord em `~/Downloads`.
+* **Causa:** o Home Manager antigo tinha `~/.gemini/config/skills` como symlink para um diretório read-only do store (`hm_skills`); a geração nova cria symlinks por skill dentro do diretório. O `mv` falha no parent read-only. O `~/.local/share/applications/com.discord.libdiscord.desktop` antigo (AppImage removido) sombreava o `.desktop` do `discord-phoenix` do perfil.
+* **Correção:** remover o symlink antigo (`rm ~/.gemini/config/skills`) e reativar o Home Manager; remover os `.desktop` antigos `com.discord.libdiscord*.desktop` de `~/.local/share/applications`. Estado local, sem mudança no módulo.
+
 ---
 
 ## Rede / DNS / Containers (omega)

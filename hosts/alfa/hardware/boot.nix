@@ -26,8 +26,10 @@ _: {
               tries = 3;
             };
             extraInstallCommands = ''
+              # `sbctl sign` só assina o primeiro argumento; `-exec ... +` junta
+              # vários arquivos e deixa kernels novos sem assinatura.
               ${pkgs.findutils}/bin/find /boot/EFI/nixos -name '*-bzImage.efi' ! -name '*eac*' \
-                -exec ${pkgs.sbctl}/bin/sbctl sign -s {} +
+                -exec ${pkgs.sbctl}/bin/sbctl sign -s {} \;
             '';
           };
         };
