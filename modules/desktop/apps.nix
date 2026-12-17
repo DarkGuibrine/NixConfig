@@ -20,7 +20,7 @@
             loupe
             nvme-cli
             xapp
-            keyguard
+            #keyguard
             inputs.rustconn.packages.${pkgs.stdenv.hostPlatform.system}.default
           ]
           ++ (with pkgs.kdePackages; [
