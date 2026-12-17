@@ -68,7 +68,7 @@
             "org.telegram.desktop"
             "kitty"
             "com.github.th-ch.youtube-music"
-            "com.discord.libdiscord"
+            "discord"
             "zen-beta"
           ];
           reserve_space = false;

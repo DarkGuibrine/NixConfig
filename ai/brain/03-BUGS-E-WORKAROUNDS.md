@@ -153,7 +153,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** `Existing file '/home/gui/.config/equibop/settings.json.bak' would be clobbered by backing up .../settings.json`.
 * **Causa:** o Equibop reescreve `settings.json` em runtime; o Home Manager tenta fazer backup com `backupFileExtension = "bak"` e falha porque o backup anterior nunca é removido.
 * **Correção:** `force = true` nos `home.file` de `equibop/settings.json` e `equibop/settings/settings.json` (`modules/desktop/social/default.nix`) e remoção do `.bak` obsoleto.
-* **Estado:** workaround removido ao migrar para Discord Phoenix + Equicord; o Nixcord não gerencia mais `~/.config/equibop` (dados antigos preservados no disco).
+* **Estado:** workaround removido ao migrar para Discord Phoenix e depois para Discord padrão + Equicord (2026-12-16); o Nixcord não gerencia mais `~/.config/equibop` (dados antigos preservados no disco).
 * **Evidência:** `modules/desktop/social/default.nix`, `modules/system/home-base.nix`.
 
 ### `cups` quebrado no canal unstable
@@ -166,10 +166,10 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** o job `Update tack pins, Dry-Build & Verify All Hosts` falha em `nix flake check` com `option programs.nixcord.discord.equicord.enable was accessed but has no value defined`, após o aviso de renomeação de `programs.nixcord.discord.enable`.
 * **Causa:** o refactor de clientes opt-in do Nixcord removeu `discord.enable`/`vesktop.enable` e deixou os shims legados sem default para `discord.equicord.enable`; o alvo `nixcord` do Stylix ainda lê essas opções antigas.
-* **Correção:** remover as opções antigas do módulo social e manter `stylix.targets.nixcord.enable = false` enquanto o Stylix não suportar o novo Nixcord. O cliente passou a ser Discord Phoenix com Equicord (`discord.phoenix.clientMod = "equicord"`), com plugins em `config.plugins.equicordPhoenix`; os 7 plugins sem equivalente no Phoenix foram removidos e notificações/cloud foram para `discord.phoenix.equicord.settings`. O Phoenix nativo não usa o alvo Stylix; `modules/desktop/social/default.nix` gera `equicord/themes/stylix.theme.css` com as cores do Stylix e o habilita em `enabledThemes`.
+* **Correção:** usar o Discord padrão com Equicord (`discord.equicord.enable = true`, plugins em `config.plugins`), desativar `stylix.targets.nixcord` e gerar `Equicord/themes/stylix.theme.css` diretamente com os templates do Stylix (`theme-header.nix`, `font-theme.nix`, `color-theme.nix`), habilitando `stylix.theme.css` em `config.enabledThemes`. Em 2026-12-16 houve migração temporária para Discord Phoenix + Equicord (`discord.phoenix.clientMod = "equicord"`, plugins em `config.plugins.equicordPhoenix`), revertida por travamentos; voltou o Discord padrão com Equicord. Reverter o tema manual quando o Stylix suportar o novo Nixcord.
 * **Evidência:** `modules/desktop/social/{default,plugins}.nix`, `modules/desktop/theme.nix`, `.tack/pins.lock.json`, run 164 do Forgejo.
 
-### Plugins desativados no Nixcord (Discord Phoenix + Equicord)
+### Plugins desativados no Nixcord (Discord + Equicord)
 
 * **`mentionAvatars`** — desativado: crash ao marcar usuários após updates recentes do Discord.
 * **`fakeNitro`** — desativado por escolha (só volta se o Nitro acabar); `betterFolders` também é opcional e fica desligado.

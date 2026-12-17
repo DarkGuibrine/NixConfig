@@ -1,59 +1,15 @@
 # Esqueleto da feature `home.desktop-social`: pacotes de mensageria/e-mail,
-# configuração base do Discord Phoenix com Equicord e preferências globais.
+# configuração base do Nixcord (Discord + Equicord) e `extraConfig`.
 # A lista de plugins vive em `./plugins.nix`.
 { inputs, ... }:
 {
   flake.modules.homeManager.desktop-social =
-    { config, pkgs, ... }:
-    let
-      colors = config.lib.stylix.colors;
-      stylixTheme = ''
-        /**
-         * @name Stylix
-         * @author Stylix
-         * @version 1.0.0
-         * @description Tema gerado pelo Stylix.
-         */
-        :root {
-          --background-primary: #${colors.base00};
-          --background-secondary: #${colors.base01};
-          --background-secondary-alt: #${colors.base01};
-          --background-tertiary: #${colors.base00};
-          --background-floating: #${colors.base02};
-          --background-surface-high: #${colors.base02};
-          --background-surface-higher: #${colors.base02};
-          --background-base-lowest: #${colors.base00};
-          --background-base-lower: #${colors.base00};
-          --background-base-low: #${colors.base01};
-          --bg-base-secondary: #${colors.base01};
-          --bg-base-tertiary: #${colors.base00};
-          --bg-overlay-chat: #${colors.base00};
-          --background-modifier-accent: #${colors.base02};
-          --background-mod-subtle: #${colors.base02};
-          --card-primary-bg: #${colors.base02};
-          --modal-background: #${colors.base01};
-          --border-subtle: #${colors.base02};
-          --border-normal: #${colors.base02};
-          --border-faint: #${colors.base02};
-          --border-strong: #${colors.base03};
-          --brand-500: #${colors.base0D};
-          --brand-experiment: #${colors.base0D};
-          --accent-color: #${colors.base0D};
-          --control-brand-foreground: #${colors.base0D};
-          --text-strong: #${colors.base07};
-          --text-normal: #${colors.base05};
-          --text-primary: #${colors.base05};
-          --text-default: #${colors.base05};
-          --interactive-active: #${colors.base05};
-          --text-muted: #${colors.base04};
-          --channels-default: #${colors.base04};
-          --header-secondary: #${colors.base04};
-          --interactive-muted: #${colors.base03};
-          --font-primary: "${config.stylix.fonts.sansSerif.name}";
-          --font-code: "${config.stylix.fonts.monospace.name}";
-        }
-      '';
-    in
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
 
@@ -63,34 +19,58 @@
         thunderbird
       ];
 
-      # O alvo `nixcord` do Stylix ainda lê opções antigas do Nixcord
-      # (Electron), que não existem no Phoenix; o tema do Phoenix é gerado abaixo.
+      # O alvo `nixcord` do Stylix ainda lê opções antigas do Nixcord, removidas
+      # no refactor de clientes opt-in. Geramos o tema do Equicord com as mesmas
+      # peças do Stylix até o upstream se adaptar.
       stylix.targets.nixcord.enable = false;
-
-      xdg.dataFile."equicord/themes/stylix.theme.css".text = stylixTheme;
+      xdg.configFile."Equicord/themes/stylix.theme.css".text = lib.concatStringsSep "\n" [
+        (import "${inputs.stylix}/modules/discord/common/theme-header.nix")
+        (import "${inputs.stylix}/modules/discord/common/font-theme.nix" config.stylix.fonts)
+        (import "${inputs.stylix}/modules/discord/common/color-theme.nix" config.lib.stylix.colors)
+      ];
 
       programs.nixcord = {
         enable = true;
-
-        discord.phoenix = {
+        discord = {
           enable = true;
-          clientMod = "equicord";
-          equicord.settings = {
-            enabledThemes = [ "stylix.theme.css" ];
-            # Binário selado pelo Nix: não buscar atualizações no upstream.
-            autoUpdate = false;
-            autoUpdateNotification = true;
-            useQuickCss = true;
+          equicord.enable = true;
+        };
 
-            "notifications.timeout" = 5000;
-            "notifications.position" = "bottom-right";
-            "notifications.useNative" = "not-focused";
-            "notifications.missed" = true;
-            "notifications.logLimit" = 50;
+        config = {
+          # Desligado de propósito: com Nix o binário é selado no build, e o
+          # autoUpdate do Nixcord busca do git, quebrando reprodutibilidade e cache.
+          autoUpdate = false;
+          autoUpdateNotification = true;
+          useQuickCss = true;
 
-            "cloud.authenticated" = true;
-            "cloud.url" = "https://cloud.equicord.org/";
-            "cloud.settingsSync" = false;
+          themes = { };
+          enabledThemes = [ "stylix.theme.css" ];
+        };
+
+        extraConfig = {
+          plugins = {
+            betterCommands.allowNewlinesInCommands = true;
+            commandsAPI.enable = true;
+            headerBarAPI.enable = true;
+            messageAccessoriesAPI.enable = true;
+            messageEventsAPI.enable = true;
+            messageLoggerEnhanced.showLogsButton = true;
+            messageUpdaterAPI.enable = true;
+            userAreaAPI.enable = true;
+            userSettingsAPI.enable = true;
+          };
+          notifications = {
+            timeout = 5000;
+            position = "bottom-right";
+            useNative = "not-focused";
+            missed = true;
+            logLimit = 50;
+          };
+          cloud = {
+            authenticated = true;
+            url = "https://cloud.equicord.org/";
+            settingsSync = false;
+            settingsSyncVersion = 1790187926174;
           };
         };
       };

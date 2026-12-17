@@ -56,7 +56,7 @@
 
         autostart_sh = ''
           zen-beta &
-          discord-phoenix &
+          discord &
           steam -silent &
         '';
 
