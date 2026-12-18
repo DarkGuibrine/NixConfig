@@ -6,27 +6,54 @@ on:
     - cron: "0 6 */2 * *"
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   flake-update:
     name: Update tack pins, Dry-Build & Verify All Hosts
     runs-on: nixos
     timeout-minutes: 25
-    env:
-      HOME: /tmp/forgejo-ci-home
     steps:
       - name: Checkout repository (local loopback)
         run: |
-          mkdir -p "$HOME"
+          set -euo pipefail
+          CI_HOME=$(mktemp -d "${TMPDIR:-/tmp}/forgejo-ci-home.XXXXXX")
+          export HOME="$CI_HOME"
+          cat > "$CI_HOME/askpass.sh" <<'EOF'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf 'oauth2\n' ;;
+            *) printf '%s\n' "${GITHUB_TOKEN:?GITHUB_TOKEN ausente}" ;;
+          esac
+          EOF
+          chmod 700 "$CI_HOME/askpass.sh"
+          export GIT_ASKPASS="$CI_HOME/askpass.sh"
+          export GIT_TERMINAL_PROMPT=0
+          {
+            printf 'HOME=%s\n' "$CI_HOME"
+            printf 'GIT_ASKPASS=%s\n' "$CI_HOME/askpass.sh"
+            printf 'GIT_TERMINAL_PROMPT=0\n'
+          } >> "$GITHUB_ENV"
+
           rm -rf repo
-          git clone "http://oauth2:${GITHUB_TOKEN}@127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
+          git clone --no-checkout --quiet "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
           cd repo
-          git checkout "${GITHUB_REF_NAME}"
+          git fetch --no-tags --quiet origin "${GITHUB_SHA}" || true
+          if git cat-file -e "${GITHUB_SHA}^{commit}" 2>/dev/null; then
+            git checkout --quiet -B "${GITHUB_REF_NAME}" "${GITHUB_SHA}"
+          else
+            git fetch --no-tags --quiet origin "${GITHUB_REF_NAME}"
+            git checkout --quiet -B "${GITHUB_REF_NAME}" FETCH_HEAD
+          fi
 
       - name: Update tack pins
         env:
           # Token do GitHub para resolver pins de branch (evita rate limit da API).
           GH_TOKEN: ${{ secrets.TACK_GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           cd repo
           unset GITHUB_TOKEN
           nix run .#tack -- update
@@ -34,6 +61,7 @@ jobs:
       - name: Inspect updated inputs & changes
         id: check_diff
         run: |
+          set -euo pipefail
           cd repo
           append_summary() {
             if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
@@ -92,6 +120,7 @@ jobs:
       - name: Lint, Flake Check & Dry-Build all NixOS hosts with new pins
         if: steps.check_diff.outputs.changed == 'true'
         run: |
+          set -euo pipefail
           cd repo
           find . -name '*.nix' ! -name '*hardware-configuration.nix' ! -path './.tack/*' -exec nixfmt --check {} +
           deadnix --fail --exclude '.tack/**' .
@@ -136,11 +165,32 @@ jobs:
       - name: Commit & Push updated pins
         if: steps.check_diff.outputs.changed == 'true'
         run: |
+          set -euo pipefail
           cd repo
           git config user.name "Forgejo CI"
           git config user.email "noreply@localhost"
           git add .tack/pins.lock.json
+          if git diff --cached --quiet; then
+            echo "Nada a commitar."
+            exit 0
+          fi
           MSG_FILE="${HOME}/commit-msg-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}.txt"
           git commit -F "$MSG_FILE"
           rm -f "$MSG_FILE"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Falha ao publicar .tack/pins.lock.json após 3 tentativas."
+              exit 1
+            fi
+            echo "Push rejeitado; sincronizando com origin/${GITHUB_REF_NAME} (tentativa ${attempt})..."
+            git fetch --no-tags origin "${GITHUB_REF_NAME}"
+            if ! git rebase FETCH_HEAD; then
+              git rebase --abort || true
+              echo "::error::Conflito ao rebasear o commit de update sobre origin/${GITHUB_REF_NAME}."
+              exit 1
+            fi
+          done

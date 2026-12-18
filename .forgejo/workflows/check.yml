@@ -17,20 +17,45 @@ jobs:
     name: Secrets Guard, Lint, Flake Check & Host Dry-Builds
     runs-on: nixos
     timeout-minutes: 20
-    env:
-      HOME: /tmp/forgejo-ci-home
     steps:
       - name: Checkout repository (local loopback)
         run: |
-          mkdir -p "$HOME"
+          set -euo pipefail
+          CI_HOME=$(mktemp -d "${TMPDIR:-/tmp}/forgejo-ci-home.XXXXXX")
+          export HOME="$CI_HOME"
+          cat > "$CI_HOME/askpass.sh" <<'EOF'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf 'oauth2\n' ;;
+            *) printf '%s\n' "${GITHUB_TOKEN:?GITHUB_TOKEN ausente}" ;;
+          esac
+          EOF
+          chmod 700 "$CI_HOME/askpass.sh"
+          export GIT_ASKPASS="$CI_HOME/askpass.sh"
+          export GIT_TERMINAL_PROMPT=0
+          {
+            printf 'HOME=%s\n' "$CI_HOME"
+            printf 'GIT_ASKPASS=%s\n' "$CI_HOME/askpass.sh"
+            printf 'GIT_TERMINAL_PROMPT=0\n'
+          } >> "$GITHUB_ENV"
+
           rm -rf repo
-          git clone "http://oauth2:${GITHUB_TOKEN}@127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
+          git clone --no-checkout --quiet "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
           cd repo
-          git checkout "${GITHUB_SHA}"
+          git fetch --no-tags --quiet origin "${GITHUB_SHA}" || true
+          if ! git cat-file -e "${GITHUB_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --quiet origin "${GITHUB_REF}"
+          fi
+          if git cat-file -e "${GITHUB_SHA}^{commit}" 2>/dev/null; then
+            git -c advice.detachedHead=false checkout --quiet --detach "${GITHUB_SHA}"
+          else
+            git -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
+          fi
 
       - name: Inspect commit & changed files
         id: changes
         run: |
+          set -euo pipefail
           cd repo
           BASE_REF=""
           if [ -n "${GITHUB_BASE_REF:-}" ] && git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
@@ -102,6 +127,7 @@ jobs:
       - name: Security & Secrets Guard (SOPS, private keys & artifacts)
         id: sops
         run: |
+          set -euo pipefail
           cd repo
           echo "==> Checking SOPS encryption integrity on secrets/*.yaml..."
           if [ -d secrets ]; then
@@ -119,15 +145,18 @@ jobs:
             done
           fi
 
+          echo "==> Checking CI script syntax..."
+          bash -n .forgejo/scripts/*.sh
+
           echo "==> Scanning tracked files for leaked private keys or forbidden files..."
-          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)(\.env|result|result-.*|id_rsa|id_ed25519|.*\.(pem|key|sec))$' || true)
+          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)(\.env(\..*)?|result|result-.*|id_(rsa|dsa|ecdsa|ed25519)|.*\.(pem|key|p12|pfx|kdbx|sec|netrc))$|^(graphify-out|\.direnv)/' || true)
           if [ -n "$FORBIDDEN_FILES" ]; then
             echo "::error::Arquivos sensíveis ou artefatos temporários rastreados no Git:"
             printf '%s\n' "$FORBIDDEN_FILES"
             exit 1
           fi
 
-          LEAKED_KEYS=$(git grep -I -n -E 'BEGIN (OPENSSH|RSA|DSA|EC|PGP|AGE) PRIVATE KEY|AGE-SECRET-KEY-1[A-Z0-9]{50,}' -- . ':!.forgejo/workflows/*' || true)
+          LEAKED_KEYS=$(git grep -I -n -E 'BEGIN [A-Z ]*PRIVATE KEY|AGE-SECRET-KEY-1[A-Z0-9]{50,}' -- . ':!.forgejo/workflows/*' || true)
           if [ -n "$LEAKED_KEYS" ]; then
             echo "::error::Chave privada em texto plano detectada no repositório!"
             printf '%s\n' "$LEAKED_KEYS"
@@ -137,6 +166,7 @@ jobs:
       - name: Check brain vault (wikilinks, index & secrets)
         id: brain_links
         run: |
+          set -euo pipefail
           cd repo
           if command -v python3 >/dev/null 2>&1; then
             python3 .forgejo/scripts/check-brain-links.py ai/brain
@@ -147,24 +177,28 @@ jobs:
       - name: Check Nix formatting (nixfmt-rfc-style)
         id: nixfmt
         run: |
+          set -euo pipefail
           cd repo
           find . -name '*.nix' ! -name '*hardware-configuration.nix' ! -path './.tack/*' -exec nixfmt --check {} +
 
       - name: Check unused bindings (deadnix)
         id: deadnix
         run: |
+          set -euo pipefail
           cd repo
           deadnix --fail --exclude '.tack/**' .
 
       - name: Lint Nix anti-patterns (statix)
         id: statix
         run: |
+          set -euo pipefail
           cd repo
           statix check -i '.tack/**' .
 
       - name: Check every tack pin is locked
         id: tack_lock
         run: |
+          set -euo pipefail
           cd repo
           NEEDED=$(nix eval --impure --raw --expr '
             let pins = builtins.fromTOML (builtins.readFile ./.tack/pins.toml);
@@ -173,8 +207,13 @@ jobs:
           ' | sort)
           LOCKED=$(jq -r 'keys[] | select(startswith("$") | not)' .tack/pins.lock.json | sort)
           MISSING=$(comm -23 <(printf '%s\n' "$NEEDED") <(printf '%s\n' "$LOCKED"))
+          EXTRA=$(comm -13 <(printf '%s\n' "$NEEDED") <(printf '%s\n' "$LOCKED"))
           if [ -n "$MISSING" ]; then
             echo "::error file=.tack/pins.toml::Pins sem entrada no pins.lock.json: $(echo "$MISSING" | tr '\n' ' ')— rode 'tack update' (ou 'nix run .#tack -- update')."
+            exit 1
+          fi
+          if [ -n "$EXTRA" ]; then
+            echo "::error file=.tack/pins.lock.json::Pins no lock sem declaração em pins.toml: $(echo "$EXTRA" | tr '\n' ' ')— rode 'tack update' (ou 'nix run .#tack -- update')."
             exit 1
           fi
           echo "Todos os pins com URL estão travados em .tack/pins.lock.json."
@@ -182,12 +221,14 @@ jobs:
       - name: Flake check across all systems
         id: flake_checks
         run: |
+          set -euo pipefail
           cd repo
           nix flake check --no-build --all-systems
 
       - name: Parallel Evaluation (nix-eval-jobs) & Multi-Host Dry-Build
         id: dry_build
         run: |
+          set -euo pipefail
           cd repo
           HOST_SUMMARY=$(mktemp)
           EVAL_JSONL=$(mktemp)
@@ -246,6 +287,7 @@ jobs:
           STATUS_FLAKE_CHECKS: ${{ steps.flake_checks.outcome }}
           STATUS_DRY_BUILD: ${{ steps.dry_build.outcome }}
         run: |
+          set -euo pipefail
           SUMMARY_TABLE=$(mktemp)
           {
             echo ""
