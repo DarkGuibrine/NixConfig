@@ -116,7 +116,7 @@ flowchart LR
 | **Glance** | `https://home.darkgui.com.br` | Público | `omega:8091` | Portal central e monitoramento rápido |
 | **Gatus** | `https://status.darkgui.com.br` | Público | `omega:3001` | Status page e healthchecks integrados ao `ntfy` |
 | **Vaultwarden** | `https://vault.darkgui.com.br` | Público (`/admin` 🔒 `wt0`) | `omega:8080` | Cofre de senhas Bitwarden + espelhamento cifrado |
-| **Forgejo** | `https://git.darkgui.com.br` | Público (SSH `:222`) | `omega:3000` | Git self-hosted, LFS e Forgejo Actions Runner |
+| **Forgejo** | `https://git.darkgui.com.br` | Público (SSH `:222`) | `omega:3000` | Git self-hosted, LFS, Forgejo Actions Runner e push mirror para o GitHub (`DarkGuibrine/NixConfig`) |
 | **Miniflux** | `https://rss.darkgui.com.br` | Público | `omega:8092` | Leitor RSS minimalista sobre PostgreSQL |
 | **Karakeep** | `https://links.darkgui.com.br` | Público | `omega:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
 | **NetBird** | `https://netbird.darkgui.com.br` | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |

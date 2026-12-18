@@ -84,7 +84,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Glance | `home.*` | `127.0.0.1:8091` | pública |
 | Gatus | `status.*` | `127.0.0.1:3001` | pública |
 | Vaultwarden | `vault.*` | `127.0.0.1:8080` | pública (`/admin` só `wt0`) |
-| Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública |
+| Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública; espelho push no GitHub `DarkGuibrine/NixConfig` (`sync_on_commit`, chave SSH deploy) |
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
 | Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
 | WebDAV | `webdav.*` (alias `dav.*`) | `127.0.0.1:8093` (`/srv/webdav`, user `gui`) | pública (basic auth via sops) |
