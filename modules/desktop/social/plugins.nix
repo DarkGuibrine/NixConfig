@@ -29,9 +29,16 @@ _: {
       relationship-notifier.enable = true;
       reviewdb.enable = true;
       server-details.enable = true;
+      copy-user-urls.enable = true;
+      game-activity-toggle.enable = true;
+      no-ads.enable = true;
+      no-telemetry.enable = true;
+      pin-dms.enable = true;
+      reverse-image-search.enable = true;
+      server-list-indicators.enable = true;
+      unsuppress-embeds.enable = true;
 
       collapse-channels.enable = true;
-      ctrl-enter-send.enable = true;
       fakenitro.enable = true;
       silent-message-toggle.enable = true;
       always-expand-roles.enable = true;
