@@ -1,136 +1,41 @@
-# Lista de plugins do Equicord (configuração `config.plugins`) com os
-# fixers de embed via `textReplace.regexRules`.
-{
-  flake.modules.homeManager.desktop-social =
-    { config, ... }:
-    {
-      programs.nixcord.config.plugins = {
-        accountPanelServerProfile.enable = true;
-        advancedPermissions.enable = true;
-        betterCommands.enable = true;
-        betterSessions.enable = true;
-        betterSettings.enable = true;
-        callTimer.enable = true;
-        concatenatedComponentExtractor.enable = true;
-        crashHandler.enable = true;
-        disableDeepLinks.enable = true;
-        equicordHelper.enable = true;
-        fixFileExtensions.enable = true;
-        fixImagesQuality.enable = true;
-        forceOwnerCrown.enable = true;
-        gameActivityToggle.enable = true;
-        messageClickActions.enable = true;
-        messageLogger.enable = false;
-        messageLoggerEnhanced = {
-          enable = true;
-          imageCacheDir = "${config.home.homeDirectory}/.config/Equicord/MessageLoggerData/savedImages";
-          logsDir = "${config.home.homeDirectory}/.config/Equicord/MessageLoggerData";
-        };
-        noTrack.enable = true;
-        settings.enable = true;
-        showHiddenChannels.enable = true;
-        showHiddenThings.enable = true;
-        supportHelper.enable = true;
-        webContextMenus.enable = true;
-        webKeybinds = {
-          enable = true;
-          overrideCommonKeybinds = true;
-        };
-        webScreenShareFixes.enable = true;
-
-        invisibleChat.enable = true;
-        silentTyping.enable = true;
-        clearUrls.enable = true;
-
-        volumeBooster.enable = true;
-        voiceMessages.enable = true;
-        voiceDownload.enable = true;
-
-        imageZoom.enable = true;
-        pinDms.enable = true;
-        messageLinkEmbeds.enable = true;
-        reverseImageSearch.enable = true;
-        whoReacted.enable = true;
-        readAllNotificationsButton.enable = true;
-        quickReply.enable = true;
-        validReply.enable = true;
-        characterCounter.enable = true;
-        noReplyMention.enable = true;
-
-        platformIndicators.enable = true;
-        roleColorEverywhere.enable = true;
-        memberCount.enable = true;
-        serverInfo.enable = true;
-        showConnections.enable = true;
-        relationshipNotifier.enable = true;
-        reviewDb.enable = true;
-        usrbg.enable = true;
-
-        shikiCodeblocks.enable = true;
-        viewRaw.enable = true;
-        experiments.enable = true;
-        noDevtoolsWarning.enable = true;
-
-        noNitroUpsell.enable = true;
-        hideChatButtons.enable = true;
-        pauseInvitesForever.enable = true;
-
-        translate = {
-          enable = true;
-          receivedOutput = "pt";
-        };
-
-        newPluginsManager.enable = true;
-
-        fixSpotifyEmbeds = {
-          enable = true;
-          volume = 10.0; # Evita volume estourado em 100%
-        };
-        unsuppressEmbeds.enable = true;
-        showMessageEmbeds.enable = true;
-
-        # Substituição automática de links para gerar embeds ricos e com preview
-        textReplace = {
-          enable = true;
-          regexRules = [
-            {
-              name = "Instagram Embed Fixer";
-              find = "/https?:\\/\\/(?:www\\.)?instagram\\.com\\/([^\\s]+)/g";
-              replace = "https://www.oginstagram.com/$1";
-              onlyIfIncludes = "instagram.com";
-              scope = "myMessages";
-            }
-            {
-              name = "Twitter / X Embed Fixer";
-              find = "/https?:\\/\\/(?:www\\.)?(?:twitter\\.com|x\\.com)\\/([^\\s]+)/g";
-              replace = "https://fixupx.com/$1";
-              onlyIfIncludes = "";
-              scope = "myMessages";
-            }
-            {
-              name = "TikTok Embed Fixer";
-              find = "/https?:\\/\\/(?:www\\.)?(?:tiktok\\.com|vm\\.tiktok\\.com)\\/([^\\s]+)/g";
-              replace = "https://www.tnktok.com/$1";
-              onlyIfIncludes = "tiktok.com";
-              scope = "myMessages";
-            }
-            {
-              name = "Reddit Embed Fixer";
-              find = "/https?:\\/\\/(?:www\\.)?reddit\\.com\\/([^\\s]+)/g";
-              replace = "https://rxddit.com/$1";
-              onlyIfIncludes = "reddit.com";
-              scope = "myMessages";
-            }
-          ];
-        };
-
-        userpluginInstaller.enable = true;
-        copyUserUrls.enable = true;
-        mentionAvatars.enable = false; # Desativado: causa crash ao marcar usuários após updates recentes do Discord
-        mutualGroupDms.enable = true;
-        openInApp.enable = true;
-        imageLink.enable = true;
-        serverListIndicators.enable = true;
+_: {
+  flake.modules.homeManager.desktop-social = _: {
+    programs.nixcord.config.plugins.sunbird = {
+      call-timer.enable = true;
+      silent-typing.enable = true;
+      clear-urls.enable = true;
+      translate = {
+        enable = true;
+        target = "pt";
       };
+      fix-embeds = {
+        enable = true;
+        customInstagramDomain = "www.oginstagram.com";
+        customRules = "reddit.com=rxddit.com";
+      };
+      text-replace.enable = true;
+      view-raw.enable = true;
+      no-reply-mention.enable = true;
+      read-all.enable = true;
+      hide-composer-buttons.enable = true;
+      member-count.enable = true;
+      taptap.enable = true;
+      message-logger = {
+        enable = true;
+        keepAcrossRestarts = true;
+      };
+      permissions-viewer.enable = true;
+      platform-indicators.enable = true;
+      relationship-notifier.enable = true;
+      reviewdb.enable = true;
+      server-details.enable = true;
+
+      collapse-channels.enable = true;
+      ctrl-enter-send.enable = true;
+      fakenitro.enable = true;
+      silent-message-toggle.enable = true;
+      always-expand-roles.enable = true;
+      gif-provider-switcher.enable = true;
     };
+  };
 }

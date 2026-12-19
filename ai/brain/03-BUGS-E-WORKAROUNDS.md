@@ -173,14 +173,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 * **Sintoma:** o job `Update tack pins, Dry-Build & Verify All Hosts` falha em `nix flake check` com `option programs.nixcord.discord.equicord.enable was accessed but has no value defined`, após o aviso de renomeação de `programs.nixcord.discord.enable`.
 * **Causa:** o refactor de clientes opt-in do Nixcord removeu `discord.enable`/`vesktop.enable` e deixou os shims legados sem default para `discord.equicord.enable`; o alvo `nixcord` do Stylix ainda lê essas opções antigas.
-* **Correção:** usar o Discord padrão com Equicord (`discord.equicord.enable = true`, plugins em `config.plugins`), desativar `stylix.targets.nixcord` e gerar `Equicord/themes/stylix.theme.css` diretamente com os templates do Stylix (`theme-header.nix`, `font-theme.nix`, `color-theme.nix`), habilitando `stylix.theme.css` em `config.enabledThemes`. Em 2026-12-16 houve migração temporária para Discord Phoenix + Equicord (`discord.phoenix.clientMod = "equicord"`, plugins em `config.plugins.equicordPhoenix`), revertida por travamentos; voltou o Discord padrão com Equicord. Reverter o tema manual quando o Stylix suportar o novo Nixcord.
-* **Evidência:** `modules/desktop/social/{default,plugins}.nix`, `modules/desktop/theme.nix`, `.tack/pins.lock.json`, run 164 do Forgejo.
+* **Correção:** manter `stylix.targets.nixcord.enable = false` como guarda (o tema CSS do Stylix também é incompatível com Phoenix/GPUI, e `modules/desktop/theme.nix` usa `stylix.autoEnable = false`). Em 2026-12-16 houve migração temporária para Phoenix + Equicord, revertida por travamentos para Discord padrão + Equicord (com tema manual em `Equicord/themes/stylix.theme.css`). Em 2026-12-19, `desktop-social` migrou **exclusivamente** para Discord Phoenix com `clientMod = "sunbird"` (`programs.nixcord.config.plugins.sunbird`), removendo o Discord Electron/Equicord e o tema CSS legado.
+* **Evidência:** `modules/desktop/social/{default,plugins}.nix`, `modules/desktop/noctalia/bar.nix` (`com.discord.libdiscord`), `.tack/pins.lock.json`, run 164 do Forgejo.
 
-### Plugins desativados no Nixcord (Discord + Equicord)
+### Plugins no Nixcord (Discord Phoenix + Sunbird)
 
-* **`mentionAvatars`** — desativado: crash ao marcar usuários após updates recentes do Discord.
-* **`fakeNitro`** — desativado por escolha (só volta se o Nitro acabar); `betterFolders` também é opcional e fica desligado.
-* **Correção:** `enable = false` explícito removido do módulo (o default já é `false`); a decisão fica registrada aqui.
+* **Excluídos por escolha do usuário (2026-12-19):** `spotify-tweaks` e `keyword-notify` não são habilitados no `config.plugins.sunbird`.
+* **Ausentes no catálogo `sunbird` do pin atual:** `role-color-everywhere`, `show-hidden-channels`, `volume-booster` e `usrbg`.
 * **Evidência:** `modules/desktop/social/plugins.nix`.
 
 ### Kernel padrão não boota após atualização (`Secure Boot`), só a especialização `eac`

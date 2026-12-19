@@ -27,7 +27,7 @@ _: {
           default-column-width.proportion = 0.5;
         }
         {
-          match._props."app-id"._raw = ''r#"^discord$"#'';
+          match._props."app-id"._raw = ''r#"^(discord|com\.discord\.libdiscord|discord-phoenix)$"#'';
           default-column-width.proportion = 0.5;
         }
         {
