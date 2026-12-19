@@ -21,29 +21,6 @@ jobs:
       - name: Checkout repository (local loopback)
         run: |
           set -euo pipefail
-          RUNNER_HOME="${HOME:-/var/lib/forgejo-runner/omega}"
-          find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'forgejo-ci-home.*' -mmin +180 -exec rm -rf {} + 2>/dev/null || true
-          CI_HOME=$(mktemp -d "${TMPDIR:-/tmp}/forgejo-ci-home.XXXXXX")
-          export HOME="$CI_HOME"
-          export XDG_CACHE_HOME="${RUNNER_HOME}/.cache"
-          mkdir -p "$XDG_CACHE_HOME"
-          cat > "$CI_HOME/askpass.sh" <<'EOF'
-          #!/bin/sh
-          case "$1" in
-            *Username*) printf 'oauth2\n' ;;
-            *) printf '%s\n' "${GITHUB_TOKEN:?GITHUB_TOKEN ausente}" ;;
-          esac
-          EOF
-          chmod 700 "$CI_HOME/askpass.sh"
-          export GIT_ASKPASS="$CI_HOME/askpass.sh"
-          export GIT_TERMINAL_PROMPT=0
-          {
-            printf 'HOME=%s\n' "$CI_HOME"
-            printf 'XDG_CACHE_HOME=%s\n' "$XDG_CACHE_HOME"
-            printf 'GIT_ASKPASS=%s\n' "$CI_HOME/askpass.sh"
-            printf 'GIT_TERMINAL_PROMPT=0\n'
-          } >> "$GITHUB_ENV"
-
           rm -rf repo
           git clone --no-checkout --quiet "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
           cd repo
@@ -56,6 +33,7 @@ jobs:
           else
             git -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
           fi
+          source .forgejo/scripts/ci-env.sh
 
       - name: Inspect commit & changed files
         id: changes
@@ -87,6 +65,12 @@ jobs:
             CHANGED_STATUS=$(git diff-tree --no-commit-id --name-status -r --root HEAD)
             CHANGED_STAT=$(git show --stat --format="" HEAD)
             CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r --root HEAD)
+          fi
+
+          if [ "${GITHUB_EVENT_NAME:-}" != "push" ] || printf '%s\n' "$CHANGED_FILES" | grep -Eq '\.nix$|^\.tack/|^\.forgejo/'; then
+            echo "nix=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "nix=false" >> "$GITHUB_OUTPUT"
           fi
 
           INPUTS_MD=""
@@ -180,6 +164,7 @@ jobs:
           fi
 
       - name: Check Nix formatting (nixfmt-rfc-style)
+        if: steps.changes.outputs.nix == 'true'
         id: nixfmt
         run: |
           set -euo pipefail
@@ -187,6 +172,7 @@ jobs:
           find . -name '*.nix' ! -name '*hardware-configuration.nix' ! -path './.tack/*' -exec nixfmt --check {} +
 
       - name: Check unused bindings (deadnix)
+        if: steps.changes.outputs.nix == 'true'
         id: deadnix
         run: |
           set -euo pipefail
@@ -194,6 +180,7 @@ jobs:
           deadnix --fail --exclude '.tack/**' .
 
       - name: Lint Nix anti-patterns (statix)
+        if: steps.changes.outputs.nix == 'true'
         id: statix
         run: |
           set -euo pipefail
@@ -201,6 +188,7 @@ jobs:
           statix check -i '.tack/**' .
 
       - name: Check every tack pin is locked
+        if: steps.changes.outputs.nix == 'true'
         id: tack_lock
         run: |
           set -euo pipefail
@@ -224,6 +212,7 @@ jobs:
           echo "Todos os pins com URL estão travados em .tack/pins.lock.json."
 
       - name: Flake check across all systems
+        if: steps.changes.outputs.nix == 'true'
         id: flake_checks
         run: |
           set -euo pipefail
@@ -231,6 +220,7 @@ jobs:
           nix flake check --no-build --all-systems
 
       - name: Parallel Evaluation (nix-eval-jobs) & Multi-Host Dry-Build
+        if: steps.changes.outputs.nix == 'true'
         id: dry_build
         run: |
           set -euo pipefail
@@ -257,7 +247,7 @@ jobs:
           while IFS=$'\t' read -r attr drv; do
             [ -n "$drv" ] || continue
             echo "==> Dry-building ${attr} (${drv})..."
-            nix build "${drv}^*" --dry-run --no-link
+            nix build "${drv}^*" --dry-run --no-link --option substitute false
             echo "    ${attr} -> ${drv} (dry-build OK)"
             printf -- "- \`%s\`: \`%s\` *(dry-build OK)*\n" "$attr" "$drv" >> "$HOST_SUMMARY"
           done < <(jq -r '[.attr, .drvPath] | @tsv' "$EVAL_JSONL")

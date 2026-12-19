@@ -19,29 +19,6 @@ jobs:
       - name: Checkout repository (local loopback)
         run: |
           set -euo pipefail
-          RUNNER_HOME="${HOME:-/var/lib/forgejo-runner/omega}"
-          find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'forgejo-ci-home.*' -mmin +180 -exec rm -rf {} + 2>/dev/null || true
-          CI_HOME=$(mktemp -d "${TMPDIR:-/tmp}/forgejo-ci-home.XXXXXX")
-          export HOME="$CI_HOME"
-          export XDG_CACHE_HOME="${RUNNER_HOME}/.cache"
-          mkdir -p "$XDG_CACHE_HOME"
-          cat > "$CI_HOME/askpass.sh" <<'EOF'
-          #!/bin/sh
-          case "$1" in
-            *Username*) printf 'oauth2\n' ;;
-            *) printf '%s\n' "${GITHUB_TOKEN:?GITHUB_TOKEN ausente}" ;;
-          esac
-          EOF
-          chmod 700 "$CI_HOME/askpass.sh"
-          export GIT_ASKPASS="$CI_HOME/askpass.sh"
-          export GIT_TERMINAL_PROMPT=0
-          {
-            printf 'HOME=%s\n' "$CI_HOME"
-            printf 'XDG_CACHE_HOME=%s\n' "$XDG_CACHE_HOME"
-            printf 'GIT_ASKPASS=%s\n' "$CI_HOME/askpass.sh"
-            printf 'GIT_TERMINAL_PROMPT=0\n'
-          } >> "$GITHUB_ENV"
-
           rm -rf repo
           git clone --no-checkout --quiet "http://127.0.0.1:3000/${GITHUB_REPOSITORY}.git" repo
           cd repo
@@ -52,6 +29,7 @@ jobs:
             git fetch --no-tags --quiet origin "${GITHUB_REF_NAME}"
             git checkout --quiet -B "${GITHUB_REF_NAME}" FETCH_HEAD
           fi
+          source .forgejo/scripts/ci-env.sh
 
       - name: Update tack pins
         env:
@@ -156,7 +134,7 @@ jobs:
           while IFS=$'\t' read -r attr drv; do
             [ -n "$drv" ] || continue
             echo "==> Dry-building '${attr}' (${drv}) after flake update..."
-            nix build "${drv}^*" --dry-run --no-link
+            nix build "${drv}^*" --dry-run --no-link --option substitute false
             echo "    ${attr} -> ${drv} (dry-build OK)"
             printf -- "- \`%s\`: \`%s\` *(dry-build OK)*\n" "$attr" "$drv" >> "$EVAL_SUMMARY"
           done < <(jq -r '[.attr, .drvPath] | @tsv' "$EVAL_JSONL")
