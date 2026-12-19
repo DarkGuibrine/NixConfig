@@ -99,6 +99,34 @@ let
         ) (lib.attrNames cacheProviders)
       );
 
+  # O `nix/package.nix` upstream deriva `cargoLock.lockFile` do `src` de fileset
+  # (`lib.fileset.toSource`), que no Lix só é materializado ao construir. O
+  # `nix flake check --no-build` do CI só avalia e o `importCargoLock` lê esse
+  # snapshot na avaliação, falhando com "path ... did not exist in the store
+  # during evaluation". Ler o lock da árvore do input evita o IFD sem trocar
+  # o `src` original do upstream.
+  ncroPackageFor =
+    pkgs:
+    let
+      lockFile = "${inputs.ncro.outPath}/Cargo.lock";
+      withLock =
+        attrs:
+        attrs
+        // {
+          cargoLock = attrs.cargoLock // {
+            inherit lockFile;
+          };
+        };
+      rustPlatform = pkgs.rustPlatform // {
+        buildRustPackage =
+          args:
+          pkgs.rustPlatform.buildRustPackage (
+            if lib.isFunction args then finalAttrs: withLock (args finalAttrs) else withLock args
+          );
+      };
+    in
+    pkgs.callPackage "${inputs.ncro.outPath}/nix/package.nix" { inherit rustPlatform; };
+
   coreProviders = [
     "cache.nixos.org"
     "nix-community.cachix.org"
@@ -149,14 +177,7 @@ in
           # precisa de uma porta só dele em loopback (o `server.listen` e o
           # substituter derivam desta opção).
           port = lib.mkDefault 8081;
-          # O `nix/package.nix` upstream usa um `src` de fileset (snapshot criado
-          # durante a avaliação) como base do `cargoLock.lockFile`. Em máquinas
-          # onde esse snapshot não existe — o CI, por exemplo — o
-          # `nix flake check --no-build` falha com "path ... did not exist in the
-          # store during evaluation". A árvore do flake já é um store path.
-          package = (pkgs.callPackage "${inputs.ncro.outPath}/nix/package.nix" { }).overrideAttrs (_: {
-            src = inputs.ncro.outPath;
-          });
+          package = ncroPackageFor pkgs;
           addUpstreamPublicKeys = false; # as chaves já vêm de `coreSettings`
           settings = {
             server = {
