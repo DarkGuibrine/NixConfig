@@ -16,13 +16,17 @@ jobs:
   validate:
     name: Secrets Guard, Lint, Flake Check & Host Dry-Builds
     runs-on: nixos
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository (local loopback)
         run: |
           set -euo pipefail
+          RUNNER_HOME="${HOME:-/var/lib/forgejo-runner/omega}"
+          find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'forgejo-ci-home.*' -mmin +180 -exec rm -rf {} + 2>/dev/null || true
           CI_HOME=$(mktemp -d "${TMPDIR:-/tmp}/forgejo-ci-home.XXXXXX")
           export HOME="$CI_HOME"
+          export XDG_CACHE_HOME="${RUNNER_HOME}/.cache"
+          mkdir -p "$XDG_CACHE_HOME"
           cat > "$CI_HOME/askpass.sh" <<'EOF'
           #!/bin/sh
           case "$1" in
@@ -35,6 +39,7 @@ jobs:
           export GIT_TERMINAL_PROMPT=0
           {
             printf 'HOME=%s\n' "$CI_HOME"
+            printf 'XDG_CACHE_HOME=%s\n' "$XDG_CACHE_HOME"
             printf 'GIT_ASKPASS=%s\n' "$CI_HOME/askpass.sh"
             printf 'GIT_TERMINAL_PROMPT=0\n'
           } >> "$GITHUB_ENV"
@@ -308,3 +313,10 @@ jobs:
             cat "$SUMMARY_TABLE" >> "$GITHUB_STEP_SUMMARY"
           fi
           rm -f "$SUMMARY_TABLE"
+
+      - name: Cleanup temporary CI home
+        if: always()
+        run: |
+          case "${HOME:-}" in
+            /tmp/forgejo-ci-home.*) rm -rf -- "$HOME" ;;
+          esac

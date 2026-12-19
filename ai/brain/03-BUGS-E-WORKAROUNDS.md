@@ -30,6 +30,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** `git add -N <arquivo>` (ou `git add`) antes de avaliar. Idem para `ai/brain/`, `pkgs/graphify-nix.*`, `.graphifyrc`.
 * **Evidência:** `modules/system/nix.nix` (`warn-dirty = false`), CI `check.yml`.
 
+### Jobs do Forgejo estouram timeout ou falham com `/tmp` cheio
+
+* **Sintoma:** `Update tack pins, Dry-Build & Verify All Hosts` é cancelado pelo runner (`exceeds the maximum run time`, run 176/ID 191) e o agendamento seguinte falha com `fatal: write error: Não há espaço disponível no dispositivo` ao buscar input Git (run 177/ID 192).
+* **Causa:** cada job cria um `CI_HOME` novo em `/tmp` (tmpfs privado do `forgejo-runner-omega`, 12 GiB); o cache `~/.cache/nix/gitv3` da avaliação baixa packs de inputs como `windows-rs` (~2,1 GiB) e nunca era removido. Os diretórios `forgejo-ci-home*` se acumularam e encheram o tmpfs; cada execução ainda refazia o download do zero.
+* **Correção:** manter o `HOME` temporário por execução, mas apontar `XDG_CACHE_HOME` para o `StateDirectory` do runner em disco (`/var/lib/forgejo-runner/omega/.cache`), onde o cache Nix é reutilizado; limpar `forgejo-ci-home.*` antigos (>3 h) no checkout, remover o `HOME` no fim do job e ampliar os timeouts para 30/35 min (`check.yml`/`update.yml`).
+* **Evidência:** `.forgejo/workflows/{check,update}.yml`, logs dos runs 176/177 do Forgejo, `df -h /tmp` no omega (11 GiB/12 GiB antes da limpeza).
+
 ### `nix fmt` reclama de `_hardware-configuration.nix`
 
 * **Sintoma:** `nixfmt` reescreve hardware config e polui o diff.
