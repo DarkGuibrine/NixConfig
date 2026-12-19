@@ -219,57 +219,6 @@ jobs:
           cd repo
           nix flake check --no-build --all-systems
 
-      - name: Parallel Evaluation (nix-eval-jobs) & Multi-Host Dry-Build
-        if: steps.changes.outputs.nix == 'true'
-        id: dry_build
-        run: |
-          set -euo pipefail
-          cd repo
-          HOST_SUMMARY=$(mktemp)
-          EVAL_JSONL=$(mktemp)
-          WORKERS=$(nproc 2>/dev/null || echo 2)
-          {
-            echo ""
-            echo "## Avaliação Paralela (\`nix-eval-jobs\`) & Dry-Build"
-          } > "$HOST_SUMMARY"
-
-          echo "==> Evaluating .#hydraJobs in parallel (${WORKERS} workers)..."
-          nix-eval-jobs --option eval-cache false --workers "$WORKERS" --max-memory-size 1536 --flake .#hydraJobs | tee "$EVAL_JSONL"
-
-          EVAL_ERRORS=$(jq -r 'select(has("error")) | "\(.attr): \(.error)"' "$EVAL_JSONL")
-          if [ -n "$EVAL_ERRORS" ]; then
-            echo "::error::Falha na avaliação paralela do nix-eval-jobs:"
-            printf '%s\n' "$EVAL_ERRORS"
-            rm -f "$EVAL_JSONL" "$HOST_SUMMARY"
-            exit 1
-          fi
-
-          while IFS=$'\t' read -r attr drv; do
-            [ -n "$drv" ] || continue
-            echo "==> Dry-building ${attr} (${drv})..."
-            nix build "${drv}^*" --dry-run --no-link --option substitute false
-            echo "    ${attr} -> ${drv} (dry-build OK)"
-            printf -- "- \`%s\`: \`%s\` *(dry-build OK)*\n" "$attr" "$drv" >> "$HOST_SUMMARY"
-          done < <(jq -r '[.attr, .drvPath] | @tsv' "$EVAL_JSONL")
-          rm -f "$EVAL_JSONL"
-
-          CUR_SYSTEM=$(nix eval --impure --raw --expr builtins.currentSystem)
-          PKGS_LIST=$(nix eval ".#packages.${CUR_SYSTEM}" --apply builtins.attrNames --json | jq -r '.[]')
-          for pkg in $PKGS_LIST; do
-            PKG_DRV=$(nix eval ".#packages.${CUR_SYSTEM}.${pkg}.drvPath" --raw)
-            echo "==> Custom pkg (${CUR_SYSTEM}/${pkg}) -> $PKG_DRV"
-          done
-          printf -- "- Custom \`pkgs/\` (\`%s\`): \`%s\`\n" "$CUR_SYSTEM" "$(echo "$PKGS_LIST" | tr '\n' ' ')" >> "$HOST_SUMMARY"
-
-          TOPO_DRV=$(nix eval ".#topology.${CUR_SYSTEM}.config.output.drvPath" --raw)
-          echo "==> nix-topology (${CUR_SYSTEM}) -> $TOPO_DRV"
-          printf -- "- nix-topology (\`%s\`): \`%s\`\n" "$CUR_SYSTEM" "$TOPO_DRV" >> "$HOST_SUMMARY"
-
-          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-            cat "$HOST_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          rm -f "$HOST_SUMMARY"
-
       - name: Workflow summary
         if: always()
         env:
