@@ -65,6 +65,7 @@ nixpkgs = "nixpkgs"
 
 [inputs.antigravity-nix]
 url = "github:jacopone/antigravity-nix"
+patches = ["https://github.com/jacopone/antigravity-nix/pull/183"]
 
 [inputs.antigravity-nix.follows]
 nixpkgs = "nixpkgs"

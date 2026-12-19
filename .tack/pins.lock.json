@@ -118,7 +118,22 @@
     "rev": "687e190d8b35eeba4511aaffce75265866d09241",
     "narHash": "sha256-I0RDYw+I8XdbOle4DrWOYZtnlDM3WGEDyEwl2FwGmtA=",
     "lastModified": 1797664287,
-    "public": true
+    "public": true,
+    "patched": {
+      "path": "/nix/store/4bx5xgkyr3fbqr3rq3i26rinc8gj1jr1-source",
+      "narHash": "sha256-hPENOGk7noiX1nF/G2NRNDRwJ5DC8BpiI7eGkkADpjw=",
+      "lastModified": 1797664287,
+      "patches": [
+        {
+          "source": "https://github.com/jacopone/antigravity-nix/pull/183",
+          "url": "https://github.com/jacopone/antigravity-nix/pull/183",
+          "file": "patches/antigravity-nix/pr-183.patch",
+          "sha256": "45bce82dc7b5add81837a36a47f659e5355d33f8fb52d9309429ec64769c687c",
+          "head": "be026fc91381c99de429b2fe893c72b4648a8c37"
+        }
+      ],
+      "diff": "bc4abeb59ce41d54a479b9bb16a00f570cda3a371cd90642b83e9cc6bb484892"
+    }
   },
   "caveman_skills": {
     "type": "github",
