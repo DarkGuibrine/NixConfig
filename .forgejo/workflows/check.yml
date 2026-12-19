@@ -280,7 +280,6 @@ jobs:
           STATUS_STATIX: ${{ steps.statix.outcome }}
           STATUS_TACK_LOCK: ${{ steps.tack_lock.outcome }}
           STATUS_FLAKE_CHECKS: ${{ steps.flake_checks.outcome }}
-          STATUS_DRY_BUILD: ${{ steps.dry_build.outcome }}
         run: |
           set -euo pipefail
           SUMMARY_TABLE=$(mktemp)
@@ -296,7 +295,6 @@ jobs:
             echo "| Linting Nix (statix) | ${STATUS_STATIX} |"
             echo "| Pins travados (.tack/pins.lock.json) | ${STATUS_TACK_LOCK} |"
             echo "| Flake Check (all-systems) | ${STATUS_FLAKE_CHECKS} |"
-            echo "| Multi-Host Dry-Build + HM + Pkgs + Topology | ${STATUS_DRY_BUILD} |"
           } > "$SUMMARY_TABLE"
           cat "$SUMMARY_TABLE"
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then

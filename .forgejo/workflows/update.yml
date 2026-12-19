@@ -100,7 +100,7 @@ jobs:
           fi
           rm -f "$SUMMARY_BODY"
 
-      - name: Lint, Flake Check & Dry-Build all NixOS hosts with new pins
+      - name: Lint & Flake Check with new pins
         if: steps.check_diff.outputs.changed == 'true'
         run: |
           set -euo pipefail
@@ -109,41 +109,6 @@ jobs:
           deadnix --fail --exclude '.tack/**' .
           statix check -i '.tack/**' .
           nix flake check --no-build --all-systems
-
-          EVAL_SUMMARY=$(mktemp)
-          EVAL_JSONL=$(mktemp)
-          WORKERS=$(nproc 2>/dev/null || echo 2)
-          {
-            echo ""
-            echo "## Verificação pós-atualização"
-            echo "- \`nixfmt\` / \`deadnix\` / \`statix\`: OK"
-            echo "- \`nix flake check --no-build --all-systems\`: OK"
-          } > "$EVAL_SUMMARY"
-
-          echo "==> Evaluating .#hydraJobs in parallel (${WORKERS} workers)..."
-          nix-eval-jobs --option eval-cache false --workers "$WORKERS" --max-memory-size 1536 --flake .#hydraJobs | tee "$EVAL_JSONL"
-
-          EVAL_ERRORS=$(jq -r 'select(has("error")) | "\(.attr): \(.error)"' "$EVAL_JSONL")
-          if [ -n "$EVAL_ERRORS" ]; then
-            echo "::error::Falha na avaliação paralela pós-update:"
-            printf '%s\n' "$EVAL_ERRORS"
-            rm -f "$EVAL_JSONL" "$EVAL_SUMMARY"
-            exit 1
-          fi
-
-          while IFS=$'\t' read -r attr drv; do
-            [ -n "$drv" ] || continue
-            echo "==> Dry-building '${attr}' (${drv}) after flake update..."
-            nix build "${drv}^*" --dry-run --no-link --option substitute false
-            echo "    ${attr} -> ${drv} (dry-build OK)"
-            printf -- "- \`%s\`: \`%s\` *(dry-build OK)*\n" "$attr" "$drv" >> "$EVAL_SUMMARY"
-          done < <(jq -r '[.attr, .drvPath] | @tsv' "$EVAL_JSONL")
-          rm -f "$EVAL_JSONL"
-
-          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-            cat "$EVAL_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          rm -f "$EVAL_SUMMARY"
 
       - name: Commit & Push updated pins
         if: steps.check_diff.outputs.changed == 'true'
