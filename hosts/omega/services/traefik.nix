@@ -277,10 +277,11 @@ in
         };
       };
 
-      # Jail HTTP no Fail2ban lendo apenas 401/429 (evita auto-ban por 403 do middleware wt0-only).
-      # Ignora 401 nos prefixos DAV: clientes RFC sondam sem credencial antes de autenticar;
-      # força bruta real atinge o limite do OxiCloud (30/min) e gera 429, que continua banido.
-      environment.etc."fail2ban/filter.d/traefik-auth.conf".text = ''
+      # Override `.local` (evita colisão com o `traefik-auth.conf` do próprio pacote fail2ban).
+      # Lê apenas 401/429 (evita auto-ban por 403 do middleware wt0-only) e ignora 401 nos
+      # prefixos DAV: clientes RFC sondam sem credencial antes de autenticar; força bruta
+      # real atinge o limite do OxiCloud (30/min) e gera 429, que continua banido.
+      environment.etc."fail2ban/filter.d/traefik-auth.local".text = ''
         [Definition]
         failregex = ^<HOST> - \S+ \[.*\] "[A-Z]+ .* HTTP/[^"]+" (401|429) \d+
         ignoreregex = ^\S+ - \S+ \[.*\] "[A-Z]+ /(webdav|caldav|carddav|remote\.php/(dav|webdav)|ocs|\.well-known/(caldav|carddav))([/?][^\s"]*)? HTTP/[^"]+" 401 \d+
