@@ -20,7 +20,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 | Host | Plataforma | Papel Principal | Usuário | IP NetBird (`wt0`) | Boot & Filesystem | Roles Ativas |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`Alfa`** | `x86_64-linux` | Workstation, Dev, Gaming & IA Vulkan | `gui` | `100.104.157.198` | `systemd-boot` + `sbctl` (Secure Boot) + OpenZFS + ZRAM | `desktop`, `dev`, `gaming`, `docker`, `performance` |
-| **`omega`** | `aarch64-linux` | VPS Headless, Edge Proxy, VPN & DNS | `nixos` *(sem HM)* | `100.104.151.223` | `systemd-boot` + Disko (`ext4`) + ZRAM | `server` (srvos), `cloud-backup` |
+| **`omega`** | `aarch64-linux` | VPS Headless, Edge Proxy, VPN & DNS | `nixos` *(sem HM)* | `100.104.151.223` | `systemd-boot` + Disko (`zroot`, OpenZFS) + ZRAM | `server` (srvos), `cloud-backup` |
 
 > [!TIP]
 > O **`Alfa`** habilita `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]`, permitindo avaliar e construir derivações ARM64 do **`omega`** diretamente na workstation.

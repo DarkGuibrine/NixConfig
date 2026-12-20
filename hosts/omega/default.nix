@@ -44,12 +44,6 @@
         tmp.useTmpfs = true;
       };
 
-      # Nix Store Optimisation (só no omega: store em ext4; no Alfa é ZFS CoW)
-      nix.optimise = {
-        automatic = true;
-        dates = [ "03:45" ];
-      };
-
       zramSwap = {
         enable = true;
         memoryPercent = 50;

@@ -35,7 +35,7 @@ graphify explain "option:inventory.netbirdIps"
 | Host | Plataforma | Usuário | IP NetBird (`wt0`) | Boot / FS | Roles |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Alfa` | `x86_64-linux` | `gui` (Home Manager) | `100.104.157.198` | `systemd-boot` + `sbctl` + OpenZFS (`zpool`) | `desktop`, `dev`, `gaming`, `docker`, `performance` |
-| `omega` | `aarch64-linux` | `nixos` (sem HM) | `100.104.151.223` | `systemd-boot` + Disko (`/dev/sda`, ext4) | `server` (srvos), `cloud-backup` (headless) |
+| `omega` | `aarch64-linux` | `nixos` (sem HM) | `100.104.151.223` | `systemd-boot` + Disko (`/dev/sda`, OpenZFS `zroot`) | `server` (srvos), `cloud-backup` (headless) |
 
 Domínio: `darkgui.com.br` · Malha: NetBird `100.64.0.0/10` · State version: `25.11` nos dois hosts.
 

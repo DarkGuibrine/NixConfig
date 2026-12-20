@@ -20,12 +20,47 @@
             root = {
               size = "100%";
               content = {
-                type = "filesystem";
-                format = "ext4";
-                mountpoint = "/";
-                mountOptions = [ "noatime" ];
+                type = "zfs";
+                pool = "zroot";
               };
             };
+          };
+        };
+      };
+    };
+
+    zpool = {
+      zroot = {
+        type = "zpool";
+        options = {
+          ashift = "12";
+          cachefile = "none";
+        };
+        rootFsOptions = {
+          compression = "zstd";
+          atime = "off";
+          acltype = "posixacl";
+          xattr = "sa";
+          dnodesize = "auto";
+          mountpoint = "none";
+        };
+        datasets = {
+          root = {
+            type = "zfs_fs";
+            mountpoint = "/";
+          };
+          nix = {
+            type = "zfs_fs";
+            mountpoint = "/nix";
+          };
+          var = {
+            type = "zfs_fs";
+            mountpoint = "/var";
+          };
+          "var/lib/postgresql" = {
+            type = "zfs_fs";
+            mountpoint = "/var/lib/postgresql";
+            options.recordsize = "16K";
           };
         };
       };

@@ -68,7 +68,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Domínio | Detalhe |
 | :--- | :--- |
 | Plataforma | `aarch64-linux`, `hostName = "omega"`, **sem Home Manager** (`homeUser = null`) |
-| Boot/FS | `systemd-boot` (10 gerações), Disko em `/dev/sda` com `ext4`; `tmp.useTmpfs`; ZRAM 50 % `zstd`; `nix.optimise` 03:45 |
+| Boot/FS | `systemd-boot` (10 gerações), Disko em `/dev/sda` com OpenZFS (`zroot`: `root`, `nix`, `var`, `var/lib/postgresql@16K`; `compression=zstd`, `atime=off`, ARC 1–4 GiB, `autoScrub` + TRIM); `tmp.useTmpfs`; ZRAM 50 % `zstd` |
 | Rede | `nameservers = [ "172.30.0.53" ]` (Technitium local na bridge Podman), fallback `9.9.9.9`/`1.1.1.1`, `netbird.useRoutingFeatures = "server"` |
 | Containers | Podman + `quadlet-nix`; rede `netbird` dual-stack (`172.30.0.0/24` + `fd00:172:30::/64`, `disableDns = true`); `pull = "missing"` + `autoUpdate` 04:00 |
 | IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` / `fd00:172:30::53` |
