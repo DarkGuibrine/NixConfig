@@ -57,14 +57,7 @@
             type = "zfs_fs";
             mountpoint = "/var";
           };
-          "var/lib" = {
-            type = "zfs_fs";
-            options = {
-              mountpoint = "none";
-              canmount = "off";
-            };
-          };
-          "var/lib/postgresql" = {
+          postgresql = {
             type = "zfs_fs";
             mountpoint = "/var/lib/postgresql";
             options.recordsize = "16K";
