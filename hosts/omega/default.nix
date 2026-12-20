@@ -138,6 +138,12 @@
 
       environment.etc."resolv.conf".source = lib.mkForce "/run/systemd/resolve/resolv.conf";
 
+      # O Chromium do Karakeep precisa de fontconfig/fontes; o perfil server (srvos) desliga ambos.
+      fonts = {
+        fontconfig.enable = lib.mkOverride 49 true;
+        packages = [ pkgs.dejavu_fonts ];
+      };
+
       monitoring.beszel = {
         hub = true;
         listen = "127.0.0.1:45876";
