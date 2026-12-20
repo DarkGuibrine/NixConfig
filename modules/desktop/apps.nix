@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+_: {
   flake.modules.nixos.desktop-apps =
     { pkgs, ... }:
     {
@@ -21,7 +20,6 @@
             nvme-cli
             xapp
             #keyguard
-            inputs.rustconn.packages.${pkgs.stdenv.hostPlatform.system}.default
           ]
           ++ (with pkgs.kdePackages; [
             ark

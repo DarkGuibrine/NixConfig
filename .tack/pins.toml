@@ -322,10 +322,3 @@ type = "fetch"
 [inputs.humanizer]
 url = "github:blader/humanizer"
 type = "fetch"
-
-[inputs.rustconn]
-url = "github:totoshko88/RustConn"
-
-[inputs.rustconn.follows]
-nixpkgs = "nixpkgs"
-flake-utils = "flake-utils"

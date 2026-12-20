@@ -40,7 +40,6 @@
     "ponytail_skills": "github:DietrichGebert/ponytail",
     "punktfunk": "git+https://git.unom.io/unom/punktfunk?ref=nix-stable",
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
-    "rustconn": "github:totoshko88/RustConn",
     "sops-nix": "github:Mic92/sops-nix",
     "srvos": "github:nix-community/srvos",
     "stop_slop": "github:hardikpandya/stop-slop",
@@ -470,15 +469,6 @@
     "rev": "b1ab23cc9daa0e293318516fc7b85a226e2dc1e7",
     "narHash": "sha256-f/TfjgSAk5hwm/vLku7p2yYzXLBvrc8o3WuEcasPr60=",
     "lastModified": 1796575557,
-    "public": true
-  },
-  "rustconn": {
-    "type": "github",
-    "owner": "totoshko88",
-    "repo": "RustConn",
-    "rev": "b50ac1da3edf942ad50d73d46e5c1c50bb89da2c",
-    "narHash": "sha256-g2PeVtW8OGUCyfQMoE/NZtZWceLPJjOJ/7zdpn5Ifmk=",
-    "lastModified": 1797764823,
     "public": true
   },
   "sops-nix": {
