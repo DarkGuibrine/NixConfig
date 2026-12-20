@@ -27,8 +27,13 @@ dry:
 diff:
     nvd diff /run/current-system "$(nix build .#nixosConfigurations.Alfa.config.system.build.toplevel --no-link --print-out-paths)"
 
-# Publica na VPS (deploy-rs com magicRollback)
+# Publica na VPS (deploy-rs com magicRollback); o deploy-rs 1.0.0 omite --no-check-sigs no nix copy.
 omega:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    profile=$(nix build --no-link --print-out-paths .#deploy.nodes.omega.profiles.system.path)
+    target=$(nix eval --raw .#deploy.nodes.omega.sshUser)@$(nix eval --raw .#deploy.nodes.omega.hostname)
+    nix copy --no-check-sigs --to "ssh-ng://$target" "$profile"
     deploy /etc/nixos#omega
 
 # Verifica se todo pin do tack está travado
