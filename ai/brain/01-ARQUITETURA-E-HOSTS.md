@@ -87,7 +87,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública; espelho push no GitHub `DarkGuibrine/NixConfig` (`sync_on_commit`, chave SSH deploy) |
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
 | Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
-| WebDAV | `webdav.*` (alias `dav.*`) | `127.0.0.1:8093` (`/srv/webdav`, user `gui`) | pública (basic auth via sops) |
+| OxiCloud | `cloud.*` (aliases `webdav.*` e `dav.*`) | `127.0.0.1:8086` (`/var/lib/oxicloud`, PostgreSQL `oxicloud`) | pública (owner criado no 1º acesso; WebDAV/DAV por app password) |
 | NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
@@ -118,7 +118,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Crow
 
 | Rotina | Onde | Detalhe |
 | :--- | :--- | :--- |
-| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/var/lib/grafana` e `/srv/webdav`; exclui séries/logs de VictoriaMetrics/VictoriaLogs), `keep-daily 7`, `weekly 4`, `monthly 6`, `--group-by host`, `OnFailure` → ntfy |
+| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/var/lib/grafana` e `/var/lib/oxicloud` (com dump do PostgreSQL em `/var/backup/oxicloud`); exclui séries/logs de VictoriaMetrics/VictoriaLogs), `keep-daily 7`, `weekly 4`, `monthly 6`, `--group-by host`, `OnFailure` → ntfy |
 | Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), inspeção e restore de snapshots Restic |
 | Cloud backup `.tar.gz.age` | `modules/services/cloud-backup.nix` (`services.cloudBackup.jobs.<unit>`) | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
 | NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |

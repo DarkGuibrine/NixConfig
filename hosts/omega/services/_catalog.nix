@@ -182,19 +182,20 @@ in
   # Immich desativado temporariamente no Alfa; ao reativar em `hosts/alfa/services/immich.nix`,
   # restaurar esta entrada apontando para `http://${alfaIp}:2283`.
   {
-    id = "webdav";
-    title = "WebDAV";
-    subdomain = "webdav";
-    rule = "Host(`webdav.${domain}`) || Host(`dav.${domain}`)";
-    backend = "http://127.0.0.1:8093";
+    id = "oxicloud";
+    title = "OxiCloud";
+    gatusName = "OxiCloud (Arquivos)";
+    subdomain = "cloud";
+    # Mantém os hostnames do WebDAV anterior como aliases; os endpoints DAV
+    # ficam em `/webdav/`, `/caldav/` e `/carddav/`.
+    rule = "Host(`cloud.${domain}`) || Host(`webdav.${domain}`) || Host(`dav.${domain}`)";
+    backend = "http://127.0.0.1:8086";
+    # Respostas parciais (ranges) do WebDAV não devem ser comprimidas.
     compress = false;
+    healthPath = "/ready";
     gatusGroup = "Core Services";
-    # WebDAV exige Basic Auth; resposta 401 sem credenciais confirma serviço ativo.
-    gatusConditions = [
-      "[STATUS] == 401"
-      "[CERTIFICATE_EXPIRATION] > 168h"
-    ];
-    glanceIcon = "si:files";
+    gatusConditions = defaultHttpsConditions;
+    glanceIcon = "si:nextcloud";
     inGatus = true;
     inGlance = true;
   }

@@ -120,7 +120,7 @@ flowchart LR
 | **Miniflux** | `https://rss.darkgui.com.br` | Público | `omega:8092` | Leitor RSS minimalista sobre PostgreSQL |
 | **Karakeep** | `https://links.darkgui.com.br` | Público | `omega:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
 | **NetBird** | `https://netbird.darkgui.com.br` | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |
-| **WebDAV** | `https://webdav.darkgui.com.br` (alias `dav.*`) | Público (usuário `gui` + senha do `sops`) | `omega:8093` | Arquivos em `/srv/webdav` para clientes WebDAV (rclone, gvfs, Android, Windows) |
+| **OxiCloud** | `https://cloud.darkgui.com.br` (aliases `webdav.*` e `dav.*`) | Público (owner criado no 1º acesso; WebDAV/DAV por app password) | `omega:8086` | Nuvem pessoal (arquivos, WebDAV, CalDAV/CardDAV, links e lixeira); substitui o WebDAV |
 | **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` / `fd00:172:30::53` | Adblock (HaGeZi PRO++), Quad9 DoH (`dns10.quad9.net`), DoH (`/dns-query`) e Split-Horizon |
 | **SearXNG** | `https://searxng.darkgui.com.br` | 🔒 `wt0-only` | `omega:8888` | Metabuscador privado (+ RAG web search do Open-WebUI) |
 | **Beszel** | `https://metrics.darkgui.com.br` | 🔒 `wt0-only` | `omega:8090` | Métricas históricas de CPU, GPU, S.M.A.R.T., ZFS e containers |

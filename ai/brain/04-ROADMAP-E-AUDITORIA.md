@@ -17,7 +17,7 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 ## P1 — Dívida técnica / confiabilidade
 
-* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium, Traefik e `/srv/webdav` (`hosts/omega/services/restic.nix`), agora com UI Web **Backrest** (`https://backups.darkgui.com.br`) para inspeção/restore; falta finalizar o cadastro inicial do repositório na UI e documentar o checklist trimestral.
+* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium, Traefik e OxiCloud (`/var/lib/oxicloud` + dump do PostgreSQL; `hosts/omega/services/restic.nix`), agora com UI Web **Backrest** (`https://backups.darkgui.com.br`) para inspeção/restore; falta finalizar o cadastro inicial do repositório na UI e documentar o checklist trimestral.
 * **Immich desativado:** `hosts/alfa/services/immich.nix` está com `enable = false`. Se reativar no futuro, incluir `/var/lib/immich` em uma rotina dedicada de backup (ADR-023).
 * **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake + links do `ai/brain/`, mas não verifica drift do grafo. Opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato.
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.

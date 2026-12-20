@@ -17,6 +17,8 @@
           "z /var/backup/atuin 0700 root root -"
           "d /var/backup/miniflux 0700 root root -"
           "z /var/backup/miniflux 0700 root root -"
+          "d /var/backup/oxicloud 0700 root root -"
+          "z /var/backup/oxicloud 0700 root root -"
           "d /var/backup/netbird-dns 0700 root root -"
           "z /var/backup/netbird-dns 0700 root root -"
         ];
@@ -37,13 +39,14 @@
           "/var/backup/forgejo"
           "/var/backup/atuin"
           "/var/backup/miniflux"
+          "/var/backup/oxicloud"
           "/var/lib/karakeep"
           "/var/lib/darkgui-site"
           "/var/lib/netbird"
           "/var/lib/technitium/dns"
           "/var/lib/traefik"
           "/var/lib/grafana"
-          "/srv/webdav"
+          "/var/lib/oxicloud"
         ];
 
         exclude = [
@@ -51,6 +54,8 @@
           "/var/backup/vaultwarden/sends"
           "/var/lib/vaultwarden/icon_cache"
           "/var/backup/netbird-dns/archives"
+          "/var/lib/oxicloud/tmp"
+          "/var/lib/oxicloud/storage/.uploads"
           # Cache DNS persistente: regenera sozinho e infla o snapshot sem valor de restore.
           "/var/lib/technitium/dns/cache.bin"
         ];
@@ -72,9 +77,10 @@
 
         backupPrepareCommand = ''
           umask 0077
-          install -d -m 0700 /var/backup/atuin /var/backup/miniflux
+          install -d -m 0700 /var/backup/atuin /var/backup/miniflux /var/backup/oxicloud
           ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump atuin > /var/backup/atuin/atuin.sql
           ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump miniflux > /var/backup/miniflux/miniflux.sql
+          ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dump oxicloud > /var/backup/oxicloud/oxicloud.sql
         '';
 
         # Preserva acesso do grupo rclone-backup após eventual rotação de token do rclone
