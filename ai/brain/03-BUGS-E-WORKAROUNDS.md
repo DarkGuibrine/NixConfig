@@ -354,3 +354,9 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Causa:** datasets opcionais (`zpool/var/lib/postgresql`, `zpool/var/lib/llama-cpp`) podem não existir.
 * **Correção:** o script já ignora datasets ausentes (`ensure_prop` checa `zfs list`); não crie datasets automaticamente.
 * **Evidência:** `hosts/alfa/hardware/storage.nix`.
+
+### `git fetch` no omega falha com `Permission denied (publickey)`
+
+* **Causa:** após a migração para ZFS, `/home/nixos/.ssh` não tinha chave privada (só `known_hosts`), então o `nixos-git-sync` não autenticava no Forgejo.
+* **Correção:** chave dedicada do `nixos@omega` guardada em `secrets/omega.yaml` (`git/nixos_ed25519`) e aplicada via `sops.secrets` em `/home/nixos/.ssh/id_ed25519`; host key do Forgejo declarada em `programs.ssh.knownHosts`. A pública precisa estar cadastrada no Forgejo (idealmente como Deploy Key somente leitura do repo).
+* **Evidência:** `hosts/omega/sops.nix`, `hosts/omega/default.nix`, `secrets/omega.yaml`.

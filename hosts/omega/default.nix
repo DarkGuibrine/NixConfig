@@ -113,10 +113,18 @@
         tmpfiles.rules = [
           "d /etc/nixos 0775 nixos wheel -"
           "Z /etc/nixos - nixos wheel -"
+          "d /home/nixos/.ssh 0700 nixos users -"
           "d /var/lib/rclone 2770 root rclone-backup -"
           "z /var/lib/rclone/rclone.conf 0660 root rclone-backup -"
           "z /var/lib/rclone/rclone.lock 0660 root rclone-backup -"
         ];
+      };
+
+      # Host key do Forgejo (porta 222) para o `nixos-git-sync` e o usuário `nixos`
+      # não falharem na verificação em instalações limpas.
+      programs.ssh.knownHosts."git-darkgui" = {
+        hostNames = [ "[git.darkgui.com.br]:222" ];
+        publicKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCpwLTbujwRjWzqg7ridg0adK9P9DtqwrV64sveKqbdIIUQNJ9IyVlfpee8pFvzrt8oCDnTdoHCJ5EN//mKVOXMhqwr9x44TqYk9GTBxXzlIOwUMed0UvHLJOGECxJ9I28J3g6eCkMg5ySYohlr2rU5Fa8X7I0xsEjEnQ3gpehORDp0bMcuZHsP5gVQuWF3e/Zw3yyC27ISMUdPO+yX7kg3EDNKdP/u0q3+x1muOcpByachpIMaJCBZwu0ia3OKcocuIeP1U/NrV+OLXSHWRbYRTS2Dq4vtztw2ksZKTnh8UIqYodrQhBEQHYvXJMsHMxRPVtWIRMb8VCyVph4D7/iWhzLA5viSm/NtMbPrgFeX6+5xxeTp86HRcxfm0jVv9F5W/9kUM+lOU2P05Yru7HM+13JHYZqn+PNuqr5e17ZjdiLXyqqdep5V8HZuxKmhurweuvB6ftLhO4EjaokXbEuGO88+fjJyoxObLDiORR3Dh2NCaddcTcCQ59YEyjSwmpUnjzJ0M2lfFI1fSae/diGCfmuL2UfPNJg/sqemOaOSM3w2R1cdFwoPdOSSpSEHyj+u87VrO35M0euLvkDkhnEZlrYs2Ly9IbrH0hm7f7/HREfsL1dxkwYB70iAZ2SniKl5QTrYw3qccrKl3PIKZlK2NfNvFiMg0JLZbqBbloHeaw==";
       };
 
       services = {
