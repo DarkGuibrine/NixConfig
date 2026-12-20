@@ -186,12 +186,15 @@ in
     title = "OxiCloud";
     gatusName = "OxiCloud (Arquivos)";
     subdomain = "cloud";
-    # Mantém os hostnames do WebDAV anterior como aliases; os endpoints DAV
-    # ficam em `/webdav/`, `/caldav/` e `/carddav/`.
+    # Mantém os hostnames do WebDAV anterior como aliases apenas para endpoints DAV
+    # (`/webdav/`, `/caldav/`, `/carddav/`, `/remote.php/dav/`); a UI web redireciona para `cloud.*`.
     rule = "Host(`cloud.${domain}`) || Host(`webdav.${domain}`) || Host(`dav.${domain}`)";
     backend = "http://127.0.0.1:8086";
-    # Respostas parciais (ranges) do WebDAV não devem ser comprimidas.
+    # Respostas parciais (ranges) do WebDAV não devem ser comprimidas, e o burst do
+    # rate-limit global do Traefik estrangula sync DAV/chunks/miniaturas; o OxiCloud
+    # aplica rate-limit próprio por rota usando `OXICLOUD_TRUST_PROXY_CIDR`.
     compress = false;
+    rateLimit = false;
     healthPath = "/ready";
     gatusGroup = "Core Services";
     gatusConditions = defaultHttpsConditions;

@@ -766,21 +766,21 @@
       "targets": [
         {
           "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
-          "expr": "host:omega unit:~\"(postgresql|mysql|mariadb|forgejo|miniflux|ntfy).*\"",
+          "expr": "host:omega unit:~\"(postgresql|mysql|mariadb|forgejo|miniflux|ntfy|oxicloud).*\"",
           "refId": "A"
         }
       ],
-      "title": "Logs (PostgreSQL, MariaDB, Forgejo, Miniflux & ntfy)",
+      "title": "Logs (PostgreSQL, MariaDB, Forgejo, Miniflux, ntfy & OxiCloud)",
       "type": "logs"
     }
   ],
   "refresh": "30s",
   "schemaVersion": 39,
-  "tags": ["postgres", "mysql", "forgejo", "miniflux", "ntfy"],
+  "tags": ["postgres", "mysql", "forgejo", "miniflux", "ntfy", "oxicloud"],
   "templating": { "list": [] },
   "time": { "from": "now-3h", "to": "now" },
   "timezone": "America/Bahia",
-  "title": "03 · Bancos & Apps — Postgres, MySQL, Forgejo, Miniflux, ntfy",
+  "title": "03 · Bancos & Apps — Postgres, MySQL, Forgejo, Miniflux, ntfy, OxiCloud",
   "uid": "databases-apps",
   "version": 2
 }

@@ -17,15 +17,9 @@ in
         s:
         lib.optional (s.wt0Only or false) "wt0-only"
         ++ lib.optional (s.authRateLimit or false) "auth-rate-limit"
-        ++ (
-          if s.compress or true then
-            defaultMiddlewares
-          else
-            [
-              "rate-limit"
-              "sec-headers"
-            ]
-        );
+        ++ lib.optional (s.rateLimit or true) "rate-limit"
+        ++ lib.optional (s.compress or true) "compress"
+        ++ [ "sec-headers" ];
       catalogRouters = builtins.listToAttrs (
         map (
           s:
@@ -141,6 +135,11 @@ in
                   burst = 200;
                 };
                 compress.compress = { };
+                oxicloud-canonical-redirect.redirectRegex = {
+                  regex = "^https?://(webdav|dav)\\.${lib.escapeRegex domain}/(.*)";
+                  replacement = "https://cloud.${domain}/\${2}";
+                  permanent = false;
+                };
                 sec-headers.headers = {
                   stsSeconds = 31536000;
                   stsIncludeSubdomains = true;
@@ -214,6 +213,19 @@ in
                   tls.certResolver = "letsencrypt";
                   priority = 100;
                 };
+                # Mantém endpoints DAV nos aliases legados e redireciona a UI web para
+                # `OXICLOUD_BASE_URL` (evita mismatch de cookies/links/DPoP).
+                oxicloud-legacy-web = {
+                  entryPoints = [ "websecure" ];
+                  rule = "(Host(`webdav.${domain}`) || Host(`dav.${domain}`)) && !(Path(`/webdav`) || PathPrefix(`/webdav/`) || Path(`/caldav`) || PathPrefix(`/caldav/`) || Path(`/carddav`) || PathPrefix(`/carddav/`) || Path(`/.well-known/caldav`) || PathPrefix(`/.well-known/caldav/`) || Path(`/.well-known/carddav`) || PathPrefix(`/.well-known/carddav/`) || Path(`/remote.php`) || PathPrefix(`/remote.php/`) || Path(`/ocs`) || PathPrefix(`/ocs/`) || Path(`/index.php`) || PathPrefix(`/index.php/`) || Path(`/status.php`) || Path(`/ready`) || Path(`/health`))";
+                  service = "oxicloud";
+                  middlewares = [
+                    "oxicloud-canonical-redirect"
+                    "sec-headers"
+                  ];
+                  tls.certResolver = "letsencrypt";
+                  priority = 100;
+                };
               };
               services = catalogServices // {
                 netbird-server-h2c.loadBalancer.servers = [ { url = "h2c://172.30.0.2:80"; } ];
@@ -265,11 +277,13 @@ in
         };
       };
 
-      # Jail HTTP no Fail2ban lendo apenas 401/429 (evita auto-ban por 403 do middleware wt0-only)
+      # Jail HTTP no Fail2ban lendo apenas 401/429 (evita auto-ban por 403 do middleware wt0-only).
+      # Ignora 401 nos prefixos DAV: clientes RFC sondam sem credencial antes de autenticar;
+      # força bruta real atinge o limite do OxiCloud (30/min) e gera 429, que continua banido.
       environment.etc."fail2ban/filter.d/traefik-auth.conf".text = ''
         [Definition]
         failregex = ^<HOST> - \S+ \[.*\] "[A-Z]+ .* HTTP/[^"]+" (401|429) \d+
-        ignoreregex =
+        ignoreregex = ^\S+ - \S+ \[.*\] "[A-Z]+ /(webdav|caldav|carddav|remote\.php/(dav|webdav)|ocs|\.well-known/(caldav|carddav))([/?][^\s"]*)? HTTP/[^"]+" 401 \d+
       '';
     };
 }

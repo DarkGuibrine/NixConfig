@@ -87,7 +87,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública; espelho push no GitHub `DarkGuibrine/NixConfig` (`sync_on_commit`, chave SSH deploy) |
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
 | Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
-| OxiCloud | `cloud.*` (aliases `webdav.*` e `dav.*`) | `127.0.0.1:8086` (`/var/lib/oxicloud`, PostgreSQL `oxicloud`) | pública (owner criado no 1º acesso; WebDAV/DAV por app password) |
+| OxiCloud | `cloud.*` (aliases DAV `webdav.*` e `dav.*`; UI web redireciona para `cloud.*`) | `127.0.0.1:8086` (`/var/lib/oxicloud`, PostgreSQL `oxicloud`, metrics `:9186`) | pública (WebDAV `/webdav/`, Nextcloud DAV `/remote.php/dav/`, CalDAV/CardDAV por app password; webhook `ntfy`) |
 | NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
@@ -98,7 +98,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, OxiCloud metrics `127.0.0.1:9186`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 

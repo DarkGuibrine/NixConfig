@@ -194,6 +194,15 @@ in
                 ];
               }
               {
+                job_name = "oxicloud";
+                static_configs = [
+                  {
+                    targets = [ "127.0.0.1:9186" ];
+                    labels.host = "omega";
+                  }
+                ];
+              }
+              {
                 job_name = "postgres";
                 static_configs = [
                   {
