@@ -86,6 +86,13 @@
         };
       };
 
+      # deploy-rs copia closures via ssh-ng como `nixos`; o perfil server (srvos)
+      # restringe trusted-users a root. `nixos` já tem sudo NOPASSWD nesta VPS.
+      nix.settings.trusted-users = lib.mkOverride 49 [
+        "root"
+        "nixos"
+      ];
+
       # deploy-rs ativa o perfil como `nixos` + `sudo`. Regra posterior à do wheel
       # (que exige senha), então vence: sudo sem senha para o usuário de deploy.
       # Consequência aceita: a chave SSH do `nixos` equivale a root nesta VPS.
