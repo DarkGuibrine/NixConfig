@@ -4,8 +4,7 @@
     {
       boot = {
         supportedFilesystems = [ "zfs" ];
-        # O disko cria o pool pelo instalador, com outro hostid; força o import no primeiro boot.
-        zfs.forceImportRoot = true;
+        zfs.forceImportRoot = false;
         extraModprobeConfig = ''
           options zfs zfs_arc_min=1073741824 zfs_arc_max=4294967296
         '';
