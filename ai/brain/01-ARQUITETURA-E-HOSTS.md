@@ -98,7 +98,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 
@@ -118,7 +118,7 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Crow
 
 | Rotina | Onde | Detalhe |
 | :--- | :--- | :--- |
-| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/var/lib/grafana` e `/srv/webdav`; exclui séries/logs de VictoriaMetrics/VictoriaLogs), `keep-daily 7`, `weekly 4`, `monthly 6`, `OnFailure` → ntfy |
+| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/var/lib/grafana` e `/srv/webdav`; exclui séries/logs de VictoriaMetrics/VictoriaLogs), `keep-daily 7`, `weekly 4`, `monthly 6`, `--group-by host`, `OnFailure` → ntfy |
 | Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), inspeção e restore de snapshots Restic |
 | Cloud backup `.tar.gz.age` | `modules/services/cloud-backup.nix` (`services.cloudBackup.jobs.<unit>`) | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
 | NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |

@@ -78,6 +78,7 @@ in
         exporters = {
           postgres = true;
           mysqld = true;
+          zfs = true;
         };
 
         alloy.extraLogs = ''
@@ -252,6 +253,10 @@ in
               {
                 job_name = "zfs";
                 static_configs = [
+                  {
+                    targets = [ "127.0.0.1:9134" ];
+                    labels.host = "omega";
+                  }
                   {
                     targets = [ "${alfaIp}:9134" ];
                     labels.host = "Alfa";
