@@ -113,17 +113,23 @@
       };
 
       services = {
-        # Fallback seguro caso nenhum nameserver responda em bootstrap inicial
-        resolved.settings.Resolve.FallbackDNS = [
-          "9.9.9.9#dns.quad9.net"
-          "1.1.1.1#cloudflare-dns.com"
-        ];
+        # Fallback seguro caso nenhum nameserver responda em bootstrap inicial.
+        # O stub do resolved ocupa 127.0.0.53/54:53 e impede o Technitium de publicar :53.
+        resolved.settings.Resolve = {
+          FallbackDNS = [
+            "9.9.9.9#dns.quad9.net"
+            "1.1.1.1#cloudflare-dns.com"
+          ];
+          DNSStubListener = "no";
+        };
 
         # NetBird Routing Features (server habilita ip_forward e regras de roteamento para Exit Node/rotas)
         netbird.useRoutingFeatures = "server";
 
         getty.autologinUser = null;
       };
+
+      environment.etc."resolv.conf".source = lib.mkForce "/run/systemd/resolve/resolv.conf";
 
       monitoring.beszel = {
         hub = true;
