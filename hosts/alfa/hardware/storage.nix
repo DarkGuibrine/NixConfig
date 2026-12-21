@@ -30,7 +30,23 @@ in
       };
 
       services = {
-        smartd.enable = true;
+        smartd = {
+          enable = true;
+          notifications.mail = {
+            enable = true;
+            recipient = "root";
+            sender = "smartd@Alfa";
+            mailer = pkgs.writeShellScript "smartd-ntfy-mailer" ''
+              set -eu
+              message="$(cat)"
+              ${pkgs.curl}/bin/curl -fsS -m 10 \
+                -H "Title: SMART alerta (Alfa)" \
+                --data-binary "$message" \
+                "http://${inventory.netbirdIps.omega}:2586/infra-alerts" \
+                >/dev/null 2>&1 || true
+            '';
+          };
+        };
 
         zfs = {
           autoScrub.enable = true;

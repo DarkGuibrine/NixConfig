@@ -142,6 +142,7 @@
           nixfmt
           deadnix
           statix
+          shellcheck
           config.treefmt.build.wrapper
           mcp-nixos
           sops
@@ -164,6 +165,7 @@
             # `.tack/default.nix` é gerado pelo tack e não deve ser lintado.
             settings.ignore = [ ".tack/**" ];
           };
+          shellcheck.enable = true;
         };
       };
     };

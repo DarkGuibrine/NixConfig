@@ -12,7 +12,7 @@ fmt:
     nix develop -c deadnix --fail --exclude '.tack/**' .
 
 # Aplica no Alfa (host local)
-switch *ARGS:
+switch *ARGS: verify-config
     nh os switch -a {{ARGS}}
 
 # Constrói e ativa no próximo boot do Alfa, sem reiniciar agora
