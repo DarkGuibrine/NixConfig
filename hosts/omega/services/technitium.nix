@@ -298,6 +298,7 @@ in
           image = "docker.io/technitium/dns-server:latest";
           pull = "missing";
           autoUpdate = "registry";
+          noNewPrivileges = true;
           networks = [ config.virtualisation.quadlet.networks.netbird.ref ];
           ip = "172.30.0.53";
           ip6 = "fd00:172:30::53";

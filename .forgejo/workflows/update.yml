@@ -100,6 +100,13 @@ jobs:
           fi
           rm -f "$SUMMARY_BODY"
 
+      - name: Materialize patched pins
+        if: steps.check_diff.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          cd repo
+          nix run .#tack -- materialize
+
       - name: Lint & Flake Check with new pins
         if: steps.check_diff.outputs.changed == 'true'
         run: |

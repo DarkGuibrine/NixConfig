@@ -10,7 +10,11 @@ in
   flake.modules.nixos.open-webui = { pkgs, ... }: {
     systemd = {
       tmpfiles.rules = [ "d /var/lib/open-webui 0750 root root -" ];
-      services.docker-open-webui.after = [ "llama-cpp.service" ];
+
+      services.docker-open-webui = {
+        after = [ "llama-cpp.service" ];
+        unitConfig.OnFailure = "backup-failure-notify@%n.service";
+      };
 
       services.docker-update-open-webui = {
         description = "Atualiza a imagem latest do Open-WebUI e recria o container";
@@ -19,6 +23,7 @@ in
           "docker.socket"
         ];
         requires = [ "docker.service" ];
+        unitConfig.OnFailure = "backup-failure-notify@%n.service";
         path = [
           pkgs.docker
           pkgs.systemd

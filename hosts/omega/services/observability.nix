@@ -637,6 +637,16 @@ in
                         dashboardUid = "infra-overview";
                         summary = "Endpoint monitorado pelo Gatus falhou no healthcheck por mais de 3 minutos.";
                       })
+                      (mkAlertRule {
+                        uid = "restic-backup-stale";
+                        title = "Backup Restic atrasado";
+                        expr = ''time() - systemd_timer_last_trigger_seconds{host="omega",name="restic-backups-proton.timer"}'';
+                        mathExpr = "$A > 108000";
+                        for = "30m";
+                        severity = "critical";
+                        dashboardUid = "infra-overview";
+                        summary = "O timer restic-backups-proton não dispara há mais de 30 horas.";
+                      })
                     ];
                   }
                 ];
