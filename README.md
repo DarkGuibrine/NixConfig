@@ -32,7 +32,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
   - Noctalia v5.6: `[plugins]` com a fonte `official` **pinada pelo flake** (`inputs.noctalia-plugins`, `type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `umbriel-session.target`.
   - Luciole é o handler `inode/directory` (`xdg.mimeApps`), com `checkConfig` validado em build; `xdg-terminal-exec` aponta para o kitty.
 - **Ferramentas de sistema (`Alfa`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts no desktop (sem self-update fora do Nix).
-- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`**, segredos `sops-nix` + `age`, snapshots **Restic** (+ UI **Backrest** `wt0-only`) e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
+- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`** (imagens `:latest` atualizadas às 04:00 pelo `podman-auto-update`), segredos `sops-nix` + `age`, snapshots **Restic** (+ UI **Backrest** `wt0-only`) e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
 
 ---
 
@@ -135,7 +135,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | 🔒 `wt0` (`omega`) | **Atuin / Syncthing** | `100.104.151.223:8889` / `:8384` | Sync criptografado de histórico do shell e arquivos P2P |
 | 🔒 `wt0` (`Alfa`) | **llama.cpp Proxy / Sunshine** | `100.104.157.198:11434` / `:47990` | API LLM para o `omega` e game streaming Moonlight |
-| 💻 Local (`Alfa`) | **llama.cpp Vulkan & Open-WebUI** | `127.0.0.1:8080` / `127.0.0.1:3080` | Inferência local multi-modelo GGUF sob demanda + interface de chat |
+| 💻 Local (`Alfa`) | **llama.cpp Vulkan & Open-WebUI** | `127.0.0.1:8080` / `127.0.0.1:3080` | Inferência local multi-modelo GGUF sob demanda + interface de chat (container `:latest` atualizado às 04:00) |
 
 ---
 

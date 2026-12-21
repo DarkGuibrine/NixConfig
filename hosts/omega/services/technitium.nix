@@ -290,13 +290,14 @@ in
         };
       };
 
-      # `pull = "missing"` evita deadlock de DNS no boot. A tag fica pinada para
-      # impedir que o auto-update pule de major sem revisão do changelog.
+      # `pull = "missing"` evita deadlock de DNS no boot; o timer do Podman
+      # atualiza a tag `latest` às 04:00 via `AutoUpdate=registry`.
       virtualisation.quadlet.containers.dns-server = {
         autoStart = true;
         containerConfig = {
-          image = "docker.io/technitium/dns-server:15.6.2";
+          image = "docker.io/technitium/dns-server:latest";
           pull = "missing";
+          autoUpdate = "registry";
           networks = [ config.virtualisation.quadlet.networks.netbird.ref ];
           ip = "172.30.0.53";
           ip6 = "fd00:172:30::53";

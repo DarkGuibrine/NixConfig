@@ -118,7 +118,7 @@ que precisam saber qual compositor está ativo).
 | Domínio | Regra |
 | :--- | :--- |
 | **SSH & firewall (omega)** | Mantenha `22/tcp` **público** (acesso de emergência se o NetBird cair). CrowdSec LAPI em `127.0.0.1:8085` (não `:8080`, é do Vaultwarden); whitelist de `127.0.0.0/8`, `172.30.0.0/24`, `100.64.0.0/10`. |
-| **DNS & quadlets (omega)** | Imagens com **tag fixa** (nada de `:latest`; NetBird sem `autoUpdate`). Nunca `pull = "newer"`/`"always"` em `dns-server`/`netbird-*` (use `missing`); preserve `After/Requires = dns-server.service` e a tabela `omega-dns-isolation`. |
+| **DNS & quadlets (omega)** | Imagens de registry em `:latest` com `autoUpdate = "registry"` (exceção: `darkgui-site`, imagem local `pull = "never"`). Nunca `pull = "newer"`/`"always"` em `dns-server`/`netbird-*` (use `missing`); preserve `After/Requires = dns-server.service` e a tabela `omega-dns-isolation`. |
 | **Binds na `wt0`** | Serviço que escuta em `100.104.x.x` exige `net.ipv4.ip_nonlocal_bind = 1` (ou `FreeBind = true`) e porta liberada em `firewall.interfaces.wt0`. |
 | **Boot, disco & ZFS** | Cuidado em `hardware-configuration.nix`, `disk-config.nix`, assinatura `sbctl` do systemd-boot (`/var/lib/sbctl`) e datasets. ZFS e o import do `chaotic` ficam no host. Docker usa `overlay2` com `bindsTo = [ zfs-mount.service ]`. |
 | **Scheduler (Alfa)** | `scx_lavd` via `scx-loader` (`Auto`) + `amd_pstate=active`. **Não** adicione `ananicy-cpp`, `system76-scheduler`, `renice` ou governor manual. |

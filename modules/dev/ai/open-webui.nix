@@ -7,16 +7,51 @@ let
   inherit (config) inventory;
 in
 {
-  flake.modules.nixos.open-webui = {
+  flake.modules.nixos.open-webui = { pkgs, ... }: {
     systemd = {
       tmpfiles.rules = [ "d /var/lib/open-webui 0750 root root -" ];
       services.docker-open-webui.after = [ "llama-cpp.service" ];
+
+      services.docker-update-open-webui = {
+        description = "Atualiza a imagem latest do Open-WebUI e recria o container";
+        after = [
+          "docker.service"
+          "docker.socket"
+        ];
+        requires = [ "docker.service" ];
+        path = [
+          pkgs.docker
+          pkgs.systemd
+          pkgs.coreutils
+        ];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          set -eu
+          image="ghcr.io/open-webui/open-webui:latest"
+          before=$(docker image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)
+          docker pull --quiet "$image" >/dev/null
+          after=$(docker image inspect --format '{{.Id}}' "$image")
+          if [ "$before" != "$after" ]; then
+            systemctl restart docker-open-webui.service
+          fi
+        '';
+      };
+
+      timers.docker-update-open-webui = {
+        description = "Verificação diária de nova imagem do Open-WebUI";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "04:00";
+          Persistent = true;
+          RandomizedDelaySec = "15m";
+        };
+      };
     };
 
     virtualisation.oci-containers = {
       backend = "docker";
       containers.open-webui = {
-        image = "ghcr.io/open-webui/open-webui:v0.13.4";
+        image = "ghcr.io/open-webui/open-webui:latest";
         autoStart = true;
         extraOptions = [
           "--network=host"

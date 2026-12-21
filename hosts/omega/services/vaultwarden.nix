@@ -87,13 +87,14 @@ in
           };
         };
 
-        # Sem `autoUpdate = "registry"` e com `pull = "missing"` para evitar
-        # pull automático cego em container externo que manipula credenciais do cofre.
+        # `pull = "missing"` evita puxar imagem no boot; o timer do Podman
+        # atualiza a tag `latest` às 04:00 via `AutoUpdate=registry`.
         virtualisation.quadlet.containers.vault-mirror = {
           autoStart = true;
           containerConfig = {
-            image = "ghcr.io/nikitamgrimm/vault-mirror:0.9.4";
+            image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
             pull = "missing";
+            autoUpdate = "registry";
             dropCapabilities = [ "ALL" ];
             noNewPrivileges = true;
             exec = [ "daemon" ];

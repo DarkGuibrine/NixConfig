@@ -42,6 +42,7 @@ in
             containerConfig = {
               image = "docker.io/netbirdio/netbird-server:latest";
               pull = "missing";
+              autoUpdate = "registry";
               networks = [ netbirdNet ];
               ip = "172.30.0.2";
               dns = [ "172.30.0.53" ];
@@ -64,8 +65,9 @@ in
               Requires = [ "dns-server.service" ];
             };
             containerConfig = {
-              image = "docker.io/netbirdio/dashboard:v2.100.0";
+              image = "docker.io/netbirdio/dashboard:latest";
               pull = "missing";
+              autoUpdate = "registry";
               networks = [ netbirdNet ];
               ip = "172.30.0.3";
               dns = [ "172.30.0.53" ];
@@ -99,8 +101,9 @@ in
               ];
             };
             containerConfig = {
-              image = "docker.io/netbirdio/reverse-proxy:0.84.1";
+              image = "docker.io/netbirdio/reverse-proxy:latest";
               pull = "missing";
+              autoUpdate = "registry";
               networks = [ netbirdNet ];
               ip = "172.30.0.5";
               dns = [ "172.30.0.53" ];
