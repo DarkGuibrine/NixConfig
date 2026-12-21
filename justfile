@@ -29,7 +29,26 @@ diff:
 
 # Publica na VPS (deploy-rs com magicRollback), compilando no próprio omega (aarch64).
 omega:
-    deploy --remote-build /etc/nixos#omega
+    #!/usr/bin/env bash
+    set -euo pipefail
+    real_nix="$(command -v nix)"
+    wrapper_dir="$(mktemp -d)"
+    trap 'rm -rf "$wrapper_dir"' EXIT
+    # O deploy-rs 1.0.0 chama `nix copy --derivation drv^out` no remote-build, mas o
+    # Lix 2.97 rejeita o sufixo `^out` no copy; removemos o sufixo apenas nesse caso.
+    cat >"$wrapper_dir/nix" <<'EOF'
+    #!/usr/bin/env bash
+    args=()
+    for arg in "$@"; do
+      if [ "${1:-}" = copy ] && [[ "$arg" == *.drv^out ]]; then
+        arg="${arg%^out}"
+      fi
+      args+=("$arg")
+    done
+    exec "${REAL_NIX:?}" "${args[@]}"
+    EOF
+    chmod +x "$wrapper_dir/nix"
+    REAL_NIX="$real_nix" PATH="$wrapper_dir:$PATH" deploy --remote-build /etc/nixos#omega
 
 # Verifica se todo pin do tack está travado
 drift:

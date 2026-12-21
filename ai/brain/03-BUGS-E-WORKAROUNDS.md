@@ -308,11 +308,12 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 ## Build / Deploy
 
-### `omega` não constrói no `omega`
+### `deploy --remote-build` falha no `nix copy` com Lix 2.97
 
-* **Causa:** VPS ARM64 sem capacidade de build.
-* **Correção:** `remoteBuild = true` (deploy-rs) + `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]` no Alfa para avaliar/construir localmente.
-* **Evidência:** `hosts/{alfa,omega}/default.nix`, `modules/flake/hosts.nix`.
+* **Sintoma:** `error: path '/nix/store/...-activatable-nixos-system-...' does not exist in the store` durante o build remoto do `omega`.
+* **Causa:** o deploy-rs 1.0.0 copia a derivação com `nix copy -s --to ssh-ng://... --derivation drv^out`; o Lix 2.97 rejeita o seletor `^out` nesse comando antes de o build remoto começar.
+* **Correção:** `just omega` usa um wrapper temporário de `nix` que remove apenas o sufixo `^out` do `copy --derivation` e chama `deploy --remote-build`; o `nix build` seguinte compila nativamente no `omega`. Não rode `nix build` local do closure `aarch64` (o Alfa cairia no `qemu-aarch64` via binfmt).
+* **Evidência:** `justfile` (receita `omega`), `hosts/omega/default.nix` (`remoteBuild = true`); build remoto validado com `nix build '<drv>^out' --eval-store auto --store ssh-ng://nixos@omega`.
 
 ### `deploy` sem rollback em falha
 
