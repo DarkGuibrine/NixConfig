@@ -77,6 +77,7 @@ jobs:
           else
             COMMIT_TITLE="chore(tack): update pins"
           fi
+          echo "subject=${INPUTS_SUBJECT:-pins}" >> "$GITHUB_OUTPUT"
 
           MSG_FILE="${HOME}/commit-msg-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}.txt"
           SUMMARY_BODY=$(mktemp)
@@ -149,6 +150,19 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Notify ntfy about pin update
+        if: steps.check_diff.outputs.changed == 'true'
+        env:
+          SUBJECT: ${{ steps.check_diff.outputs.subject }}
+        run: |
+          set -euo pipefail
+          if command -v curl >/dev/null 2>&1; then
+            curl -fsS -m 5 \
+              -H "Title: Pins atualizados no CI" \
+              --data-binary "Novos pins commitados: ${SUBJECT}" \
+              http://127.0.0.1:2586/infra-alerts || true
+          fi
 
       - name: Cleanup temporary CI home
         if: always()

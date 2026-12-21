@@ -179,6 +179,13 @@ jobs:
           cd repo
           deadnix --fail --exclude '.tack/**' .
 
+      - name: Lint shell scripts (shellcheck)
+        id: shellcheck
+        run: |
+          set -euo pipefail
+          cd repo
+          nix develop -c shellcheck .forgejo/scripts/*.sh
+
       - name: Lint Nix anti-patterns (statix)
         if: steps.changes.outputs.nix == 'true'
         id: statix
@@ -219,6 +226,16 @@ jobs:
           cd repo
           nix flake check --no-build --all-systems
 
+      - name: Host dry-builds
+        if: steps.changes.outputs.nix == 'true'
+        id: dry_builds
+        run: |
+          set -euo pipefail
+          cd repo
+          for host in Alfa omega; do
+            nix build ".#nixosConfigurations.$host.config.system.build.toplevel" --dry-run --no-link
+          done
+
       - name: Workflow summary
         if: always()
         env:
@@ -226,9 +243,11 @@ jobs:
           STATUS_BRAIN_LINKS: ${{ steps.brain_links.outcome }}
           STATUS_NIXFMT: ${{ steps.nixfmt.outcome }}
           STATUS_DEADNIX: ${{ steps.deadnix.outcome }}
+          STATUS_SHELLCHECK: ${{ steps.shellcheck.outcome }}
           STATUS_STATIX: ${{ steps.statix.outcome }}
           STATUS_TACK_LOCK: ${{ steps.tack_lock.outcome }}
           STATUS_FLAKE_CHECKS: ${{ steps.flake_checks.outcome }}
+          STATUS_DRY_BUILDS: ${{ steps.dry_builds.outcome }}
         run: |
           set -euo pipefail
           SUMMARY_TABLE=$(mktemp)
@@ -241,9 +260,11 @@ jobs:
             echo "| Cofre ai/brain (links, índice & segredos) | ${STATUS_BRAIN_LINKS} |"
             echo "| Formatação (nixfmt-rfc-style) | ${STATUS_NIXFMT} |"
             echo "| Bindings não usados (deadnix) | ${STATUS_DEADNIX} |"
+            echo "| Shell scripts (shellcheck) | ${STATUS_SHELLCHECK} |"
             echo "| Linting Nix (statix) | ${STATUS_STATIX} |"
             echo "| Pins travados (.tack/pins.lock.json) | ${STATUS_TACK_LOCK} |"
             echo "| Flake Check (all-systems) | ${STATUS_FLAKE_CHECKS} |"
+            echo "| Host Dry-Builds | ${STATUS_DRY_BUILDS} |"
           } > "$SUMMARY_TABLE"
           cat "$SUMMARY_TABLE"
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
