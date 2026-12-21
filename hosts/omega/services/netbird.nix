@@ -119,12 +119,6 @@ in
               pull = "missing";
               autoUpdate = "registry";
               noNewPrivileges = true;
-              healthCmd = "/busybox/nc -z 127.0.0.1 8443";
-              healthInterval = "30s";
-              healthTimeout = "10s";
-              healthRetries = 3;
-              healthStartPeriod = "15s";
-              healthOnFailure = "restart";
               networks = [ netbirdNet ];
               ip = "172.30.0.5";
               dns = [ "172.30.0.53" ];
