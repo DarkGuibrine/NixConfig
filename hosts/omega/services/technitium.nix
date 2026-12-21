@@ -258,6 +258,18 @@ in
         '';
       };
 
+      services.logrotate.settings.technitium = {
+        files = "/var/log/technitium/dns/*.log";
+        frequency = "daily";
+        rotate = 14;
+        compress = true;
+        delaycompress = true;
+        missingok = true;
+        notifempty = true;
+        copytruncate = true;
+        su = "root root";
+      };
+
       systemd = {
         tmpfiles.rules = [
           "d /var/lib/technitium/dns 0750 root root -"
@@ -294,6 +306,7 @@ in
       # atualiza a tag `latest` às 04:00 via `AutoUpdate=registry`.
       virtualisation.quadlet.containers.dns-server = {
         autoStart = true;
+        unitConfig.OnFailure = "backup-failure-notify@%n.service";
         containerConfig = {
           image = "docker.io/technitium/dns-server:latest";
           pull = "missing";

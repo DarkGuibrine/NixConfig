@@ -38,6 +38,7 @@ in
             unitConfig = {
               After = [ "dns-server.service" ];
               Requires = [ "dns-server.service" ];
+              OnFailure = "backup-failure-notify@%n.service";
             };
             containerConfig = {
               image = "docker.io/netbirdio/netbird-server:latest";
@@ -70,6 +71,7 @@ in
             unitConfig = {
               After = [ "dns-server.service" ];
               Requires = [ "dns-server.service" ];
+              OnFailure = "backup-failure-notify@%n.service";
             };
             containerConfig = {
               image = "docker.io/netbirdio/dashboard:latest";
@@ -113,6 +115,7 @@ in
                 "dns-server.service"
                 "netbird-server.service"
               ];
+              OnFailure = "backup-failure-notify@%n.service";
             };
             containerConfig = {
               image = "docker.io/netbirdio/reverse-proxy:latest";

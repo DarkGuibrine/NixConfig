@@ -91,6 +91,7 @@ in
         # atualiza a tag `latest` às 04:00 via `AutoUpdate=registry`.
         virtualisation.quadlet.containers.vault-mirror = {
           autoStart = true;
+          unitConfig.OnFailure = "backup-failure-notify@%n.service";
           containerConfig = {
             image = "ghcr.io/nikitamgrimm/vault-mirror:latest";
             pull = "missing";

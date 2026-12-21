@@ -87,6 +87,7 @@ in
 
       virtualisation.quadlet.containers.darkgui-site = {
         autoStart = true;
+        unitConfig.OnFailure = "backup-failure-notify@%n.service";
         containerConfig = {
           image = "localhost/darkgui-site:latest";
           pull = "never";
