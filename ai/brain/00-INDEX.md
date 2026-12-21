@@ -14,6 +14,7 @@
 | [[02-MODULOS-E-DECISOES]] | ADRs, padrões de módulo/opção, segregação NixOS × Home Manager, segredos, firewall |
 | [[03-BUGS-E-WORKAROUNDS]] | Regressões conhecidas, workarounds de kernel/GPU/ZFS/rede e armadilhas de inputs |
 | [[04-ROADMAP-E-AUDITORIA]] | Pendências, hardening e próximos passos |
+| [[05-RUNBOOK-RECUPERACAO]] | Recuperação de hosts, chaves e restore de backups |
 
 ## Grafo estrutural (Graphify)
 

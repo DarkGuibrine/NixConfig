@@ -21,7 +21,9 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 * **Immich desativado:** `hosts/alfa/services/immich.nix` está com `enable = false`. Se reativar no futuro, incluir `/var/lib/immich` em uma rotina dedicada de backup (ADR-023).
 * **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake + links do `ai/brain/`, mas não verifica drift do grafo. Opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato.
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.
-* **Containers em `:latest` + auto-update:** política atual no omega (`AutoUpdate=registry`, 04:00) e no open-webui do Alfa (`docker-update-open-webui.timer`); healthchecks adicionados em `dns-server` e `netbird-*`, alerta de backup Restic atrasado no Grafana. Falta validar restore drill na UI do Backrest.
+* **Containers em `:latest` + auto-update:** política atual no omega (`AutoUpdate=registry`, 04:00) e no open-webui do Alfa (`docker-update-open-webui.timer`); healthchecks adicionados em `dns-server`, `netbird-server` e `netbird-dashboard`; `OnFailure` nos quadlets; alerta de backup Restic atrasado no Grafana. Falta validar restore drill na UI do Backrest.
+* **Criptografia em repouso no omega:** avaliar ZFS encryption por dataset (ex.: dados do Vaultwarden/OxiCloud) com desbloqueio via sops; exige recriar datasets e testar o boot, por isso não foi aplicado agora.
+* **Experiência de recuperação:** runbook em [[05-RUNBOOK-RECUPERACAO]]; backup offline de `/etc/ssh/ssh_host_*` e `/var/lib/sbctl` segue manual.
 * **Partes fora do Nix:** binário do `ai-memory` em `~/.local/bin` não é reprodutível; empacotar em `pkgs/` quando estabilizar.
 * **Chaotic-Nyx:** o repo foi arquivado em dez/2025 e voltou depois; `nixpkgs` segue `chaotic/nixpkgs`. Decisão atual: manter. Alternativa para o kernel, se precisar: `xddxdd/nix-cachyos-kernel`.
 * **Documentação × código:** ao mudar portas/serviços, atualizar `hosts/omega/services/_catalog.nix`, [[01-ARQUITETURA-E-HOSTS]] e o catálogo do `README.md` na mesma mudança.
