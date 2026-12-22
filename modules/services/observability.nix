@@ -107,7 +107,12 @@ _: {
             };
           };
 
-          alloy.enable = true;
+          alloy = {
+            enable = true;
+            extraFlags = [
+              "--server.http.listen-addr=${cfg.exporterListenAddress}:12345"
+            ];
+          };
         };
 
         environment.etc."alloy/config.alloy".text = ''
@@ -155,7 +160,8 @@ _: {
         networking.firewall.interfaces.wt0.allowedTCPPorts =
           lib.mkIf (cfg.exporterListenAddress != "127.0.0.1")
             (
-              lib.optional cfg.exporters.node 9100
+              [ 12345 ]
+              ++ lib.optional cfg.exporters.node 9100
               ++ lib.optional cfg.exporters.systemd 9558
               ++ lib.optional cfg.exporters.wireguard 9586
               ++ lib.optional cfg.exporters.zfs 9134

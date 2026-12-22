@@ -281,6 +281,19 @@ in
                   }
                 ];
               }
+              {
+                job_name = "alloy";
+                static_configs = [
+                  {
+                    targets = [ "127.0.0.1:12345" ];
+                    labels.host = "omega";
+                  }
+                  {
+                    targets = [ "${alfaIp}:12345" ];
+                    labels.host = "Alfa";
+                  }
+                ];
+              }
             ];
           };
         };
@@ -316,6 +329,7 @@ in
               http_port = 3003;
               domain = "grafana.${domain}";
               root_url = "https://grafana.${domain}/";
+              enforce_domain = true;
               enable_gzip = true;
             };
             database = {
@@ -433,8 +447,8 @@ in
                 {
                   name = "Infra";
                   type = "file";
-                  allowUiUpdates = true;
-                  disableDeletion = false;
+                  allowUiUpdates = false;
+                  disableDeletion = true;
                   updateIntervalSeconds = 30;
                   options.path = ./_dashboards;
                 }
@@ -518,14 +532,14 @@ in
                     interval = "1m";
                     rules = [
                       (mkAlertRule {
-                        uid = "omega-target-down";
-                        title = "Target do omega fora do ar";
-                        expr = ''up{host="omega"}'';
+                        uid = "target-down";
+                        title = "Target Prometheus fora do ar";
+                        expr = "up";
                         mathExpr = "$A == 0";
                         for = "5m";
                         severity = "critical";
                         dashboardUid = "infra-overview";
-                        summary = "Um target monitorado no omega está inacessível há mais de 5 minutos.";
+                        summary = "Um target monitorado (exporter/serviço) está inacessível há mais de 5 minutos.";
                       })
                       (mkAlertRule {
                         uid = "systemd-unit-failed";
@@ -539,13 +553,13 @@ in
                       })
                       (mkAlertRule {
                         uid = "zfs-pool-unhealthy";
-                        title = "Pool ZFS do Alfa degradado ou com falha";
+                        title = "Pool ZFS degradado ou com falha";
                         expr = "zfs_pool_health";
                         mathExpr = "$A != 0";
                         for = "1m";
                         severity = "critical";
-                        dashboardUid = "infra-overview";
-                        summary = "Pool ZFS não está em estado ONLINE (health != 0).";
+                        dashboardUid = "hosts-zfs-network";
+                        summary = "Pool ZFS (Alfa ou omega) não está em estado ONLINE (health != 0).";
                       })
                       (mkAlertRule {
                         uid = "zfs-pool-high-usage";
@@ -554,8 +568,8 @@ in
                         mathExpr = "$A > 0.85";
                         for = "10m";
                         severity = "warning";
-                        dashboardUid = "infra-overview";
-                        summary = "Ocupação do pool ZFS no Alfa ultrapassou 85%.";
+                        dashboardUid = "hosts-zfs-network";
+                        summary = "Ocupação de um pool ZFS (Alfa ou omega) ultrapassou 85%.";
                       })
                       (mkAlertRule {
                         uid = "traefik-5xx-spike";
@@ -576,6 +590,16 @@ in
                         severity = "warning";
                         dashboardUid = "infra-overview";
                         summary = "Certificado TLS com menos de 14 dias restantes antes da expiração.";
+                      })
+                      (mkAlertRule {
+                        uid = "traefik-cert-expiring";
+                        title = "Certificado TLS do Traefik expirando em menos de 14 dias";
+                        expr = "traefik_tls_certs_not_after - time()";
+                        mathExpr = "$A < 1209600";
+                        for = "1h";
+                        severity = "warning";
+                        dashboardUid = "edge-security";
+                        summary = "Um certificado TLS servido pelo Traefik expira em menos de 14 dias.";
                       })
                       (mkAlertRule {
                         uid = "postgres-down";

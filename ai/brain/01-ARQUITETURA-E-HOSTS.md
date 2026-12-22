@@ -92,13 +92,13 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
 | Beszel | `metrics.*` | `127.0.0.1:8090` | `wt0-only` |
-| Grafana | `grafana.*` | `127.0.0.1:3003` (6 dashboards + 12 regras de alerta → `ntfy`) | `wt0-only` |
+| Grafana | `grafana.*` | `127.0.0.1:3003` (12 dashboards + 14 regras de alerta → `ntfy`) | `wt0-only` |
 | ntfy | `ntfy.*` | `127.0.0.1:2586` | `wt0-only` |
 | Backrest | `backups.*` | `127.0.0.1:9898` (UI Restic) | `wt0-only` |
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, OxiCloud metrics `127.0.0.1:9186`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy, runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, OxiCloud metrics `127.0.0.1:9186`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy (self-metrics `:12345` na `wt0`), runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 

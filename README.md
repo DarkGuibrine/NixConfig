@@ -124,7 +124,7 @@ flowchart LR
 | **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` / `fd00:172:30::53` | Adblock (HaGeZi PRO++), Quad9 DoH (`dns10.quad9.net`), DoH (`/dns-query`) e Split-Horizon |
 | **SearXNG** | `https://searxng.darkgui.com.br` | 🔒 `wt0-only` | `omega:8888` | Metabuscador privado (+ RAG web search do Open-WebUI) |
 | **Beszel** | `https://metrics.darkgui.com.br` | 🔒 `wt0-only` | `omega:8090` | Métricas históricas de CPU, GPU, S.M.A.R.T., ZFS e containers |
-| **Grafana** | `https://grafana.darkgui.com.br` | 🔒 `wt0-only` | `omega:3003` | Dashboards, MetricsQL, logs (VictoriaLogs) e alertas via `ntfy` |
+| **Grafana** | `https://grafana.darkgui.com.br` | 🔒 `wt0-only` | `omega:3003` | 12 dashboards (curados + modelos Node Exporter Full, Traefik Oficial, VictoriaMetrics/VictoriaLogs, Gatus e ntfy), MetricsQL, logs (VictoriaLogs) e alertas via `ntfy` |
 | **ntfy** | `https://ntfy.darkgui.com.br` | 🔒 `wt0-only` | `omega:2586` | Alertas push da infraestrutura (`infra-alerts`) |
 | **Backrest** | `https://backups.darkgui.com.br` | 🔒 `wt0-only` | `omega:9898` | Interface web para inspecionar e restaurar snapshots Restic |
 | **Immich** *(desativado)* | `https://photos.darkgui.com.br` | — | `Alfa:2283` (`wt0`) | Desativado temporariamente em `hosts/alfa/services/immich.nix` |
