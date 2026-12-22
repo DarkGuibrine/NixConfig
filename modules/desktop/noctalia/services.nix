@@ -44,6 +44,14 @@ _: {
         dedupe_events = true;
         account = {
           personal_google.type = "google";
+          home_nextcloud = {
+            type = "caldav";
+            name = "OxiCloud";
+            provider = "custom";
+            server_url = "https://cloud.darkgui.com.br/caldav/";
+            username = "admin";
+            calendars = [ ];
+          };
         };
       };
 
