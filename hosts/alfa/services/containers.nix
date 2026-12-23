@@ -8,6 +8,12 @@
       programs.appimage = {
         enable = true;
         binfmt = true;
+        package = pkgs.appimage-run.override {
+          extraPkgs = p: [
+            p.libsoup_3
+            p.webkitgtk_4_1
+          ];
+        };
       };
 
       environment.systemPackages = with pkgs; [
