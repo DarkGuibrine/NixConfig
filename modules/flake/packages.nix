@@ -8,19 +8,20 @@ let
       inherit (pkgs) callPackage;
       directory = ../../pkgs;
     };
-in
-{
-  flake.overlays.default =
+  overlay =
     final: _prev:
     localPackages final
     // {
       latencydevil = inputs.latencydevil.packages.${final.stdenv.hostPlatform.system}.default;
       optiscaler-client = inputs.optiscaler-client.packages.${final.stdenv.hostPlatform.system}.default;
     };
+in
+{
+  flake.overlays.default = overlay;
 
   perSystem =
     { pkgs, ... }:
     {
-      packages = localPackages pkgs;
+      packages = localPackages (pkgs.extend overlay);
     };
 }

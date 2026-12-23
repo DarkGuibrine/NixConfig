@@ -58,6 +58,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** está no `.gitignore` — nunca versione.
 * **Evidência:** `.gitignore`, `flake.nix` (git-hooks).
 
+### OpenCode 2.6.7 antes do pin de nixpkgs
+
+* **Sintoma:** o pin de nixpkgs ainda entrega opencode 2.5.1 (desktop em Electron), enquanto o update 2.6.7 (com desktop Rust) está no PR NixOS/nixpkgs#606322 sem merge.
+* **Causa:** o `nixpkgs` herdado de `chaotic` antecede o bump; o PR troca hashes de `src`/`cargoHash` e remove `OPENCODE_RUNE_SERVICE_FILE` do desktop.
+* **Correção:** overrides temporários em `pkgs/opencode.nix` e `pkgs/opencode-desktop.nix` (definições do PR), descobertos pelo overlay de `modules/flake/packages.nix`; `perSystem.packages` estende `pkgs` com esse overlay para o desktop resolver o opencode local. Remover os dois arquivos quando o pin de nixpkgs trouxer opencode >= 2.6.7.
+* **Evidência:** `pkgs/opencode.nix`, `pkgs/opencode-desktop.nix`, `modules/flake/packages.nix`; `nix build .#packages.x86_64-linux.opencode` valida `opencode v2.6.7`.
+
 ### OpenCode 2 falha o probe MCP 2026-07-28 em `nixos`/`ai-memory`
 
 * **Sintoma:** logs `mcp transport error` / `MCP server process exited` com `server/discover` rejeitado (`Method not found`/literal_error).
