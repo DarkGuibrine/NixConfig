@@ -28,7 +28,7 @@
           superpowers = {
             path = inputs.superpowers_skills;
             subdir = "skills";
-            filter.nameRegex = "^(brainstorming|systematic-debugging|test-driven-development|writing-plans)$";
+            filter.nameRegex = "^(brainstorming|dispatching-parallel-agents|finishing-a-development-branch|receiving-code-review|requesting-code-review|subagent-driven-development|systematic-debugging|test-driven-development|verification-before-completion|writing-plans)$";
           };
 
           ponytail = {
@@ -100,8 +100,10 @@
             "brainstorming"
             "code-review-and-quality"
             "database-migrations"
+            "dispatching-parallel-agents"
             "docx"
             "domain-modeling"
+            "finishing-a-development-branch"
             "frontend-design"
             "gemini-api-dev"
             "humanizer"
@@ -110,10 +112,14 @@
             "performance-optimization"
             "ponytail-audit"
             "postgres-patterns"
+            "receiving-code-review"
+            "requesting-code-review"
             "rust-patterns"
             "stop-slop"
+            "subagent-driven-development"
             "systematic-debugging"
             "test-driven-development"
+            "verification-before-completion"
             "writing-plans"
             "xlsx"
           ];

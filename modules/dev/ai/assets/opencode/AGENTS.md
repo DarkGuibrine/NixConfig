@@ -2,7 +2,7 @@
 
 ## 1. Silent Auto-Routing (Zero Manual Prompts)
 Route every request automatically in this strict order without asking permission to load skills or tools:
-`Native Tools (read, edit, grep, glob) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (oh-my-opencode-slim: explorer/oracle/designer/fixer/observer; read-only specialists: test-verifier for noisy builds/tests, bug-triager for verbose stack traces/logs, code-reviewer/nix-reviewer/security-reviewer for unbiased review) → Skill (call the skill tool with the exact ID, or mention @skill-id, on exact match) → MCP (context7 for external lib docs; nixos for NixOS/HM/nixpkgs options; ai-memory for persistent cross-session memory)`.
+`Native Tools (read, edit, grep, glob) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (oh-my-opencode-slim: explorer/oracle/designer/fixer/observer; read-only specialists: test-verifier for noisy builds/tests, bug-triager for verbose stack traces/logs, code-reviewer/nix-reviewer/security-reviewer for unbiased review) → Skill (call the skill tool with the exact ID, or mention @skill-id, on exact match) → MCP (context7 for external lib docs; nixos for NixOS/HM/nixpkgs options; ai-memory for persistent cross-session memory; playwright for browser UI automation)`.
 Skip subagents for trivial 1-step commands or 1–2 file edits. Subagents run in the background with fresh context: give paths, scope, and acceptance criteria; reuse the returned `sessionID` for follow-ups on the same deliverable instead of launching a new child.
 
 ### Subagent Delegation Contract

@@ -93,7 +93,18 @@
     },
     "github:psygreg/prompt-blocker#d6682c181bb58b830ae9d7f2e8e4abfef66e4ea2",
     "@slkiser/opencode-quota@6.3.1",
-    "oh-my-opencode-slim@3.0.9"
+    "oh-my-opencode-slim@3.0.9",
+    "@tarquinen/opencode-dcp@3.2.2",
+    {
+      "package": "@plannotator/opencode@0.29.52",
+      "options": {
+        "workflow": "plan-agent",
+        "planningAgents": [
+          "plan",
+          "orchestrator"
+        ]
+      }
+    }
   ],
   "permissions": [
     {

@@ -20,6 +20,10 @@ let
       ];
     };
     context7.url = shared.context7Url;
+    playwright = {
+      command = lib.getExe pkgs.playwright-mcp;
+      args = [ "--headless" ];
+    };
   };
 
   opencodeServers = lib.mapAttrs (
