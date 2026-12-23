@@ -5,6 +5,22 @@ Route every request automatically in this strict order without asking permission
 `Native Tools (read, edit, grep, glob) → Local CLI (rg, fd, ast-grep, git, gh, jq, yq, curl) → Subagent (oh-my-opencode-slim: explorer/oracle/designer/fixer/observer; read-only specialists: test-verifier for noisy builds/tests, bug-triager for verbose stack traces/logs, code-reviewer/nix-reviewer/security-reviewer for unbiased review) → Skill (call the skill tool with the exact ID, or mention @skill-id, on exact match) → MCP (context7 for external lib docs; nixos for NixOS/HM/nixpkgs options; ai-memory for persistent cross-session memory; playwright for browser UI automation)`.
 Skip subagents for trivial 1-step commands or 1–2 file edits. Subagents run in the background with fresh context: give paths, scope, and acceptance criteria; reuse the returned `sessionID` for follow-ups on the same deliverable instead of launching a new child.
 
+### Skill Triggers (carregue via tool `skill` ou `@skill-id` antes de agir)
+- Bug, falha de teste/build, stack trace, exceção ou regressão → `systematic-debugging`
+- Feature/bugfix com lógica → `test-driven-development`; spec/requisitos multi-arquivo → `writing-plans`
+- Escopo vago ou ideia nova → `brainstorming`; plano executável ou 2+ tarefas independentes → `subagent-driven-development` / `dispatching-parallel-agents`; 3+ frentes amplas → `subagent-orchestration`
+- Revisar diff/PR → `code-review-and-quality`; pedir review antes do merge → `requesting-code-review`; aplicar feedback de review → `receiving-code-review`; concluir branch → `finishing-a-development-branch`
+- Antes de afirmar que está pronto → `verification-before-completion`; validação final/commit/PR → `verification-and-ship`
+- Simplificar/refatorar sem mudar comportamento → `code-simplifier`; auditoria do repositório inteiro → `ponytail-audit`
+- Segurança/OWASP/segredos/auth → `security-auditor`; spec vs código → `spec-to-code-compliance`
+- UI/UX e tipografia → `frontend-design`; acessibilidade WCAG 2.2 AA → `accessibility-audit-wcag`; testar/depurar UI no browser (Playwright) → `webapp-testing-playwright`
+- Performance/lentidão/Core Web Vitals → `performance-optimization`; logs/métricas/tracing → `observability-and-instrumentation`
+- SQL/migrações → `database-migrations` + `postgres-patterns`; deprecação/upgrades → `safe-migration-and-upgrade`; APIs/contratos → `api-and-interface-design`
+- Stack: Python → `modern-python-uv`; Rust → `rust-patterns`; Next.js → `nextjs-cache-and-app-router`; Gemini API → `gemini-api-dev`; domínio/glossário/ADR → `domain-modeling`
+- Documentos: `.docx` → `docx`; `.pdf` → `pdf`; planilhas → `xlsx`; prosa com cara de IA → `stop-slop` / `humanizer`; compressão caveman → `caveman-compress`
+- Pesquisa técnica/arquitetura → `deep-research-and-architecture`; criar/editar skill → `skill-creator`; buscar skill nova → `find-skills`; extensão manga/anime/novel → `nox-extension-developer`
+- Sem gatilho claro: não carregue skill por carregar; siga o roteamento base e o MCP quando faltar capacidade.
+
 ### Subagent Delegation Contract
 - Match the specialist to the job: `explorer` recon, `oracle` architecture/high-risk trade-offs, `designer` UI/UX, `fixer` bounded edits, `observer` images/PDFs, `bug-triager` logs/stack traces, `test-verifier` noisy builds/tests, `code-reviewer` adversarial diff review, `nix-reviewer` `/etc/nixos` flake changes, `security-reviewer` auth/secrets/exposed APIs, `infra-ops-auditor` Quadlets/firewall/CI, `ui-qa-auditor` WCAG/UI QA.
 - Every brief states objective, target paths or scope, acceptance check, and expected output shape (`path:line`, concise report). Read-only agents must return findings without edits.
