@@ -46,7 +46,7 @@
           anthropic = {
             path = inputs.anthropic_skills;
             subdir = "skills";
-            filter.nameRegex = "^(docx|frontend-design|mcp-builder|pdf|skill-creator|webapp-testing|xlsx)$";
+            filter.nameRegex = "^(docx|frontend-design|pdf|skill-creator|webapp-testing|xlsx)$";
           };
 
           trailofbitsPython = {
@@ -112,6 +112,7 @@
             "performance-optimization"
             "ponytail-audit"
             "postgres-patterns"
+            "react-best-practices"
             "receiving-code-review"
             "requesting-code-review"
             "rust-patterns"

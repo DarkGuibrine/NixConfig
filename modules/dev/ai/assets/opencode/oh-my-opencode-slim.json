@@ -78,7 +78,8 @@
       "designer": {
         "model": "opencode-go/qwen3.8-flash",
         "skills": [
-          "frontend-design"
+          "frontend-design",
+          "react-best-practices"
         ]
       },
       "fixer": {
@@ -97,7 +98,6 @@
   },
   "disabled_agents": [],
   "disabled_mcps": [
-    "context7",
     "gh_grep"
   ],
   "autoinvoke_skills": [

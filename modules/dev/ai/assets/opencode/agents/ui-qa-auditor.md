@@ -11,7 +11,9 @@ permissions:
   - { action: skill, resource: "*", effect: deny }
   - { action: skill, resource: "accessibility-audit-wcag", effect: allow }
   - { action: skill, resource: "frontend-design", effect: allow }
+  - { action: skill, resource: "react-best-practices", effect: allow }
   - { action: skill, resource: "webapp-testing-playwright", effect: allow }
+  - { action: "playwright_*", resource: "*", effect: allow }
 ---
 
 # UI & Accessibility QA Auditor (Read-Only)

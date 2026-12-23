@@ -10,6 +10,7 @@ permissions:
   - { action: subagent, resource: "*", effect: deny }
   - { action: skill, resource: "*", effect: deny }
   - { action: skill, resource: "verification-and-ship", effect: allow }
+  - { action: skill, resource: "verification-before-completion", effect: allow }
 ---
 
 # Test & Build Verifier (Read-Only)

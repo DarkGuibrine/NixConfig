@@ -118,6 +118,17 @@ in
             fi
           done
         '';
+
+        activation.antigravityMcpAllow = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          cfg="$HOME/.gemini/config/config.json"
+          if [ -f "$cfg" ]; then
+            tmp="$(mktemp)"
+            ${lib.getExe pkgs.jq} '
+              .userSettings.globalPermissionGrants.allow =
+                (((.userSettings.globalPermissionGrants.allow // []) + ["mcp(context7/*)", "mcp(nixos/*)"]) | unique)
+            ' "$cfg" > "$tmp" && mv "$tmp" "$cfg"
+          fi
+        '';
       };
     };
 }

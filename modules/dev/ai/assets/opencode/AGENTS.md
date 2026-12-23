@@ -13,7 +13,7 @@ Skip subagents for trivial 1-step commands or 1–2 file edits. Subagents run in
 - Antes de afirmar que está pronto → `verification-before-completion`; validação final/commit/PR → `verification-and-ship`
 - Simplificar/refatorar sem mudar comportamento → `code-simplifier`; auditoria do repositório inteiro → `ponytail-audit`
 - Segurança/OWASP/segredos/auth → `security-auditor`; spec vs código → `spec-to-code-compliance`
-- UI/UX e tipografia → `frontend-design`; acessibilidade WCAG 2.2 AA → `accessibility-audit-wcag`; testar/depurar UI no browser (Playwright) → `webapp-testing-playwright`
+- UI/UX e tipografia → `frontend-design`; React → `react-best-practices`; acessibilidade WCAG 2.2 AA → `accessibility-audit-wcag`; testar/depurar UI no browser (Playwright) → `webapp-testing-playwright`
 - Performance/lentidão/Core Web Vitals → `performance-optimization`; logs/métricas/tracing → `observability-and-instrumentation`
 - SQL/migrações → `database-migrations` + `postgres-patterns`; deprecação/upgrades → `safe-migration-and-upgrade`; APIs/contratos → `api-and-interface-design`
 - Stack: Python → `modern-python-uv`; Rust → `rust-patterns`; Next.js → `nextjs-cache-and-app-router`; Gemini API → `gemini-api-dev`; domínio/glossário/ADR → `domain-modeling`

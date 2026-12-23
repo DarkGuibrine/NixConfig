@@ -38,19 +38,23 @@ in
       );
     in
     {
-      home.activation.opencodeCleanSlate = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-        for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/bug-triager.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md" ".config/opencode/agents/infra-ops-auditor.md" ".config/opencode/agents/ui-qa-auditor.md" ".config/opencode/oh-my-opencode-slim.json" ".config/opencode/opencode.jsonc"; do
-          target="$HOME/$f"
-          if [ -e "$target" ] && [ ! -L "$target" ]; then
-            run rm -f "$target"
-          fi
-        done
-      '';
+      home = {
+        activation.opencodeCleanSlate = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+          for f in ".config/opencode/AGENTS.md" ".config/opencode/agents/test-verifier.md" ".config/opencode/agents/bug-triager.md" ".config/opencode/agents/code-reviewer.md" ".config/opencode/agents/security-reviewer.md" ".config/opencode/agents/nix-reviewer.md" ".config/opencode/agents/infra-ops-auditor.md" ".config/opencode/agents/ui-qa-auditor.md" ".config/opencode/oh-my-opencode-slim.json" ".config/opencode/opencode.jsonc" ".config/opencode/dcp.jsonc"; do
+            target="$HOME/$f"
+            if [ -e "$target" ] && [ ! -L "$target" ]; then
+              run rm -f "$target"
+            fi
+          done
+        '';
 
-      home.file.".config/opencode/oh-my-opencode-slim.json".source =
-        pkgs.writeText "oh-my-opencode-slim.json" (
-          builtins.toJSON (builtins.fromJSON (builtins.readFile ./assets/opencode/oh-my-opencode-slim.json))
-        );
+        file = {
+          ".config/opencode/oh-my-opencode-slim.json".source = pkgs.writeText "oh-my-opencode-slim.json" (
+            builtins.toJSON (builtins.fromJSON (builtins.readFile ./assets/opencode/oh-my-opencode-slim.json))
+          );
+          ".config/opencode/dcp.jsonc".source = ./assets/opencode/dcp.jsonc;
+        };
+      };
 
       # `stylix.targets.opencode` gera `themes/stylix.json`, mas ainda seta
       # `programs.opencode.tui` (OpenCode 1, ignorado pelo OpenCode 2).

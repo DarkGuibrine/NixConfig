@@ -11,6 +11,7 @@ permissions:
   - { action: skill, resource: "*", effect: deny }
   - { action: skill, resource: "code-review-and-quality", effect: allow }
   - { action: skill, resource: "security-auditor", effect: allow }
+  - { action: skill, resource: "spec-to-code-compliance", effect: allow }
 ---
 
 # Adversarial Code Reviewer (Read-Only)

@@ -4,6 +4,19 @@
   "websearch": {
     "provider": "random"
   },
+  "references": {
+    "nixos": {
+      "path": "/etc/nixos",
+      "description": "Infra NixOS declarativa multi-host (Alfa/omega): módulos, hosts, ai/AGENTS.md e ai/brain"
+    },
+    "nixos-brain": {
+      "path": "/etc/nixos/ai/brain",
+      "description": "Notas de arquitetura, ADRs, bugs/workarounds e roadmap do /etc/nixos"
+    }
+  },
+  "worktree": {
+    "directory": "~/.local/share/opencode/worktrees"
+  },
   "agents": {
     "title": {
       "model": "opencode/hy4-flash-free"
@@ -13,6 +26,24 @@
     },
     "summary": {
       "model": "opencode/hy4-flash-free"
+    },
+    "designer": {
+      "permissions": [
+        {
+          "action": "playwright_*",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    },
+    "explorer": {
+      "permissions": [
+        {
+          "action": "playwright_*",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
     }
   },
   "update": "disable",
@@ -150,6 +181,11 @@
     {
       "action": "external_directory",
       "resource": "/tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/etc/nixos/*",
       "effect": "allow"
     },
     {
@@ -416,6 +452,11 @@
       "action": "shell",
       "resource": "git clean -*",
       "effect": "ask"
+    },
+    {
+      "action": "playwright_*",
+      "resource": "*",
+      "effect": "deny"
     }
   ],
   "policies": [
