@@ -3,10 +3,28 @@
   # Exposta apenas na malha NetBird via Traefik (`https://backups.darkgui.com.br`).
   flake.modules.nixos.omega =
     {
+      config,
       lib,
       pkgs,
       ...
     }:
+    let
+      externalConfig = pkgs.writeText "backrest-external-config.json" (
+        builtins.toJSON {
+          instance = "omega-backup";
+          auth.disabled = true;
+          repos = [
+            {
+              id = "proton-backups";
+              uri = "rclone:proton:backups-restic";
+              password = "\${file:\${CREDENTIALS_DIRECTORY}/repo-password}";
+              autoInitialize = false;
+            }
+          ];
+          plans = [ ];
+        }
+      );
+    in
     {
       users = {
         groups.backrest = { };
@@ -39,12 +57,16 @@
             BACKREST_PORT = "127.0.0.1:9898";
             BACKREST_DATA = "/var/lib/backrest";
             BACKREST_CONFIG = "/var/lib/backrest/config.json";
+            BACKREST_EXTERNAL_CONFIG = externalConfig;
             BACKREST_RESTIC_COMMAND = lib.getExe pkgs.restic;
             XDG_CACHE_HOME = "/var/cache/backrest";
             RCLONE_CONFIG = "/var/lib/rclone/rclone.conf";
           };
           serviceConfig = {
             ExecStart = lib.getExe pkgs.backrest;
+            LoadCredential = [
+              "repo-password:${config.sops.secrets."vault_mirror/backup_passphrase".path}"
+            ];
             User = "backrest";
             Group = "backrest";
             SupplementaryGroups = [ "rclone-backup" ];

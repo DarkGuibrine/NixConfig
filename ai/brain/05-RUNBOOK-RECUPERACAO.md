@@ -18,7 +18,8 @@ Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]].
 ## Restore de dados (Restic/Backrest)
 
 - Repositório Restic do omega: `rclone:proton:backups-restic`, diário às 05:00; snapshots inspecionáveis pelo **Backrest** em `https://backups.darkgui.com.br` (`wt0-only`).
-- **Pendente:** cadastrar o repositório na UI do Backrest e executar o primeiro restore drill; registrar data e resultado em [[04-ROADMAP-E-AUDITORIA]].
+- O repositório `proton-backups` é declarado em `hosts/omega/services/backrest.nix` via `BACKREST_EXTERNAL_CONFIG` (somente-leitura na UI; senha via `LoadCredential` de `vault_mirror/backup_passphrase`). Para mudar repo/planos, altere o Nix e faça `just omega`.
+- **Pendente:** executar o primeiro restore drill e registrar data e resultado em [[04-ROADMAP-E-AUDITORIA]].
 - Checklist mínimo do drill: listar snapshots → restaurar um arquivo pequeno do Vaultwarden para diretório temporário → comparar hash/conteúdo → restaurar dump de banco (PostgreSQL do OxiCloud/Miniflux/Atuin) em ambiente temporário → confirmar que o Restic continua o próximo ciclo agendado.
 - `/var/lib/victoriametrics` e `/var/lib/victorialogs` ficam fora do Restic por volume/volatilidade (ADR); os dados de aplicação e configuração essencial estão no escopo.
 

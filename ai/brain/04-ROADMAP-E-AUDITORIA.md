@@ -2,7 +2,7 @@
 
 Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]] · [[02-MODULOS-E-DECISOES]] · [[03-BUGS-E-WORKAROUNDS]].
 
-Última revisão: 2026-12-07 (auditoria, flake.modules, Lix git, srvos no omega, nixos-facter preparado e limpeza de código morto).
+Última revisão: 2026-12-25 (Backrest com repositório Restic declarativo; revisão anterior em 2026-12-07).
 Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = melhoria · **P3** = ideia.
 
 ---
@@ -17,7 +17,7 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 ## P1 — Dívida técnica / confiabilidade
 
-* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium, Traefik e OxiCloud (`/var/lib/oxicloud` + dump do PostgreSQL; `hosts/omega/services/restic.nix`), agora com UI Web **Backrest** (`https://backups.darkgui.com.br`) para inspeção/restore; falta finalizar o cadastro inicial do repositório na UI e documentar o checklist trimestral.
+* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium, Traefik e OxiCloud (`/var/lib/oxicloud` + dump do PostgreSQL; `hosts/omega/services/restic.nix`), com UI Web **Backrest** (`https://backups.darkgui.com.br`) para inspeção/restore e repositório `proton-backups` já cadastrado via config externa declarativa; falta executar o primeiro restore drill e documentar o checklist trimestral.
 * **Immich desativado:** `hosts/alfa/services/immich.nix` está com `enable = false`. Se reativar no futuro, incluir `/var/lib/immich` em uma rotina dedicada de backup (ADR-023).
 * **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake + links do `ai/brain/`, mas não verifica drift do grafo. Opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato.
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.
@@ -88,4 +88,4 @@ para quem quiser tentar de novo:
    da bridge, que tem nome dinâmico) ou migrar consumidores para `.1`;
 3. lembrar que a rota DoH do Traefik usa a porta web do serviço (`:5380`), não `:80`.
 
-Pendências que seguem abertas: configurar o repositório Restic na UI do Backrest e fazer o primeiro restore drill, cadastrar `miniflux/admin_password` no sops, identificar/revogar a chave age `key3` e backup de `/var/lib/sbctl`.
+Pendências que seguem abertas: fazer o primeiro restore drill no Backrest, cadastrar `miniflux/admin_password` no sops, identificar/revogar a chave age `key3` e backup de `/var/lib/sbctl`.
