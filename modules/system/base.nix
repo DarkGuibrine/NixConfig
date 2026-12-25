@@ -6,6 +6,8 @@
       i18n.defaultLocale = lib.mkDefault "pt_BR.UTF-8";
 
       environment = {
+        etc."xdg/fastfetch/config.jsonc".source = ./assets/fastfetch.jsonc;
+
         systemPackages = with pkgs; [
           btop
           curl

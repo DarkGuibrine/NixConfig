@@ -63,7 +63,7 @@
         # `settings` mescla com a paleta `base16` que o Stylix injeta.
         starship = {
           enable = true;
-          settings = lib.fromTOML (builtins.readFile ./assets/starship.toml);
+          settings = lib.fromTOML (builtins.readFile ../system/assets/starship.toml);
         };
 
         btop = {

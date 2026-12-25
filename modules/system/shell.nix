@@ -79,9 +79,31 @@ in
 
         # Em servidores/máquinas sem Home Manager (como omega), habilita Starship via NixOS;
         # no perfil `desktop` o Home Manager + Stylix assumem a configuração do Starship.
+        # A paleta explícita cobre o omega, que não tem Stylix para injetar `base16`.
         starship = {
           enable = lib.mkDefault true;
           presets = [ "nerd-font-symbols" ];
+          settings = lib.fromTOML (builtins.readFile ./assets/starship.toml) // {
+            palette = "tokyo-night-moon";
+            palettes.tokyo-night-moon = {
+              base00 = "#1a1b26";
+              base01 = "#1f2335";
+              base02 = "#2f334d";
+              base03 = "#444a73";
+              base04 = "#828bb8";
+              base05 = "#c8d3f5";
+              base06 = "#b4c2f0";
+              base07 = "#d6e0ff";
+              base08 = "#f7768e";
+              base09 = "#ff9e64";
+              base0a = "#e0af68";
+              base0b = "#9ece6a";
+              base0c = "#86e1fc";
+              base0d = "#7aa2f7";
+              base0e = "#bb9af7";
+              base0f = "#c53b53";
+            };
+          };
         };
       };
     };
