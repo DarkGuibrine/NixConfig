@@ -72,6 +72,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** declarar `programs.opencode.settings.mcp.servers` em `modules/dev/ai/mcp.nix` com `protocol = "legacy"` em `nixos` e `ai-memory`, e usar `enableMcpIntegration = false` no OpenCode; `programs.mcp.servers` continua para Zed/Claude Code. Validado contra o schema do OpenCode 2 (`validateFiles.config = true`).
 * **Evidência:** `modules/dev/ai/mcp.nix`, `modules/dev/ai/opencode.nix`, `/home/gui/.config/opencode/home-manager.json`.
 
+### OpenCode 2 bloqueia acesso remoto/anexar dispositivo
+
+* **Sintoma:** no desktop, ativar acesso remoto falha com `Blocked by configuration policy: remote access is turned off`; `opencode pair` retorna `ForbiddenError`; logs de `opencode service set remote true` repetem o erro.
+* **Causa:** a policy `experimental.server.pair` com `resource = "*"` e `effect = "deny"` em `modules/dev/ai/assets/opencode/settings.json` desliga o pareamento e o túnel OpenTunnel (`opencode pair --remote`), mantendo só clientes locais no loopback.
+* **Correção:** remover a policy de `settings.json`; depois aplicar a configuração e rodar `opencode service restart` (ou ativar o acesso remoto pelo app) e `opencode pair --remote --yes`. O tunnel expõe o servidor na internet com senha gerada pelo serviço.
+* **Evidência:** `modules/dev/ai/assets/opencode/settings.json`, `~/.local/share/opencode/log/opencode.log`, docs `https://opencode.ai/docs/policies/#remote-access`; `opencode pair` deixa de retornar `ForbiddenError`.
+
 ### Agents do OpenCode 2 ainda em frontmatter V1
 
 * **Sintoma:** `permission:`/`task: deny` depreciados; o V2 espera `permissions:` ordenado e a ação `subagent`.

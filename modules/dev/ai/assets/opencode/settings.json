@@ -514,11 +514,6 @@
       "action": "tool.use",
       "resource": "shell:env *pkexec *",
       "effect": "deny"
-    },
-    {
-      "action": "experimental.server.pair",
-      "resource": "*",
-      "effect": "deny"
     }
   ]
 }
