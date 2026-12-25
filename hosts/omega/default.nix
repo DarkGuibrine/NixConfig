@@ -160,3 +160,5 @@
       system.stateVersion = "25.11";
     };
 }
+
+# ci-smoke: valida pipeline completo
