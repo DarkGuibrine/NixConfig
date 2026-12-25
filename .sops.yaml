@@ -29,6 +29,16 @@ creation_rules:
           - *gui_alfa
           - *alfa_host
 
+  # Segredo do login local do Backrest (UI no omega)
+  - path_regex: secrets/backrest\.yaml$
+    key_groups:
+      - age:
+          - *darkgui
+          - *u0_a369
+          - *key3
+          - *gui_alfa
+          - *omega
+
   # Regra padrão segura para novos hosts (apenas chaves admin até adicionar a chave do novo host)
   - path_regex: secrets/[^/]+\.yaml$
     key_groups:

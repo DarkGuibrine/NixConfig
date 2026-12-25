@@ -108,21 +108,25 @@ Internos (sem Traefik): Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), Crow
 
 ## Segredos (`sops-nix`) — nomes apenas
 
-- Arquivos: `secrets/alfa.yaml`, `secrets/omega.yaml`; `defaultSopsFile` por host (`hosts/alfa/sops.nix`, `hosts/omega/sops.nix`).
+- Arquivos: `secrets/alfa.yaml`, `secrets/omega.yaml`, `secrets/backrest.yaml`; `defaultSopsFile` por host (`hosts/alfa/sops.nix`, `hosts/omega/sops.nix`; o hash do Backrest é referenciado por `sopsFile` próprio).
 - Descriptografia no boot: exclusivamente `/etc/ssh/ssh_host_ed25519_key` (`0600 root:root`).
-- `.sops.yaml` define destinatários apenas para `secrets/alfa.yaml`, `secrets/omega.yaml` e regra padrão `secrets/[^/]+\.yaml$` (a antiga regra fantasma `secrets/common.yaml` foi removida).
-- Chaves lógicas declaradas: `github/tack_token`, `noctalia/storage_key` (chave do armazenamento cifrado do shell), `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/proxy_token`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`.
+- `.sops.yaml` define regras para `secrets/alfa.yaml`, `secrets/omega.yaml`, `secrets/backrest.yaml` (omega + admins) e a regra padrão `secrets/[^/]+\.yaml$` (admins).
+- Chaves lógicas declaradas: `admin_password_hash`, `github/tack_token`, `noctalia/storage_key` (chave do armazenamento cifrado do shell), `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/proxy_token`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`.
 - **Nunca** ler/descriptografar `secrets/*.yaml` nem colar valores em notas, commits ou logs.
 
 ## Backups e alertas
 
 | Rotina | Onde | Detalhe |
 | :--- | :--- | :--- |
-| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/var/lib/grafana` e `/var/lib/oxicloud` (com dump do PostgreSQL em `/var/backup/oxicloud`); exclui séries/logs de VictoriaMetrics/VictoriaLogs), `keep-daily 7`, `weekly 4`, `monthly 6`, `--group-by host`, `OnFailure` → ntfy |
-| Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), repo `proton-backups` via config externa declarativa (`LoadCredential` do sops; UI somente-leitura para config), inspeção e restore de snapshots Restic |
-| Cloud backup `.tar.gz.age` | `modules/services/cloud-backup.nix` (`services.cloudBackup.jobs.<unit>`) | Proton Drive + Dropbox, prune remoto, grupo `rclone-backup` |
+| Restic → Proton Drive | `hosts/omega/services/restic.nix` | 05:00 diário (`rclone:proton:backups-restic`, inclui `/var/lib/grafana` e `/var/lib/oxicloud` (com dump do PostgreSQL em `/var/backup/oxicloud`); exclui séries/logs de VictoriaMetrics/VictoriaLogs), `keep-daily 7`, `weekly 4`, `monthly 6`, `--group-by host`, `OnFailure` → ntfy; `OnSuccess` grava `backup_last_success_timestamp_seconds` |
+| Restic check semanal | `hosts/omega/services/restic.nix` | `restic-check-proton-read.timer` domingo 06:30 (`--read-data-subset=1/7 --with-cache`), `OnFailure` → ntfy |
+| Espelho Restic (2ª cópia) | `hosts/omega/services/restic.nix` + `hosts/alfa/services/backup-mirror.nix` | omega baixa `proton:backups-restic` para `/var/backups/restic-mirror` diariamente 07:30; Alfa puxa via SSH/rsync às 08:15 para `/var/backups/restic-mirror` (marcador `.mirror-ok` fresco obrigatório) |
+| Segredos de host | `hosts/omega/services/backup-secrets.nix` | 03:30 diário: `/etc/ssh/ssh_host_*` + `/var/lib/rclone/rclone.conf` em `.tar.gz.age` no Proton e Dropbox (30d); `host-secrets-backup` |
+| Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), repo `proton-backups` via config externa declarativa (`LoadCredential` do sops; UI somente-leitura para config), login `admin` com bcrypt em `secrets/backrest.yaml`; restores em `/var/lib/backrest/restores` |
+| Cloud backup `.tar.gz.age` | `modules/services/cloud-backup.nix` (`services.cloudBackup.jobs.<unit>`) | Proton Drive + Dropbox, upload antes do prune remoto, erros de prune fatais, sentinela `proton:backups/_status/<job>.txt`, grupo `rclone-backup` |
 | NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |
 | Vaultwarden mirror | `hosts/omega/services/vaultwarden.nix` | quadlet `vault-mirror`, `/var/lib/vault-mirror/backups` |
+| Watchdog de backups | `modules/services/alerts.nix` + `modules/services/observability.nix` + `hosts/alfa/services/watchdog.nix` | métricas textfile `backup_last_success_timestamp_seconds` alertadas no Grafana; `omega-watchdog.timer` no Alfa checa `/readyz` a cada 15 min e notifica ntfy/desktop |
 | Snapshots ZFS | `hosts/alfa/hardware/storage.nix` | **Desligados** (`services.sanoid` removido); `zfs snapshot` manual quando necessário |
 | Podman auto-update | `hosts/omega/services/podman.nix` | 04:00; falha → `backup-failure-notify@%n` |
 

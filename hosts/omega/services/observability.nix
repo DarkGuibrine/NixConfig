@@ -664,12 +664,82 @@ in
                       (mkAlertRule {
                         uid = "restic-backup-stale";
                         title = "Backup Restic atrasado";
-                        expr = ''time() - systemd_timer_last_trigger_seconds{host="omega",name="restic-backups-proton.timer"}'';
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="restic-backups-proton"}'';
                         mathExpr = "$A > 108000";
                         for = "30m";
                         severity = "critical";
                         dashboardUid = "infra-overview";
-                        summary = "O timer restic-backups-proton não dispara há mais de 30 horas.";
+                        summary = "O backup Restic (restic-backups-proton) não conclui com sucesso há mais de 30 horas.";
+                      })
+                      (mkAlertRule {
+                        uid = "vaultwarden-backup-stale";
+                        title = "Backup do Vaultwarden atrasado";
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="vaultwarden-dropbox-backup"}'';
+                        mathExpr = "$A > 43200";
+                        for = "30m";
+                        severity = "critical";
+                        dashboardUid = "infra-overview";
+                        summary = "O backup do Vaultwarden não conclui com sucesso há mais de 12 horas.";
+                      })
+                      (mkAlertRule {
+                        uid = "netbird-dns-backup-stale";
+                        title = "Backup do NetBird/DNS atrasado";
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="netbird-dns-dropbox-backup"}'';
+                        mathExpr = "$A > 108000";
+                        for = "30m";
+                        severity = "critical";
+                        dashboardUid = "infra-overview";
+                        summary = "O backup do NetBird/DNS não conclui com sucesso há mais de 30 horas.";
+                      })
+                      (mkAlertRule {
+                        uid = "forgejo-backup-stale";
+                        title = "Backup do Forgejo atrasado";
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="forgejo-cloud-backup"}'';
+                        mathExpr = "$A > 108000";
+                        for = "30m";
+                        severity = "critical";
+                        dashboardUid = "infra-overview";
+                        summary = "O backup do Forgejo não conclui com sucesso há mais de 30 horas.";
+                      })
+                      (mkAlertRule {
+                        uid = "host-secrets-backup-stale";
+                        title = "Backup das chaves de host atrasado";
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="host-secrets-backup"}'';
+                        mathExpr = "$A > 108000";
+                        for = "30m";
+                        severity = "critical";
+                        dashboardUid = "infra-overview";
+                        summary = "O backup das chaves de host/rclone não conclui com sucesso há mais de 30 horas.";
+                      })
+                      (mkAlertRule {
+                        uid = "restic-read-check-stale";
+                        title = "Check Restic semanal atrasado";
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="restic-check-proton-read"}'';
+                        mathExpr = "$A > 691200";
+                        for = "1h";
+                        severity = "warning";
+                        dashboardUid = "infra-overview";
+                        summary = "O check Restic com leitura de dados não conclui com sucesso há mais de 8 dias.";
+                      })
+                      (mkAlertRule {
+                        uid = "restic-mirror-sync-stale";
+                        title = "Espelho Restic local desatualizado";
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="restic-mirror-sync"}'';
+                        mathExpr = "$A > 108000";
+                        for = "30m";
+                        severity = "warning";
+                        dashboardUid = "infra-overview";
+                        summary = "O espelho local do repositório Restic no omega não conclui há mais de 30 horas.";
+                      })
+                      (mkAlertRule {
+                        uid = "restic-mirror-pull-stale";
+                        title = "Segunda cópia Restic no Alfa desatualizada";
+                        expr = ''time() - backup_last_success_timestamp_seconds{job="restic-mirror-pull"}'';
+                        mathExpr = "$A > 129600";
+                        for = "1h";
+                        severity = "warning";
+                        dashboardUid = "infra-overview";
+                        summary = "A cópia Restic no Alfa não é sincronizada há mais de 36 horas.";
                       })
                     ];
                   }

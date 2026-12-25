@@ -70,6 +70,9 @@ _: {
             node = lib.mkIf cfg.exporters.node {
               enable = true;
               listenAddress = cfg.exporterListenAddress;
+              extraFlags = [
+                "--collector.textfile.directory=/var/lib/backup-status"
+              ];
             };
 
             systemd = lib.mkIf cfg.exporters.systemd {

@@ -69,7 +69,10 @@ in
             "Upload ${serviceName} backup to Proton Drive and Dropbox and prune old remote files"
           else
             "Upload ${serviceName} backup to Proton Drive and prune old remote files";
-        unitConfig.OnFailure = "backup-failure-notify@%n.service";
+        unitConfig = {
+          OnFailure = "backup-failure-notify@%n.service";
+          OnSuccess = "backup-success-status@%n.service";
+        };
         path = with pkgs; [
           age
           coreutils
@@ -109,9 +112,11 @@ in
               HAS_PROTON=1
               (
                 flock -x 9
-                trap 'chmod 660 "$RCLONE_CONF" "$RCLONE_LOCK" 2>/dev/null || true' EXIT
-                ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age ${job.protonRetention} proton:backups/${job.remoteDir}/ || true
                 ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" copy --protondrive-replace-existing-draft=true "$ENCRYPTED_FILE" proton:backups/${job.remoteDir}/
+                ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" delete --min-age ${job.protonRetention} proton:backups/${job.remoteDir}/
+                printf 'job=${serviceName}\nremote=proton:backups/${job.remoteDir}\nsource=%s\nupdated_at=%s\n' \
+                  "$(${pkgs.coreutils}/bin/basename "$SOURCE_FILE")" "$(${pkgs.coreutils}/bin/date -Is)" \
+                  | ${pkgs.rclone}/bin/rclone --config "$RCLONE_CONF" rcat --protondrive-replace-existing-draft=true proton:backups/_status/${job.remoteDir}.txt
                 chmod 660 "$RCLONE_CONF" "$RCLONE_LOCK" 2>/dev/null || true
               ) 9>"$RCLONE_LOCK" && PROTON_OK=1 || echo "Erro ao enviar backup para o Proton Drive" >&2
             fi
@@ -120,10 +125,8 @@ in
               if job.enableDropbox then
                 ''
                   {
-                    # Remove dumps legados do Forgejo no Dropbox para liberar cota da conta
-                    ${pkgs.rclone}/bin/rclone purge dropbox:/backups/forgejo 2>/dev/null || true
-                    ${pkgs.rclone}/bin/rclone delete --min-age ${job.dropboxRetention} dropbox:/backups/${job.remoteDir}/ || true
                     ${pkgs.rclone}/bin/rclone copy "$ENCRYPTED_FILE" dropbox:/backups/${job.remoteDir}/
+                    ${pkgs.rclone}/bin/rclone delete --min-age ${job.dropboxRetention} dropbox:/backups/${job.remoteDir}/
                   } && DROPBOX_OK=1 || echo "Erro ao enviar backup para o Dropbox" >&2
 
                   if [ "$HAS_PROTON" -eq 1 ]; then

@@ -126,83 +126,86 @@ in
           };
         };
 
-        systemd.services = {
-          forgejo = {
-            unitConfig.OnFailure = "backup-failure-notify@%n.service";
-            serviceConfig = {
-              CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-              AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-              PrivateUsers = lib.mkForce false;
+        systemd = {
+          services = {
+            forgejo = {
+              unitConfig.OnFailure = "backup-failure-notify@%n.service";
+              serviceConfig = {
+                CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+                AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+                PrivateUsers = lib.mkForce false;
+              };
             };
-          };
 
-          # Usa o socket compatível com Docker provido pelo Podman (`dockerSocket.enable = true`)
-          # e expõe as ferramentas Nix no PATH para jobs com `runs-on: nixos` (`nixos:host`),
-          # mascarando diretórios sensíveis do host (chaves SSH, SOPS e backups).
-          forgejo-runner-omega = {
-            after = [
-              "forgejo.service"
-              "podman.socket"
-            ];
-            wants = [
-              "forgejo.service"
-              "podman.socket"
-            ];
-            environment = {
-              DOCKER_HOST = "unix:///run/podman/podman.sock";
-            };
-            path = with pkgs; [
-              bash
-              config.nix.package
-              coreutils
-              curl
-              deadnix
-              dix
-              findutils
-              gawk
-              git
-              gnugrep
-              gnused
-              gnutar
-              gzip
-              jq
-              lixPackageSets.git.nix-eval-jobs
-              nixfmt
-              nodejs
-              statix
-            ];
-            serviceConfig = {
-              SupplementaryGroups = [ "podman" ];
-              ProtectSystem = "strict";
-              ProtectHome = true;
-              PrivateTmp = true;
-              NoNewPrivileges = true;
-              ReadWritePaths = [
-                "/nix/var/nix/daemon-socket"
-                "/run/podman"
+            # Usa o socket compatível com Docker provido pelo Podman (`dockerSocket.enable = true`)
+            # e expõe as ferramentas Nix no PATH para jobs com `runs-on: nixos` (`nixos:host`),
+            # mascarando diretórios sensíveis do host (chaves SSH, SOPS e backups).
+            forgejo-runner-omega = {
+              after = [
+                "forgejo.service"
+                "podman.socket"
               ];
-              InaccessiblePaths = [
-                "/etc/ssh"
-                "/run/secrets"
-                "/run/secrets.d"
-                "-/var/backup"
-                "-/var/lib/vaultwarden"
-                "-/var/lib/rclone"
+              wants = [
+                "forgejo.service"
+                "podman.socket"
               ];
+              environment = {
+                DOCKER_HOST = "unix:///run/podman/podman.sock";
+              };
+              path = with pkgs; [
+                bash
+                config.nix.package
+                coreutils
+                curl
+                deadnix
+                dix
+                findutils
+                gawk
+                git
+                gnugrep
+                gnused
+                gnutar
+                gzip
+                jq
+                lixPackageSets.git.nix-eval-jobs
+                nixfmt
+                nodejs
+                statix
+              ];
+              serviceConfig = {
+                SupplementaryGroups = [ "podman" ];
+                ProtectSystem = "strict";
+                ProtectHome = true;
+                PrivateTmp = true;
+                NoNewPrivileges = true;
+                ReadWritePaths = [
+                  "/nix/var/nix/daemon-socket"
+                  "/run/podman"
+                ];
+                InaccessiblePaths = [
+                  "/etc/ssh"
+                  "/run/secrets"
+                  "/run/secrets.d"
+                  "-/var/backup"
+                  "-/var/lib/vaultwarden"
+                  "-/var/lib/rclone"
+                ];
+              };
             };
-          };
 
-          # Ao concluir o dump local do Forgejo (04:31), envia para o Proton Drive
-          forgejo-dump = {
-            after = [
-              "systemd-tmpfiles-setup.service"
-              "systemd-tmpfiles-resetup.service"
-            ];
-            unitConfig = {
-              OnSuccess = "forgejo-cloud-backup.service";
-              OnFailure = "backup-failure-notify@%n.service";
+            # Ao concluir o dump local do Forgejo (04:31), envia para o Proton Drive
+            forgejo-dump = {
+              after = [
+                "systemd-tmpfiles-setup.service"
+                "systemd-tmpfiles-resetup.service"
+              ];
+              unitConfig = {
+                OnSuccess = "forgejo-cloud-backup.service";
+                OnFailure = "backup-failure-notify@%n.service";
+              };
             };
           };
+          timers.forgejo-dump.timerConfig.Persistent = true;
         };
       }
       {
@@ -210,6 +213,7 @@ in
           user = "forgejo";
           remoteDir = "forgejo";
           enableDropbox = false;
+          protonRetention = "14d";
           prepareScript = ''
             LATEST_DUMP=$(${pkgs.findutils}/bin/find /var/backup/forgejo -maxdepth 1 -type f -name "forgejo-dump-*.zip" -printf '%T@ %p\n' | ${pkgs.coreutils}/bin/sort -nr | ${pkgs.coreutils}/bin/head -n 1 | ${pkgs.coreutils}/bin/cut -d' ' -f2-)
             if [ -z "$LATEST_DUMP" ]; then
@@ -218,6 +222,9 @@ in
             fi
           '';
           sourcePathExpr = ''"$LATEST_DUMP"'';
+          localPruneScript = ''
+            ${pkgs.findutils}/bin/find /var/backup/forgejo -maxdepth 1 -type f -name "forgejo-dump-*.zip" -mtime +30 -delete
+          '';
         };
       }
     ];

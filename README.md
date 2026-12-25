@@ -32,7 +32,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
   - Noctalia v5.6: `[plugins]` com a fonte `official` **pinada pelo flake** (`inputs.noctalia-plugins`, `type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `umbriel-session.target`.
   - Luciole é o handler `inode/directory` (`xdg.mimeApps`), com `checkConfig` validado em build; `xdg-terminal-exec` aponta para o kitty.
 - **Ferramentas de sistema (`Alfa`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts no desktop (sem self-update fora do Nix).
-- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`** (imagens `:latest` atualizadas às 04:00 pelo `podman-auto-update`), segredos `sops-nix` + `age`, snapshots **Restic** (+ UI **Backrest** `wt0-only`) e `.tar.gz.age` no **Proton Drive** e **Dropbox** com alertas via **ntfy**.
+- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`** (imagens `:latest` atualizadas às 04:00 pelo `podman-auto-update`), segredos `sops-nix` + `age`, snapshots **Restic** (check semanal com `--read-data-subset`, espelho local e segunda cópia no Alfa, UI **Backrest** `wt0-only` com login) e `.tar.gz.age` no **Proton Drive** e **Dropbox** (inclui chaves de host e `rclone.conf`), com métricas de frescor no Grafana, watchdog externo no Alfa e alertas via **ntfy**.
 
 ---
 
@@ -126,7 +126,7 @@ flowchart LR
 | **Beszel** | `https://metrics.darkgui.com.br` | 🔒 `wt0-only` | `omega:8090` | Métricas históricas de CPU, GPU, S.M.A.R.T., ZFS e containers |
 | **Grafana** | `https://grafana.darkgui.com.br` | 🔒 `wt0-only` | `omega:3003` | 12 dashboards (curados + modelos Node Exporter Full, Traefik Oficial, VictoriaMetrics/VictoriaLogs, Gatus e ntfy), MetricsQL, logs (VictoriaLogs) e alertas via `ntfy` |
 | **ntfy** | `https://ntfy.darkgui.com.br` | 🔒 `wt0-only` | `omega:2586` | Alertas push da infraestrutura (`infra-alerts`) |
-| **Backrest** | `https://backups.darkgui.com.br` | 🔒 `wt0-only` | `omega:9898` | Interface web para inspecionar e restaurar snapshots Restic |
+| **Backrest** | `https://backups.darkgui.com.br` | 🔒 `wt0-only` + login | `omega:9898` | Inspeção e restore de snapshots Restic (repo `proton-backups`, restores em `/var/lib/backrest/restores`) |
 | **Immich** *(desativado)* | `https://photos.darkgui.com.br` | — | `Alfa:2283` (`wt0`) | Desativado temporariamente em `hosts/alfa/services/immich.nix` |
 
 ### Serviços Internos (`wt0`) e Locais (`Alfa`)

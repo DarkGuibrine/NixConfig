@@ -12,7 +12,14 @@
       externalConfig = pkgs.writeText "backrest-external-config.json" (
         builtins.toJSON {
           instance = "omega-backup";
-          auth.disabled = true;
+          auth = {
+            users = [
+              {
+                name = "admin";
+                passwordBcrypt = "\${file:\${CREDENTIALS_DIRECTORY}/admin-bcrypt}";
+              }
+            ];
+          };
           repos = [
             {
               id = "proton-backups";
@@ -26,6 +33,13 @@
       );
     in
     {
+      sops.secrets."admin_password_hash" = {
+        sopsFile = ../../../secrets/backrest.yaml;
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+
       users = {
         groups.backrest = { };
         users.backrest = {
@@ -39,6 +53,7 @@
       systemd = {
         tmpfiles.rules = [
           "d /var/lib/backrest 0750 backrest backrest -"
+          "d /var/lib/backrest/restores 0700 backrest backrest -"
           "d /var/cache/backrest 0750 backrest backrest -"
         ];
 
@@ -66,6 +81,7 @@
             ExecStart = lib.getExe pkgs.backrest;
             LoadCredential = [
               "repo-password:${config.sops.secrets."vault_mirror/backup_passphrase".path}"
+              "admin-bcrypt:${config.sops.secrets."admin_password_hash".path}"
             ];
             User = "backrest";
             Group = "backrest";

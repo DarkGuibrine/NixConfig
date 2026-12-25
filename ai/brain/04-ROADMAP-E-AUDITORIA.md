@@ -2,7 +2,7 @@
 
 Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]] · [[02-MODULOS-E-DECISOES]] · [[03-BUGS-E-WORKAROUNDS]].
 
-Última revisão: 2026-12-25 (Backrest com repositório Restic declarativo; revisão anterior em 2026-12-07).
+Última revisão: 2026-12-25 (hardening dos backups, segunda cópia no Alfa e primeiro restore drill; revisão anterior em 2026-12-07).
 Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = melhoria · **P3** = ideia.
 
 ---
@@ -17,13 +17,13 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 ## P1 — Dívida técnica / confiabilidade
 
-* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium, Traefik e OxiCloud (`/var/lib/oxicloud` + dump do PostgreSQL; `hosts/omega/services/restic.nix`), com UI Web **Backrest** (`https://backups.darkgui.com.br`) para inspeção/restore e repositório `proton-backups` já cadastrado via config externa declarativa; falta executar o primeiro restore drill e documentar o checklist trimestral.
+* **Restore drill de backups:** Restic cobre Vaultwarden, Forgejo, Atuin, Miniflux, Karakeep, NetBird, Technitium, Traefik e OxiCloud (`/var/lib/oxicloud` + dump do PostgreSQL; `hosts/omega/services/restic.nix`), com UI Web **Backrest** (`https://backups.darkgui.com.br`, login admin) para inspeção/restore e repositório `proton-backups` declarado em config externa. Primeiro drill em **2026-12-25**: restaurado `/var/backup/miniflux/miniflux.sql` do snapshot `91e47471` para `/var/lib/backrest/restores` via API do Backrest (operação 14, sucesso; sha256 `7744f9bc…` idêntico ao original; cópia temporária removida). Repetir trimestralmente.
 * **Immich desativado:** `hosts/alfa/services/immich.nix` está com `enable = false`. Se reativar no futuro, incluir `/var/lib/immich` em uma rotina dedicada de backup (ADR-023).
 * **CI sem indexação estrutural:** `check.yml` valida formato/lint/flake + links do `ai/brain/`, mas não verifica drift do grafo. Opcional: `nix run .#graphify-nix` em job noturno e publicar `GRAPH_REPORT.md` como artefato.
 * **`graphify-nix` sem modo `--check`:** hoje sempre reescreve `graphify-out/`. Um `--check` (gera em tmp e compara contagem de nós/arestas) permitiria uso em CI.
-* **Containers em `:latest` + auto-update:** política atual no omega (`AutoUpdate=registry`, 04:00) e no open-webui do Alfa (`docker-update-open-webui.timer`); healthchecks adicionados em `dns-server`, `netbird-server` e `netbird-dashboard`; `OnFailure` nos quadlets; alerta de backup Restic atrasado no Grafana. Falta validar restore drill na UI do Backrest.
+* **Containers em `:latest` + auto-update:** política atual no omega (`AutoUpdate=registry`, 04:00) e no open-webui do Alfa (`docker-update-open-webui.timer`); healthchecks adicionados em `dns-server`, `netbird-server` e `netbird-dashboard`; `OnFailure` nos quadlets; alertas de frescor dos backups no Grafana (`backup_last_success_timestamp_seconds`) + watchdog externo no Alfa. Restore drill inicial validado pelo Backrest.
 * **Criptografia em repouso no omega:** avaliar ZFS encryption por dataset (ex.: dados do Vaultwarden/OxiCloud) com desbloqueio via sops; exige recriar datasets e testar o boot, por isso não foi aplicado agora.
-* **Experiência de recuperação:** runbook em [[05-RUNBOOK-RECUPERACAO]]; backup offline de `/etc/ssh/ssh_host_*` e `/var/lib/sbctl` segue manual.
+* **Experiência de recuperação:** runbook em [[05-RUNBOOK-RECUPERACAO]]; chaves de host e `rclone.conf` agora vão criptografados ao Proton/Dropbox (`host-secrets-backup`), mas backup offline de `/var/lib/sbctl` e das chaves age administradoras segue manual.
 * **Partes fora do Nix:** binário do `ai-memory` em `~/.local/bin` não é reprodutível; empacotar em `pkgs/` quando estabilizar.
 * **Chaotic-Nyx:** o repo foi arquivado em dez/2025 e voltou depois; `nixpkgs` segue `chaotic/nixpkgs`. Decisão atual: manter. Alternativa para o kernel, se precisar: `xddxdd/nix-cachyos-kernel`.
 * **Documentação × código:** ao mudar portas/serviços, atualizar `hosts/omega/services/_catalog.nix`, [[01-ARQUITETURA-E-HOSTS]] e o catálogo do `README.md` na mesma mudança.
@@ -88,4 +88,4 @@ para quem quiser tentar de novo:
    da bridge, que tem nome dinâmico) ou migrar consumidores para `.1`;
 3. lembrar que a rota DoH do Traefik usa a porta web do serviço (`:5380`), não `:80`.
 
-Pendências que seguem abertas: fazer o primeiro restore drill no Backrest, cadastrar `miniflux/admin_password` no sops, identificar/revogar a chave age `key3` e backup de `/var/lib/sbctl`.
+Pendências que seguem abertas: cadastrar `miniflux/admin_password` no sops, identificar/revogar a chave age `key3` e backup de `/var/lib/sbctl`.

@@ -208,6 +208,7 @@ in
     gatusName = "Backrest (Restic UI)";
     subdomain = "backups";
     backend = "http://127.0.0.1:9898";
+    healthPath = "/readyz";
     wt0Only = true;
     gatusGroup = "Core Services";
     gatusConditions = [
