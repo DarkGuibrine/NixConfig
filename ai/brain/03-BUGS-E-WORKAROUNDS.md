@@ -37,6 +37,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** manter o `HOME` temporário por execução, mas apontar `XDG_CACHE_HOME` para o `StateDirectory` do runner em disco (`/var/lib/forgejo-runner/omega/.cache`), onde o cache Nix é reutilizado; limpar `forgejo-ci-home.*` antigos (>3 h) no checkout, remover o `HOME` no fim do job, centralizar o bootstrap em `.forgejo/scripts/ci-env.sh`, pular os passos Nix pesados do `check.yml` em commits só de docs (`*.nix`, `.tack/` e `.forgejo/` disparam validação), trocar a avaliação dupla (`nix-eval-jobs` + dry-build) por um único `nix flake check --no-build --all-systems` e ampliar os timeouts para 30/35 min (`check.yml`/`update.yml`).
 * **Evidência:** `.forgejo/workflows/{check,update}.yml`, logs dos runs 176/177 do Forgejo, `df -h /tmp` no omega (11 GiB/12 GiB antes da limpeza).
 
+### `Automated Flake Update` falha em `base16.nix` sem `nixpkgs`
+
+* **Sintoma:** `Update tack pins, Dry-Build & Verify All Hosts` falha em `nix flake check` com `function 'outputs' called without required argument 'nixpkgs'` ao avaliar `base16` via `stylix` (URL do run 206, job 221 do Forgejo).
+* **Causa:** o `stylix` `cb2396d` passou a declarar `base16.inputs.nixpkgs.follows = "nixpkgs"`, exigido pelo `base16.nix` `6f25db30` (usado só no `formatter`). O Nix entrega inputs adicionados por follows via lock, mas o resolver do `tack` (`.tack/default.nix`, `mkCallerNodes`) só percorre `raw.inputs` do `flake.nix` transitivo e não passa `nixpkgs` ao `base16`.
+* **Correção:** pin `base16` na rev anterior `75ed5e5e3fce37df22e49125181fa37899c3ccd6` (`frozen = true`) e `[inputs.stylix.follows] base16 = "base16"` em `.tack/pins.toml`; `lib`/`nixosModule`/`homeManagerModule` são equivalentes (a diferença é só o `formatter`). Remover quando o tack passar a repassar inputs do lock.
+* **Evidência:** `.tack/pins.toml`, `.tack/pins.lock.json`, log do job 221 (`/api/v1/repos/DarkGui/NixConfig/actions/jobs/221/logs`), `nix flake check --no-build --all-systems` OK com `stylix cb2396d` + `base16 75ed5e5`.
+
 ### `nix fmt` reclama de `_hardware-configuration.nix`
 
 * **Sintoma:** `nixfmt` reescreve hardware config e polui o diff.

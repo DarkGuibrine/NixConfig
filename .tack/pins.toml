@@ -69,6 +69,12 @@ url = "github:jacopone/antigravity-nix"
 [inputs.antigravity-nix.follows]
 nixpkgs = "nixpkgs"
 
+# Rev anterior à mudança que passou a exigir `nixpkgs` em base16.nix; o tack ainda
+# não entrega inputs injetados por follows aninhados (stylix -> base16).
+[inputs.base16]
+url = "github:SenchoPens/base16.nix?rev=75ed5e5e3fce37df22e49125181fa37899c3ccd6"
+frozen = true
+
 [inputs.chaotic]
 url = "github:chaotic-cx/nyx/nyxpkgs-unstable"
 
@@ -193,6 +199,7 @@ nixpkgs = "nixpkgs"
 url = "github:nix-community/stylix"
 
 [inputs.stylix.follows]
+base16 = "base16"
 flake-parts = "flake-parts"
 nixpkgs = "nixpkgs"
 
