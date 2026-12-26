@@ -1,6 +1,10 @@
 _: {
   flake.modules.homeManager.desktop-social = _: {
     programs.nixcord.config.plugins.sunbird = {
+      desktop-themes = {
+        enable = true;
+        theme = "Catppuccin Mocha";
+      };
       call-timer.enable = true;
       silent-typing.enable = true;
       clear-urls.enable = true;
