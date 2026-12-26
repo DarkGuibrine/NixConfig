@@ -135,7 +135,7 @@ _: {
           blur_optimized = false;
         }
         {
-          match.namespace = "^noctalia-(dock|panel|attached-panel)$";
+          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$";
           backdrop_effect = "liquid-glass";
           blur_ignore_alpha = 0.0;
         }
