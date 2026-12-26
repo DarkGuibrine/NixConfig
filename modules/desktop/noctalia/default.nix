@@ -39,6 +39,11 @@
         packages = with pkgs; [ wl-clipboard ];
       };
 
+      services.wl-clip-persist = {
+        enable = true;
+        clipboardType = "regular";
+      };
+
       # Daemon do ydotool (plugin Auto Clicker): sem root, escreve em /dev/uinput.
       # Cliente e daemon usam o mesmo default: $XDG_RUNTIME_DIR/.ydotool_socket.
       systemd.user.services.ydotoold = {
@@ -81,8 +86,9 @@
               "amirfarzamnia/autoclicker"
               "icefish/phone-connect"
               "noctalia/screen_recorder"
-              "noctalia/translator"
+              "srounce/systemd"
               "tadomika_ari/w-engine"
+              "zumik3-del/opencode-go-usage"
             ]
             ++ lib.optional isUmbriel "noctalia/umbriel-companion";
             auto_update = "none";
@@ -121,7 +127,6 @@
               enable_clipboard_action = true;
               panel_placement = "attached";
             };
-            "tadomika_ari/w-engine".sync_colors = false;
           };
 
           storage = {

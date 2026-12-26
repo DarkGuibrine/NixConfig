@@ -24,12 +24,12 @@ _: {
           lock = {
             timeout = 600;
             action = "lock";
-            enabled = true;
+            enabled = false;
           };
           screen-off = {
             timeout = 660;
             action = "screen_off";
-            enabled = true;
+            enabled = false;
           };
         };
       };
@@ -76,20 +76,6 @@ _: {
       control_center = {
         sidebar = "compact";
         hidden_tabs = [ "screen-time" ];
-        shortcuts = [
-          { type = "audio"; }
-          { type = "mic_mute"; }
-          { type = "dark_mode"; }
-          { type = "screen_recorder"; }
-          { type = "clipboard"; }
-          { type = "system"; }
-        ];
-      };
-
-      osd = {
-        position = "top_right";
-        orientation = "vertical";
-        position_vertical = "center_right";
       };
 
       system.monitor.enabled = true;

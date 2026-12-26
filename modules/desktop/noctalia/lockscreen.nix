@@ -5,10 +5,7 @@ _: {
     {
       programs.noctalia.settings = {
         # DND enquanto travado; restaura o estado anterior no unlock.
-        lockscreen = {
-          dnd = true;
-          blurred_desktop = true;
-        };
+        lockscreen.dnd = true;
 
         lockscreen_widgets = {
           enabled = true;
@@ -30,6 +27,8 @@ _: {
               box_height = 0.0;
               cx = osConfig.host.monitor.width / 2.0;
               cy = 300.0;
+              placement_width = osConfig.host.monitor.width * 1.0;
+              placement_height = osConfig.host.monitor.height * 1.0;
               rotation = 0.0;
               settings = {
                 format = "{:%H:%M}";
@@ -43,6 +42,8 @@ _: {
               box_height = 196.0;
               cx = osConfig.host.monitor.width / 2.0;
               cy = osConfig.host.monitor.height - 182.0;
+              placement_width = osConfig.host.monitor.width * 1.0;
+              placement_height = osConfig.host.monitor.height * 1.0;
               rotation = 0.0;
               settings = {
                 background_color = "surface_container";
