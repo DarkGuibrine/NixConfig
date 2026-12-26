@@ -28,11 +28,7 @@
           # `noctalia.toml` é escrito pelo template; `files` só habilita o preset.
           include = {
             optional.files = [ "noctalia.toml" ];
-            files = [
-              "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml"
-              "/run/current-system/sw/share/umbriel/effects/border/audio/effect.toml"
-              "/run/current-system/sw/share/umbriel/effects/backdrop/liquid-glass/effect.toml"
-            ];
+            files = [ "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml" ];
           };
 
           general = {
@@ -50,12 +46,10 @@
             {
               name = "terminal";
               spawn_when_empty = "kitty --class scratchpad-terminal";
-              hide_when_empty = true;
             }
             {
               name = "music";
               spawn_when_empty = "kitty --class scratchpad-music";
-              hide_when_empty = true;
             }
           ];
 
@@ -140,6 +134,7 @@
               enabled = true;
               duration_ms = 200;
             };
+            dim_unfocused.enabled = true;
             # Desligado: o Noctalia já anima as próprias superfícies.
             layers.enabled = false;
           };
@@ -168,8 +163,6 @@
             scrolling = {
               default_extent_fraction = 0.5;
               center_underfull_strip = true;
-              center_focused = "on_overflow";
-              center_on_overview_select = true;
             };
           };
 
@@ -200,7 +193,7 @@
             touchpad = {
               tap = true;
               natural_scroll = true;
-              # Touchpad desligado enquanto há mouse externo conectado.
+              # Em desktop com mouse externo o touchpad fica inerte ao digitar.
               disable_on_external_mouse = true;
             };
             mouse = {
@@ -215,7 +208,6 @@
               follows_focus = false;
             };
             focus.follows_mouse = "off";
-            mod_right_double_click = "maximize";
             drag_edge_scroll = {
               enabled = true;
               trigger_zone = 40;

@@ -105,7 +105,6 @@ _: {
       "submap[screenshot],Escape" = "submap reset";
       "Print" = "spawn noctalia msg screenshot-region";
       "Shift+Print" = "spawn noctalia msg screenshot-fullscreen";
-      "Ctrl+Print" = "spawn noctalia msg screenshot-window";
 
       "Mod+F9" = "spawn noctalia msg plugin noctalia/screen_recorder:service all toggle";
       "Mod+Ctrl+R" = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
@@ -114,27 +113,13 @@ _: {
       "Mod+N" = "spawn noctalia msg notification-dnd-toggle";
       "Mod+Shift+T" = "spawn noctalia msg theme-mode-toggle";
 
-      "Mod+Shift+B" = "effect-border-set audio";
-      "Mod+Ctrl+B" = "effect-border-set pulse";
-
+      "Mod+Shift+N" = "spawn noctalia msg nightlight-toggle";
       "Mod+Shift+X" = "spawn noctalia msg caffeine-toggle";
       "Mod+P" = "spawn noctalia msg power-cycle";
       "Mod+Shift+O" = "dpms-off";
 
       "Mod+Q" = {
         action = "window-close";
-        repeat = false;
-      };
-      "Mod+Shift+Q" = {
-        action = "window-kill";
-        repeat = false;
-      };
-      "Mod+Shift+D" = {
-        action = "window-minimize";
-        repeat = false;
-      };
-      "Mod+Shift+BackSpace" = {
-        action = "window-restore-minimized";
         repeat = false;
       };
       "Mod+Escape" = "session-quit";
@@ -146,10 +131,6 @@ _: {
       "Mod+Shift+L" = "spawn noctalia msg session lock";
       "Mod+F11" = {
         action = "window-toggle-fullscreen";
-        repeat = false;
-      };
-      "Mod+Shift+F" = {
-        action = "window-toggle-windowed-fullscreen";
         repeat = false;
       };
       "Mod+F" = {
@@ -176,13 +157,6 @@ _: {
         action = "column-toggle-tabbed";
         repeat = false;
       };
-      "Mod+BackSlash" = {
-        action = "layout-toggle-split";
-        repeat = false;
-      };
-      "Mod+Ctrl+WheelUp" = "zoom-in";
-      "Mod+Ctrl+WheelDown" = "zoom-out";
-      "Mod+Ctrl+0" = "zoom-reset";
       "Mod+Ctrl+Up" = "column-focus-tab-previous";
       "Mod+Ctrl+Down" = "column-focus-tab-next";
       "Mod+Ctrl+Right" = "window-swap-next";
@@ -204,7 +178,6 @@ _: {
       "Mod+Ctrl+1" = "workspace-set-layout scrolling";
       "Mod+Ctrl+2" = "workspace-set-layout dwindle";
       "Mod+Ctrl+3" = "workspace-set-layout master";
-      "Mod+Ctrl+4" = "workspace-set-layout stacking";
       "Mod+Shift+E" = "config-reload";
 
       "Mod+Minus" = "window-set-primary-extent 0.5";
@@ -274,10 +247,6 @@ _: {
 
       "Mod+O" = {
         action = "overview-toggle";
-        repeat = false;
-      };
-      "Mod+Ctrl+O" = {
-        action = "overview-toggle spread";
         repeat = false;
       };
       "Mod+Shift+Slash" = "cheatsheet-toggle";
