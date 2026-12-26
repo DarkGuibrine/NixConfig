@@ -140,10 +140,6 @@
               enabled = true;
               duration_ms = 200;
             };
-            dim_unfocused = {
-              enabled = true;
-              dim = 0.25;
-            };
             # Desligado: o Noctalia já anima as próprias superfícies.
             layers.enabled = false;
           };
