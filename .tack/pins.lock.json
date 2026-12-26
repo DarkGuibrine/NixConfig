@@ -39,7 +39,7 @@
     "nox-extension-developer": "github:ProjectNox-org/nox-extension-developer",
     "optiscaler-client": "github:Optiscaler-Client/Optiscaler-Client",
     "ponytail_skills": "github:DietrichGebert/ponytail",
-    "punktfunk": "git+https://git.unom.io/unom/punktfunk?ref=nix-stable",
+    "punktfunk": "git+https://git.unom.io/unom/punktfunk?ref=nix-canary",
     "quadlet-nix": "github:SEIAROTg/quadlet-nix",
     "sops-nix": "github:Mic92/sops-nix",
     "srvos": "github:nix-community/srvos",
@@ -452,10 +452,10 @@
   "punktfunk": {
     "type": "git",
     "url": "https://git.unom.io/unom/punktfunk",
-    "ref": "refs/heads/nix-stable",
-    "rev": "1e6fdab64d1d25b85ba917602ef59da1239a1314",
-    "narHash": "sha256-4RlSU/gB47kRM6q+q9A5Pbt9fj8A7cMvJvIHillPHOI=",
-    "lastModified": 1796812459
+    "ref": "refs/heads/nix-canary",
+    "rev": "b93f5bb36015a2c10ba3dc55886f36fafbbfa015",
+    "narHash": "sha256-xa1WdXRK7340UV5E3lHeUtuBGqEltVBoO/w0aYGzs+4=",
+    "lastModified": 1798163787
   },
   "quadlet-nix": {
     "type": "github",

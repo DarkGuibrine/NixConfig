@@ -246,9 +246,6 @@ url = "github:numtide/llm-agents.nix"
 [inputs.llm-agents.follows]
 nixpkgs = "nixpkgs"
 
-[inputs.punktfunk]
-url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable"
-
 [inputs.claude-plugins-official]
 url = "github:anthropics/claude-plugins-official"
 type = "fetch"
@@ -328,3 +325,6 @@ type = "fetch"
 [inputs.humanizer]
 url = "github:blader/humanizer"
 type = "fetch"
+
+[inputs.punktfunk]
+url = "git+https://git.unom.io/unom/punktfunk?ref=nix-canary"
