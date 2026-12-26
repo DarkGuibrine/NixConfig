@@ -76,6 +76,14 @@ _: {
       control_center = {
         sidebar = "compact";
         hidden_tabs = [ "screen-time" ];
+        shortcuts = [
+          { type = "audio"; }
+          { type = "mic_mute"; }
+          { type = "dark_mode"; }
+          { type = "screen_recorder"; }
+          { type = "clipboard"; }
+          { type = "system"; }
+        ];
       };
 
       osd = {

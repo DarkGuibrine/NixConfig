@@ -31,7 +31,9 @@
             "media"
             "notifications"
             "clipboard"
+            "network"
             "bluetooth"
+            "brightness"
             "volume"
             "w-engine-widget"
           ]
@@ -39,6 +41,7 @@
           ++ [
             "phone_connect"
             "autoclicker"
+            "privacy"
             "tray"
             "recorder"
           ];
@@ -83,6 +86,21 @@
             format = "{:%H:%M}";
             vertical_format = "{:%H\n%M}";
             tooltip_format = "{:%A, %B %d, %Y}";
+          };
+          network = {
+            show_label = true;
+            peek = true;
+            vpn_status = "both";
+          };
+          brightness = {
+            show_glyph = true;
+            show_label = true;
+            peek = true;
+          };
+          privacy = {
+            type = "privacy";
+            hide_inactive = true;
+            icon_spacing = 6;
           };
           media = {
             hide_when_no_media = true;

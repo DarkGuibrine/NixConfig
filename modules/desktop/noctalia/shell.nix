@@ -45,14 +45,31 @@ _: {
             categories = true;
             app_grid = false;
             default_view = "all";
-            sort_by_usage = false;
-            show_app_actions = false;
+            sort_by_usage = true;
+            show_app_actions = true;
+            pinned = [
+              "dev.noctalia.luciole"
+              "dev.zed.Zed"
+              "ai.opencode.desktop"
+              "org.telegram.desktop"
+              "kitty"
+              "com.github.th-ch.youtube-music"
+              "com.discord.libdiscord"
+              "zen-beta"
+            ];
             width = 600;
             providers = {
               calculator.global = true;
               emoji.prefix = "emo";
               wallpaper.prefix = "wall";
               windows.prefix = "win";
+            };
+            dmenu.entry.ssh = {
+              label = "SSH";
+              command = "awk '/^Host /{print $2}' ~/.ssh/config";
+              exec = "kitty ssh {selection}";
+              prefix = "ssh";
+              glyph = "server";
             };
           };
           screenshot = {
