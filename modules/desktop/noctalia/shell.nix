@@ -8,18 +8,8 @@ _: {
     in
     {
       programs.noctalia.settings = {
-        accessibility.font_scale = 0.9;
-
         shell = {
           avatar_path = "${config.home.homeDirectory}/Downloads/Fotos/Fotos perfil/kashira.png";
-          animation = {
-            enabled = true;
-            speed = 0.9;
-          };
-          screen_corners = {
-            enabled = true;
-            size = 24;
-          };
           umbriel_overview_type_to_launch_enabled = isUmbriel;
           umbriel_overview_close_on_launch_enabled = isUmbriel;
           umbriel_audio_provider_enabled = isUmbriel;
