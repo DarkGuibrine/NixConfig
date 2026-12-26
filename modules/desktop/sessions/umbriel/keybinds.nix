@@ -105,6 +105,7 @@ _: {
       "submap[screenshot],Escape" = "submap reset";
       "Print" = "spawn noctalia msg screenshot-region";
       "Shift+Print" = "spawn noctalia msg screenshot-fullscreen";
+      "Ctrl+Print" = "spawn noctalia msg screenshot-window";
 
       "Mod+F9" = "spawn noctalia msg plugin noctalia/screen_recorder:service all toggle";
       "Mod+Ctrl+R" = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-toggle";
@@ -131,6 +132,10 @@ _: {
       "Mod+Shift+L" = "spawn noctalia msg session lock";
       "Mod+F11" = {
         action = "window-toggle-fullscreen";
+        repeat = false;
+      };
+      "Mod+Shift+F" = {
+        action = "window-toggle-windowed-fullscreen";
         repeat = false;
       };
       "Mod+F" = {
@@ -178,6 +183,7 @@ _: {
       "Mod+Ctrl+1" = "workspace-set-layout scrolling";
       "Mod+Ctrl+2" = "workspace-set-layout dwindle";
       "Mod+Ctrl+3" = "workspace-set-layout master";
+      "Mod+Ctrl+4" = "workspace-set-layout stacking";
       "Mod+Shift+E" = "config-reload";
 
       "Mod+Minus" = "window-set-primary-extent 0.5";
@@ -247,6 +253,10 @@ _: {
 
       "Mod+O" = {
         action = "overview-toggle";
+        repeat = false;
+      };
+      "Mod+Ctrl+O" = {
+        action = "overview-toggle spread";
         repeat = false;
       };
       "Mod+Shift+Slash" = "cheatsheet-toggle";

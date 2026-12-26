@@ -46,10 +46,12 @@
             {
               name = "terminal";
               spawn_when_empty = "kitty --class scratchpad-terminal";
+              hide_when_empty = true;
             }
             {
               name = "music";
               spawn_when_empty = "kitty --class scratchpad-music";
+              hide_when_empty = true;
             }
           ];
 
@@ -134,7 +136,10 @@
               enabled = true;
               duration_ms = 200;
             };
-            dim_unfocused.enabled = true;
+            dim_unfocused = {
+              enabled = true;
+              dim = 0.25;
+            };
             # Desligado: o Noctalia já anima as próprias superfícies.
             layers.enabled = false;
           };
@@ -163,6 +168,8 @@
             scrolling = {
               default_extent_fraction = 0.5;
               center_underfull_strip = true;
+              center_focused = "on_overflow";
+              center_on_overview_select = true;
             };
           };
 
@@ -193,7 +200,7 @@
             touchpad = {
               tap = true;
               natural_scroll = true;
-              # Em desktop com mouse externo o touchpad fica inerte ao digitar.
+              # Touchpad desligado enquanto há mouse externo conectado.
               disable_on_external_mouse = true;
             };
             mouse = {

@@ -42,8 +42,12 @@ _: {
           allow_shortcuts_inhibit = false;
         }
         {
-          match.app_id = "^(Emulator|zenity|xdg-desktop-portal|org\\.pulseaudio\\.pavucontrol)$";
+          match.app_id = "^(Emulator|zenity|xdg-desktop-portal.*|org\\.pulseaudio\\.pavucontrol)$";
           default_floating = true;
+        }
+        {
+          match.layout = "stacking";
+          title_bar = "on";
         }
         {
           match.title = "^(Open File|Select|Choose a wallpaper|Open Folder|Save As|Library|Choose Where to Download|File Operation Progress|Rename|Copy Files|Move Files|Search Files)";
@@ -53,6 +57,8 @@ _: {
           match.title = "^(Picture-in-Picture|Picture in picture)$";
           default_floating = true;
           default_maximize = false;
+          default_focused = false;
+          focus_on_activate = false;
           default_position = {
             x = 20;
             y = 20;
