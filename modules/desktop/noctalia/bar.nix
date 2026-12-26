@@ -10,19 +10,20 @@
       programs.noctalia.settings = {
         bar.default = {
           position = "left";
-          thickness = 36;
+          thickness = 32;
           margin_ends = 0;
           radius = 0;
           background_opacity = 0.85;
-          capsule_opacity = 0.85;
           shadow = false;
           contact_shadow = false;
           layer = "top";
-          capsule = true;
-          capsule_fill = "surface_container";
+          capsule = false;
           hover_highlight = true;
+          font_scale = 0.9;
+          scale = 0.95;
+          padding = 12;
+          widget_spacing = 4;
           start = [
-            "session"
             "launcher"
             "workspaces"
             "clock"
@@ -35,15 +36,16 @@
             "bluetooth"
             "brightness"
             "volume"
+            "privacy"
             "w-engine-widget"
           ]
           ++ lib.optional isUmbriel "umbriel"
           ++ [
             "phone_connect"
             "autoclicker"
-            "privacy"
             "tray"
             "recorder"
+            "session"
           ];
           dead_zone.actions = {
             right = "panel-toggle control-center";
@@ -115,7 +117,7 @@
           tray.drawer = true;
           notifications.actions.right = "notification-dnd-toggle";
           notifications.hide_when_no_unread = true;
-          # Barra de 36 px: só o glifo, valor no hover.
+          # Barra de 32 px: só o glifo, valor no hover.
           volume.peek = true;
           volume.actions.middle = "volume-mute";
         }
