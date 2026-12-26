@@ -64,6 +64,8 @@
         settings = {
           theme = {
             shell_mode = "follow";
+            # Stylix só fornece a variante escura; o toggle não deve clarear o portal GNOME.
+            sync_color_scheme = false;
             templates = {
               enable_builtin_templates = true;
               enable_community_templates = true;
@@ -71,6 +73,7 @@
               builtin_ids = [ "luciole" ] ++ lib.optional isUmbriel "umbriel";
               community_ids = [
                 "antigravity"
+                "claude-code"
                 "fastfetch"
                 "heroiclauncher"
                 "papirus-icons"

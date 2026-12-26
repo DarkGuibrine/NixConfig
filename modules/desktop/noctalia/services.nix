@@ -24,12 +24,12 @@ _: {
           lock = {
             timeout = 600;
             action = "lock";
-            enabled = false;
+            enabled = true;
           };
           screen-off = {
             timeout = 660;
             action = "screen_off";
-            enabled = false;
+            enabled = true;
           };
         };
       };
@@ -62,7 +62,7 @@ _: {
       };
 
       nightlight = {
-        enabled = false;
+        enabled = true;
         temperature_day = 6500;
         temperature_night = 4000;
       };
@@ -76,6 +76,12 @@ _: {
       control_center = {
         sidebar = "compact";
         hidden_tabs = [ "screen-time" ];
+      };
+
+      osd = {
+        position = "top_right";
+        orientation = "vertical";
+        position_vertical = "center_right";
       };
 
       system.monitor.enabled = true;

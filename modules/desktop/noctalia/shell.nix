@@ -17,14 +17,15 @@ _: {
           niri_overview_close_on_launch_enabled = isNiri;
           telemetry_enabled = false;
           offline_mode = false;
+          show_location = false;
           panel = {
-            transparency_mode = "solid";
+            transparency_mode = "soft";
             floating_layer = "top";
             floating_offset = 8;
             shadow = false;
             borders = true;
             border_color = "outline_variant";
-            border_width = 1.0;
+            border_width = 1.5;
             open_near_click_launcher = true;
             open_near_click_clipboard = true;
             open_near_click_control_center = true;
@@ -56,6 +57,7 @@ _: {
           };
           screenshot = {
             confirm_region = true;
+            remember_last_region = true;
             copy_to_clipboard = true;
           };
           session.actions = [

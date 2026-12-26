@@ -13,6 +13,8 @@
           thickness = 36;
           margin_ends = 0;
           radius = 0;
+          background_opacity = 0.85;
+          capsule_opacity = 0.85;
           shadow = false;
           contact_shadow = false;
           layer = "top";
@@ -23,6 +25,7 @@
             "session"
             "launcher"
             "workspaces"
+            "clock"
           ];
           end = [
             "media"
@@ -38,8 +41,6 @@
             "autoclicker"
             "tray"
             "recorder"
-            "opencode-go-usage"
-            "systemd-units"
           ];
           dead_zone.actions = {
             right = "panel-toggle control-center";
@@ -62,9 +63,8 @@
           launcher_position = "none";
           pinned = [
             "dev.noctalia.luciole"
-            "org.kde.dolphin"
             "dev.zed.Zed"
-            "opencode-desktop"
+            "ai.opencode.desktop"
             "org.telegram.desktop"
             "kitty"
             "com.github.th-ch.youtube-music"
@@ -79,17 +79,27 @@
         desktop_widgets.enabled = true;
 
         widget = {
+          clock = {
+            format = "{:%H:%M}";
+            vertical_format = "{:%H\n%M}";
+            tooltip_format = "{:%A, %B %d, %Y}";
+          };
+          media = {
+            hide_when_no_media = true;
+            hide_when_idle = true;
+            actions.scroll_up = "volume-up";
+          };
           phone_connect.type = "icefish/phone-connect:bar";
           # Só aparece na barra enquanto está clicando (clique = parar).
           autoclicker.type = "amirfarzamnia/autoclicker:widget";
           recorder.type = "noctalia/screen_recorder:recorder";
           "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
-          opencode-go-usage.type = "zumik3-del/opencode-go-usage:bar";
-          systemd-units.type = "srounce/systemd:unit-status";
           tray.drawer = true;
+          notifications.actions.right = "notification-dnd-toggle";
           notifications.hide_when_no_unread = true;
           # Barra de 36 px: só o glifo, valor no hover.
           volume.peek = true;
+          volume.actions.middle = "volume-mute";
         }
         // lib.optionalAttrs isUmbriel {
           umbriel.type = "noctalia/umbriel-companion:bar";

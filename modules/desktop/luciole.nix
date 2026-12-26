@@ -38,6 +38,7 @@
           show_preview = true;
           chooser_show_preview = true;
           compact_menus = true;
+          single_window = true;
           background_opacity = 0.94;
           terminal_command = "kitty";
           directories_first = true;
