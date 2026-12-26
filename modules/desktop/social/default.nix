@@ -5,6 +5,16 @@
 {
   flake.modules.homeManager.desktop-social =
     { pkgs, ... }:
+    let
+      # O patch do Nixcord falha com --fuzz=0 no Sunbird 0.8.8; o hunk de
+      # `ui-desktop/src/lib.rs` só mudou de contexto.
+      sunbird = (pkgs.callPackage "${inputs.nixcord}/pkgs/sunbird" { }).overrideAttrs {
+        patchFlags = [
+          "-p1"
+          "--fuzz=1"
+        ];
+      };
+    in
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
 
@@ -23,6 +33,7 @@
         discord.phoenix = {
           enable = true;
           clientMod = "sunbird";
+          sunbird.package = sunbird;
         };
       };
     };
