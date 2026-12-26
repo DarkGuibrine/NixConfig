@@ -117,7 +117,6 @@ _: {
       "Mod+Shift+B" = "effect-border-set audio";
       "Mod+Ctrl+B" = "effect-border-set pulse";
 
-      "Mod+Shift+N" = "spawn noctalia msg nightlight-toggle";
       "Mod+Shift+X" = "spawn noctalia msg caffeine-toggle";
       "Mod+P" = "spawn noctalia msg power-cycle";
       "Mod+Shift+O" = "dpms-off";
