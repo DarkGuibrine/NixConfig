@@ -36,8 +36,10 @@
 
       stylix = {
         enable = true;
-        # Stylix master ainda declara release 26.11 (sem branch 27.05); reativar quando subir.
-        enableReleaseChecks = false;
+        autoEnable = false;
+        # Preserva os overlays que antes vinham junto com autoEnable = true
+        # (nixos-icons estilizado e styles system-wide do gtksourceview).
+        overlays.enable = true;
         polarity = "dark";
 
         image = ./assets/wallpaper.jpg;
@@ -91,12 +93,16 @@
         # `fish` desligado no NixOS porque já é estilizado pelo Home Manager,
         # evitando rodar o script `base16-fish` duas vezes a cada sessão.
         targets = {
+          console.enable = true;
+          font-packages.enable = true;
+          fontconfig.enable = true;
           gtk.enable = true;
+          gtksourceview.enable = true;
+          nixos-icons.enable = true;
           gnome.enable = isGnome;
           plymouth.enable = config.boot.plymouth.enable or false;
           grub.enable = config.boot.loader.grub.enable or false;
           limine.enable = config.boot.loader.limine.enable or false;
-          console.enable = true;
           qt.enable = false;
           fish.enable = false;
         };
@@ -109,7 +115,6 @@
     };
   flake.modules.homeManager.desktop-theme = _: {
     stylix = {
-      enableReleaseChecks = false;
       # Com autoEnable = false, desativamos todos os alvos por padrão.
       # Isso elimina blacklist manual, evita alvos quebrados/depreciados
       # e dá controle explícito sobre o que é estilizado.

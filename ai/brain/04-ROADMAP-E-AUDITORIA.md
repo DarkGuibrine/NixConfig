@@ -30,7 +30,7 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 
 ## P2 — Melhorias planejadas
 
-* **Release checks:** `stylix.enableReleaseChecks` e `aagl.enableNixpkgsReleaseBranchCheck` estão desligados porque os upstreams ainda são 26.11; reativar quando houver suporte a 27.05.
+* **Release checks:** o `stylix` já acompanha 27.05 e voltou a validar o release (default `enableReleaseChecks`); só `aagl.enableNixpkgsReleaseBranchCheck` segue desligado porque o upstream ainda é 26.11; reativar quando subir.
 * **ncro:** `cache.mass_query` subiu para 160/24; se ainda houver timeout de narinfo no `just check`, medir de novo (rajada de 200 misses) antes de mexer em `http-connections`.
 * **`devShells.default`:** `graphify` e `graphify-nix` já disponíveis; avaliar adicionar `nix-topology` render local (`nix build .#topology.<system>`) e um atalho documentado.
 * **Unificar wrappers Python do Graphify:** `~/.local/bin/graphify-python` (Home Manager) e `ai/graphify-nix.py` resolvem problemas diferentes; consolidar quando o nixpkgs corrigir o re-exec (ver [[03-BUGS-E-WORKAROUNDS]]).
