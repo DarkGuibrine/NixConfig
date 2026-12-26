@@ -23,13 +23,13 @@
           rsync
           unrar
           unzip
-          vim
           wget
         ];
 
         variables = {
-          EDITOR = "vim";
-          VISUAL = "vim";
+          # O módulo base do NixOS define `vim`; aqui o editor padrão é o `nano`.
+          EDITOR = lib.mkForce "nano";
+          VISUAL = lib.mkForce "nano";
         };
       };
 
