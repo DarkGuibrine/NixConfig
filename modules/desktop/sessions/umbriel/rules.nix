@@ -134,6 +134,11 @@ _: {
           match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd|window-switcher)$";
           blur_optimized = false;
         }
+        {
+          match.namespace = "^noctalia-(dock|panel|attached-panel)$";
+          backdrop_effect = "liquid-glass";
+          blur_ignore_alpha = 0.0;
+        }
       ];
     };
   };

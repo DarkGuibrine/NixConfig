@@ -28,7 +28,11 @@
           # `noctalia.toml` é escrito pelo template; `files` só habilita o preset.
           include = {
             optional.files = [ "noctalia.toml" ];
-            files = [ "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml" ];
+            files = [
+              "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml"
+              "/run/current-system/sw/share/umbriel/effects/border/audio/effect.toml"
+              "/run/current-system/sw/share/umbriel/effects/backdrop/liquid-glass/effect.toml"
+            ];
           };
 
           general = {
@@ -215,6 +219,7 @@
               follows_focus = false;
             };
             focus.follows_mouse = "off";
+            mod_right_double_click = "maximize";
             drag_edge_scroll = {
               enabled = true;
               trigger_zone = 40;

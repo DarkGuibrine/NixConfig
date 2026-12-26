@@ -114,6 +114,9 @@ _: {
       "Mod+N" = "spawn noctalia msg notification-dnd-toggle";
       "Mod+Shift+T" = "spawn noctalia msg theme-mode-toggle";
 
+      "Mod+Shift+B" = "effect-border-set audio";
+      "Mod+Ctrl+B" = "effect-border-set pulse";
+
       "Mod+Shift+N" = "spawn noctalia msg nightlight-toggle";
       "Mod+Shift+X" = "spawn noctalia msg caffeine-toggle";
       "Mod+P" = "spawn noctalia msg power-cycle";
@@ -121,6 +124,18 @@ _: {
 
       "Mod+Q" = {
         action = "window-close";
+        repeat = false;
+      };
+      "Mod+Shift+Q" = {
+        action = "window-kill";
+        repeat = false;
+      };
+      "Mod+Shift+D" = {
+        action = "window-minimize";
+        repeat = false;
+      };
+      "Mod+Shift+BackSpace" = {
+        action = "window-restore-minimized";
         repeat = false;
       };
       "Mod+Escape" = "session-quit";
@@ -162,6 +177,13 @@ _: {
         action = "column-toggle-tabbed";
         repeat = false;
       };
+      "Mod+BackSlash" = {
+        action = "layout-toggle-split";
+        repeat = false;
+      };
+      "Mod+Ctrl+WheelUp" = "zoom-in";
+      "Mod+Ctrl+WheelDown" = "zoom-out";
+      "Mod+Ctrl+0" = "zoom-reset";
       "Mod+Ctrl+Up" = "column-focus-tab-previous";
       "Mod+Ctrl+Down" = "column-focus-tab-next";
       "Mod+Ctrl+Right" = "window-swap-next";
