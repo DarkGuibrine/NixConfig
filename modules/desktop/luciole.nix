@@ -39,6 +39,9 @@
           chooser_show_preview = true;
           compact_menus = true;
           single_window = true;
+          sidebar_tree = true;
+          always_show_status_bar = true;
+          remember_folder_views = true;
           background_opacity = 0.94;
           terminal_command = "kitty";
           directories_first = true;
@@ -48,6 +51,110 @@
           restore_last_window = true;
           chooser_start_folder = "last";
         };
+      };
+    };
+
+    xdg.dataFile = {
+      "luciole/scripts/abrir-no-zed.sh" = {
+        executable = true;
+        text = ''
+          #!/bin/sh
+          set -eu
+          if [ "$#" -gt 0 ]; then
+            exec zed "$@"
+          fi
+          exec zed "$PWD"
+        '';
+      };
+      "luciole/scripts/abrir-terminal.sh" = {
+        executable = true;
+        text = ''
+          #!/bin/sh
+          set -eu
+          if [ "$#" -gt 0 ] && [ -d "$1" ]; then
+            exec kitty --directory "$1"
+          fi
+          exec kitty
+        '';
+      };
+      "luciole/scripts/copiar-caminho.sh" = {
+        executable = true;
+        text = ''
+          #!/bin/sh
+          set -eu
+          if [ "$#" -gt 0 ]; then
+            printf '%s\n' "$@" | wl-copy
+          else
+            printf '%s\n' "$PWD" | wl-copy
+          fi
+        '';
+      };
+      "luciole/scripts/copiar-uri.py" = {
+        executable = true;
+        text = ''
+          #!/usr/bin/env python3
+          import pathlib
+          import subprocess
+          import sys
+
+          paths = [pathlib.Path(p).resolve() for p in sys.argv[1:]] or [pathlib.Path.cwd()]
+          uris = [p.as_uri() for p in paths]
+          subprocess.run(["wl-copy"], input="\n".join(uris) + "\n", text=True, check=True)
+        '';
+      };
+      "luciole/scripts/comprimir-zip.py" = {
+        executable = true;
+        text = ''
+          #!/usr/bin/env python3
+          import pathlib
+          import sys
+          import zipfile
+
+          paths = [pathlib.Path(p).resolve() for p in sys.argv[1:]]
+          if not paths:
+              sys.exit(0)
+          base = paths[0].parent
+          out = base / f"{paths[0].name}.zip"
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+              for path in paths:
+                  if path.is_dir():
+                      for child in path.rglob("*"):
+                          if child.is_file():
+                              try:
+                                  arcname = child.relative_to(base)
+                              except ValueError:
+                                  arcname = child.name
+                              archive.write(child, arcname)
+                  elif path.is_file():
+                      try:
+                          arcname = path.relative_to(base)
+                      except ValueError:
+                          arcname = path.name
+                      archive.write(path, arcname)
+        '';
+      };
+      "luciole/scripts/extrair-aqui.py" = {
+        executable = true;
+        text = ''
+          #!/usr/bin/env python3
+          import pathlib
+          import subprocess
+          import sys
+
+          suffixes = (".tar.zst", ".tar.gz", ".tar.xz", ".tar.bz2", ".zip", ".7z", ".rar", ".tar")
+          for arg in sys.argv[1:]:
+              path = pathlib.Path(arg).resolve()
+              if not path.is_file():
+                  continue
+              stem = path.name + "-extraido"
+              for suffix in suffixes:
+                  if path.name.lower().endswith(suffix):
+                      stem = path.name[: -len(suffix)]
+                      break
+              dest = path.with_name(stem)
+              dest.mkdir(exist_ok=True)
+              subprocess.run(["7zz", "x", "-y", "-o" + str(dest), str(path)], check=False)
+        '';
       };
     };
 
