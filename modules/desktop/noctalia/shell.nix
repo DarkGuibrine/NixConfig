@@ -10,10 +10,6 @@ _: {
       programs.noctalia.settings = {
         shell = {
           avatar_path = "${config.home.homeDirectory}/Downloads/Fotos/Fotos perfil/kashira.png";
-          animation = {
-            enabled = true;
-            speed = 1.2;
-          };
           umbriel_overview_type_to_launch_enabled = isUmbriel;
           umbriel_overview_close_on_launch_enabled = isUmbriel;
           umbriel_audio_provider_enabled = isUmbriel;
@@ -23,13 +19,13 @@ _: {
           offline_mode = false;
           show_location = false;
           panel = {
-            transparency_mode = "glass";
+            transparency_mode = "soft";
             floating_layer = "top";
             floating_offset = 8;
-            shadow = true;
-            borders = false;
+            shadow = false;
+            borders = true;
             border_color = "outline_variant";
-            border_width = 1.0;
+            border_width = 1.5;
             open_near_click_launcher = true;
             open_near_click_clipboard = true;
             open_near_click_control_center = true;

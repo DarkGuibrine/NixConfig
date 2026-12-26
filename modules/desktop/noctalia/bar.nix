@@ -10,25 +10,19 @@
       programs.noctalia.settings = {
         bar.default = {
           position = "left";
-          thickness = 56;
-          margin_ends = 10;
-          margin_edge = 8;
-          radius = 18;
-          background_opacity = 0.68;
-          capsule_opacity = 0.8;
-          shadow = true;
+          thickness = 36;
+          margin_ends = 0;
+          radius = 0;
+          background_opacity = 0.85;
+          capsule_opacity = 0.85;
+          shadow = false;
           contact_shadow = false;
           layer = "top";
           capsule = true;
           capsule_fill = "surface_container";
-          capsule_thickness = 1.0;
-          capsule_padding = 4;
           hover_highlight = true;
-          font_scale = 1.0;
-          scale = 1.0;
-          padding = 10;
-          widget_spacing = 4;
           start = [
+            "session"
             "launcher"
             "workspaces"
             "clock"
@@ -41,16 +35,15 @@
             "bluetooth"
             "brightness"
             "volume"
-            "privacy"
             "w-engine-widget"
           ]
           ++ lib.optional isUmbriel "umbriel"
           ++ [
             "phone_connect"
             "autoclicker"
+            "privacy"
             "tray"
             "recorder"
-            "session"
           ];
           dead_zone.actions = {
             right = "panel-toggle control-center";
@@ -63,7 +56,7 @@
         dock = {
           enabled = true;
           icon_size = 32;
-          shadow = true;
+          shadow = false;
           magnification = true;
           magnification_scale = 1.45;
           active_scale = 1.0;
@@ -95,13 +88,14 @@
             tooltip_format = "{:%A, %B %d, %Y}";
           };
           network = {
-            show_label = false;
+            show_label = true;
+            peek = true;
             vpn_status = "both";
           };
           brightness = {
             show_glyph = true;
             show_label = true;
-            peek = false;
+            peek = true;
           };
           privacy = {
             type = "privacy";
@@ -109,8 +103,8 @@
             icon_spacing = 6;
           };
           media = {
-            hide_when_no_media = false;
-            hide_when_idle = false;
+            hide_when_no_media = true;
+            hide_when_idle = true;
             actions.scroll_up = "volume-up";
           };
           phone_connect.type = "icefish/phone-connect:bar";
@@ -119,16 +113,11 @@
           recorder.type = "noctalia/screen_recorder:recorder";
           "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
           tray.drawer = true;
-          notifications = {
-            actions.right = "notification-dnd-toggle";
-            hide_when_no_unread = false;
-          };
-          # Valores sempre visíveis na barra HUD (56 px).
-          volume = {
-            peek = false;
-            show_label = true;
-            actions.middle = "volume-mute";
-          };
+          notifications.actions.right = "notification-dnd-toggle";
+          notifications.hide_when_no_unread = true;
+          # Barra de 36 px: só o glifo, valor no hover.
+          volume.peek = true;
+          volume.actions.middle = "volume-mute";
         }
         // lib.optionalAttrs isUmbriel {
           umbriel.type = "noctalia/umbriel-companion:bar";
