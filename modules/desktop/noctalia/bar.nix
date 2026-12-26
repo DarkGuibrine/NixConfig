@@ -36,10 +36,9 @@
           ++ [
             "phone_connect"
             "autoclicker"
-            "tray"
-            "recorder"
             "opencode-go-usage"
-            "systemd-units"
+            "recorder"
+            "tray"
           ];
           dead_zone.actions = {
             right = "panel-toggle control-center";
@@ -62,12 +61,11 @@
           launcher_position = "none";
           pinned = [
             "dev.noctalia.luciole"
-            "org.kde.dolphin"
             "dev.zed.Zed"
-            "opencode-desktop"
-            "org.telegram.desktop"
+            "ai.opencode.desktop"
             "kitty"
             "com.github.th-ch.youtube-music"
+            "org.telegram.desktop"
             "com.discord.libdiscord"
             "zen-beta"
           ];
