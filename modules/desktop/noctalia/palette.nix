@@ -4,8 +4,7 @@
   flake.modules.homeManager.desktop-noctalia =
     { osConfig, config, ... }:
     let
-      lightColors =
-        (config.stylix.base16.mkSchemeAttrs ../assets/tokyo-night-moon-light.yaml).withHashtag;
+      lightColors = (config.stylix.base16.mkSchemeAttrs ../assets/catppuccin-latte.yaml).withHashtag;
       isUmbriel = osConfig.host.desktop == "umbriel";
       isHyprland = osConfig.host.desktop == "hyprland";
       isNiri = osConfig.host.desktop == "niri";

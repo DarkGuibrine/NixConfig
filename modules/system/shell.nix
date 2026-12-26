@@ -84,24 +84,24 @@ in
           enable = lib.mkDefault true;
           presets = [ "nerd-font-symbols" ];
           settings = lib.fromTOML (builtins.readFile ./assets/starship.toml) // {
-            palette = "tokyo-night-moon";
-            palettes.tokyo-night-moon = {
-              base00 = "#1a1b26";
-              base01 = "#1f2335";
-              base02 = "#2f334d";
-              base03 = "#444a73";
-              base04 = "#828bb8";
-              base05 = "#c8d3f5";
-              base06 = "#b4c2f0";
-              base07 = "#d6e0ff";
-              base08 = "#f7768e";
-              base09 = "#ff9e64";
-              base0a = "#e0af68";
-              base0b = "#9ece6a";
-              base0c = "#86e1fc";
-              base0d = "#7aa2f7";
-              base0e = "#bb9af7";
-              base0f = "#c53b53";
+            palette = "catppuccin-mocha";
+            palettes.catppuccin-mocha = {
+              base00 = "#1e1e2e";
+              base01 = "#181825";
+              base02 = "#313244";
+              base03 = "#45475a";
+              base04 = "#585b70";
+              base05 = "#cdd6f4";
+              base06 = "#f5e0dc";
+              base07 = "#b4befe";
+              base08 = "#f38ba8";
+              base09 = "#fab387";
+              base0a = "#f9e2af";
+              base0b = "#a6e3a1";
+              base0c = "#94e2d5";
+              base0d = "#89b4fa";
+              base0e = "#cba6f7";
+              base0f = "#f2cdcd";
             };
           };
         };
