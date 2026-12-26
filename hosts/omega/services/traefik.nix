@@ -6,8 +6,8 @@ in
   flake.modules.nixos.omega =
     { lib, ... }:
     let
-      inherit (inventory) domain;
-      catalog = import ./_catalog.nix { inherit domain; };
+      inherit (inventory) domain netbirdIps;
+      catalog = import ./_catalog.nix { inherit domain netbirdIps; };
       defaultMiddlewares = [
         "rate-limit"
         "compress"
@@ -34,7 +34,17 @@ in
         ) catalog
       );
       catalogServices = builtins.listToAttrs (
-        map (s: lib.nameValuePair s.id { loadBalancer.servers = [ { url = s.backend; } ]; }) catalog
+        map (
+          s:
+          lib.nameValuePair s.id {
+            loadBalancer = {
+              servers = [ { url = s.backend; } ];
+            }
+            // lib.optionalAttrs (s ? serversTransport) {
+              inherit (s) serversTransport;
+            };
+          }
+        ) catalog
       );
     in
     {
@@ -113,6 +123,8 @@ in
               ];
             };
             http = {
+              # Console do Punktfunk usa certificado autoassinado no backend `wt0`.
+              serversTransports.punktfunk.insecureSkipVerify = true;
               middlewares = {
                 wt0-only.ipAllowList.sourceRange = [
                   "127.0.0.0/8"

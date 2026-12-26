@@ -286,10 +286,11 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** firewall da bridge `waydroid0` libera só DNS/DHCP (`53/tcp`, `53/udp`, `67/udp`).
 * **Evidência:** `hosts/alfa/services/virtualization.nix`.
 
-### Sunshine acessível em LAN não confiável
+### Punktfunk: plugins sem sandbox, tiles de lançadores HM e arte local descartada
 
-* **Correção:** `openFirewall = false`; portas liberadas apenas em `firewall.interfaces.wt0`.
-* **Evidência:** `hosts/alfa/services/streaming.nix`.
+* **Causa:** workaround antigo `~/.config/systemd/user/punktfunk-scripting.service.d/20-sandbox.conf` (`PUNKTFUNK_PLUGIN_SANDBOX=off`) de set/2026; o `path` da unit `punktfunk-host` não incluía `/etc/profiles/per-user/gui` (tiles do Heroic/Faugus/Hydra falhavam) e `PUNKTFUNK_LIBRARY_ART_ROOTS` não incluía os ícones do perfil HM.
+* **Correção:** override removido (kernel já permite user namespaces e `bwrap` 0.13.1 roda o sandbox); `modules/gaming/punktfunk.nix` adiciona o perfil HM ao `path` da unit e define `PUNKTFUNK_LIBRARY_ART_ROOTS` com home + ícones do sistema/HM + Flatpak. Pastas de biblioteca (`steam:/home/gui/games/steamapps`, `heroic:/home/gui/games`) concedidas via `punktfunk-host plugins grant`.
+* **Evidência:** `modules/gaming/punktfunk.nix`; `systemctl --user show punktfunk-scripting`; `journalctl --user -u punktfunk-scripting`.
 
 ### Immich sem aceleração / permissão de GPU
 

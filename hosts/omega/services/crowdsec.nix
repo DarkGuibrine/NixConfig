@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config) inventory;
-  catalog = import ./_catalog.nix { inherit (inventory) domain; };
+  catalog = import ./_catalog.nix { inherit (inventory) domain netbirdIps; };
   wt0Routers = map (s: "${s.id}@file") (builtins.filter (s: s.wt0Only or false) catalog) ++ [
     "technitium-doh@file"
     "vaultwarden-admin@file"

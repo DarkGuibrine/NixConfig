@@ -90,7 +90,7 @@ flowchart LR
     ├── services/                   # Serviços reutilizáveis (alerts, monitoring)
     ├── desktop/                    # Desktop: apps/tema/shell + sessions/ (Umbriel ativo; Hyprland, Niri, Mango, KDE, GNOME, COSMIC alternativos)
     ├── dev/                        # Toolchain, LSPs, `direnv` e stack de IA unificada em `dev/ai/`
-    └── gaming/                     # Steam, gamemode, gamescope e MangoHud
+    └── gaming/                     # Steam, gamemode, gamescope, MangoHud e host Punktfunk
 ```
 
 > [!IMPORTANT]
@@ -127,6 +127,7 @@ flowchart LR
 | **Grafana** | `https://grafana.darkgui.com.br` | 🔒 `wt0-only` | `omega:3003` | 12 dashboards (curados + modelos Node Exporter Full, Traefik Oficial, VictoriaMetrics/VictoriaLogs, Gatus e ntfy), MetricsQL, logs (VictoriaLogs) e alertas via `ntfy` |
 | **ntfy** | `https://ntfy.darkgui.com.br` | 🔒 `wt0-only` | `omega:2586` | Alertas push da infraestrutura (`infra-alerts`) |
 | **Backrest** | `https://backups.darkgui.com.br` | 🔒 `wt0-only` + login | `omega:9898` | Inspeção e restore de snapshots Restic (repo `proton-backups`, restores em `/var/lib/backrest/restores`) |
+| **Punktfunk** | `https://punktfunk.darkgui.com.br` | 🔒 `wt0-only` | `Alfa:47992` (`wt0`, HTTPS autoassinado) | Console web do host de game streaming (pareamento de aparelhos) |
 | **Immich** *(desativado)* | `https://photos.darkgui.com.br` | — | `Alfa:2283` (`wt0`) | Desativado temporariamente em `hosts/alfa/services/immich.nix` |
 
 ### Serviços Internos (`wt0`) e Locais (`Alfa`)
@@ -134,7 +135,7 @@ flowchart LR
 | Escopo | Serviço | Endereço | Finalidade |
 | :--- | :--- | :--- | :--- |
 | 🔒 `wt0` (`omega`) | **Atuin / Syncthing** | `100.104.151.223:8889` / `:8384` | Sync criptografado de histórico do shell e arquivos P2P |
-| 🔒 `wt0` (`Alfa`) | **llama.cpp Proxy / Sunshine** | `100.104.157.198:11434` / `:47990` | API LLM para o `omega` e game streaming Moonlight |
+| 🔒 `wt0` / 🏠 LAN (`Alfa`) | **llama.cpp Proxy / Punktfunk** | `100.104.157.198:11434` / console `:47992` (nativo `UDP 9777`) | API LLM para o `omega` e game streaming (host Punktfunk; pareamento obrigatório) |
 | 💻 Local (`Alfa`) | **llama.cpp Vulkan & Open-WebUI** | `127.0.0.1:8080` / `127.0.0.1:3080` | Inferência local multi-modelo GGUF sob demanda + interface de chat (container `:latest` atualizado às 04:00) |
 
 ---

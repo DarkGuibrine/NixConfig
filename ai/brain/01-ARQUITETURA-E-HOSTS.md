@@ -11,7 +11,7 @@ flowchart LR
     Omega["omega · 100.104.151.223\nVPS ARM64"]
   end
 
-  Alfa -->|"Immich :2283 · Beszel agent :45876\nllama.cpp :11434 · Sunshine :47984+"| Omega
+  Alfa -->|"Immich :2283 · Beszel agent :45876\nllama.cpp :11434 · Punktfunk :9777"| Omega
   Omega -->|"HTTPS públicas (Traefik 80/443)\nDNS 53 · Atty :8889 · Syncthing :8384"| Alfa
   Net["Internet"] -->|"22, 80, 443, 222/tcp · 3478/udp"| Omega
   Alfa -.->|"deploy-rs (localhost)"| Alfa
@@ -58,10 +58,10 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | VMs | `libvirtd` (QEMU sem root, swtpm), Waydroid, winboat |
 | IA local | `services.llama-cpp` (Vulkan, `127.0.0.1:8080`, preset multi-modelo em `/var/lib/llama-cpp/models`) + socket `llama-cpp-netbird` em `100.104.157.198:11434` + Open-WebUI (container, `127.0.0.1:3080`, RAG via SearXNG do omega) |
 | Fotos | Immich **desativado temporariamente** em `hosts/alfa/services/immich.nix` |
-| Streaming | Sunshine restrito a `wt0` (47984/47989/47990/48010 TCP; 47998–48000, 48002, 48010 UDP) |
+| Streaming | **Punktfunk** (`modules/gaming/punktfunk.nix`): host user `gui` nos grupos `punktfunk`/`input`; `desktopSession = true`, `gamescopeHdr = false` (Umbriel é SDR; gamescope stock 8-bit); `openFirewall = true` (LAN + `wt0`): QUIC/mDNS `UDP 9777/5353`, mgmt API `TCP 47990`, console `TCP 47992/47993`; console só responde LAN/VPN e pareamento é obrigatório; plugin runner em sandbox `bwrap`/`passt`; codifica em HEVC/VA-API 10-bit (AV1 Vulkan indisponível no probe). |
 | Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART); `observability` (exporters `node :9100`, `systemd :9558`, `wireguard :9586`, `zfs :9134` na `wt0` + Alloy → VictoriaLogs) |
 | Build Nix | `nix-daemon` com `TMPDIR=/var/tmp` (o `/tmp` é tmpfs 50 %) |
-| Usuário | `gui`: `wheel`, `docker`, `libvirtd`, `video`, `render`, `audio`, `gamemode`, `agents`, `i2c`, `networkmanager`; `linger = true` |
+| Usuário | `gui`: `wheel`, `docker`, `libvirtd`, `video`, `render`, `audio`, `gamemode`, `agents`, `i2c`, `networkmanager`, `input`, `punktfunk`; `linger = true` |
 
 ## omega — VPS headless
 
@@ -95,6 +95,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Grafana | `grafana.*` | `127.0.0.1:3003` (12 dashboards + 14 regras de alerta → `ntfy`) | `wt0-only` |
 | ntfy | `ntfy.*` | `127.0.0.1:2586` | `wt0-only` |
 | Backrest | `backups.*` | `127.0.0.1:9898` (UI Restic) | `wt0-only` |
+| Punktfunk | `punktfunk.*` | `Alfa 100.104.157.198:47992` (`wt0`, backend HTTPS autoassinado via `serversTransport`) | `wt0-only` |
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 

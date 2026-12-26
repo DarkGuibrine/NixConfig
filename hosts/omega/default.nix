@@ -65,7 +65,7 @@
         nameservers = [ "172.30.0.53" ];
         hosts.${config.inventory.netbirdIps.omega} = map (s: "${s.subdomain}.${config.inventory.domain}") (
           lib.filter (s: s.wt0Only or false) (
-            import ./services/_catalog.nix { inherit (config.inventory) domain; }
+            import ./services/_catalog.nix { inherit (config.inventory) domain netbirdIps; }
           )
         );
       };

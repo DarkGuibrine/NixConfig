@@ -2,7 +2,7 @@
 # Consumido por `traefik.nix`, `gatus.nix` e `glance.nix` para evitar duplicação
 # de subdomínios, portas de backend e endpoints de healthcheck.
 # Prefixo `_` mantém o arquivo fora do auto-import do `import-tree`.
-{ domain }:
+{ domain, netbirdIps }:
 let
   defaultHttpsConditions = [
     "[STATUS] == 200"
@@ -217,6 +217,19 @@ in
     ];
     glanceIcon = "si:restic";
     inGatus = true;
+    inGlance = true;
+  }
+  {
+    id = "punktfunk";
+    title = "Punktfunk";
+    subdomain = "punktfunk";
+    # Console do host Punktfunk no Alfa; certificado autoassinado, por isso o
+    # `serversTransport` dedicado com `insecureSkipVerify` no Traefik.
+    backend = "https://${netbirdIps.alfa}:47992";
+    serversTransport = "punktfunk";
+    wt0Only = true;
+    glanceIcon = "si:steam";
+    inGatus = false;
     inGlance = true;
   }
 ]

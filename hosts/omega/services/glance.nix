@@ -6,8 +6,8 @@ in
   flake.modules.nixos.omega =
     { lib, ... }:
     let
-      inherit (inventory) domain;
-      catalog = import ./_catalog.nix { inherit domain; };
+      inherit (inventory) domain netbirdIps;
+      catalog = import ./_catalog.nix { inherit domain netbirdIps; };
       monitorSites = map (
         s:
         {
