@@ -124,6 +124,7 @@
         "gamemode"
         "agents"
         "input"
+        "netbird"
       ];
       openssh.authorizedKeys.keys = config.inventory.authorizedKeys.workstation;
     };

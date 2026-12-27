@@ -20,35 +20,6 @@ in
           runHook postInstall
         '';
       };
-
-      image = pkgs.dockerTools.buildLayeredImage {
-        name = "localhost/darkgui-site";
-        tag = "latest";
-        contents = [
-          site
-          pkgs.nodejs_24
-        ];
-        fakeRootCommands = ''
-          mkdir -p data
-          chown 1000:1000 data
-        '';
-        config = {
-          Cmd = [
-            "${pkgs.nodejs_24}/bin/node"
-            "${site}/share/darkgui-site/src/main.js"
-          ];
-          WorkingDir = "${site}/share/darkgui-site";
-          User = "1000:1000";
-          ExposedPorts."3000/tcp" = { };
-          Volumes."/data" = { };
-          Env = [
-            "NODE_ENV=production"
-            "HOST=0.0.0.0"
-            "PORT=3000"
-            "DATA_DIR=/data"
-          ];
-        };
-      };
     in
     {
       sops = {
@@ -62,42 +33,51 @@ in
         };
       };
 
-      systemd = {
-        tmpfiles.rules = [
-          "d /var/lib/darkgui-site 0750 1000 1000 -"
-        ];
-
-        services.darkgui-site-image = {
-          description = "Carrega a imagem Nix do darkgui-site no podman";
-          requiredBy = [ "darkgui-site.service" ];
-          before = [ "darkgui-site.service" ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${pkgs.podman}/bin/podman load -i ${image}";
-          };
-        };
-
-        services.darkgui-site = {
-          requires = [ "darkgui-site-image.service" ];
-          after = [ "darkgui-site-image.service" ];
-          restartTriggers = [ image ];
+      users = {
+        groups.darkgui-site = { };
+        users.darkgui-site = {
+          isSystemUser = true;
+          group = "darkgui-site";
+          home = "/var/lib/darkgui-site";
         };
       };
 
-      virtualisation.quadlet.containers.darkgui-site = {
-        autoStart = true;
-        unitConfig.OnFailure = "backup-failure-notify@%n.service";
-        containerConfig = {
-          image = "localhost/darkgui-site:latest";
-          pull = "never";
-          user = "1000:1000";
-          publishPorts = [ "127.0.0.1:${toString port}:3000" ];
-          volumes = [ "/var/lib/darkgui-site:/data" ];
-          environments.TZ = "America/Bahia";
-          environmentFiles = [ config.sops.templates."darkgui-site.env".path ];
-          dropCapabilities = [ "ALL" ];
-          noNewPrivileges = true;
+      systemd = {
+        tmpfiles.rules = [
+          "d /var/lib/darkgui-site 0750 darkgui-site darkgui-site -"
+          "Z /var/lib/darkgui-site - darkgui-site darkgui-site -"
+        ];
+
+        services.darkgui-site = {
+          description = "darkgui.com.br web server";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "network.target" ];
+          unitConfig.OnFailure = "backup-failure-notify@%n.service";
+          environment = {
+            NODE_ENV = "production";
+            HOST = "127.0.0.1";
+            PORT = toString port;
+            DATA_DIR = "/var/lib/darkgui-site";
+            TZ = "America/Bahia";
+          };
+          serviceConfig = {
+            User = "darkgui-site";
+            Group = "darkgui-site";
+            WorkingDirectory = "${site}/share/darkgui-site";
+            ExecStart = "${pkgs.nodejs_24}/bin/node ${site}/share/darkgui-site/src/main.js";
+            EnvironmentFile = config.sops.templates."darkgui-site.env".path;
+            Restart = "on-failure";
+            RestartSec = "5s";
+            NoNewPrivileges = true;
+            PrivateTmp = true;
+            ProtectSystem = "strict";
+            ProtectHome = true;
+            ReadWritePaths = [ "/var/lib/darkgui-site" ];
+            CapabilityBoundingSet = "";
+            LockPersonality = true;
+            # V8/Node JIT exige páginas RWX.
+            MemoryDenyWriteExecute = false;
+          };
         };
       };
     };

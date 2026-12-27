@@ -1,7 +1,13 @@
 {
   # Rede core e malha NetBird presentes em todas as máquinas.
   flake.modules.nixos.network = {
-    services.netbird.enable = true;
+    services.netbird.clients.default = {
+      port = 51820;
+      name = "netbird";
+      interface = "wt0";
+      hardened = true;
+      dir.state = "/var/lib/netbird";
+    };
 
     # systemd-resolved evita corrida entre NetworkManager e openresolv no /etc/resolv.conf
     # e habilita Split-DNS / Match Domains nativos do NetBird via D-Bus.

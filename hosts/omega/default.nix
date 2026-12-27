@@ -84,6 +84,7 @@
             "networkmanager"
             "wheel"
             "podman"
+            "netbird"
           ];
           openssh.authorizedKeys.keys = config.inventory.authorizedKeys.server;
         };
