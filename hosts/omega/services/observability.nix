@@ -775,6 +775,7 @@ in
             ];
             serviceConfig = {
               ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:9428";
+              DynamicUser = true;
               PrivateTmp = true;
               NoNewPrivileges = true;
               ProtectSystem = "strict";

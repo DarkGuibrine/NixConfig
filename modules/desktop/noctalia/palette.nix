@@ -76,7 +76,6 @@
                 "prismlauncher"
                 "steam"
                 "telegram"
-                "thunderbird"
               ];
             };
           };

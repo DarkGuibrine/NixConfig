@@ -45,11 +45,6 @@ in
 
         fish = {
           enable = true;
-          shellAliases = {
-            upd = "just -d /etc/nixos -f /etc/nixos/justfile switch";
-            pinupd = "with-gh-token just -d /etc/nixos -f /etc/nixos/justfile pinupd";
-            pinlook = "with-gh-token just -d /etc/nixos -f /etc/nixos/justfile pinlook";
-          };
           interactiveShellInit = ''
             function with-gh-token
                 ${lib.optionalString (tokenFile != null) ''

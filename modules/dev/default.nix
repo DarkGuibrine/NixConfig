@@ -24,6 +24,12 @@ _: {
         before = [ "nh-clean.service" ];
       };
 
+      programs.fish.shellAliases = {
+        upd = "just -d /etc/nixos -f /etc/nixos/justfile switch";
+        pinupd = "with-gh-token just -d /etc/nixos -f /etc/nixos/justfile pinupd";
+        pinlook = "with-gh-token just -d /etc/nixos -f /etc/nixos/justfile pinlook";
+      };
+
       environment.systemPackages = with pkgs; [
         deploy-rs
         dix

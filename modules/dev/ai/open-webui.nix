@@ -12,7 +12,10 @@ in
       tmpfiles.rules = [ "d /var/lib/open-webui 0750 root root -" ];
 
       services.docker-open-webui = {
-        after = [ "llama-cpp.service" ];
+        after = [
+          "llama-cpp.service"
+          "netbird.service"
+        ];
         unitConfig.OnFailure = "backup-failure-notify@%n.service";
       };
 

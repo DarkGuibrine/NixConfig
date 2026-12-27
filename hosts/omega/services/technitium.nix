@@ -85,8 +85,10 @@ in
         }
         trap cleanup EXIT
 
+        ADMIN_PASS_ESC=''${ADMIN_PASS//\\/\\\\}
+        ADMIN_PASS_ESC=''${ADMIN_PASS_ESC//\"/\\\"}
         LOGIN_RESP=$(curl -fsS -K - -X POST "$API_URL/user/login" --data-urlencode "user=admin" <<EOF
-        data-urlencode = "pass=$ADMIN_PASS"
+        data-urlencode = "pass=$ADMIN_PASS_ESC"
         EOF
         )
 

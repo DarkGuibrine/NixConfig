@@ -1,3 +1,4 @@
+{ lib, ... }:
 {
   # Rede core e malha NetBird presentes em todas as máquinas.
   flake.modules.nixos.network = {
@@ -6,7 +7,7 @@
       name = "netbird";
       interface = "wt0";
       hardened = true;
-      dir.state = "/var/lib/netbird";
+      dir.state = lib.mkDefault "/var/lib/netbird";
     };
 
     # systemd-resolved evita corrida entre NetworkManager e openresolv no /etc/resolv.conf

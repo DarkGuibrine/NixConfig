@@ -50,7 +50,7 @@
       };
 
       # Só o essencial para inspecionar/gerenciar o host. Tooling de construção
-      # e diagnóstico vive em `modules/system/dev-tools.nix` (`dev-tools`) e no devShell.
+      # e diagnóstico vive em `modules/dev/default.nix` (`dev`) e no devShell.
       environment.systemPackages = with pkgs; [
         age
         nh

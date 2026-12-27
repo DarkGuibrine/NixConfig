@@ -66,9 +66,6 @@ pinupd:
 pinlook:
     nix run .#tack -- look
 
-# Aplica no Alfa e faz deploy no omega
-upda: switch omega
-
 # Gera o relatório do nixos-facter do Alfa (precisa de root; pede a senha do sudo)
 facter:
     sudo "$(nix build --no-link --print-out-paths .#nixosConfigurations.Alfa.pkgs.nixos-facter)/bin/nixos-facter" -o hosts/alfa/hardware/facter.json

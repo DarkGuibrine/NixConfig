@@ -128,7 +128,7 @@
         paths = [
           "/var/backup/vaultwarden"
           "/var/lib/vaultwarden"
-          "/var/lib/forgejo"
+          "/var/backup/forgejo"
           "/var/backup/atuin"
           "/var/backup/miniflux"
           "/var/backup/oxicloud"

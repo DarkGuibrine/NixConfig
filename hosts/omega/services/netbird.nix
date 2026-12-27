@@ -81,7 +81,12 @@ in
               autoUpdate = "registry";
               noNewPrivileges = true;
               dropCapabilities = [ "ALL" ];
-              addCapabilities = [ "NET_BIND_SERVICE" ];
+              addCapabilities = [
+                "NET_BIND_SERVICE"
+                "CHOWN"
+                "SETUID"
+                "SETGID"
+              ];
               healthCmd = "wget -q -O /dev/null http://127.0.0.1/ || exit 1";
               healthInterval = "30s";
               healthTimeout = "10s";

@@ -100,7 +100,6 @@
 
     programs.fish.shellAliases = {
       updo = "just -d /etc/nixos -f /etc/nixos/justfile omega";
-      upda = "just -d /etc/nixos -f /etc/nixos/justfile upda";
       deploy-omega = "just -d /etc/nixos -f /etc/nixos/justfile omega";
     };
 

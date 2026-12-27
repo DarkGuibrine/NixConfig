@@ -62,6 +62,8 @@
         enableIPv6 = true;
         # DNS público confiável para o host não ficar sem resolução se o container
         # Technitium cair; o domínio interno é delegado via `resolved.dnsDelegates`.
+        # Limitação: processos que leem /etc/resolv.conf direto (sem glibc NSS) ignoram
+        # `dnsDelegates`; subdomínios `wt0Only` também entram em `networking.hosts`.
         nameservers = [
           "9.9.9.9#dns.quad9.net"
           "1.1.1.1#cloudflare-dns.com"
@@ -144,6 +146,30 @@
           "z /var/lib/rclone/rclone.conf 0660 root rclone-backup -"
           "z /var/lib/rclone/rclone.lock 0660 root rclone-backup -"
         ];
+
+        services.netbird.serviceConfig.StateDirectory = lib.mkForce "netbird-client";
+
+        # Roda como root antes do daemon hardened para copiar o estado do cliente
+        # (config.json/state.json) sem tocar em /var/lib/netbird/{data,config.yaml,proxy-certs}.
+        services.netbird-client-migrate = {
+          description = "Migrate NetBird client state away from server directory";
+          before = [ "netbird.service" ];
+          requiredBy = [ "netbird.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          script = ''
+            set -euo pipefail
+            if [ ! -s /var/lib/netbird-client/config.json ] && [ -s /var/lib/netbird/config.json ]; then
+              install -d -m 0700 -o netbird -g netbird /var/lib/netbird-client
+              cp -a /var/lib/netbird/config.json /var/lib/netbird-client/config.json
+              [ ! -s /var/lib/netbird/state.json ] || cp -a /var/lib/netbird/state.json /var/lib/netbird-client/state.json
+              chown -R netbird:netbird /var/lib/netbird-client
+              chmod 0600 /var/lib/netbird-client/config.json
+            fi
+          '';
+        };
       };
 
       # Host key do Forgejo (porta 222) para o `nixos-git-sync` e o usuário `nixos`
@@ -154,6 +180,13 @@
       };
 
       services = {
+        # Separa o estado do cliente NetBird (`hardened = true`) de `/var/lib/netbird`,
+        # onde vivem `config.yaml`, `data/` e `proxy-certs/` dos quadlets server/proxy.
+        netbird = {
+          useRoutingFeatures = "server";
+          clients.default.dir.state = "/var/lib/netbird-client";
+        };
+
         # O stub do resolved ocupa 127.0.0.53/54:53 e impede o Technitium de publicar :53.
         # `dnsDelegates` mantém split-horizon do domínio interno no Technitium sem
         # derrubar a resolução externa do host quando o container parar.
@@ -167,9 +200,6 @@
             Domains = [ "~${config.inventory.domain}" ];
           };
         };
-
-        # NetBird Routing Features (server habilita ip_forward e regras de roteamento para Exit Node/rotas)
-        netbird.useRoutingFeatures = "server";
 
         getty.autologinUser = null;
       };
