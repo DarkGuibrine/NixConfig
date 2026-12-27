@@ -13,12 +13,10 @@
         antigravityPkgs.default # Google Antigravity 2.0 Base App
         antigravityPkgs.google-antigravity-cli # Google Antigravity CLI (agy)
         antigravityPkgs.google-antigravity-ide # Google Antigravity IDE
-        lmstudio
         opencode-desktop
 
         defuddle
         obsidian
-        obsidian-headless
       ];
     };
 }

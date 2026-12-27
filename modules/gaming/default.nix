@@ -26,7 +26,6 @@
 
       environment.systemPackages = [
         pkgs.latencydevil
-        pkgs.epic-games-launcher
       ];
 
       programs = {
@@ -36,7 +35,6 @@
           localNetworkGameTransfers.openFirewall = true;
           extraPackages = with pkgs; [
             mangohud_git
-            latencydevil
           ];
           extraCompatPackages = with pkgs; [
             proton-ge-bin
@@ -117,7 +115,6 @@
         faugus-launcher
         heroic
         hydralauncher
-        mangojuice
         optiscaler-client
         prismlauncher
         protonplus

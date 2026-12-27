@@ -2,7 +2,7 @@
 { inputs, lib, ... }:
 {
   flake.modules.nixos.desktop-greeter =
-    { config, pkgs, ... }:
+    { config, ... }:
     {
       imports = [ inputs.noctalia-greeter.nixosModules.default ];
 
@@ -16,8 +16,6 @@
         kdeconnect.enable = true;
         seahorse.enable = true;
       };
-
-      environment.systemPackages = [ pkgs.dux-gop ];
 
       services = {
         dbus.enable = true;

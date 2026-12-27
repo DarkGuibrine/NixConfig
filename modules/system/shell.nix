@@ -46,9 +46,9 @@ in
         fish = {
           enable = true;
           shellAliases = {
-            upd = "nh os switch -a";
-            pinupd = "pushd /etc/nixos && with-gh-token nix run .#tack -- update && popd";
-            pinlook = "pushd /etc/nixos && with-gh-token nix run .#tack -- look && popd";
+            upd = "just -d /etc/nixos -f /etc/nixos/justfile switch";
+            pinupd = "with-gh-token just -d /etc/nixos -f /etc/nixos/justfile pinupd";
+            pinlook = "with-gh-token just -d /etc/nixos -f /etc/nixos/justfile pinlook";
           };
           interactiveShellInit = ''
             function with-gh-token

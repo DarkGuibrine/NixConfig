@@ -18,8 +18,6 @@
 
       environment.systemPackages = with pkgs; [
         docker-compose
-        distrobox_git
-        distroshelf
       ];
 
       virtualisation.docker.storageDriver = "overlay2";

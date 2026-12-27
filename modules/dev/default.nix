@@ -34,9 +34,7 @@ _: {
         lixPackageSets.git.nix-fast-build
         nix-output-monitor
         nix-tree
-        nixpkgs-review
         nvd
-        php
       ];
     };
 
@@ -47,29 +45,19 @@ _: {
         ast-grep
         bun
         difftastic
-        duckdb
         git-lfs
         gitleaks
         nil
         nixd
         nodejs
-        pmbootstrap
         python3
-        # tomli 2.5.0 já satisfaz semgrep 1.180 (upstream ainda fixa ~=2.4.0).
-        (semgrep.overridePythonAttrs (old: {
-          pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "tomli" ];
-        }))
         sqlite
         uv
         yq-go
 
-        godot
-        wordcraft
-        #aseprite
         nixfmt
         prettier
         ruff
-        gofumpt
       ];
 
       home.sessionVariables = {

@@ -13,11 +13,6 @@ _: {
         }
 
         {
-          blur = true;
-          blur_optimized = true;
-        }
-
-        {
           match.app_id = "^(steam_app_[0-9]+|gamescope)$";
           tearing = true;
           vrr = "always";
@@ -36,10 +31,6 @@ _: {
         {
           match.app_id = "^(com\\.obsproject\\.Studio|discord|vesktop|com\\.discord\\.libdiscord|discord-phoenix)$";
           background_render = true;
-        }
-        {
-          match.app_id = "^(\\.virt-manager-wrapped|virt-manager)$";
-          allow_shortcuts_inhibit = false;
         }
         {
           match.app_id = "^(Emulator|zenity|xdg-desktop-portal|org\\.pulseaudio\\.pavucontrol)$";
@@ -64,7 +55,7 @@ _: {
           default_workspace = 2;
         }
         {
-          match.app_id = "^(steam_proton|steam_app.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|retroarch)$";
+          match.app_id = "^(steam_proton|steam_app.*|retroarch)$";
           default_fullscreen = true;
         }
         {

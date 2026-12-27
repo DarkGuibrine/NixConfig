@@ -71,23 +71,12 @@
           jellyfin-desktop
           pear-desktop
           qbittorrent
-          vlc
           cpu-x
           mission-center
         ];
       };
 
-      services = {
-        syncthing.enable = true;
-        gnome-keyring = {
-          enable = true;
-          components = [
-            "pkcs11"
-            "secrets"
-            "ssh"
-          ];
-        };
-      };
+      services.syncthing.enable = true;
 
       # "Abrir terminal aqui" e apps que usam xdg-terminal-exec.
       xdg.terminal-exec = {

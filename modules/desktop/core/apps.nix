@@ -16,8 +16,6 @@ _: {
         kdePackages.kdenlive
         loupe
         nvme-cli
-        xapp
-        #keyguard
       ];
     };
 }

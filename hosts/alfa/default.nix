@@ -99,9 +99,9 @@
     };
 
     programs.fish.shellAliases = {
-      updo = "deploy /etc/nixos#omega";
-      upda = "nh os switch -a && deploy /etc/nixos#omega";
-      deploy-omega = "deploy /etc/nixos#omega";
+      updo = "just -d /etc/nixos -f /etc/nixos/justfile omega";
+      upda = "just -d /etc/nixos -f /etc/nixos/justfile upda";
+      deploy-omega = "just -d /etc/nixos -f /etc/nixos/justfile omega";
     };
 
     users.users.gui = {
@@ -113,7 +113,6 @@
         "networkmanager"
         "wheel"
         "i2c"
-        "libvirtd"
         "docker"
         "video"
         "render"

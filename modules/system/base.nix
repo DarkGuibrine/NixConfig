@@ -9,16 +9,13 @@
         etc."xdg/fastfetch/config.jsonc".source = ./assets/fastfetch.jsonc;
 
         systemPackages = with pkgs; [
-          btop
           curl
           dig
           fastfetch
           fd
           git
-          htop
           jq
           ncdu
-          ookla-speedtest
           ripgrep
           rsync
           unrar

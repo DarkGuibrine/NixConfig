@@ -19,7 +19,6 @@
       home.packages = with pkgs; [
         protonmail-desktop
         telegram-desktop
-        thunderbird
       ];
 
       # O alvo `nixcord` do Stylix ainda lê opções legadas (Electron),
