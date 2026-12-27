@@ -221,29 +221,6 @@
               delay_ms = 100;
               max_speed = 2000.0;
             };
-            # `[[input.device]]` é plano: sem subtabelas mouse/keyboard e sem numlock_toggle.
-            device = [
-              {
-                name = "Attack Shark X11";
-                accel_profile = "flat";
-                sensitivity = 0.0;
-                natural_scroll = false;
-              }
-              {
-                name = "Akko F75";
-                layout = "us";
-                variant = "altgr-intl";
-                repeat_rate = 35;
-                repeat_delay = 450;
-              }
-              {
-                name = "AT Translated Set 2 keyboard";
-                layout = "us";
-                variant = "altgr-intl";
-                repeat_rate = 30;
-                repeat_delay = 500;
-              }
-            ];
           };
         };
       };

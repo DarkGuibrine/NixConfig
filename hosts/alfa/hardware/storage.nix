@@ -1,10 +1,9 @@
-{ config, ... }:
-let
-  inherit (config) inventory;
-in
-{
+_: {
   flake.modules.nixos.alfa =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+    let
+      alerts = config.services.infraAlerts;
+    in
     {
       # Builds grandes não cabem no /tmp em tmpfs; o daemon usa /var/tmp (ZFS).
       systemd.services.nix-daemon.environment.TMPDIR = "/var/tmp";
@@ -42,7 +41,7 @@ in
               ${pkgs.curl}/bin/curl -fsS -m 10 \
                 -H "Title: SMART alerta (Alfa)" \
                 --data-binary "$message" \
-                "http://${inventory.netbirdIps.omega}:2586/infra-alerts" \
+                "${alerts.ntfyUrl}/${alerts.topic}" \
                 >/dev/null 2>&1 || true
             '';
           };
@@ -53,8 +52,8 @@ in
           trim.enable = true;
           zed.settings = {
             ZED_NOTIFY_VERBOSE = true;
-            ZED_NTFY_TOPIC = "infra-alerts";
-            ZED_NTFY_URL = "http://${inventory.netbirdIps.omega}:2586";
+            ZED_NTFY_TOPIC = alerts.topic;
+            ZED_NTFY_URL = alerts.ntfyUrl;
           };
         };
       };

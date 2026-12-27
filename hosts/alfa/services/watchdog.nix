@@ -33,7 +33,7 @@ in
             Type = "oneshot";
             ExecStart = pkgs.writeShellScript "omega-watchdog" ''
               set -euo pipefail
-              url="https://backups.darkgui.com.br/readyz"
+              url="https://backups.${inventory.domain}/readyz"
               state="/run/omega-watchdog-last-alert"
               if ${pkgs.curl}/bin/curl -fsS --max-time 15 --retry 2 --retry-delay 5 "$url" >/dev/null 2>&1; then
                 rm -f "$state"

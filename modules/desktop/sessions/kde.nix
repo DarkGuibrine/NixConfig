@@ -13,6 +13,16 @@ _: {
 
       environment = {
         systemPackages = with pkgs; [
+          kdePackages.ark
+          kdePackages.dolphin
+          kdePackages.kio
+          kdePackages.kio-admin
+          kdePackages.kio-extras
+          kdePackages.kio-fuse
+          kdePackages.kio-gdrive
+          kdePackages.partitionmanager
+          kdePackages.plasma-integration
+          kdePackages.qtsvg
           kdePackages.filelight
           kdePackages.qtmultimedia
           kdePackages.kcalc
@@ -27,6 +37,9 @@ _: {
           kdePackages.signon-kwallet-extension
           kdePackages.qtwebengine
         ];
+
+        etc."xdg/menus/applications.menu".source =
+          "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
 
         plasma6.excludePackages = with pkgs.kdePackages; [
           elisa

@@ -25,9 +25,17 @@ _: {
       };
 
       environment.systemPackages = with pkgs; [
+        deploy-rs
+        dix
         gcc
         gnumake
+        just
+        lixPackageSets.git.nix-eval-jobs
+        lixPackageSets.git.nix-fast-build
+        nix-output-monitor
+        nix-tree
         nixpkgs-review
+        nvd
         php
       ];
     };
@@ -35,6 +43,35 @@ _: {
   flake.modules.homeManager.dev =
     { pkgs, ... }:
     {
+      home.packages = with pkgs; [
+        ast-grep
+        bun
+        difftastic
+        duckdb
+        git-lfs
+        gitleaks
+        nil
+        nixd
+        nodejs
+        pmbootstrap
+        python3
+        # tomli 2.5.0 já satisfaz semgrep 1.180 (upstream ainda fixa ~=2.4.0).
+        (semgrep.overridePythonAttrs (old: {
+          pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "tomli" ];
+        }))
+        sqlite
+        uv
+        yq-go
+
+        godot
+        wordcraft
+        #aseprite
+        nixfmt
+        prettier
+        ruff
+        gofumpt
+      ];
+
       home.sessionVariables = {
         # O `sops` 3.13 não casa a chave SSH via `SOPS_AGE_SSH_PRIVATE_KEY_FILE`;
         # converter a ed25519 do usuário (recipient `gui_alfa`) em identidade age sob demanda.

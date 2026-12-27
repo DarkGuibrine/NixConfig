@@ -1,5 +1,9 @@
 # Serviços: notificação, idle, calendário, brilho, clima, monitor e hooks.
-_: {
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
+{
   flake.modules.homeManager.desktop-noctalia = _: {
     programs.noctalia.settings = {
       notification = {
@@ -48,7 +52,7 @@ _: {
             type = "caldav";
             name = "OxiCloud";
             provider = "custom";
-            server_url = "https://cloud.darkgui.com.br/caldav/";
+            server_url = "https://cloud.${inventory.domain}/caldav/";
             username = "admin";
             calendars = [ ];
           };

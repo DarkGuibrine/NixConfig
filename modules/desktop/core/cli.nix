@@ -1,6 +1,7 @@
+# CLI do usuário desktop, diretórios XDG, git/delta/starship/btop/yazi/zellij.
 { inputs, lib, ... }:
 {
-  flake.modules.homeManager.desktop-cli =
+  flake.modules.homeManager.desktop =
     { config, pkgs, ... }:
     {
       imports = [ inputs.nix-index-database.homeModules.nix-index ];
@@ -63,12 +64,12 @@
         # `settings` mescla com a paleta `base16` que o Stylix injeta.
         starship = {
           enable = true;
-          settings = lib.fromTOML (builtins.readFile ../system/assets/starship.toml);
+          settings = lib.fromTOML (builtins.readFile ../../system/assets/starship.toml);
         };
 
         btop = {
           enable = true;
-          extraConfig = builtins.readFile ./assets/btop.conf;
+          extraConfig = builtins.readFile ../assets/btop.conf;
         };
 
         yazi = {

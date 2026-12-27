@@ -25,18 +25,14 @@
       "shell"
       "hardware-intel-arc"
       "audio-lowlatency"
+      "desktop"
       "desktop-greeter"
       "desktop-caches"
-      "desktop-apps"
-      "desktop-flatpak"
-      "desktop-network"
-      "desktop-locale"
       "desktop-theme"
       "desktop-luciole"
       "desktop-noctalia"
       "desktop-umbriel"
       "dev"
-      "dev-tools"
       "gaming"
       "docker"
       "alerts"
@@ -48,27 +44,28 @@
 
     homeModules = [
       "base"
-      "desktop-shell"
-      "desktop-cli"
-      "desktop-kitty"
-      "desktop-media"
-      "desktop-network"
-      "desktop-social"
+      "desktop"
       "desktop-theme"
-      "desktop-zen"
       "desktop-luciole"
       "desktop-noctalia"
       "desktop-umbriel"
       "dev"
       "gaming"
+      "alfa"
     ];
   };
 
   flake.modules.nixos.alfa = { pkgs, ... }: {
     imports = [ inputs.chaotic.nixosModules.default ];
 
-    # Permite compilar e avaliar derivações ARM64 (ex.: VPS omega) localmente no Alfa
-    boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+    boot = {
+      # Permite compilar e avaliar derivações ARM64 (ex.: VPS omega) localmente no Alfa
+      binfmt.emulatedSystems = [ "aarch64-linux" ];
+      # Permite bind nos IPs da wt0 antes do handshake NetBird concluir
+      kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
+    };
+
+    environment.variables.NH_SHOW_ACTIVATION_LOGS = "1";
 
     networking = {
       hostId = "8425e349";
@@ -130,5 +127,30 @@
     };
 
     system.stateVersion = "25.11";
+  };
+
+  flake.modules.homeManager.alfa = {
+    programs.umbriel.settings.input.device = [
+      {
+        name = "Attack Shark X11";
+        accel_profile = "flat";
+        sensitivity = 0.0;
+        natural_scroll = false;
+      }
+      {
+        name = "Akko F75";
+        layout = "us";
+        variant = "altgr-intl";
+        repeat_rate = 35;
+        repeat_delay = 450;
+      }
+      {
+        name = "AT Translated Set 2 keyboard";
+        layout = "us";
+        variant = "altgr-intl";
+        repeat_rate = 30;
+        repeat_delay = 500;
+      }
+    ];
   };
 }

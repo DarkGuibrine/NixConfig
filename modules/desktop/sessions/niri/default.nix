@@ -50,6 +50,9 @@
         inputs.niri.homeModules.stylix
       ];
 
+      # Ordena o Noctalia depois do compositor ficar pronto (e encerra junto).
+      wayland.systemd.target = "niri-session.target";
+
       stylix.targets.niri.enable = true;
 
       wayland.windowManager.niri = {
