@@ -13,7 +13,9 @@ in
       browser.enable = true;
       meilisearch.enable = true;
       extraEnvironment = {
+        HOSTNAME = "127.0.0.1";
         PORT = "3002";
+        DISABLE_SIGNUPS = "true";
         NEXTAUTH_URL = "https://links.${inventory.domain}";
         DISABLE_NEW_RELEASE_CHECK = "true";
         OPENAI_BASE_URL = "http://${inventory.netbirdIps.alfa}:11434/v1";

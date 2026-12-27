@@ -60,9 +60,12 @@
           };
         };
         enableIPv6 = true;
-        # Usa o Technitium local na bridge Podman para que serviços do próprio omega
-        # não dependam de DNS externo ou da VPS Oracle.
-        nameservers = [ "172.30.0.53" ];
+        # DNS público confiável para o host não ficar sem resolução se o container
+        # Technitium cair; o domínio interno é delegado via `resolved.dnsDelegates`.
+        nameservers = [
+          "9.9.9.9#dns.quad9.net"
+          "1.1.1.1#cloudflare-dns.com"
+        ];
         hosts.${config.inventory.netbirdIps.omega} = map (s: "${s.subdomain}.${config.inventory.domain}") (
           lib.filter (s: s.wt0Only or false) (
             import ./services/_catalog.nix { inherit (config.inventory) domain netbirdIps; }
@@ -76,7 +79,7 @@
         groups.rclone-backup = { };
         users.nixos = {
           isNormalUser = true;
-          shell = pkgs.fish;
+          shell = pkgs.bash;
           extraGroups = [
             "networkmanager"
             "wheel"
@@ -145,20 +148,23 @@
       # Host key do Forgejo (porta 222) para o `nixos-git-sync` e o usuário `nixos`
       # não falharem na verificação em instalações limpas.
       programs.ssh.knownHosts."git-darkgui" = {
-        hostNames = [ "[git.darkgui.com.br]:222" ];
+        hostNames = [ "[git.${config.inventory.domain}]:222" ];
         publicKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCpwLTbujwRjWzqg7ridg0adK9P9DtqwrV64sveKqbdIIUQNJ9IyVlfpee8pFvzrt8oCDnTdoHCJ5EN//mKVOXMhqwr9x44TqYk9GTBxXzlIOwUMed0UvHLJOGECxJ9I28J3g6eCkMg5ySYohlr2rU5Fa8X7I0xsEjEnQ3gpehORDp0bMcuZHsP5gVQuWF3e/Zw3yyC27ISMUdPO+yX7kg3EDNKdP/u0q3+x1muOcpByachpIMaJCBZwu0ia3OKcocuIeP1U/NrV+OLXSHWRbYRTS2Dq4vtztw2ksZKTnh8UIqYodrQhBEQHYvXJMsHMxRPVtWIRMb8VCyVph4D7/iWhzLA5viSm/NtMbPrgFeX6+5xxeTp86HRcxfm0jVv9F5W/9kUM+lOU2P05Yru7HM+13JHYZqn+PNuqr5e17ZjdiLXyqqdep5V8HZuxKmhurweuvB6ftLhO4EjaokXbEuGO88+fjJyoxObLDiORR3Dh2NCaddcTcCQ59YEyjSwmpUnjzJ0M2lfFI1fSae/diGCfmuL2UfPNJg/sqemOaOSM3w2R1cdFwoPdOSSpSEHyj+u87VrO35M0euLvkDkhnEZlrYs2Ly9IbrH0hm7f7/HREfsL1dxkwYB70iAZ2SniKl5QTrYw3qccrKl3PIKZlK2NfNvFiMg0JLZbqBbloHeaw==";
       };
 
       services = {
-        # Fallback seguro caso nenhum nameserver responda em bootstrap inicial.
         # O stub do resolved ocupa 127.0.0.53/54:53 e impede o Technitium de publicar :53.
-        resolved.settings.Resolve = {
-          FallbackDNS = [
-            "9.9.9.9#dns.quad9.net"
-            "1.1.1.1#cloudflare-dns.com"
-          ];
-          DNSStubListener = "no";
-          LLMNR = "false";
+        # `dnsDelegates` mantém split-horizon do domínio interno no Technitium sem
+        # derrubar a resolução externa do host quando o container parar.
+        resolved = {
+          settings.Resolve = {
+            DNSStubListener = "no";
+            LLMNR = "false";
+          };
+          dnsDelegates.darkgui.Delegate = {
+            DNS = [ "172.30.0.53" ];
+            Domains = [ "~${config.inventory.domain}" ];
+          };
         };
 
         # NetBird Routing Features (server habilita ip_forward e regras de roteamento para Exit Node/rotas)

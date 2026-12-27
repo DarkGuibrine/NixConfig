@@ -87,7 +87,6 @@ in
           Type = "oneshot";
           User = job.user;
           Group = job.group;
-          SupplementaryGroups = [ "rclone-backup" ];
           UMask = "0007";
           ExecStart = "${pkgs.writeShellScript serviceName ''
             set -euo pipefail

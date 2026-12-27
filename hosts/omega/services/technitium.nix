@@ -78,15 +78,17 @@ in
         TOKEN=""
         cleanup() {
           if [ -n "$TOKEN" ]; then
-            curl -fsS -X POST "$API_URL/user/logout" \
-              -H "Authorization: Bearer $TOKEN" >/dev/null 2>&1 || true
+            curl -fsS -K - -X POST "$API_URL/user/logout" <<EOF >/dev/null 2>&1 || true
+        header = "Authorization: Bearer $TOKEN"
+        EOF
           fi
         }
         trap cleanup EXIT
 
-        LOGIN_RESP=$(curl -fsS -X POST "$API_URL/user/login" \
-          --data-urlencode "user=admin" \
-          --data-urlencode "pass=$ADMIN_PASS")
+        LOGIN_RESP=$(curl -fsS -K - -X POST "$API_URL/user/login" --data-urlencode "user=admin" <<EOF
+        data-urlencode = "pass=$ADMIN_PASS"
+        EOF
+        )
 
         if [ "$(echo "$LOGIN_RESP" | jq -r '.status // empty')" != "ok" ]; then
           echo "Erro ao autenticar no Technitium DNS: $LOGIN_RESP" >&2
@@ -103,9 +105,10 @@ in
           local endpoint="$1"
           shift
           local resp
-          resp=$(curl -fsS -X POST "$API_URL/$endpoint" \
-            -H "Authorization: Bearer $TOKEN" \
-            "$@")
+          resp=$(curl -fsS -K - -X POST "$API_URL/$endpoint" "$@" <<EOF
+        header = "Authorization: Bearer $TOKEN"
+        EOF
+          )
           if [ "$(echo "$resp" | jq -r '.status // empty')" != "ok" ]; then
             echo "Erro na API Technitium ($endpoint): $resp" >&2
             return 1
@@ -312,6 +315,8 @@ in
           pull = "missing";
           autoUpdate = "registry";
           noNewPrivileges = true;
+          dropCapabilities = [ "ALL" ];
+          addCapabilities = [ "NET_BIND_SERVICE" ];
           networks = [ config.virtualisation.quadlet.networks.netbird.ref ];
           ip = "172.30.0.53";
           ip6 = "fd00:172:30::53";
@@ -319,8 +324,8 @@ in
             "net.ipv4.ip_local_port_range" = "1024 65535";
           };
           publishPorts = [
-            "53:53/udp"
-            "53:53/tcp"
+            "${inventory.netbirdIps.omega}:53:53/udp"
+            "${inventory.netbirdIps.omega}:53:53/tcp"
           ];
           healthCmd = "curl -fsS http://127.0.0.1:5380/api/dnsClient/healthCheck | grep -q '\"status\":\"ok\"'";
           healthInterval = "30s";

@@ -45,6 +45,8 @@ in
               pull = "missing";
               autoUpdate = "registry";
               noNewPrivileges = true;
+              dropCapabilities = [ "ALL" ];
+              addCapabilities = [ "NET_BIND_SERVICE" ];
               healthCmd = "bash -c 'exec 3<>/dev/tcp/127.0.0.1/80'";
               healthInterval = "30s";
               healthTimeout = "10s";
@@ -78,6 +80,8 @@ in
               pull = "missing";
               autoUpdate = "registry";
               noNewPrivileges = true;
+              dropCapabilities = [ "ALL" ];
+              addCapabilities = [ "NET_BIND_SERVICE" ];
               healthCmd = "wget -q -O /dev/null http://127.0.0.1/ || exit 1";
               healthInterval = "30s";
               healthTimeout = "10s";
@@ -122,6 +126,7 @@ in
               pull = "missing";
               autoUpdate = "registry";
               noNewPrivileges = true;
+              dropCapabilities = [ "ALL" ];
               networks = [ netbirdNet ];
               ip = "172.30.0.5";
               dns = [ "172.30.0.53" ];

@@ -300,7 +300,7 @@ in
 
         victorialogs = {
           enable = true;
-          listenAddress = ":9428";
+          listenAddress = "127.0.0.1:9428";
           extraOptions = [ "-retentionPeriod=30d" ];
         };
 
@@ -750,27 +750,56 @@ in
         };
       };
 
-      # Ingestão de logs do Alloy (Alfa) restrita à malha NetBird (wt0).
+      # Ingestão de logs do Alloy (Alfa) restrita ao IP da malha NetBird (wt0),
+      # mantendo loopback 127.0.0.1:9428 para Grafana/Alloy locais sem bind wildcard.
       networking.firewall.interfaces.wt0.allowedTCPPorts = [ 9428 ];
 
-      systemd.services = {
-        grafana = {
-          unitConfig.OnFailure = "backup-failure-notify@%n.service";
-          preStart = ''
-            if [ ! -s /var/lib/grafana/secret_key ]; then
-              umask 0077
-              ${pkgs.openssl}/bin/openssl rand -hex 32 > /var/lib/grafana/secret_key
-              chmod 0600 /var/lib/grafana/secret_key
-            fi
-          '';
+      systemd = {
+        sockets.victorialogs-netbird = {
+          description = "VictoriaLogs HTTP socket on NetBird (wt0)";
+          wantedBy = [ "sockets.target" ];
+          listenStreams = [ "${inventory.netbirdIps.omega}:9428" ];
+          socketConfig.FreeBind = true;
         };
 
-        victoriametrics.unitConfig.OnFailure = "backup-failure-notify@%n.service";
-        victorialogs.unitConfig.OnFailure = "backup-failure-notify@%n.service";
+        services = {
+          victorialogs-netbird = {
+            description = "Proxy VictoriaLogs from NetBird (wt0) to loopback";
+            requires = [
+              "victorialogs-netbird.socket"
+              "victorialogs.service"
+            ];
+            after = [
+              "victorialogs-netbird.socket"
+              "victorialogs.service"
+            ];
+            serviceConfig = {
+              ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:9428";
+              PrivateTmp = true;
+              NoNewPrivileges = true;
+              ProtectSystem = "strict";
+              ProtectHome = true;
+            };
+          };
 
-        alloy = {
-          after = [ "victorialogs.service" ];
-          wants = [ "victorialogs.service" ];
+          grafana = {
+            unitConfig.OnFailure = "backup-failure-notify@%n.service";
+            preStart = ''
+              if [ ! -s /var/lib/grafana/secret_key ]; then
+                umask 0077
+                ${pkgs.openssl}/bin/openssl rand -hex 32 > /var/lib/grafana/secret_key
+                chmod 0600 /var/lib/grafana/secret_key
+              fi
+            '';
+          };
+
+          victoriametrics.unitConfig.OnFailure = "backup-failure-notify@%n.service";
+          victorialogs.unitConfig.OnFailure = "backup-failure-notify@%n.service";
+
+          alloy = {
+            after = [ "victorialogs.service" ];
+            wants = [ "victorialogs.service" ];
+          };
         };
       };
     };

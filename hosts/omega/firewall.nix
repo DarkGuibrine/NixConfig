@@ -25,7 +25,6 @@ in
           interfaces.wt0 = {
             allowedTCPPorts = [
               53 # Technitium DNS (TCP para respostas grandes/DNSSEC)
-              222 # Forgejo (git@)
             ];
 
             allowedUDPPorts = [
@@ -57,10 +56,10 @@ in
             chain forward-filter {
               type filter hook forward priority filter - 10; policy accept;
               ct state established,related accept
-              iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 tcp dport { 53, 80, 443, 5380 } drop
-              iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.53 udp dport { 53, 443, 5300 } drop
-              iifname != { "lo", "wt0", "podman*", "netbird*" } ip6 daddr fd00:172:30::53 tcp dport { 53, 80, 443, 5380 } drop
-              iifname != { "lo", "wt0", "podman*", "netbird*" } ip6 daddr fd00:172:30::53 udp dport { 53, 443, 5300 } drop
+              # STUN/TURN público do netbird-server (DNAT do Netavark para 172.30.0.2:3478)
+              ip daddr 172.30.0.2 udp dport 3478 accept
+              iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.0/24 drop
+              iifname != { "lo", "wt0", "podman*", "netbird*" } ip6 daddr fd00:172:30::/64 drop
             }
           '';
         };

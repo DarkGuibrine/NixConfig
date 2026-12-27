@@ -114,7 +114,6 @@ in
             };
             settings = {
               runner.labels = [
-                "docker:docker://node:20-bookworm"
                 "nixos:host"
               ];
               server.connections.default = {
@@ -137,21 +136,11 @@ in
               };
             };
 
-            # Usa o socket compatível com Docker provido pelo Podman (`dockerSocket.enable = true`)
-            # e expõe as ferramentas Nix no PATH para jobs com `runs-on: nixos` (`nixos:host`),
-            # mascarando diretórios sensíveis do host (chaves SSH, SOPS e backups).
+            # Expõe as ferramentas Nix no PATH para jobs `runs-on: nixos` (`nixos:host`)
+            # sem conceder acesso ao socket rootful do Podman (evita escape para root).
             forgejo-runner-omega = {
-              after = [
-                "forgejo.service"
-                "podman.socket"
-              ];
-              wants = [
-                "forgejo.service"
-                "podman.socket"
-              ];
-              environment = {
-                DOCKER_HOST = "unix:///run/podman/podman.sock";
-              };
+              after = [ "forgejo.service" ];
+              wants = [ "forgejo.service" ];
               path = with pkgs; [
                 bash
                 config.nix.package
@@ -173,14 +162,12 @@ in
                 statix
               ];
               serviceConfig = {
-                SupplementaryGroups = [ "podman" ];
                 ProtectSystem = "strict";
                 ProtectHome = true;
                 PrivateTmp = true;
                 NoNewPrivileges = true;
                 ReadWritePaths = [
                   "/nix/var/nix/daemon-socket"
-                  "/run/podman"
                 ];
                 InaccessiblePaths = [
                   "/etc/ssh"
@@ -210,7 +197,7 @@ in
       }
       {
         services.cloudBackup.jobs.forgejo-cloud-backup = {
-          user = "forgejo";
+          user = "root";
           remoteDir = "forgejo";
           enableDropbox = false;
           protonRetention = "14d";

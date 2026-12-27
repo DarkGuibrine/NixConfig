@@ -72,18 +72,21 @@
       Host omega
         HostName ${config.inventory.netbirdIps.omega}
         User nixos
+        IdentitiesOnly yes
         ServerAliveInterval 60
         ServerAliveCountMax 3
 
       Host Alfa alfa
         HostName ${config.inventory.netbirdIps.alfa}
         User gui
+        IdentitiesOnly yes
         ServerAliveInterval 60
         ServerAliveCountMax 3
 
       Host git.${config.inventory.domain}
         Port 222
         User git
+        IdentitiesOnly yes
     '';
 
     networking.hosts = {

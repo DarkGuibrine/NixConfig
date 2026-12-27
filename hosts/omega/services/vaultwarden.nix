@@ -119,7 +119,7 @@ in
       {
         services.cloudBackup.jobs.vaultwarden-dropbox-backup = {
           templateName = "vaultwarden-backup.env";
-          user = "vaultwarden";
+          user = "root";
           remoteDir = "vaultwarden";
           prepareScript = ''
             BACKUP_DIR="/var/backup/vaultwarden"

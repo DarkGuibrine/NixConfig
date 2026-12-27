@@ -7,12 +7,12 @@
       podman = {
         enable = true;
         dockerCompat = true;
-        dockerSocket.enable = true;
         autoPrune = {
           enable = true;
           dates = "weekly";
         };
         defaultNetwork.settings.dns_enabled = false;
+        dns.openFirewall = false;
       };
 
       quadlet = {
@@ -42,12 +42,5 @@
       services.podman-auto-update.unitConfig.OnFailure = "backup-failure-notify@%n.service";
       timers.podman-auto-update.timerConfig.Persistent = true;
     };
-
-    system.activationScripts.podmanDockerCompat = ''
-      if [ -e /run/docker.sock ] && [ ! -L /run/docker.sock ]; then
-        rm -f /run/docker.sock
-        ln -sf /run/podman/podman.sock /run/docker.sock
-      fi
-    '';
   };
 }

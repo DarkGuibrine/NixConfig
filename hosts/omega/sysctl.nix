@@ -3,8 +3,7 @@
     boot = {
       kernelModules = [ "tcp_bbr" ];
       kernel.sysctl = {
-        "net.ipv4.ip_forward" = true;
-        "net.ipv4.conf.all.forwarding" = true;
+        # IPv4 forwarding já é definido por `services.netbird.useRoutingFeatures = "server"`.
         "net.ipv6.conf.all.forwarding" = true;
         "net.ipv6.conf.default.forwarding" = true;
 
