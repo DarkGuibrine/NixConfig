@@ -15,7 +15,10 @@ _: {
         nodejs
         pmbootstrap
         python3
-        semgrep
+        # tomli 2.5.0 já satisfaz semgrep 1.180 (upstream ainda fixa ~=2.4.0).
+        (semgrep.overridePythonAttrs (old: {
+          pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "tomli" ];
+        }))
         sqlite
         uv
         yq-go

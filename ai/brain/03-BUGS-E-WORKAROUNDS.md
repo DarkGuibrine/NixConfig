@@ -389,3 +389,10 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Sintoma:** o workflow `Automated Flake Update` falha em `nix flake check --no-build --all-systems` ao avaliar `hydraJobs.nixos-Alfa`/`nixos-omega`. Em `cdaea04`: `python3.14-datamodel-code-generator-0.71.0` marcado `broken` (via `graphify` → `tree-sitter-config`). Em `08188e7`: `python3.12-sphinx-9.2.0` (`unsupportedPython`, via `linuxtoys` → `python312.withPackages`/`pyopenssl` → `sphinxHook`) e `pnpm-11.27.0` inseguro (`karakeep-0.36.0`, CVE-2026-151531/151532).
 * **Correção temporária:** `linuxtoys` removido de `hosts/alfa/default.nix` (módulo mantido em `modules/system/linuxtoys.nix`) e `nixpkgs.config.permittedInsecurePackages = [ "pnpm-11.27.0" ]` em `hosts/omega/services/karakeep.nix`. Reativar/remover quando o nixpkgs atualizar `karakeep` e o `linuxtoys` suportar Python 3.13.
 * **Evidência:** `hosts/alfa/default.nix`, `hosts/omega/services/karakeep.nix`, `.tack/pins.lock.json`.
+
+### Build de `python3.14-semgrep-1.180.0` falha no `pythonRuntimeDepsCheckHook`
+
+* **Sintoma:** `tomli~=2.4.0 not satisfied by version 2.5.0` ao construir `semgrep` pela `home-manager-path` da Alfa.
+* **Causa:** o nixpkgs subiu `tomli` para 2.5.0, mas o `semgrep 1.180.0` ainda fixa `tomli~=2.4.0`; `pythonRelaxDeps` do pacote não inclui `tomli` (NixOS/nixpkgs, regressão do bump).
+* **Correção temporária:** em `modules/dev/packages.nix`, `semgrep.overridePythonAttrs` adiciona `"tomli"` a `pythonRelaxDeps` (o hook reescreve o `Requires-Dist` do wheel). Remover quando o nixpkgs/semgrep relaxar o pin.
+* **Evidência:** `modules/dev/packages.nix`, `.tack/pins.lock.json`.
