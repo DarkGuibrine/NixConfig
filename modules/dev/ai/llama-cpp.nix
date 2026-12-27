@@ -117,7 +117,6 @@ in
                 "video"
               ];
               PrivateUsers = lib.mkForce false;
-              PrivateDevices = lib.mkForce false;
               # `char-drm rw` libera /dev/dri/renderD128 e /dev/dri/card* (passar o
               # diretório `/dev/dri` em DeviceAllow bloqueava os char devices no cgroup!)
               DeviceAllow = lib.mkForce [ "char-drm rw" ];

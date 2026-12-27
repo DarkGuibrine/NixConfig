@@ -1,4 +1,8 @@
-_: {
+{ config, ... }:
+let
+  inherit (config) inventory;
+in
+{
   flake.modules.nixos.alfa =
     {
       lib,
@@ -39,5 +43,45 @@ _: {
 
       specialisation.eac.configuration.boot.kernelPackages =
         lib.mkForce pkgs.linuxPackages_cachyos-eac-bin;
+
+      systemd = {
+        services.sbctl-backup = {
+          description = "Backup cifrado (age) das chaves Secure Boot em /var/lib/sbctl";
+          unitConfig.OnFailure = "backup-failure-notify@%n.service";
+          path = [
+            pkgs.age
+            pkgs.coreutils
+            pkgs.gnutar
+            pkgs.gzip
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            User = "root";
+            UMask = "0077";
+          };
+          script = ''
+            set -euo pipefail
+            if [ ! -d /var/lib/sbctl ]; then
+              exit 0
+            fi
+            install -d -m 0700 /var/backups
+            tmp="/var/backups/sbctl-keys.tar.gz.age.tmp"
+            trap 'rm -f "$tmp"' EXIT
+            tar --acls --xattrs -czf - -C /var/lib sbctl \
+              | age ${builtins.concatStringsSep " " (map (k: "-r ${k}") inventory.ageKeys)} -o "$tmp"
+            mv "$tmp" /var/backups/sbctl-keys.tar.gz.age
+          '';
+        };
+
+        timers.sbctl-backup = {
+          description = "Backup semanal das chaves Secure Boot";
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "weekly";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+          };
+        };
+      };
     };
 }

@@ -119,7 +119,7 @@
         "audio"
         "gamemode"
         "agents"
-        "input"
+        # `input` é adicionado pelo próprio módulo services.punktfunk.host.
         "netbird"
       ];
       openssh.authorizedKeys.keys = config.inventory.authorizedKeys.workstation;

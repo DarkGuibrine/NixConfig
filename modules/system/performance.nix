@@ -25,8 +25,14 @@
         {
           domain = "*";
           item = "nofile";
-          type = "-";
+          type = "hard";
           value = "1048576";
+        }
+        {
+          domain = "*";
+          item = "nofile";
+          type = "soft";
+          value = "65536";
         }
       ];
 
@@ -46,17 +52,13 @@
           "kernel.nmi_watchdog" = 0; # Sem interrupções periódicas de NMI
           "kernel.printk" = "3 3 3 3"; # Reduz spam de log no console
 
-          "vm.swappiness" = 150; # Prioriza comprimir páginas frias anônimas no ZRAM
+          "vm.swappiness" = 20; # Evita thrashing entre ZRAM e ZFS ARC
           "vm.vfs_cache_pressure" = 50; # Retém cache VFS (inodes/dentries) na RAM
-          "vm.dirty_bytes" = 268435456; # Limite de 256MB para dados dirty (elimina write stutters)
-          "vm.dirty_background_bytes" = 67108864; # 64MB inicia flusher em background
-          "vm.dirty_writeback_centisecs" = 1500; # 15s intervalo de wakeup dos flushers
           "vm.page-cluster" = 0; # Sem swap readahead (ideal para páginas individuais no ZRAM)
           "vm.min_free_kbytes" = 262144; # 256MB de reserva contra memory starvation súbito
           "vm.watermark_boost_factor" = 0; # Elimina picos do kswapd durante alocações rápidas de jogos
           "vm.watermark_scale_factor" = 125; # Suaviza liberação de memória
-          "vm.compaction_proactiveness" = 0; # Desativa compactação proativa que gera micro-stutters
-          "vm.max_map_count" = 2147483642; # Previne crash por limite de mmap em jogos pesados (UE5)
+          "vm.max_map_count" = 1048576; # Padrão moderno para Proton/Steam/UE5
           "vm.zone_reclaim_mode" = 0;
 
           "net.core.default_qdisc" = "fq";
@@ -80,14 +82,14 @@
 
       systemd = {
         settings.Manager = {
-          DefaultTimeoutStartSec = "15s";
-          DefaultTimeoutStopSec = "10s";
+          DefaultTimeoutStartSec = "30s";
+          DefaultTimeoutStopSec = "30s";
           DefaultLimitNOFILE = "2048:2097152";
         };
 
         user.settings.Manager = {
-          DefaultTimeoutStartSec = "15s";
-          DefaultTimeoutStopSec = "10s";
+          DefaultTimeoutStartSec = "30s";
+          DefaultTimeoutStopSec = "30s";
           DefaultLimitNOFILE = "1024:1048576";
         };
 

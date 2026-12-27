@@ -23,12 +23,10 @@
       environment = {
         sessionVariables = {
           LIBVA_DRIVER_NAME = "iHD";
-          ANV_SYS_MEM_LIMIT = "50";
         };
 
         variables = {
           MESA_SHADER_CACHE_MAX_SIZE = "12G";
-          GSK_RENDERER = "ngl";
         };
 
         systemPackages = with pkgs; [

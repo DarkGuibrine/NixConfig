@@ -13,7 +13,6 @@ in
       ...
     }:
     let
-      guiUid = toString config.users.users.gui.uid;
       topic = config.services.infraAlerts.topic;
     in
     {
@@ -51,9 +50,10 @@ in
               last=0
               if [ -f "$state" ]; then last=$(cat "$state" || echo 0); fi
               if [ $((now - last)) -ge 3600 ]; then
+                gui_uid="$(${pkgs.coreutils}/bin/id -u gui)"
                 ${pkgs.util-linux}/bin/runuser -u gui -- ${pkgs.coreutils}/bin/env \
-                  XDG_RUNTIME_DIR=/run/user/${guiUid} \
-                  DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/${guiUid}/bus \
+                  XDG_RUNTIME_DIR="/run/user/$gui_uid" \
+                  DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$gui_uid/bus" \
                   ${pkgs.libnotify}/bin/notify-send -u critical -a "Watchdog omega" \
                   "Backups/omega inacessíveis" "$msg" >/dev/null 2>&1 || true
                 echo "$now" > "$state"
