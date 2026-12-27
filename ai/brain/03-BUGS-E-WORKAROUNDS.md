@@ -390,6 +390,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção temporária:** `linuxtoys` removido de `hosts/alfa/default.nix` (módulo mantido em `modules/system/linuxtoys.nix`) e `nixpkgs.config.permittedInsecurePackages = [ "pnpm-11.27.0" ]` em `hosts/omega/services/karakeep.nix`. Reativar/remover quando o nixpkgs atualizar `karakeep` e o `linuxtoys` suportar Python 3.13.
 * **Evidência:** `hosts/alfa/default.nix`, `hosts/omega/services/karakeep.nix`, `.tack/pins.lock.json`.
 
+### Build de `llama-cpp-1.2.0` falha ao baixar `shaderc` no FetchContent
+
+* **Sintoma:** `llama-cpp-1.2.0` (e `llama-cpp-vulkan`) aborta em `vk-shaderc` com `error: downloading 'https://codeload.github.com/google/shaderc/tar.gz/b64fd42...' failed` / `Could not resolve host: codeload.github.com` (FetchContent sem rede no sandbox).
+* **Causa:** o llama.cpp 1.2.0 passou a compilar shaderc do zero via `FetchContent` (`ggml/src/ggml-vulkan/cmake/shaderc.cmake`); o nixpkgs do pin ainda não fornece as fontes locais, regressão corrigida no master com `GGML_VULKAN_SHADERC_SOURCE_DIR`.
+* **Correção temporária:** backport no overlay `flake.overlays.default` (`modules/flake/packages.nix`): `llama-cpp.overrideAttrs` monta `llama-cpp-shaderc-sources` com `shaderc.src` + `glslang.src` + `spirv-tools.src` + `spirv-headers.src` em `third_party/` e passa a feature via `cmakeFlags` (só quando `GGML_VULKAN:BOOL=TRUE`), adicionando `python3` ao `nativeBuildInputs`. Remover quando o nixpkgs/chaotic incorporar o fix.
+* **Evidência:** `modules/flake/packages.nix`, `pkgs/by-name/ll/llama-cpp/package.nix` do nixpkgs atual vs. master.
+
 ### Build de `proton-vpn-4.22.0` falha no `pythonMetadataCheckPhase`
 
 * **Sintoma:** `nix build` de `proton-vpn-4.22.0` pausa em `Executing pythonMetadataCheckPhase` com `No package metadata was found for proton-vpn` (exit 1).
