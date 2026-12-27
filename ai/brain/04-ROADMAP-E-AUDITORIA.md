@@ -2,18 +2,20 @@
 
 Voltar ao [[00-INDEX]]. Contexto → [[01-ARQUITETURA-E-HOSTS]] · [[02-MODULOS-E-DECISOES]] · [[03-BUGS-E-WORKAROUNDS]].
 
-Última revisão: 2026-12-25 (hardening dos backups, segunda cópia no Alfa e primeiro restore drill; revisão anterior em 2026-12-07).
+Última revisão: 2026-12-27 (reformulação geral da infra: poda de inputs/meta-infra, consolidação Dendritic, hardening do `omega`, backup `sbctl`, limpeza de tuning do `Alfa`).
 Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = melhoria · **P3** = ideia.
 
 ---
 
-## P0 — Decisões pendentes com impacto em deploy
+## P0 — Decisões pendentes com impacto em deploy (ações manuais de `sops`)
 
 | Item | Situação | Ação sugerida |
 | :--- | :--- | :--- |
 | `miniflux/admin_password` | `hosts/omega/services/miniflux.nix` ainda usa `technitium/admin_password` como placeholder | Cadastrar `miniflux/admin_password` via `sops secrets/omega.yaml` e atualizar a referência |
-| Backup das chaves Secure Boot | `/var/lib/sbctl` fica no ZFS (`/var`) **sem snapshots automáticos** (ADR-023) | Definir cópia offline/criptografada das chaves e documentar o restore (`sbctl` + systemd-boot) |
+| Passphrase separada `vault-mirror` | `vault-mirror:latest` ainda compartilha `vault_mirror/backup_passphrase` com o Restic | Criar chave própria em `secrets/omega.yaml` e desacoplar do Restic |
 | Chave age `key3` sem dono | Destinatária de todos os `secrets/*.yaml` e de `inventory.ageKeys`; `inventory.ageKeys` também não lista `alfa_host` | Identificar ou revogar (`sops updatekeys`) e unificar a lista com `.sops.yaml` |
+
+*(Fechado em 2026-12-27: backup semanal cifrado de `/var/lib/sbctl` via `sbctl-backup.timer` em `/var/backups/sbctl-keys.tar.gz.age`; `forgejo-runner` sem socket rootful do Podman; `karakeep` com `DISABLE_SIGNUPS=true` e `HOSTNAME=127.0.0.1`; `rclone.conf` isolado de `vaultwarden`/`forgejo`; `services.netbird.clients.default` com `hardened = true` e `/var/lib/netbird-client` no `omega`; `darkgui-site` migrado para systemd nativo; `dnsDelegates` configurado no `omega`.)*
 
 ## P1 — Dívida técnica / confiabilidade
 

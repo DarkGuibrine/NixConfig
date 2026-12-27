@@ -17,22 +17,21 @@
 
 Configuração 100% declarativa que unifica uma workstation de uso diário, desenvolvimento, jogos e IA local (**`Alfa`**) e uma VPS ARM64 de serviços self-hosted (**`omega`**), interconectadas por uma malha privada WireGuard (**NetBird `wt0`**, `100.64.0.0/10`) com DNS Split-Horizon (**Technitium DNS**) e deploys atômicos com auto-rollback (**`deploy-rs`**).
 
-| Host | Plataforma | Papel Principal | Usuário | IP NetBird (`wt0`) | Boot & Filesystem | Roles Ativas |
+| Host | Plataforma | Papel Principal | Usuário | IP NetBird (`wt0`) | Boot & Filesystem | Perfil |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`Alfa`** | `x86_64-linux` | Workstation, Dev, Gaming & IA Vulkan | `gui` | `100.104.157.198` | `systemd-boot` + `sbctl` (Secure Boot) + OpenZFS + ZRAM | `desktop`, `dev`, `gaming`, `docker`, `performance` |
-| **`omega`** | `aarch64-linux` | VPS Headless, Edge Proxy, VPN & DNS | `nixos` *(sem HM)* | `100.104.151.223` | `systemd-boot` + Disko (`zroot`, OpenZFS) + ZRAM | `server` (srvos), `cloud-backup` |
+| **`Alfa`** | `x86_64-linux` | Workstation, Dev, Gaming & IA Vulkan | `gui` | `100.104.157.198` | `systemd-boot` + `sbctl` (Secure Boot + backup cifrado) + OpenZFS + ZRAM | Workstation (`umbriel` / `niri` / `kde`) |
+| **`omega`** | `aarch64-linux` | VPS Headless, Edge Proxy, VPN & DNS | `nixos` *(sem HM, login `bash`)* | `100.104.151.223` | `systemd-boot` + Disko (`zroot`, OpenZFS) + ZRAM | VPS headless |
 
 > [!TIP]
 > O **`Alfa`** habilita `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]`, permitindo avaliar e construir derivações ARM64 do **`omega`** diretamente na workstation.
 
 ### Stack Técnica Principal
-- **Núcleo Nix:** **Lix** (`lixPackageSets.git`, branch main), `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `iets`, `dix`, `nix-output-monitor`, `nvd` e `nix-topology`.
-- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, tuning declarativo via `disko-zfs`, **sem snapshots automáticos**); hardware detectado pelo `nixos-facter` (`hosts/alfa/hardware/facter.json`).
-- **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
-  - Noctalia v5.6: `[plugins]` com a fonte `official` **pinada pelo flake** (`inputs.noctalia-plugins`, `type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `umbriel-session.target`.
-  - Luciole é o handler `inode/directory` (`xdg.mimeApps`), com `checkConfig` validado em build; `xdg-terminal-exec` aponta para o kitty.
-- **Ferramentas de sistema (`Alfa`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts no desktop (sem self-update fora do Nix); **temporariamente desativado** na Alfa até o nixpkgs/linuxtoys corrigir a incompatibilidade `python312`/`sphinx` (ver `ai/brain/03-BUGS-E-WORKAROUNDS.md`).
-- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`** (imagens `:latest` atualizadas às 04:00 pelo `podman-auto-update`), segredos `sops-nix` + `age`, snapshots **Restic** (check semanal com `--read-data-subset`, espelho local e segunda cópia no Alfa, UI **Backrest** `wt0-only` com login) e `.tar.gz.age` no **Proton Drive** e **Dropbox** (inclui chaves de host e `rclone.conf`), com métricas de frescor no Grafana, watchdog externo no Alfa e alertas via **ntfy**.
+- **Núcleo Nix:** **Lix** (`lixPackageSets.git`, branch main), `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor` e `nvd`.
+- **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `xe.enable_dsb=0`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, **sem snapshots automáticos**); hardware detectado pelo `nixos-facter` (`hosts/alfa/hardware/facter.json`); backup semanal cifrado (`age`) de `/var/lib/sbctl` em `/var/backups/sbctl-keys.tar.gz.age`.
+- **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis alternativos para **Niri** e **KDE Plasma 6**), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Catppuccin Mocha/Latte*) e **PipeWire** de baixa latência (`min-quantum = 64`, `rtprio = 95`).
+  - Noctalia v5: `[plugins]` com fontes `official` e `community` **pinadas pelo flake** (`type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `wayland.systemd.target` (`umbriel-session.target` / `niri-session.target`).
+  - Luciole é o handler `inode/directory` (`xdg.mimeApps`), com `checkConfig` validado em build; `xdg-terminal-exec` aponta para o kitty; Flatpak usa `services.flatpak.enable = true` nativo.
+- **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave (`IdentitiesOnly yes`), `services.netbird.clients.default` (`hardened = true`, `/var/lib/netbird-client` isolado no `omega`), `services.resolved.dnsDelegates` (DNS público resiliente + split-horizon `~darkgui.com.br` → `172.30.0.53`), `nftables` (`omega-dns-isolation` protegendo `172.30.0.0/24` e `fd00:172:30::/64`) + Fail2ban + **CrowdSec**, `forgejo-runner` sem socket Podman rootful, `darkgui-site` como serviço systemd nativo endurecido, containers Podman declarativos via **`quadlet-nix`** (`dropCapabilities = ["ALL"]` com caps mínimas; imagens `:latest` atualizadas às 04:00 pelo `podman-auto-update`), segredos `sops-nix` + `age`, snapshots **Restic** (check semanal com `--read-data-subset`, espelho local e segunda cópia no Alfa, UI **Backrest** `wt0-only` com login) e `.tar.gz.age` no **Proton Drive** e **Dropbox** (jobs como `root`, isolando `rclone.conf` dos daemons públicos), com métricas de frescor no Grafana, watchdog externo no Alfa e alertas via **ntfy**.
 
 ---
 
@@ -76,20 +75,19 @@ flowchart LR
 │   ├── AGENTS.md                   # Guia completo de arquitetura, riscos e checklist
 │   ├── AGENT.md                    # Entrada curta para harnesses que buscam esse nome
 │   └── brain/                      # Memória técnica: topologia, ADRs, bugs, roadmap
-├── .graphifyrc                     # Configuração do Graphify
 ├── .forgejo/                       # CI/CD: Secrets Guard, lint, flake check & dry-build
-├── secrets/                        # Segredos criptografados (alfa.yaml, omega.yaml)
+├── secrets/                        # Segredos criptografados (alfa.yaml, omega.yaml, backrest.yaml)
 ├── pkgs/                           # Derivações (callPackage), descobertas por modules/flake/packages.nix
 ├── hosts/                          # Configurações específicas por máquina
-│   ├── alfa/                       # Workstation (boot/chaotic, ZFS, periféricos, amd_pstate, VMs, sops; Immich desativado)
+│   ├── alfa/                       # Workstation (boot/chaotic + sbctl-backup, ZFS, periféricos, VMs, sops)
 │   └── omega/                      # VPS ARM64 (Disko, firewall, Traefik, NetBird, DNS, Forgejo, Vaultwarden, Restic, Backrest, `_catalog.nix`)
 └── modules/
-    ├── flake/                      # Wiring flake-parts (registry, hosts, inventory, topology, tooling)
-    ├── system/                     # Camada de SO: base, nix, caches, security, network, git-sync, shell, linuxtoys, docker, home-base, dev-tools
+    ├── flake/                      # Wiring flake-parts (hosts, inventory, packages, tooling)
+    ├── system/                     # Camada de SO: base (NixOS+HM), nix, caches, security, network, performance, git-sync, shell, docker
     ├── hardware/                   # Drivers/tuning reutilizáveis (intel-arc, audio-lowlatency)
-    ├── services/                   # Serviços reutilizáveis (alerts, monitoring)
-    ├── desktop/                    # Desktop: apps/tema/shell + sessions/ (Umbriel ativo; Hyprland, Niri, Mango, KDE, GNOME, COSMIC alternativos)
-    ├── dev/                        # Toolchain, LSPs, `direnv` e stack de IA unificada em `dev/ai/`
+    ├── services/                   # Serviços reutilizáveis (alerts, cloud-backup, monitoring, observability)
+    ├── desktop/                    # core/ (desktop base), greeter, theme, luciole, noctalia/, sessions/ (umbriel, niri, kde)
+    ├── dev/                        # Toolchain, dev-tools, `direnv` e stack de IA unificada em `dev/ai/`
     └── gaming/                     # Steam, gamemode, gamescope, MangoHud e host Punktfunk
 ```
 
@@ -112,13 +110,13 @@ flowchart LR
 
 | Serviço | Endereço | Acesso | Backend | Finalidade |
 | :--- | :--- | :--- | :--- | :--- |
-| **Site pessoal** | `https://darkgui.com.br` (alias `www.*`) | Público (`/admin` com senha do `sops`) | Quadlet `127.0.0.1:8095` | Portfólio, blog e currículo bilíngue (imagem Nix do repo `DarkGui/darkgui-site`) |
+| **Site pessoal** | `https://darkgui.com.br` (alias `www.*`) | Público (`/admin` com senha do `sops`) | Systemd `127.0.0.1:8095` | Portfólio, blog e currículo bilíngue (build Nix nativo do repo `DarkGui/darkgui-site`) |
 | **Glance** | `https://home.darkgui.com.br` | Público | `omega:8091` | Portal central e monitoramento rápido |
 | **Gatus** | `https://status.darkgui.com.br` | Público | `omega:3001` | Status page e healthchecks integrados ao `ntfy` |
 | **Vaultwarden** | `https://vault.darkgui.com.br` | Público (`/admin` 🔒 `wt0`) | `omega:8080` | Cofre de senhas Bitwarden + espelhamento cifrado |
 | **Forgejo** | `https://git.darkgui.com.br` | Público (SSH `:222`) | `omega:3000` | Git self-hosted, LFS, Forgejo Actions Runner e push mirror para o GitHub (`DarkGuibrine/NixConfig`) |
 | **Miniflux** | `https://rss.darkgui.com.br` | Público | `omega:8092` | Leitor RSS minimalista sobre PostgreSQL |
-| **Karakeep** | `https://links.darkgui.com.br` | Público | `omega:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
+| **Karakeep** | `https://links.darkgui.com.br` | Público (`DISABLE_SIGNUPS=true`) | `127.0.0.1:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
 | **NetBird** | `https://netbird.darkgui.com.br` | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS e painel da VPN Mesh |
 | **OxiCloud** | `https://cloud.darkgui.com.br` (aliases DAV `webdav.*` e `dav.*`) | Público (owner criado; WebDAV/DAV por app password) | `omega:8086` (metrics `:9186`) | Nuvem pessoal (arquivos, WebDAV, Nextcloud DAV `/remote.php/dav/`, CalDAV/CardDAV, links e lixeira); substitui o WebDAV |
 | **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` / `fd00:172:30::53` | Adblock (HaGeZi PRO++), Quad9 DoH (`dns10.quad9.net`), DoH (`/dns-query`) e Split-Horizon |
@@ -128,7 +126,7 @@ flowchart LR
 | **ntfy** | `https://ntfy.darkgui.com.br` | 🔒 `wt0-only` | `omega:2586` | Alertas push da infraestrutura (`infra-alerts`) |
 | **Backrest** | `https://backups.darkgui.com.br` | 🔒 `wt0-only` + login | `omega:9898` | Inspeção e restore de snapshots Restic (repo `proton-backups`, restores em `/var/lib/backrest/restores`) |
 | **Punktfunk** | `https://punktfunk.darkgui.com.br` | 🔒 `wt0-only` | `Alfa:47992` (`wt0`, HTTPS autoassinado) | Console web do host de game streaming (pareamento de aparelhos) |
-| **Immich** *(desativado)* | `https://photos.darkgui.com.br` | — | `Alfa:2283` (`wt0`) | Desativado temporariamente em `hosts/alfa/services/immich.nix` |
+| **Immich** *(desativado)* | `https://photos.darkgui.com.br` | — | — | Removido temporariamente (módulo `hosts/alfa/services/immich.nix` limpo) |
 
 ### Serviços Internos (`wt0`) e Locais (`Alfa`)
 
@@ -136,7 +134,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | 🔒 `wt0` (`omega`) | **Atuin / Syncthing** | `100.104.151.223:8889` / `:8384` | Sync criptografado de histórico do shell e arquivos P2P |
 | 🔒 `wt0` / 🏠 LAN (`Alfa`) | **llama.cpp Proxy / Punktfunk** | `100.104.157.198:11434` / console `:47992` (nativo `UDP 9777`) | API LLM para o `omega` e game streaming (host Punktfunk; pareamento obrigatório) |
-| 💻 Local (`Alfa`) | **llama.cpp Vulkan & Open-WebUI** | `127.0.0.1:8080` / `127.0.0.1:3080` | Inferência local multi-modelo GGUF sob demanda + interface de chat (container `:latest` atualizado às 04:00) |
+| 💻 Local (`Alfa`) | **llama.cpp Vulkan & Open-WebUI** | `127.0.0.1:8080` / `127.0.0.1:3080` | Inferência local multi-modelo GGUF sob demanda + interface de chat (Docker `127.0.0.1:3080:8080`, sem `--network=host`, atualizado às 04:00) |
 
 ---
 
@@ -151,11 +149,12 @@ just dry                            # nh os build --dry: o que seria construído
 nh clean --keep-since 8d --keep 7   # Limpa gerações antigas e coleta lixo da store
 ```
 
-### 2. Deploy Remoto (`omega` e Multi-Host com Auto-Rollback)
+### 2. Deploy Remoto (`omega` com Auto-Rollback)
 ```bash
-deploy /etc/nixos#omega             # Deploy no omega com magicRollback (atalho: updo / deploy-omega)
-upda                                # Alias Fish: nh os switch no Alfa + deploy no omega
+just omega                          # Deploy no omega com magicRollback (atalho Fish: updo / deploy-omega)
 ```
+> [!NOTE]
+> Aplique sempre `Alfa` (`just switch`) e `omega` (`just omega`) separadamente; nunca no mesmo switch.
 
 ### 3. Gerenciamento de Inputs do Flake (tack)
 > [!WARNING]
@@ -188,25 +187,12 @@ dix /run/current-system /nix/var/nix/profiles/system                         # D
 angrr status                                                                 # Inspeciona políticas de retenção de GC roots (.direnv/result*)
 kerver                                                                       # Inspeciona kernel, CPU, I/O e sched_ext no Alfa
 topmem                                                                       # Consumo de RAM, ZRAM e KSM por processo no Alfa
-just topology                                                                # Renderiza o diagrama nix-topology em result-topology
 just audit                                                                   # Audita CVEs conhecidos no sistema com vulnix
 just verify-config                                                           # Valida Noctalia/Umbriel/Luciole com os binários pinados (falha em WARN inesperado)
 ```
 
-### 6. Memória Técnica e Grafo Estrutural
-O repositório mantém duas camadas de contexto para agentes/IA:
-
-- **`ai/brain/`** — cofre Markdown versionado (compatível com Obsidian) com topologia, ADRs, bugs/workarounds e roadmap. Comece por `ai/brain/00-INDEX.md`.
-- **Graphify** — grafo estrutural de módulos, opções (`options.*`), hosts, roles, serviços, inputs e segredos (apenas nomes). O Graphify não tem gramática Nix; o extrator próprio `ai/graphify-nix.py` gera `graphify-out/graph.json` e o `graphify cluster-only` adiciona comunidades/relatório.
-
-```bash
-nix run .#graphify-nix                              # reindexa módulos/workflows e clusteriza
-graphify query "quem usa option:inventory.netbirdIps" --budget 800
-graphify path --undirected "host:Alfa" "service:immich"
-graphify explain "input:chaotic"
-```
-
-`graphify` e `graphify-nix` estão no `devShells.default`. Artefatos (`graphify-out/`) e estado do Obsidian (`.obsidian/workspace*.json`) são ignorados pelo Git.
+### 6. Memória Técnica
+O repositório mantém **`ai/brain/`** — cofre Markdown versionado (compatível com Obsidian) com topologia, ADRs, bugs/workarounds e roadmap. Comece por `ai/brain/00-INDEX.md`.
 
 ### 7. Como Adicionar um Novo Host (Ex.: Notebook `beta`)
 Crie `hosts/beta/default.nix` declarando:
@@ -221,16 +207,15 @@ Crie `hosts/beta/default.nix` declarando:
 
     # Copie os grupos que esta máquina tem (veja hosts/alfa como referência).
     modules = [
-      "base" "nix" "caches" "security" "network" "git-sync" "shell"
-      "desktop-greeter" "desktop-caches" "desktop-apps" "desktop-flatpak" "desktop-network"
-      "desktop-locale" "desktop-theme" "desktop-luciole" "desktop-noctalia" "desktop-umbriel"
+      "base" "nix" "caches" "security" "performance" "network" "git-sync" "shell"
       "hardware-intel-arc" "audio-lowlatency"
-      "dev" "dev-tools" "gaming" "docker" "performance" "alerts" "monitoring" "llama-cpp" "open-webui"
+      "desktop" "desktop-greeter" "desktop-caches" "desktop-theme"
+      "desktop-luciole" "desktop-noctalia" "desktop-umbriel"
+      "dev" "gaming" "docker" "alerts" "monitoring" "llama-cpp" "open-webui"
     ];
     homeModules = [
-      "base" "desktop-shell" "desktop-cli" "desktop-flatpak" "desktop-kitty" "desktop-media"
-      "desktop-network" "desktop-social" "desktop-theme" "desktop-zen"
-      "desktop-luciole" "desktop-noctalia" "desktop-umbriel" "dev" "gaming"
+      "base" "desktop" "desktop-theme" "desktop-luciole"
+      "desktop-noctalia" "desktop-umbriel" "dev" "gaming"
     ];
   };
 

@@ -21,7 +21,7 @@ Qualquer agente ou automação deve ler este arquivo antes de propor ou editar a
 2. **Preserve a estratégia de cache dos inputs.**
    `nixpkgs` segue `chaotic/nixpkgs` (cache de `linuxPackages_cachyos`,
    `zfs_cachyos`, `chaotic.mesa-git`, `Proton-CachyOS`). `niri`, `umbriel`,
-   `noctalia`, `noctalia-greeter`, `luciole` e `quadlet-nix` **não** declaram
+   `noctalia`, `noctalia-greeter`, `luciole`, `punktfunk` e `quadlet-nix` **não** declaram
    `follows` (perderiam cache/compatibilidade binária). Nada de `[all_follow]`.
 3. **Um arquivo = uma feature.** NixOS e Home Manager da mesma feature vivem no
    **mesmo arquivo** (`flake.modules.nixos.desktop-theme` e
@@ -69,7 +69,7 @@ flake.nix  →  import ./.tack (pins)  →  flake-parts.mkFlake
 1. Opções do host: `system`, `homeUser`, `desktop`, `monitor{name,width,height,refresh,mode}`,
    `modules`, `homeModules`, `feature`, `deploy{...}`.
 2. `nixosSystem` **não** recebe `specialArgs`. Módulos: overlays → identidade
-   `host.*` (opção tipada, `readOnly`) → `sops-nix` → `nix-topology` →
+   `host.*` (opção tipada, `readOnly`) → `sops-nix` →
    `flake.modules.nixos.<feature>` (na ordem de `modules`) → `flake.modules.nixos.<host>`.
 3. Com `homeUser != null`: `home-manager.nixosModules.home-manager`
    (`useGlobalPkgs`, `useUserPackages`) com `flake.modules.homeManager.<feature>`.
@@ -82,14 +82,15 @@ flake.nix  →  import ./.tack (pins)  →  flake-parts.mkFlake
 ```text
 ai/                      AGENTS.md (guia completo), AGENT.md e ai/brain/ (notas)
 modules/
-├── flake/               wiring: registry, hosts, inventory, topology, tooling
-├── system/              camada de SO: base, nix, caches, security, network,
-│                        git-sync, shell, linuxtoys, docker, home-base, dev-tools
+├── flake/               wiring: hosts, inventory, packages, tooling
+├── system/              camada de SO: base (NixOS+HM), nix, caches, security, network,
+│                        performance, git-sync, shell, docker
 ├── hardware/            drivers e tuning reutilizáveis (intel-arc, audio-lowlatency)
-├── services/            serviços reutilizáveis (alerts, monitoring)
-├── desktop/             features de desktop; compositores/DEs em `desktop/sessions/`
-├── dev/                 toolchain, LSPs, `direnv`, e stack de IA unificada em `dev/ai/`
-└── gaming/
+├── services/            serviços reutilizáveis (alerts, cloud-backup, monitoring, observability)
+├── desktop/             core/ (desktop base), greeter, theme, luciole, noctalia/,
+│                        sessions/ (umbriel, niri, kde)
+├── dev/                 toolchain, dev-tools, `direnv`, e stack de IA unificada em `dev/ai/`
+└── gaming/              Steam, gamemode, gamescope, MangoHud e Punktfunk
 hosts/<host>/            identidade, hardware e serviços exclusivos (omega usa `_catalog.nix`)
 pkgs/                    derivações puras (callPackage), sem registro manual
 ```
@@ -118,14 +119,16 @@ que precisam saber qual compositor está ativo).
 | Domínio | Regra |
 | :--- | :--- |
 | **SSH & firewall (omega)** | Mantenha `22/tcp` **público** (acesso de emergência se o NetBird cair). CrowdSec LAPI em `127.0.0.1:8085` (não `:8080`, é do Vaultwarden); whitelist de `127.0.0.0/8`, `172.30.0.0/24`, `100.64.0.0/10`. |
-| **DNS & quadlets (omega)** | Imagens de registry em `:latest` com `autoUpdate = "registry"` (exceção: `darkgui-site`, imagem local `pull = "never"`). Nunca `pull = "newer"`/`"always"` em `dns-server`/`netbird-*` (use `missing`); preserve `After/Requires = dns-server.service` e a tabela `omega-dns-isolation`. |
-| **Binds na `wt0`** | Serviço que escuta em `100.104.x.x` exige `net.ipv4.ip_nonlocal_bind = 1` (ou `FreeBind = true`) e porta liberada em `firewall.interfaces.wt0`. |
-| **Boot, disco & ZFS** | Cuidado em `hardware-configuration.nix`, `disk-config.nix`, assinatura `sbctl` do systemd-boot (`/var/lib/sbctl`) e datasets. ZFS e o import do `chaotic` ficam no host. Docker usa `overlay2` com `bindsTo = [ zfs-mount.service ]`. |
+| **DNS & quadlets (omega)** | Imagens de registry em `:latest` com `autoUpdate = "registry"` (`darkgui-site` agora é serviço systemd nativo endurecido em `127.0.0.1:8095`). Nunca `pull = "newer"`/`"always"` em `dns-server`/`netbird-*` (use `missing`); preserve `After/Requires = dns-server.service`, `omega-dns-isolation` (`forward-filter` protegendo `172.30.0.0/24` e liberando `172.30.0.2:3478/udp`) e `services.resolved.dnsDelegates`. |
+| **NetBird hardened** | `services.netbird.clients.default` usa `hardened = true` e `interface = "wt0"`. No `omega`, `dir.state` e `StateDirectory` ficam isolados em `/var/lib/netbird-client` (migrados por `netbird-client-migrate.service`) para não colidir com `/var/lib/netbird` dos quadlets server/proxy. |
+| **Forgejo runner (omega)** | Executa apenas jobs `nixos:host` sem acesso ao socket rootful do Podman (evita escape para root). |
+| **Binds na `wt0`** | Serviço que escuta em `100.104.x.x` exige `net.ipv4.ip_nonlocal_bind = 1` (ou `FreeBind = true` nos proxies `systemd-socket-proxyd` de `ntfy`/`victorialogs`/`llama-cpp`) e porta liberada em `firewall.interfaces.wt0`. |
+| **Boot, disco & ZFS** | Cuidado em `hardware-configuration.nix`, `disk-config.nix`, assinatura `sbctl` do systemd-boot (`/var/lib/sbctl`, backup semanal cifrado em `/var/backups/sbctl-keys.tar.gz.age`) e datasets. ZFS e o import do `chaotic` ficam no host. Docker usa `overlay2` com `bindsTo = [ zfs-mount.service ]`. |
 | **Scheduler (Alfa)** | `scx_lavd` via `scx-loader` (`Auto`) + `amd_pstate=active`. **Não** adicione `ananicy-cpp`, `system76-scheduler`, `renice` ou governor manual. |
-| **Wayland / greeter** | O greeter não fixa `wallpaper`/`theme_mode` (quebra o `greeter_sync`). O comando de sessão é declarado pelo compositor (`initial_session.command`). Noctalia sobe por `wayland.systemd.target` = target do compositor (ADR-032) e seus plugins `official` vêm do flake, não de git solto (ADR-030). |
+| **Wayland / greeter** | O greeter não fixa `wallpaper`/`theme_mode` (quebra o `greeter_sync`). O comando de sessão é declarado pelo compositor (`initial_session.command`). Noctalia sobe por `wayland.systemd.target` = target do compositor (`umbriel-session.target` / `niri-session.target`) e seus plugins `official`/`community` vêm do flake, não de git solto (ADR-030). |
 | **Tokens no shell** | Nunca exporte tokens na sessão (`set -gx`): agentes herdam o ambiente. Use `shell.ghTokenFile` + `with-gh-token`. |
 | **Shell** | Preserve a guarda Bash→Fish em `modules/system/shell.nix` (`$-` interativo, sem `BASH_EXECUTION_STRING`, sem `IN_NIX_SHELL`); sem ela `deploy-rs`, `scp`, `rsync` e `nix develop` quebram. |
-| **IA / `ai-memory`** | `modules/dev/ai/` centraliza agentes (`antigravity`, `opencode`, `claude`), `zed`, `llama-cpp`, `open-webui`, serviço `ai-memory`, backup da wiki e `programs.mcp`. Skills são gerenciadas por `agent-skills-nix` (`skills.nix`): fontes upstream pinadas pelo `tack` + autorais em `modules/dev/ai/skills/`; regras e `tool-guard.py` ficam em `assets/shared/`; `_models.nix` é o SSOT de modelos; `_mcp.nix` gera os servidores MCP de todos os clientes; settings do OpenCode em `assets/opencode/settings.json`; só auth/estado runtime e `config.json`/`plugins/` do Antigravity seguem mutáveis. |
+| **IA / `ai-memory`** | `modules/dev/ai/` centraliza agentes (`antigravity`, `opencode`), `zed`, `llama-cpp`, `open-webui` (Docker sem `--network=host`, `127.0.0.1:3080:8080`), serviço `ai-memory`, backup da wiki e `programs.mcp`. Skills são gerenciadas por `agent-skills-nix` (`skills.nix`): fontes upstream pinadas pelo `tack` + autorais em `modules/dev/ai/skills/`; regras e `tool-guard.py` ficam em `assets/shared/`; `_models.nix` é o SSOT de modelos; `_mcp.nix` gera os servidores MCP de todos os clientes; settings do OpenCode em `assets/opencode/settings.json`; só auth/estado runtime e `config.json`/`plugins/` do Antigravity seguem mutáveis. |
 
 ---
 
@@ -184,14 +187,8 @@ Novo arquivo `.nix` precisa de `git add` **antes** de qualquer avaliação
 1. **Antes de editar módulos ou gerar planos:** leia `ai/brain/00-INDEX.md` e
    `ai/brain/01-ARQUITETURA-E-HOSTS.md` (e notas vinculadas). Vale especialmente
    após compactação de contexto.
-2. **Impacto:** antes de mexer em opções compartilhadas ou inputs, consulte o grafo:
-   ```bash
-   nix run .#graphify-nix
-   graphify query "quem usa option:inventory.netbirdIps" --budget 800
-   graphify path --undirected "host:Alfa" "service:immich"
-   ```
-   Prefixos: `nix:`, `doc:`, `host:`, `role:`, `option:`, `input:`, `service:`,
-   `container:`, `unit:`, `secret:`. Artefatos em `graphify-out/` (gitignored).
+2. **Impacto:** antes de mexer em opções compartilhadas ou inputs, use `rg -n`
+   para localizar todos os consumidores no repositório.
 3. **Depois de alterar** arquitetura, rede, serviço, workaround ou falha de build:
    atualize a nota certa —
    topologia/hardware/serviços → `[[01-ARQUITETURA-E-HOSTS]]`;

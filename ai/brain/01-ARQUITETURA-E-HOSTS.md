@@ -14,7 +14,7 @@ flowchart LR
   Alfa -->|"Immich :2283 · Beszel agent :45876\nllama.cpp :11434 · Punktfunk :9777"| Omega
   Omega -->|"HTTPS públicas (Traefik 80/443)\nDNS 53 · Atty :8889 · Syncthing :8384"| Alfa
   Net["Internet"] -->|"22, 80, 443, 222/tcp · 3478/udp"| Omega
-  Alfa -.->|"deploy-rs (localhost)"| Alfa
+  Alfa -.->|"nh os switch (local)"| Alfa
   Omega -.->|"deploy-rs (remoteBuild aarch64)"| Omega
 ```
 
@@ -50,7 +50,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Kernel | `linuxPackages_cachyos`; `tcp_bbr`, `ntsync`; blacklist `iTCO_wdt`, `sp5100_tco`; `amd_pstate=active`, `zswap.enabled=0` |
 | Boot | `systemd-boot` (6 gerações) com `sbctl sign` no `extraInstallCommands` (chaves em `/var/lib/sbctl`); especialização `eac`; o input `lanzaboote` foi removido |
 | FS | OpenZFS (`zfs_cachyos`): `zpool/root`, `zpool/nix`, `zpool/var`, `zpool/home`; `/boot` vfat |
-| ZFS ops | ARC 1–12 GiB, **sem snapshots automáticos** (Sanoid removido), autoScrub, TRIM, ZED → ntfy `infra-alerts`, tuning declarativo via `disko-zfs` (`zpool`: `compression=zstd`, `atime=off`, `xattr=sa`, `acltype=posix`, `dnodesize=auto`; filhos ignorados) |
+| ZFS ops | ARC 1–12 GiB, **sem snapshots automáticos** (Sanoid removido), autoScrub, TRIM, ZED → `config.services.infraAlerts`, backup semanal cifrado de `/var/lib/sbctl` (`sbctl-backup.timer`) |
 | Scheduler | `scx-loader` com `scx_lavd` (modo `Auto`); `ananicy` desligado de propósito |
 | Desktop | `desktop = "umbriel"` (default), Noctalia Shell + `noctalia-greeter`, Luciole (FM padrão via `xdg.mimeApps`), Stylix, PipeWire; perfis alternativos: hyprland, niri, mango, kde, gnome, cosmic |
 | Noctalia ↔ IPC | Toda integração usa `noctalia msg <cmd>`; os keybinds vivem no compositor (`modules/desktop/sessions/umbriel/keybinds.nix`, `niri/keybinds.nix`). Painéis válidos: `launcher`, `session`, `clipboard`, `wallpaper`, `control-center`, `polkit`, plugin `<author/plugin:entry>`. Emoji/calculadora são **providers do launcher** (`panel-toggle launcher "/emo"`), não painéis. Não existe `noctalia msg screenshot`: use `screenshot-region`/`screenshot-fullscreen`/`screenshot-window`/`screenshot-annotate`. |
@@ -69,24 +69,24 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | :--- | :--- |
 | Plataforma | `aarch64-linux`, `hostName = "omega"`, **sem Home Manager** (`homeUser = null`) |
 | Boot/FS | `systemd-boot` (10 gerações), Disko em `/dev/sda` com OpenZFS (`zroot`: `root`, `nix`, `var`, `postgresql@16K`; `compression=zstd`, `atime=off`, ARC 1–4 GiB, `autoScrub` + TRIM); `tmp.useTmpfs`; ZRAM 50 % `zstd` |
-| Rede | `nameservers = [ "172.30.0.53" ]` (Technitium local na bridge Podman), fallback `9.9.9.9`/`1.1.1.1`, `netbird.useRoutingFeatures = "server"` |
-| Containers | Podman + `quadlet-nix`; rede `netbird` dual-stack (`172.30.0.0/24` + `fd00:172:30::/64`, `disableDns = true`); imagens de registry em `:latest` com `pull = "missing"` + `autoUpdate = "registry"` (04:00); `darkgui-site` é imagem local Nix (`pull = "never"`) |
+| Rede | `nameservers = [ "9.9.9.9#dns.quad9.net" "1.1.1.1#cloudflare-dns.com" ]` + `services.resolved.dnsDelegates.darkgui` (`~darkgui.com.br` → `172.30.0.53`), `netbird.clients.default` (`hardened = true`, `/var/lib/netbird-client`), `netbird.useRoutingFeatures = "server"` |
+| Containers | Podman + `quadlet-nix` (sem `dockerSocket.enable`); rede `netbird` dual-stack (`172.30.0.0/24` + `fd00:172:30::/64`, `disableDns = true`); imagens de registry em `:latest` com `pull = "missing"` + `autoUpdate = "registry"` (04:00) e `dropCapabilities = [ "ALL" ]` + caps mínimas; `darkgui-site` agora é serviço systemd nativo endurecido |
 | IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` / `fd00:172:30::53` |
-| Firewall | público TCP `22,80,443,222`; UDP `3478`; `wt0` TCP `53,222,2586,8889,9428`, UDP `53`; `allowPing = false` |
-| DNS | Technitium (quadlet, ADR-020/ADR-028/ADR-042, `systemd-resolved` sem stub em `:53`): recursão só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled` (dual-stack ULA NAT66); forwarders DoH Quad9 Unfiltered (`dns10.quad9.net`, IPv4 + IPv6, `concurrentForwarding=true`, `forwarderConcurrency=2`); `dnssecValidation=false` local (DNSSEC validado no Quad9); `serveStaleMaxWaitTime=0` + prefetch `10/10`; blocklists HaGeZi (`PRO++`, `TIF`, `DoH`, `gambling`); DoH em `/dns-query` só via `wt0` (`doh-rate-limit` 500/200) |
-| Usuário | `nixos` (`wheel`, `podman`); `mutableUsers = true` (senha local do `sudo-rs`) |
+| Firewall | público TCP `22,80,443,222`; UDP `3478,51820`; `wt0` TCP `53,2586,8384,8889,9428,22000`, UDP `53,5353,21027,22000`; `forward-filter` bloqueia acesso externo a `172.30.0.0/24`/`fd00:172:30::/64` (exceto `172.30.0.2:3478/udp`); `allowPing = false` |
+| DNS | Technitium (quadlet preso em `${omegaNetbirdIp}:53`, ADR-020/ADR-028/ADR-042, `systemd-resolved` sem stub em `:53`): recursão só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled`; forwarders DoH Quad9 Unfiltered; blocklists HaGeZi; DoH em `/dns-query` só via `wt0` |
+| Usuário | `nixos` (`wheel`, `podman`, `netbird`, login `bash`); `mutableUsers = true` (senha local do `sudo-rs`) |
 
 ### Serviços do omega (via Traefik `*.darkgui.com.br`)
 
 | Serviço | Rota | Backend | Exposição |
 | :--- | :--- | :--- | :--- |
-| Site pessoal | apex `darkgui.com.br` (alias `www.*`) | quadlet `127.0.0.1:8095` (imagem Nix de `inputs.darkgui-site`, dados em `/var/lib/darkgui-site`, hash do admin em `darkgui-site/admin_password_hash`) | pública |
+| Site pessoal | apex `darkgui.com.br` (alias `www.*`) | systemd nativo `127.0.0.1:8095` (build Nix de `inputs.darkgui-site`, dados em `/var/lib/darkgui-site`, usuário `darkgui-site`) | pública |
 | Glance | `home.*` | `127.0.0.1:8091` | pública |
 | Gatus | `status.*` | `127.0.0.1:3001` | pública |
 | Vaultwarden | `vault.*` | `127.0.0.1:8080` | pública (`/admin` só `wt0`) |
 | Forgejo | `git.*` | `127.0.0.1:3000` (SSH `:222`) | pública; espelho push no GitHub `DarkGuibrine/NixConfig` (`sync_on_commit`, chave SSH deploy) |
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
-| Karakeep | `links.*` | `127.0.0.1:3002` (IA no llama.cpp do Alfa) | pública |
+| Karakeep | `links.*` | `127.0.0.1:3002` (`DISABLE_SIGNUPS=true`, IA no llama.cpp do Alfa) | pública |
 | OxiCloud | `cloud.*` (aliases DAV `webdav.*` e `dav.*`; UI web redireciona para `cloud.*`) | `127.0.0.1:8086` (`/var/lib/oxicloud`, PostgreSQL `oxicloud`, metrics `:9186`) | pública (WebDAV `/webdav/`, Nextcloud DAV `/remote.php/dav/`, CalDAV/CardDAV por app password; webhook `ntfy`) |
 | NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |

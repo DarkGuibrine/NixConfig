@@ -2,7 +2,7 @@
 
 O guia completo está em **[`ai/AGENTS.md`](ai/AGENTS.md)**: arquitetura dendritic,
 matriz de risco, regras de segredo, checklist de validação, convenções de commit e
-protocolo de contexto (notas em `ai/brain/`, grafo do Graphify).
+protocolo de contexto (notas em `ai/brain/`).
 
 **Resumo executável**
 

@@ -117,6 +117,8 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 
 ## ADR-017 · Índice estrutural próprio para o Graphify
 
+> **Superado pela [[#ADR-044]]** — `graphify-nix`, `ai/graphify-nix.py`, `.graphifyrc` e `pkgs/graphify-nix.nix` foram removidos em 2026-12-27; use `rg -n` e `ai/brain/`.
+
 * **Decisão:** `ai/graphify-nix.py` extrai a estrutura Nix e grava `graphify-out/graph.json`; `graphify cluster-only` gera comunidades/relatório.
 * **Porquê:** Graphify 0.9.91 não tem gramática Nix (`.nix` fora de `CODE_EXTENSIONS`); `.graphifyrc` só remapeia extensões para linguagens já suportadas. Sem isso, `graphify query` ignoraria 100 % dos módulos.
 * **Evidência:** `ai/graphify-nix.py`, `.graphifyrc`, `graphify-out/graph.json` (gerado/ignorado no Git).
@@ -146,6 +148,8 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Como respeitar:** não reintroduza `10/8`, `172.16/12` ou `192.168/16` na ACL; mantenha `ct state established,related accept` no `forward-filter` do `omega-dns-isolation`; mantenha `cachePrefetchTrigger` menor que `cacheMinimumRecordTtl` e `autoUpdate = "registry"` em `dns-server`; ao alterar subnets da bridge `netbird`, lembre de recriar a rede no Podman (`podman network rm netbird`).
 
 ## ADR-021 · `ncro` na frente dos substituters
+
+> **Superado pela [[#ADR-044]]** — `ncro` foi removido em 2026-12-27 (Lix 2.94+ faz consultas HTTP/2 assíncronas nativamente, e o proxy retornava 502 / exigia workaround IFD no `Cargo.lock`).
 
 * **Decisão:** `modules/system/caches.nix` mantém um catálogo único de provedores (`urls`, `keys`, `priority`) e sobe o `ncro` (`github:manic-systems/ncro`) em `127.0.0.1:8081` como substituter de `priority=1` (a 8080 é do llama-cpp no Alfa e do Vaultwarden no omega). Os upstreams do proxy são derivados de `config.nix.settings.substituters` do próprio host (core + role desktop), e os caches diretos continuam na lista como failover.
 * **Porquê:** com 6–8 caches configurados, o Nix consulta cada substituter em sequência por path; o ncro corre os HEADs de narinfo em paralelo, persiste a rota vencedora em SQLite (EMA de latência) e faz streaming do NAR sem armazenar em disco. `fallback_cache` cobre a indisponibilidade de todos os upstreams.
@@ -261,6 +265,8 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Como respeitar:** remotos só por `ssh-ng://` (o `ssh://` sai na 2.97; o deploy-rs do omega já usa `ssh-ng` por `remoteBuild = true`). `nix copy`/`path-info` não constroem mais sozinhos.
 
 ## ADR-037 · srvos no omega com opt-outs explícitos
+
+> **Superado pela [[#ADR-044]]** — o input `srvos` e `modules/system/server.nix` foram substituídos em 2026-12-27 pelas opções nativas equivalentes direto em `hosts/omega/default.nix`.
 
 * **Decisão:** feature `server` (`modules/system/server.nix`) importa `srvos.nixosModules.server`.
 * **Porquê:** watchdog do systemd, sem emergency mode, daemon do Nix em batch/idle e closure sem docs/fontes/xdg.
@@ -394,3 +400,14 @@ Preferir `lib.mkOption`/`lib.types` + `deferredModule` para features compostas. 
 ### Comentários e commits
 
 Comentários em PT-BR focados no **porquê** (workaround, constraint de hardware). Commits: `<tipo>(<escopo>): <imperativo>`; sem `--no-verify`, `--amend` publicado ou `rebase` sem pedido.
+
+---
+
+## ADR-044 · Reformulação geral: poda de inputs, consolidação Dendritic e hardening do `omega` (2026-12-27)
+
+* **Decisão:**
+  - **Inputs & meta-infra:** removidos 16 pins do `tack` (`mangowm`, `nix-topology`, `claude-plugins-official`, `llm-agents`, `disko-zfs`, `nix-flatpak`, `linuxtoys`, `iets`, `srvos`, `ncro` e 6 fontes de skills de 1 skill); `graphify-nix` e `immich.nix` removidos; `base16` mantido `frozen` (bug confirmado do resolver do `tack`). `devShells.default` agora herda `config.flake.overlays.default`.
+  - **Consolidação Dendritic:** features do `Alfa` reduzidas de ~45 para ~25 (`modules/system/base.nix` unificado, `modules/desktop/core/`, `modules/dev/default.nix`, `modules/gaming/default.nix`, apenas sessões `umbriel`, `niri` e `kde`; dados exclusivos do `Alfa` movidos para `hosts/alfa/`).
+  - **Hardening do `omega`:** `forgejo-runner` sem socket rootful do Podman (apenas `nixos:host`); `karakeep` com `DISABLE_SIGNUPS=true` e `HOSTNAME=127.0.0.1`; `services.resolved.dnsDelegates` mantendo DNS público resiliente + split-horizon `~darkgui.com.br`; `forward-filter` protegendo `172.30.0.0/24` e `fd00:172:30::/64` (exceto `172.30.0.2:3478/udp`); `dns-server` preso em `${omegaNetbirdIp}:53` com `dropCapabilities=["ALL"]` + `NET_BIND_SERVICE` e `curl -K -` com escape de senha; `ntfy` e `victorialogs` em `127.0.0.1` + `systemd-socket-proxyd` (`DynamicUser`, `FreeBind`) na `wt0`; `darkgui-site` migrado para serviço systemd nativo endurecido; `services.netbird.clients.default` com `hardened = true` e estado isolado em `/var/lib/netbird-client` no `omega` (migrado por `netbird-client-migrate.service`); jobs `cloud-backup` rodando como `root` para não dar `rclone-backup` a daemons públicos; `nixos` com login `bash`.
+  - **Higiene do `Alfa`:** `open-webui` sem `--network=host` (`127.0.0.1:3080:8080` + firewall `docker0:11434`); `gnome-keyring` único (NixOS); `umbriel/rules.nix` sem blur global nem launchers fullscreen; `autoclicker`/`ydotoold` removidos; `kitty` com `listen_on unix:@kitty`; tuning saneado (`swappiness=20`, `max_map_count=1048576`, `DefaultTimeoutStopSec=30s`, sem `vm.dirty_*`, `rtprio=95`, `min-quantum=64`, sem `GSK_RENDERER=ngl`/`ANV_SYS_MEM_LIMIT`); `watchdog.nix` resolvendo `id -u gui` em runtime; `sbctl-backup.timer` semanal cifrado com `age`.
+* **Evidência:** commits `021ce05..237b994`, revisão `nix-reviewer`, `nix flake check --no-build --all-systems`, dry-builds de `Alfa` e `omega` e `nix eval` anti-lockout.
