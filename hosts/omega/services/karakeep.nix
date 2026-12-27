@@ -4,6 +4,9 @@ let
 in
 {
   flake.modules.nixos.omega = _: {
+    # karakeep 0.36.0 ainda fixa pnpm 11.27.0, marcado inseguro no nixpkgs (CVE-2026-151531/151532).
+    nixpkgs.config.permittedInsecurePackages = [ "pnpm-11.27.0" ];
+
     # Bookmarks / Read-Later com busca Meilisearch e auto-tag via llama.cpp do Alfa (NetBird)
     services.karakeep = {
       enable = true;

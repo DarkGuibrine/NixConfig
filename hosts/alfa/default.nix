@@ -18,7 +18,6 @@
       "base"
       "nix"
       "caches"
-      "linuxtoys"
       "security"
       "performance"
       "network"

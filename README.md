@@ -31,7 +31,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 - **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis prontos para Hyprland/UWSM, Niri, Mango, KDE Plasma 6, GNOME e COSMIC), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon*) e **PipeWire** de baixa latência.
   - Noctalia v5.6: `[plugins]` com a fonte `official` **pinada pelo flake** (`inputs.noctalia-plugins`, `type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `umbriel-session.target`.
   - Luciole é o handler `inode/directory` (`xdg.mimeApps`), com `checkConfig` validado em build; `xdg-terminal-exec` aponta para o kitty.
-- **Ferramentas de sistema (`Alfa`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts no desktop (sem self-update fora do Nix).
+- **Ferramentas de sistema (`Alfa`):** **LinuxToys** (`inputs.linuxtoys` + `programs.linuxtoys.enable`) — catálogo declarativo de apps/tweaks/scripts no desktop (sem self-update fora do Nix); **temporariamente desativado** na Alfa até o nixpkgs/linuxtoys corrigir a incompatibilidade `python312`/`sphinx` (ver `ai/brain/03-BUGS-E-WORKAROUNDS.md`).
 - **Segurança, Containers & Backups (`omega`):** `sudo-rs` (`execWheelOnly`), OpenSSH só por chave, `nftables` + Fail2ban + **CrowdSec** (IPS colaborativo com bouncer `nftables`), containers Podman declarativos via **`quadlet-nix`** (imagens `:latest` atualizadas às 04:00 pelo `podman-auto-update`), segredos `sops-nix` + `age`, snapshots **Restic** (check semanal com `--read-data-subset`, espelho local e segunda cópia no Alfa, UI **Backrest** `wt0-only` com login) e `.tar.gz.age` no **Proton Drive** e **Dropbox** (inclui chaves de host e `rclone.conf`), com métricas de frescor no Grafana, watchdog externo no Alfa e alertas via **ntfy**.
 
 ---
@@ -221,7 +221,7 @@ Crie `hosts/beta/default.nix` declarando:
 
     # Copie os grupos que esta máquina tem (veja hosts/alfa como referência).
     modules = [
-      "base" "nix" "caches" "linuxtoys" "security" "network" "git-sync" "shell"
+      "base" "nix" "caches" "security" "network" "git-sync" "shell"
       "desktop-greeter" "desktop-caches" "desktop-apps" "desktop-flatpak" "desktop-network"
       "desktop-locale" "desktop-theme" "desktop-luciole" "desktop-noctalia" "desktop-umbriel"
       "hardware-intel-arc" "audio-lowlatency"

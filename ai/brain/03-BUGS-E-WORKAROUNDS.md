@@ -383,3 +383,9 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Causa:** após a migração para ZFS, `/home/nixos/.ssh` não tinha chave privada (só `known_hosts`), então o `nixos-git-sync` não autenticava no Forgejo.
 * **Correção:** chave dedicada do `nixos@omega` guardada em `secrets/omega.yaml` (`git/nixos_ed25519`) e aplicada via `sops.secrets` em `/home/nixos/.ssh/id_ed25519`; host key do Forgejo declarada em `programs.ssh.knownHosts`. A pública precisa estar cadastrada no Forgejo (idealmente como Deploy Key somente leitura do repo).
 * **Evidência:** `hosts/omega/sops.nix`, `hosts/omega/default.nix`, `secrets/omega.yaml`.
+
+### `nix flake check` falha após bump do `chaotic`/nixpkgs (`datamodel-code-generator`, `sphinx`, `pnpm`)
+
+* **Sintoma:** o workflow `Automated Flake Update` falha em `nix flake check --no-build --all-systems` ao avaliar `hydraJobs.nixos-Alfa`/`nixos-omega`. Em `cdaea04`: `python3.14-datamodel-code-generator-0.71.0` marcado `broken` (via `graphify` → `tree-sitter-config`). Em `08188e7`: `python3.12-sphinx-9.2.0` (`unsupportedPython`, via `linuxtoys` → `python312.withPackages`/`pyopenssl` → `sphinxHook`) e `pnpm-11.27.0` inseguro (`karakeep-0.36.0`, CVE-2026-151531/151532).
+* **Correção temporária:** `linuxtoys` removido de `hosts/alfa/default.nix` (módulo mantido em `modules/system/linuxtoys.nix`) e `nixpkgs.config.permittedInsecurePackages = [ "pnpm-11.27.0" ]` em `hosts/omega/services/karakeep.nix`. Reativar/remover quando o nixpkgs atualizar `karakeep` e o `linuxtoys` suportar Python 3.13.
+* **Evidência:** `hosts/alfa/default.nix`, `hosts/omega/services/karakeep.nix`, `.tack/pins.lock.json`.
