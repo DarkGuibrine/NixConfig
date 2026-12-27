@@ -11,8 +11,9 @@ let
 in
 {
   flake.overlays.default =
-    final: _prev:
+    final: prev:
     localPackages final
+    // inputs.mcp-nixos.overlays.default final prev
     // {
       latencydevil = inputs.latencydevil.packages.${final.stdenv.hostPlatform.system}.default;
       optiscaler-client = inputs.optiscaler-client.packages.${final.stdenv.hostPlatform.system}.default;

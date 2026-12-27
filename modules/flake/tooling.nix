@@ -144,7 +144,7 @@
           statix
           shellcheck
           config.treefmt.build.wrapper
-          mcp-nixos
+          (pkgs.extend inputs.mcp-nixos.overlays.default).mcp-nixos
           sops
           age
           ssh-to-age

@@ -377,6 +377,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** chave dedicada do `nixos@omega` guardada em `secrets/omega.yaml` (`git/nixos_ed25519`) e aplicada via `sops.secrets` em `/home/nixos/.ssh/id_ed25519`; host key do Forgejo declarada em `programs.ssh.knownHosts`. A pública precisa estar cadastrada no Forgejo (idealmente como Deploy Key somente leitura do repo).
 * **Evidência:** `hosts/omega/sops.nix`, `hosts/omega/default.nix`, `secrets/omega.yaml`.
 
+### CI falha em `shellcheck` ao construir `fastmcp` do `mcp-nixos`
+
+* **Sintoma:** run 219 do `check.yml` falha no passo `Lint shell scripts (shellcheck)`; `nix develop -c shellcheck` compila `python3.14-fastmcp-3.4.7` a partir do source (cache local `127.0.0.1:8081` responde 502) e o teste `tests/server/auth/test_oauth_proxy_storage.py::TestOAuthProxyStorage::test_storage_data_structure` falha com `Left contains 1 more item: {'issuer': None}`.
+* **Causa:** `mcp-nixos 3.0.2` fixa `mcp_1 1.30.0` para contornar `mcp` 2.x; a 1.30.0 adicionou o campo `issuer` em `OAuthClientInformationFull` (SEP-2352) e o snapshot do `fastmcp 3.4.7` ainda não o inclui (NixOS/nixpkgs#607352). O `devShell` usa `inputs.nixpkgs.legacyPackages` e não herda o `flake.overlays.default`; sem estender o `pkgs` ali, ele constrói o `mcp-nixos` quebrado do nixpkgs.
+* **Correção temporária:** pin `mcp-nixos` (`github:utensils/mcp-nixos`, v3.2.2) com `follows` de `nixpkgs`/`flake-parts` em `.tack/pins.toml`; o overlay dele (`overlays.default`, FastMCP 4 escopado em `mcp-nixos` sem trocar `python3Packages`) entra em `flake.overlays.default` e no devShell. Remover o pin quando o nixpkgs atualizar `mcp-nixos`/`fastmcp`.
+* **Evidência:** `.tack/pins.toml`, `.tack/pins.lock.json`, `modules/flake/packages.nix`, `modules/flake/tooling.nix`.
+
 ### `nix flake check` falha após bump do `chaotic`/nixpkgs (`datamodel-code-generator`, `sphinx`, `pnpm`)
 
 * **Sintoma:** o workflow `Automated Flake Update` falha em `nix flake check --no-build --all-systems` ao avaliar `hydraJobs.nixos-Alfa`/`nixos-omega`. Em `cdaea04`: `python3.14-datamodel-code-generator-0.71.0` marcado `broken` (via `graphify` → `tree-sitter-config`). Em `08188e7`: `python3.12-sphinx-9.2.0` (`unsupportedPython`, via `linuxtoys` → `python312.withPackages`/`pyopenssl` → `sphinxHook`) e `pnpm-11.27.0` inseguro (`karakeep-0.36.0`, CVE-2026-151531/151532).

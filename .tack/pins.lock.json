@@ -26,6 +26,7 @@
     "luciole": "github:noctalia-dev/luciole/cachix",
     "mangowm": "github:mangowm/mango",
     "mattpocock_skills": "github:mattpocock/skills",
+    "mcp-nixos": "github:utensils/mcp-nixos",
     "ncro": "github:manic-systems/ncro",
     "niri": "git+https://codeberg.org/BANanaD3V/niri-nix",
     "nix-flatpak": "github:gmodena/nix-flatpak",
@@ -317,6 +318,15 @@
       "hash": "sha256-d3v/m2dw2aiGTZloIN6y8Hgjd3hUmoNJuypbJdKlOs4=",
       "outHash": "sha256-oGEbwgmG23rB+iW7fzsPjY23nNXnrnp1fIcA15YSON8="
     },
+    "public": true
+  },
+  "mcp-nixos": {
+    "type": "github",
+    "owner": "utensils",
+    "repo": "mcp-nixos",
+    "rev": "e100dba6e3114d1bc7a304c6eaa676c19d94ba84",
+    "narHash": "sha256-d7jyohcj0hvMImn9MSUqrJhCR5WQqxcEyjWcLnApLFM=",
+    "lastModified": 1798219779,
     "public": true
   },
   "ncro": {
