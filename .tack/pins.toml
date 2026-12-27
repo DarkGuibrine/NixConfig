@@ -335,3 +335,6 @@ url = "github:utensils/mcp-nixos"
 [inputs.mcp-nixos.follows]
 nixpkgs = "nixpkgs"
 flake-parts = "flake-parts"
+
+[inputs.iets]
+url = "github:numtide/iets"

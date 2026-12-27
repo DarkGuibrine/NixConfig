@@ -326,6 +326,13 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 * **Evidência:** `modules/dev/ai/{skills,opencode,antigravity}.nix`, `modules/dev/ai/_mcp.nix`, `modules/dev/ai/assets/opencode/{settings,oh-my-opencode-slim}.json`, `assets/opencode/dcp.jsonc`, `assets/{opencode,antigravity}/agents/`, `assets/{opencode,antigravity}/AGENTS.md`.
 * **Como respeitar:** Playwright só para agentes de UI (`designer`, `explorer`, `ui-qa-auditor`); DCP usa percentuais para acompanhar qualquer modelo; MCP novo continua em `_mcp.nix`; `disabled_mcps` do slim só para MCPs embutidos (`gh_grep`); não declarar `programs.antigravity-cli.permissions.allow` em modo mutável sem reproduzir a lista salva. Plannotator/Obsidian e `agentTool` ficam no `~/.plannotator/config.json` mutável do app (integração Obsidian é só pela UI).
 
+## ADR-046 · iets como evaluator rápido no `dev-tools` (sem substituir o `nix`)
+
+* **Decisão:** `numtide/iets` é pinado no `tack` (seguindo `nixpkgs`) e instalado como binário avulso em `modules/system/dev-tools.nix` (sistema do Alfa) e no `devShells.default` (`modules/flake/tooling.nix`). O modo classic (`iets.classic.enable`, que troca `nix.package`) e o módulo NixOS do iets **não** são habilitados agora; `iets` é usado explicitamente (`iets eval`, `iets build --dry-run`, `iets diff --closure`, `iets eval-jobs`).
+* **Porquê:** o evaluator do iets mantém cache de inputs/IR/tracing em `~/.cache/iets` e paraleliza workers; no Alfa, `nix eval` do `drvPath` paga re-fetch de input Git não travado (`hermir`) e leva ~75 s, enquanto `iets eval` levou ~6 s frio e ~0,08 s morno; `iets build --dry-run` no toplevel do Alfa levou ~30 s contra ~82 s do `nix build --dry-run`. No omega, `iets eval` ficou em ~0,02 s morno contra ~6,3 s do Lix. Evitar o modo classic mantém o `nix.package`/Lix intactos (fallbacks e `nixos-rebuild` ainda passam pelo `nix` real); instalar só no `dev-tools` respeita a regra de a VPS não carregar tooling de desenvolvimento.
+* **Evidência:** `.tack/pins.toml` (`[inputs.iets]`, `follows.nixpkgs`), `.tack/pins.lock.json` (`0e8784f`, iets 0.5.1), `modules/system/dev-tools.nix`, `modules/flake/tooling.nix`; medições de 2026-12-27 com `iets 0.5.1` no Alfa (x86_64) e no omega (aarch64, remote-build sem impacto).
+* **Como respeitar:** não trocar `nix.package` pelo modo classic sem antes validar `nh os switch`, `deploy-rs` e os scripts de ativação no Alfa; o cache do iets é por usuário (`~/.cache/iets`) e não é limpo pelo `nh`/`nix-collect-garbage`. Use `iets` para avaliação iterativa e mantenha `nix` como fonte de verdade para `nix flake check` (fallback do classic não cobre esse subcomando).
+
 ## Padrões de código
 
 ### Módulo dendritic (arquivo novo em `modules/` ou `hosts/`)

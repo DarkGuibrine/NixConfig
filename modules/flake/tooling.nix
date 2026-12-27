@@ -137,6 +137,7 @@
           dix
           nvd
           nix-tree
+          inputs.iets.packages.${system}.default
           nil
           nixd
           nixfmt

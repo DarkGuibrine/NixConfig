@@ -19,6 +19,7 @@
     "google_gemini_skills": "github:google-gemini/gemini-skills",
     "home-manager": "github:nix-community/home-manager/master",
     "humanizer": "github:blader/humanizer",
+    "iets": "github:numtide/iets",
     "import-tree": "github:denful/import-tree",
     "latencydevil": "github:psygreg/latencydevil",
     "linuxtoys": "github:psygreg/linuxtoys",
@@ -251,6 +252,15 @@
       "hash": "sha256-93g5ev97GS6K3IcJIG8Kve6BaG2tXrklXDeLPnZ5C3A=",
       "outHash": "sha256-BmcOXVWgMTjyLwWMixaKIKOd6HwIJYiAAcHxD/gGEPg="
     },
+    "public": true
+  },
+  "iets": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "iets",
+    "rev": "0e8784f745197ccae9d8e8fda2e0db5c2136d7a3",
+    "narHash": "sha256-h79WbLKIh53AZrM+dLIU8SzFK0YYgxNhSDFepmgl+8A=",
+    "lastModified": 1798310418,
     "public": true
   },
   "import-tree": {
