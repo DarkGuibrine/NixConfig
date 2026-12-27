@@ -338,3 +338,11 @@ flake-parts = "flake-parts"
 
 [inputs.iets]
 url = "github:numtide/iets"
+
+[inputs.disko-zfs]
+url = "github:numtide/disko-zfs"
+
+[inputs.disko-zfs.follows]
+nixpkgs = "nixpkgs"
+flake-parts = "flake-parts"
+disko = "disko"

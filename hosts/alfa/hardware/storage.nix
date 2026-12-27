@@ -1,11 +1,13 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config) inventory;
 in
 {
   flake.modules.nixos.alfa =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     {
+      imports = [ inputs.disko-zfs.nixosModules.default ];
+
       # Builds grandes não cabem no /tmp em tmpfs; o daemon usa /var/tmp (ZFS).
       systemd.services.nix-daemon.environment.TMPDIR = "/var/tmp";
 
@@ -59,46 +61,21 @@ in
         };
       };
 
-      # Aplica propriedades recomendadas pela Wiki do NixOS de forma idempotente (sem formatar)
-      systemd.services.zfs-dataset-tuning = {
-        description = "Ensure recommended ZFS dataset properties on zpool";
-        wantedBy = [ "multi-user.target" ];
-        after = [ "zfs-import.target" ];
-        path = [ config.boot.zfs.package ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = pkgs.writeShellScript "zfs-dataset-tuning" ''
-            set -euo pipefail
-            if ! zpool list -H -o name zpool >/dev/null 2>&1; then
-              exit 0
-            fi
-
-            ensure_prop() {
-              local ds="$1"
-              local prop="$2"
-              local target="$3"
-              local current
-              if ! zfs list -H -o name "$ds" >/dev/null 2>&1; then
-                return 0
-              fi
-              current=$(zfs get -H -o value "$prop" "$ds")
-              if [ "$current" != "$target" ]; then
-                echo "Ajustando $ds $prop: $current -> $target"
-                zfs set "$prop=$target" "$ds"
-              fi
-            }
-
-            ensure_prop zpool compression zstd
-            ensure_prop zpool atime off
-            ensure_prop zpool xattr sa
-            ensure_prop zpool dnodesize auto
-            ensure_prop zpool acltype posixacl
-
-            # Ajusta `recordsize` por carga caso os datasets filhos dedicados existam (sem montar sobre diretórios cheios)
-            ensure_prop zpool/var/lib/postgresql recordsize 16K
-            ensure_prop zpool/var/lib/llama-cpp recordsize 1M
-          '';
+      # Só o dataset raiz do pool é gerenciado; os filhos herdam as propriedades
+      # e datasets dinâmicos (Docker) ficam fora para não gerar planos de destroy.
+      disko.zfs = {
+        enable = true;
+        settings = {
+          ignoredDatasets = [ "zpool/*" ];
+          ignoredProperties = [ "nixos:*" ];
+          datasets."zpool".properties = {
+            mountpoint = "none";
+            compression = "zstd";
+            atime = "off";
+            xattr = "sa";
+            dnodesize = "auto";
+            acltype = "posix";
+          };
         };
       };
 

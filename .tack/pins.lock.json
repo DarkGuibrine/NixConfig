@@ -13,6 +13,7 @@
     "darkgui-site": "git+https://git.darkgui.com.br/DarkGui/darkgui-site.git?ref=main",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
+    "disko-zfs": "github:numtide/disko-zfs",
     "flake-parts": "github:hercules-ci/flake-parts",
     "flake-utils": "github:numtide/flake-utils",
     "git-hooks": "github:cachix/git-hooks.nix",
@@ -190,6 +191,15 @@
     "rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
     "narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
     "lastModified": 1797949780,
+    "public": true
+  },
+  "disko-zfs": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "disko-zfs",
+    "rev": "88ee5244af05aefc6c2c641f9bd2184327bac008",
+    "narHash": "sha256-kz2Mwb81aFkDN6pH6TPycZ6LStmW1HVAf84Se8nISB0=",
+    "lastModified": 1791885228,
     "public": true
   },
   "flake-parts": {

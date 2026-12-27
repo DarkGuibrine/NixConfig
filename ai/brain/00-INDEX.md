@@ -59,7 +59,7 @@ Wrapper estável (`import ./.tack`). Os inputs vivem em `.tack/pins.toml` + `pin
 
 - **Base:** `nixpkgs` (segue `chaotic/nixpkgs`), `chaotic` (kernel/ZFS/Mesa/Proton CachyOS), `home-manager/master`.
 - **Núcleo do flake:** `flake-parts`, `tack` (CLI pinada), `import-tree`, `treefmt-nix`, `git-hooks`.
-- **Infra:** `disko`, `quadlet-nix`, `deploy-rs`, `sops-nix`, `srvos` (feature `server`), `nix-topology`, `nix-index-database`, `nix-flatpak`.
+- **Infra:** `disko`, `disko-zfs` (Alfa), `quadlet-nix`, `deploy-rs`, `sops-nix`, `srvos` (feature `server`), `nix-topology`, `nix-index-database`, `nix-flatpak`.
 - **Desktop/Wayland:** `niri` (niri-nix), `umbriel`, `mangowm`, `stylix`, `noctalia`, `noctalia-greeter`, `luciole`.
 - **Apps/Gaming:** `aagl`, `latencydevil`, `optiscaler-client`, `nixcord`, `zen-browser`, `antigravity-nix`, `nox-extension-developer`.
 - Regra de `follows` e pinagem: ver [[02-MODULOS-E-DECISOES]] (ADR-001/ADR-002).

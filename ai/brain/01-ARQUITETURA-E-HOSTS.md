@@ -50,7 +50,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Kernel | `linuxPackages_cachyos`; `tcp_bbr`, `ntsync`; blacklist `iTCO_wdt`, `sp5100_tco`; `amd_pstate=active`, `zswap.enabled=0` |
 | Boot | `systemd-boot` (6 gerações) com `sbctl sign` no `extraInstallCommands` (chaves em `/var/lib/sbctl`); especialização `eac`; o input `lanzaboote` foi removido |
 | FS | OpenZFS (`zfs_cachyos`): `zpool/root`, `zpool/nix`, `zpool/var`, `zpool/home`; `/boot` vfat |
-| ZFS ops | ARC 1–12 GiB, **sem snapshots automáticos** (Sanoid removido), autoScrub, TRIM, ZED → ntfy `infra-alerts`, tuning de datasets (`compression=zstd`, `atime=off`, `xattr=sa`, `acltype=posixacl`) |
+| ZFS ops | ARC 1–12 GiB, **sem snapshots automáticos** (Sanoid removido), autoScrub, TRIM, ZED → ntfy `infra-alerts`, tuning declarativo via `disko-zfs` (`zpool`: `compression=zstd`, `atime=off`, `xattr=sa`, `acltype=posix`, `dnodesize=auto`; filhos ignorados) |
 | Scheduler | `scx-loader` com `scx_lavd` (modo `Auto`); `ananicy` desligado de propósito |
 | Desktop | `desktop = "umbriel"` (default), Noctalia Shell + `noctalia-greeter`, Luciole (FM padrão via `xdg.mimeApps`), Stylix, PipeWire; perfis alternativos: hyprland, niri, mango, kde, gnome, cosmic |
 | Noctalia ↔ IPC | Toda integração usa `noctalia msg <cmd>`; os keybinds vivem no compositor (`modules/desktop/sessions/umbriel/keybinds.nix`, `niri/keybinds.nix`). Painéis válidos: `launcher`, `session`, `clipboard`, `wallpaper`, `control-center`, `polkit`, plugin `<author/plugin:entry>`. Emoji/calculadora são **providers do launcher** (`panel-toggle launcher "/emo"`), não painéis. Não existe `noctalia msg screenshot`: use `screenshot-region`/`screenshot-fullscreen`/`screenshot-window`/`screenshot-annotate`. |
