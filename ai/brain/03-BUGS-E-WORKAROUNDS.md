@@ -403,3 +403,10 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Causa:** o nixpkgs subiu `tomli` para 2.5.0, mas o `semgrep 1.180.0` ainda fixa `tomli~=2.4.0`; `pythonRelaxDeps` do pacote não inclui `tomli` (NixOS/nixpkgs, regressão do bump).
 * **Correção temporária:** em `modules/dev/packages.nix`, `semgrep.overridePythonAttrs` adiciona `"tomli"` a `pythonRelaxDeps` (o hook reescreve o `Requires-Dist` do wheel). Remover quando o nixpkgs/semgrep relaxar o pin.
 * **Evidência:** `modules/dev/packages.nix`, `.tack/pins.lock.json`.
+
+### `nix eval`/build do punktfunk busca `unom-io/{hermir,omur,usbfs-iso}` sem hash
+
+* **Sintoma:** todo eval/build imprime `warning: No output hash provided for git+https://github.com/unom-io/...` e `fetching git input 'git+https://github.com/unom-io/...'`, atrasando a avaliação.
+* **Causa:** o `packaging/nix/packages.nix` do pin `punktfunk` (`crane.vendorCargoDeps`) não tem `outputHashes` para as três deps git do `Cargo.lock` na branch `nix-canary` (rev `b93f5bb`).
+* **Mitigação:** o fix upstream está no `main` (`d701e418c`), mas `main` não é publicado no cache (`nix.unom.io` só recebe tags `v*` → `nix-stable` e nightly/dispatch → `nix-canary`). O pin fica em `nix-canary` para aproveitar o cache dos 7 pacotes; trocar para `main`/`e4d0f08` elimina os warnings mas perde o cache e recompila o host.
+* **Evidência:** `.tack/pins.toml`, `.tack/pins.lock.json`; `packaging/nix/nixos-module.nix` (`driverLoadsCached`/`layerLoadsCached`); workflow `.gitea/workflows/nix.yml` do punktfunk; `punktfunk-host` de `b93f5bb` responde 200 em `https://nix.unom.io`, o de `e4d0f08` responde 404.
