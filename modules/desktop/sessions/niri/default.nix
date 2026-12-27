@@ -29,6 +29,13 @@
       };
 
       services.displayManager.noctalia-greeter.settings.session.default = "niri";
+
+      nix.settings = {
+        substituters = [ "https://niri-nix.cachix.org?priority=40" ];
+        trusted-public-keys = [
+          "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0="
+        ];
+      };
     };
   flake.modules.homeManager.desktop-niri =
     {

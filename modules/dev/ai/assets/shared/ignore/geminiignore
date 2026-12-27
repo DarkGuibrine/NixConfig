@@ -24,7 +24,6 @@ out/
 result
 result-*
 coverage/
-graphify-out/
 
 # Heavy Lockfiles & Minified/Generated Assets
 package-lock.json

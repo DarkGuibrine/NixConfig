@@ -1,5 +1,5 @@
-# Serviços de memória e grafo para agentes: `ai-memory` (serviço systemd do
-# usuário), backup diário em Git bundle e wrapper Python para o Graphify.
+# Serviços de memória para agentes: `ai-memory` (serviço systemd do usuário)
+# e backup diário em Git bundle.
 let
   shared = import ./_shared.nix;
 in
@@ -31,23 +31,6 @@ in
       };
     in
     {
-      # O pacote Nix do graphify não expõe o interpretador com o módulo
-      # `graphify` no sys.path. Este wrapper permite `python -c "import graphify"`,
-      # usado na etapa 2+ da indexação estrutural.
-      home.file.".local/bin/graphify-python" = {
-        executable = true;
-        text = ''
-          #!/bin/sh
-          set -eu
-          bin=$(command -v graphify || true)
-          [ -n "$bin" ] || { echo "graphify nao encontrado no PATH" >&2; exit 1; }
-          dir=$(dirname "$(realpath "$bin")")
-          site=$(echo "$dir/../lib"/python*/site-packages)
-          py=$(head -n1 "$dir/.graphify-wrapped" | sed 's/^#! *//')
-          PYTHONPATH="$site''${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$@"
-        '';
-      };
-
       systemd.user = {
         services = {
           ai-memory = {

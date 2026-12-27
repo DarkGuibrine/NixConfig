@@ -70,7 +70,7 @@ url = "github:jacopone/antigravity-nix"
 nixpkgs = "nixpkgs"
 
 # Rev anterior à mudança que passou a exigir `nixpkgs` em base16.nix; o tack ainda
-# não entrega inputs injetados por follows aninhados (stylix -> base16).
+# não repassa inputs injetados por follows aninhados quando ausentes de raw.inputs.
 [inputs.base16]
 url = "github:SenchoPens/base16.nix?rev=75ed5e5e3fce37df22e49125181fa37899c3ccd6"
 frozen = true
@@ -123,19 +123,6 @@ nixpkgs = "nixpkgs"
 [inputs.luciole]
 url = "github:noctalia-dev/luciole/cachix"
 
-[inputs.mangowm]
-url = "github:mangowm/mango"
-
-[inputs.mangowm.follows]
-flake-parts = "flake-parts"
-nixpkgs = "nixpkgs"
-
-[inputs.ncro]
-url = "github:manic-systems/ncro"
-
-[inputs.ncro.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.niri]
 url = "git+https://codeberg.org/BANanaD3V/niri-nix"
 
@@ -143,13 +130,6 @@ url = "git+https://codeberg.org/BANanaD3V/niri-nix"
 url = "github:nix-community/nix-index-database"
 
 [inputs.nix-index-database.follows]
-nixpkgs = "nixpkgs"
-
-[inputs.nix-topology]
-url = "github:oddlama/nix-topology"
-
-[inputs.nix-topology.follows]
-flake-parts = "flake-parts"
 nixpkgs = "nixpkgs"
 
 [inputs.nixcord]
@@ -227,42 +207,13 @@ frozen = "673997981720feebb3870645932b6cfe6657db9f"
 [inputs.flake-utils]
 url = "github:numtide/flake-utils"
 
-[inputs.linuxtoys]
-url = "github:psygreg/linuxtoys"
-
-[inputs.linuxtoys.follows]
-flake-utils = "flake-utils"
-nixpkgs = "nixpkgs"
-
 [inputs.noctalia-plugins]
 url = "github:noctalia-dev/official-plugins"
-type = "fetch"
-
-# Agentes/IDEs de IA empacotados pela numtide: fonte única do Claude Code
-# (CLI) e do app desktop neste repo.
-[inputs.llm-agents]
-url = "github:numtide/llm-agents.nix"
-
-[inputs.llm-agents.follows]
-nixpkgs = "nixpkgs"
-
-[inputs.claude-plugins-official]
-url = "github:anthropics/claude-plugins-official"
 type = "fetch"
 
 [inputs.noctalia-community-plugins]
 url = "github:noctalia-dev/community-plugins"
 type = "fetch"
-
-[inputs.nix-flatpak]
-url = "github:gmodena/nix-flatpak"
-tag = "v{version}"
-
-[inputs.srvos]
-url = "github:nix-community/srvos"
-
-[inputs.srvos.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.darkgui-site]
 url = "git+https://git.darkgui.com.br/DarkGui/darkgui-site.git?ref=main"
@@ -276,20 +227,12 @@ type = "fetch"
 url = "github:obra/superpowers"
 type = "fetch"
 
-[inputs.ponytail_skills]
-url = "github:DietrichGebert/ponytail"
-type = "fetch"
-
 [inputs.caveman_skills]
 url = "github:JuliusBrussee/caveman"
 type = "fetch"
 
 [inputs.anthropic_skills]
 url = "github:anthropics/skills"
-type = "fetch"
-
-[inputs.vercel_skills]
-url = "github:vercel-labs/skills"
 type = "fetch"
 
 [inputs.vercel_agent_skills]
@@ -310,22 +253,6 @@ type = "fetch"
 url = "github:trailofbits/skills"
 type = "fetch"
 
-[inputs.mattpocock_skills]
-url = "github:mattpocock/skills"
-type = "fetch"
-
-[inputs.google_gemini_skills]
-url = "github:google-gemini/gemini-skills"
-type = "fetch"
-
-[inputs.stop_slop]
-url = "github:hardikpandya/stop-slop"
-type = "fetch"
-
-[inputs.humanizer]
-url = "github:blader/humanizer"
-type = "fetch"
-
 [inputs.punktfunk]
 url = "git+https://git.unom.io/unom/punktfunk?ref=nix-canary"
 
@@ -335,14 +262,3 @@ url = "github:utensils/mcp-nixos"
 [inputs.mcp-nixos.follows]
 nixpkgs = "nixpkgs"
 flake-parts = "flake-parts"
-
-[inputs.iets]
-url = "github:numtide/iets"
-
-[inputs.disko-zfs]
-url = "github:numtide/disko-zfs"
-
-[inputs.disko-zfs.follows]
-nixpkgs = "nixpkgs"
-flake-parts = "flake-parts"
-disko = "disko"

@@ -51,7 +51,6 @@
       "desktop-shell"
       "desktop-cli"
       "desktop-kitty"
-      "desktop-flatpak"
       "desktop-media"
       "desktop-network"
       "desktop-social"

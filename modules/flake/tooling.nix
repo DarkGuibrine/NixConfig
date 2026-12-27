@@ -1,5 +1,13 @@
 # Tooling do repositório: formatação, devShell, pre-commit e apps de validação.
-{ inputs, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
+let
+  flakeOverlays = [ config.flake.overlays.default ];
+in
 {
   imports = [
     inputs.treefmt-nix.flakeModule
@@ -65,6 +73,7 @@
           pkgs.coreutils
         ];
         text = ''
+          # shellcheck disable=SC2016
           needed=$(nix eval --impure --raw --expr '
             let pins = builtins.fromTOML (builtins.readFile ./.tack/pins.toml);
             in builtins.concatStringsSep "\n"
@@ -72,20 +81,34 @@
           ' | sort)
           locked=$(jq -r 'keys[] | select(startswith("$") | not)' .tack/pins.lock.json | sort)
           missing=$(comm -23 <(printf '%s\n' "$needed") <(printf '%s\n' "$locked"))
+          extra=$(comm -13 <(printf '%s\n' "$needed") <(printf '%s\n' "$locked"))
+          status=0
           if [ -n "$missing" ]; then
             echo "Pins sem entrada no pins.lock.json:"
             printf '%s\n' "$missing"
+            status=1
+          fi
+          if [ -n "$extra" ]; then
+            echo "Pins no lock sem declaração em pins.toml:"
+            printf '%s\n' "$extra"
+            status=1
+          fi
+          if [ "$status" -ne 0 ]; then
             echo "Rode: nix run .#tack -- update"
             exit 1
           fi
-          echo "OK: todos os pins com URL estão travados."
+          echo "OK: pins.toml e pins.lock.json estão sincronizados."
         '';
       };
     in
     {
       # Com o tack o flake não declara inputs, então flake-parts não consegue
-      # derivar `pkgs` de `self.inputs`; apontamos para o pin do nixpkgs.
-      _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system};
+      # derivar `pkgs` de `self.inputs`; apontamos para o pin do nixpkgs com
+      # o overlay do flake para que devShell/packages herdem overlays (ex.: mcp-nixos).
+      _module.args.pkgs = import inputs.nixpkgs {
+        inherit system;
+        overlays = flakeOverlays;
+      };
 
       # CLI pinada do tack (mesma versão que gera .tack/default.nix)
       packages.tack = inputs.tack.packages.${system}.tack;
@@ -137,7 +160,6 @@
           dix
           nvd
           nix-tree
-          inputs.iets.packages.${system}.default
           nil
           nixd
           nixfmt
@@ -145,15 +167,11 @@
           statix
           shellcheck
           config.treefmt.build.wrapper
-          (pkgs.extend inputs.mcp-nixos.overlays.default).mcp-nixos
+          mcp-nixos
           sops
           age
           ssh-to-age
           vulnix
-
-          # Grafo estrutural do repositório (AGENTS.md § Protocolo de Contexto)
-          graphify
-          config.packages.graphify-nix
         ];
       };
 

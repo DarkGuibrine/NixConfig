@@ -91,6 +91,8 @@ let
     };
 in
 {
+  imports = [ inputs.flake-parts.flakeModules.modules ];
+
   options.hosts = lib.mkOption {
     type = lib.types.attrsOf (
       lib.types.submodule (
@@ -205,7 +207,6 @@ in
             { nixpkgs.overlays = [ config.flake.overlays.default ]; }
             (hostIdentity name host)
             inputs.sops-nix.nixosModules.sops
-            inputs.nix-topology.nixosModules.default
           ]
           ++ map (feature: nixos.${feature}) host.modules
           ++ [ nixos.${host.feature} ]

@@ -69,7 +69,6 @@
       "result/**",
       ".direnv/**",
       "target/**",
-      "graphify-out/**",
       "*.log"
     ]
   },

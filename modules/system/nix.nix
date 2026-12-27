@@ -34,9 +34,6 @@
           warn-dirty = false;
           builders-use-substitutes = true;
           http-connections = 50;
-          # 10 s (em vez dos 5 s default) evita rajada de retry contra o `ncro`
-          # quando centenas de narinfo chegam em paralelo e ele segura a conexão
-          # enquanto consulta os upstreams.
           connect-timeout = 10;
           fallback = true;
           log-lines = 25;

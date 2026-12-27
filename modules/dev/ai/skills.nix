@@ -31,12 +31,6 @@
             filter.nameRegex = "^(brainstorming|dispatching-parallel-agents|finishing-a-development-branch|receiving-code-review|requesting-code-review|subagent-driven-development|systematic-debugging|test-driven-development|verification-before-completion|writing-plans)$";
           };
 
-          ponytail = {
-            path = inputs.ponytail_skills;
-            subdir = "skills";
-            filter.nameRegex = "^ponytail-audit$";
-          };
-
           caveman = {
             path = inputs.caveman_skills;
             subdir = "skills";
@@ -61,28 +55,6 @@
             filter.nameRegex = "^spec-to-code-compliance$";
           };
 
-          mattpocock = {
-            path = inputs.mattpocock_skills;
-            subdir = "skills/engineering";
-            filter.nameRegex = "^domain-modeling$";
-          };
-
-          gemini = {
-            path = inputs.google_gemini_skills;
-            subdir = "skills";
-            filter.nameRegex = "^gemini-api-dev$";
-          };
-
-          "stop-slop".path = inputs.stop_slop;
-
-          humanizer.path = inputs.humanizer;
-
-          vercel = {
-            path = inputs.vercel_skills;
-            subdir = "skills";
-            filter.nameRegex = "^find-skills$";
-          };
-
           vercelAgent = {
             path = inputs.vercel_agent_skills;
             subdir = "skills";
@@ -102,21 +74,16 @@
             "database-migrations"
             "dispatching-parallel-agents"
             "docx"
-            "domain-modeling"
             "finishing-a-development-branch"
             "frontend-design"
-            "gemini-api-dev"
-            "humanizer"
             "observability-and-instrumentation"
             "pdf"
             "performance-optimization"
-            "ponytail-audit"
             "postgres-patterns"
             "react-best-practices"
             "receiving-code-review"
             "requesting-code-review"
             "rust-patterns"
-            "stop-slop"
             "subagent-driven-development"
             "systematic-debugging"
             "test-driven-development"
@@ -136,9 +103,6 @@
             "code-simplifier" = {
               from = "addyosmani";
               path = "code-simplification";
-            };
-            "find-skills" = {
-              from = "vercel";
             };
             "modern-python-uv" = {
               from = "trailofbitsPython";
@@ -175,11 +139,6 @@
             enable = true;
             structure = "link";
             dest = ".config/opencode/skills";
-          };
-          claude = {
-            enable = true;
-            structure = "link";
-            dest = ".claude/skills";
           };
           antigravity = {
             enable = true;

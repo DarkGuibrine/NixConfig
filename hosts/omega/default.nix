@@ -24,7 +24,6 @@
       "monitoring"
       "observability"
       "cloud-backup"
-      "server"
     ];
   };
 
@@ -42,6 +41,7 @@
           efi.canTouchEfiVariables = true;
         };
         tmp.useTmpfs = true;
+        tmp.cleanOnBoot = true;
       };
 
       zramSwap = {
@@ -86,12 +86,26 @@
         };
       };
 
-      # deploy-rs copia closures via ssh-ng como `nixos`; o perfil server (srvos)
-      # restringe trusted-users a root. `nixos` já tem sudo NOPASSWD nesta VPS.
-      nix.settings.trusted-users = lib.mkOverride 49 [
-        "root"
-        "nixos"
-      ];
+      # deploy-rs copia closures via ssh-ng como `nixos`; ele já tem sudo NOPASSWD nesta VPS.
+      nix = {
+        daemonCPUSchedPolicy = "idle";
+        daemonIOSchedClass = "idle";
+        daemonIOSchedPriority = 7;
+        settings.trusted-users = [
+          "root"
+          "nixos"
+        ];
+      };
+
+      documentation.enable = false;
+
+      xdg = {
+        autostart.enable = false;
+        icons.enable = false;
+        menus.enable = false;
+        mime.enable = false;
+        sounds.enable = false;
+      };
 
       # deploy-rs ativa o perfil como `nixos` + `sudo`. Regra posterior à do wheel
       # (que exige senha), então vence: sudo sem senha para o usuário de deploy.
@@ -109,6 +123,14 @@
       ];
 
       systemd = {
+        enableEmergencyMode = false;
+
+        settings.Manager = {
+          RuntimeWatchdogSec = "15s";
+          RebootWatchdogSec = "30s";
+          KExecWatchdogSec = "1m";
+        };
+
         # Permissões em /etc/nixos para permitir sync automático via Git (serviço nixos-git-sync como usuário nixos)
         tmpfiles.rules = [
           "d /etc/nixos 0775 nixos wheel -"
@@ -136,6 +158,7 @@
             "1.1.1.1#cloudflare-dns.com"
           ];
           DNSStubListener = "no";
+          LLMNR = "false";
         };
 
         # NetBird Routing Features (server habilita ip_forward e regras de roteamento para Exit Node/rotas)
@@ -146,9 +169,9 @@
 
       environment.etc."resolv.conf".source = lib.mkForce "/run/systemd/resolve/resolv.conf";
 
-      # O Chromium do Karakeep precisa de fontconfig/fontes; o perfil server (srvos) desliga ambos.
+      # O Chromium do Karakeep precisa de fontconfig/fontes.
       fonts = {
-        fontconfig.enable = lib.mkOverride 49 true;
+        fontconfig.enable = true;
         packages = [ pkgs.dejavu_fonts ];
       };
 

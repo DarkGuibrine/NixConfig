@@ -1,4 +1,4 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
   inherit (config) inventory;
 in
@@ -6,8 +6,6 @@ in
   flake.modules.nixos.alfa =
     { pkgs, ... }:
     {
-      imports = [ inputs.disko-zfs.nixosModules.default ];
-
       # Builds grandes não cabem no /tmp em tmpfs; o daemon usa /var/tmp (ZFS).
       systemd.services.nix-daemon.environment.TMPDIR = "/var/tmp";
 
@@ -57,24 +55,6 @@ in
             ZED_NOTIFY_VERBOSE = true;
             ZED_NTFY_TOPIC = "infra-alerts";
             ZED_NTFY_URL = "http://${inventory.netbirdIps.omega}:2586";
-          };
-        };
-      };
-
-      # Só o dataset raiz do pool é gerenciado; os filhos herdam as propriedades
-      # e datasets dinâmicos (Docker) ficam fora para não gerar planos de destroy.
-      disko.zfs = {
-        enable = true;
-        settings = {
-          ignoredDatasets = [ "zpool/*" ];
-          ignoredProperties = [ "nixos:*" ];
-          datasets."zpool".properties = {
-            mountpoint = "none";
-            compression = "zstd";
-            atime = "off";
-            xattr = "sa";
-            dnodesize = "auto";
-            acltype = "posix";
           };
         };
       };

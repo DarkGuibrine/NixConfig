@@ -58,11 +58,6 @@ drift:
 pin NAME:
     nix run .#tack -- update {{NAME}}
 
-# Renderiza o diagrama de topologia (nix-topology) em result-topology
-topology:
-    nix build .#topology.x86_64-linux.config.output -o result-topology
-    readlink -f result-topology
-
 # Gera o relatório do nixos-facter do Alfa (precisa de root; pede a senha do sudo)
 facter:
     sudo "$(nix build --no-link --print-out-paths .#nixosConfigurations.Alfa.pkgs.nixos-facter)/bin/nixos-facter" -o hosts/alfa/hardware/facter.json
