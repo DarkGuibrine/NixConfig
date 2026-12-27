@@ -52,7 +52,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | FS | OpenZFS (`zfs_cachyos`): `zpool/root`, `zpool/nix`, `zpool/var`, `zpool/home`; `/boot` vfat |
 | ZFS ops | ARC 1–12 GiB, **sem snapshots automáticos** (Sanoid removido), autoScrub, TRIM, ZED → `config.services.infraAlerts`, backup semanal cifrado de `/var/lib/sbctl` (`sbctl-backup.timer`) |
 | Scheduler | `scx-loader` com `scx_lavd` (modo `Auto`); `ananicy` desligado de propósito |
-| Desktop | `desktop = "umbriel"` (default), Noctalia Shell + `noctalia-greeter`, Luciole (FM padrão via `xdg.mimeApps`), Stylix, PipeWire; perfis alternativos: hyprland, niri, mango, kde, gnome, cosmic |
+| Desktop | `desktop = "kde"`: KDE Plasma + `plasma-login-manager` com autologin (`desktop-autologin`), Stylix, PipeWire; perfis alternativos: umbriel (Noctalia Shell + `noctalia-greeter` + Luciole), niri, hyprland, mango, gnome, cosmic |
 | Noctalia ↔ IPC | Toda integração usa `noctalia msg <cmd>`; os keybinds vivem no compositor (`modules/desktop/sessions/umbriel/keybinds.nix`, `niri/keybinds.nix`). Painéis válidos: `launcher`, `session`, `clipboard`, `wallpaper`, `control-center`, `polkit`, plugin `<author/plugin:entry>`. Emoji/calculadora são **providers do launcher** (`panel-toggle launcher "/emo"`), não painéis. Não existe `noctalia msg screenshot`: use `screenshot-region`/`screenshot-fullscreen`/`screenshot-window`/`screenshot-annotate`. |
 | Docker | `storageDriver = "overlay2"` (OpenZFS ≥ 2.2), `bindsTo = [ zfs-mount.service ]`; `open-webui` em `:latest` atualizado às 04:00 por `docker-update-open-webui.timer` |
 | VMs | `libvirtd` (QEMU sem root, swtpm), Waydroid, winboat |
