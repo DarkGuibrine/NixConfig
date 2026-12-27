@@ -390,6 +390,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção temporária:** `linuxtoys` removido de `hosts/alfa/default.nix` (módulo mantido em `modules/system/linuxtoys.nix`) e `nixpkgs.config.permittedInsecurePackages = [ "pnpm-11.27.0" ]` em `hosts/omega/services/karakeep.nix`. Reativar/remover quando o nixpkgs atualizar `karakeep` e o `linuxtoys` suportar Python 3.13.
 * **Evidência:** `hosts/alfa/default.nix`, `hosts/omega/services/karakeep.nix`, `.tack/pins.lock.json`.
 
+### Build de `proton-vpn-4.22.0` falha no `pythonMetadataCheckPhase`
+
+* **Sintoma:** `nix build` de `proton-vpn-4.22.0` pausa em `Executing pythonMetadataCheckPhase` com `No package metadata was found for proton-vpn` (exit 1).
+* **Causa:** o hook compara o `pname` da derivação com o nome da distribuição instalada. O upstream renomeou o projeto para `proton-vpn-gtk-app` (metadados `proton_vpn_gtk_app`), mas o nixpkgs ainda usa `pname = "proton-vpn"` em `pkgs/by-name/pr/proton-vpn/linux.nix`.
+* **Correção temporária:** `proton-vpn` removido de `home.packages` em `modules/desktop/core/default.nix` (módulo HM `desktop`). Reativar quando o nixpkgs corrigir o `pname`/metadata check; alternativa pontual é um override com `dontCheckPythonMetadata = true`.
+* **Evidência:** log do build `/nix/store/nzv8y92is706zr294v8m0jgr3k5gixas-proton-vpn-4.22.0.drv`, `modules/desktop/core/default.nix`, `.tack/pins.lock.json`.
+
 ### Build de `python3.14-semgrep-1.180.0` falha no `pythonRuntimeDepsCheckHook`
 
 * **Sintoma:** `tomli~=2.4.0 not satisfied by version 2.5.0` ao construir `semgrep` pela `home-manager-path` da Alfa.

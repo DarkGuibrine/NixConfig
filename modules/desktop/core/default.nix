@@ -67,7 +67,6 @@
         };
 
         packages = with pkgs; [
-          proton-vpn
           jellyfin-desktop
           pear-desktop
           qbittorrent
