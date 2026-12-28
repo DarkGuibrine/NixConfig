@@ -143,7 +143,8 @@
         shadowSpread = 0;
         shadowUnderTiled = true;
         shadowColor = "#${colors.base00}CC";
-        backgroundColor = "#${colors.base00}";
+        # Vazio preserva o papel de parede do Plasma; preenchido pinta um fundo sólido sobre ele.
+        backgroundColor = "";
         insertHintEnabled = true;
         insertHintUseAccent = false;
         insertHintColor = "#${colors.base0B}80";
@@ -163,8 +164,13 @@
       formatValue =
         value: if builtins.isBool value then (if value then "true" else "false") else toString value;
 
+      # O `kiri-mode import` decodifica escapes do KConfig antes de gravar via kwriteconfig6.
+      escapeKconfig = value: lib.replaceStrings [ "\\" ] [ "\\\\" ] value;
+
       settingsText =
-        lib.concatStringsSep "\n" (lib.mapAttrsToList (key: value: "${key}=${formatValue value}") settings)
+        lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (key: value: "${key}=${escapeKconfig (formatValue value)}") settings
+        )
         + "\n";
     in
     {
