@@ -86,6 +86,7 @@ in
                 "CHOWN"
                 "SETUID"
                 "SETGID"
+                "DAC_OVERRIDE"
               ];
               healthCmd = "wget -q -O /dev/null http://127.0.0.1/ || exit 1";
               healthInterval = "30s";

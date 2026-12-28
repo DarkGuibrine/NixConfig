@@ -290,6 +290,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** `accelerationDevices = [ "/dev/dri/renderD128" ]` e usuário `immich` nos grupos `video` e `render`.
 * **Evidência:** `hosts/alfa/services/immich.nix`.
 
+### NetBird dashboard retorna 502 e entra em `start-limit-hit`
+
+* **Sintoma:** `https://netbird.darkgui.com.br` responde 502; `netbird-dashboard.service` em `failed (start-limit-hit)` com `nginx: [emerg] mkdir() "/var/lib/nginx/tmp/client_body" failed (13: Permission denied)` e `open() "/run/nginx/nginx.pid" failed (13: Permission denied)`.
+* **Causa:** o container roda com `dropCapabilities = ["ALL"]` (hardening) e a imagem `netbirdio/dashboard` inicia o `nginx` como root para então descer para o usuário `nginx`; sem `CAP_DAC_OVERRIDE`, o master root não consegue escrever nos diretórios `nginx:nginx` (`/var/lib/nginx`, `/run/nginx`). `CHOWN`/`SETUID`/`SETGID` não cobrem acesso a arquivos de outro dono.
+* **Correção:** adicionar `DAC_OVERRIDE` às `addCapabilities` do `netbird-dashboard` em `hosts/omega/services/netbird.nix`; após deploy, `systemctl reset-failed netbird-dashboard.service && systemctl start netbird-dashboard.service`.
+* **Evidência:** `journalctl -u netbird-dashboard.service`, `hosts/omega/services/netbird.nix`, teste `podman run --cap-drop ALL ... mkdir /var/lib/nginx/tmp/x` (falha sem `DAC_OVERRIDE`, passa com).
+
 ### Beszel: agentes recusam o hub (`Invalid SSH key`) e `LISTEN` ignorado
 
 * **Sintoma:** `alfa` e `omega` cadastrados no hub sem métricas; `journalctl -u beszel-agent` repete `WARN Invalid SSH key addr=100.104.151.223:...` a cada 60s.
