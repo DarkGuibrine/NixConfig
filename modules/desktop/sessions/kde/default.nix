@@ -1,7 +1,12 @@
-_: {
+{ inputs, ... }:
+{
   flake.modules.nixos.desktop-kde =
     { pkgs, ... }:
     {
+      imports = [ inputs.kiri.nixosModules.default ];
+
+      programs.kiri.enable = true;
+
       services = {
         desktopManager.plasma6.enable = true;
         displayManager.plasma-login-manager.enable = true;
@@ -48,22 +53,16 @@ _: {
   flake.modules.homeManager.desktop-kde =
     { pkgs, ... }:
     let
-      inherit (pkgs.kdePackages) karousel;
       geometryChange = pkgs.kwin-script-geometry-change;
     in
     {
       home = {
         packages = [
-          karousel
           geometryChange
           pkgs.plasma-panel-colorizer
         ];
 
         file = {
-          ".local/share/kwin/scripts/karousel" = {
-            source = "${karousel}/share/kwin/scripts/karousel";
-            recursive = true;
-          };
           ".local/share/kwin/effects/kwin4_effect_geometry_change" = {
             source = "${geometryChange}/share/kwin/effects/kwin4_effect_geometry_change";
             recursive = true;

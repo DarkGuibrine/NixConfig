@@ -211,6 +211,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 
 ---
 
+### Kiri instalado a partir de backup temporário (`wrldspawn/BACKUP_kiri`)
+
+* **Sintoma:** o desktop KDE usa Karousel, mas o repositório oficial do Kiri (`SeniorMatt/kiri`) estava indisponível.
+* **Causa/contexto:** o Kiri substitui o Karousel com tiling scrollable; o fork backup `wrldspawn/BACKUP_kiri` traz o módulo NixOS e o `nix/package.nix` para construir os efeitos contra o KWin do sistema.
+* **Correção:** input `kiri` em `.tack/pins.toml` aponta para `github:wrldspawn/BACKUP_kiri` (com `nixpkgs` em `follows`); `modules/desktop/sessions/kde/` habilita `programs.kiri`, remove o Karousel, gera `[Script-kiri]` (layout/aparência do Umbriel + Stylix, atalhos `key1_`/`key2_` com Mod=Alt), atalhos de comando via `.desktop` e aplica no activation (`kiri-mode import` + `kiri-mode kiri` quando há sessão KWin). Para voltar ao oficial, trocar a URL para `github:SeniorMatt/kiri`, rodar `nix run .#tack -- update kiri` e reativar; `kiri-mode plasma` desliga o Kiri sem removê-lo.
+* **Evidência:** `.tack/pins.toml`, `.tack/pins.lock.json`, `modules/desktop/sessions/kde/{default,kiri,keybinds}.nix`, `~/.config/kwinrc` (`[Plugins] kiriEnabled`, `[Script-kiri]`), `kiri-mode status --json`.
+
 ## Rede / DNS / Containers (omega)
 
 ### Serviço em IP `wt0` não sobe no boot

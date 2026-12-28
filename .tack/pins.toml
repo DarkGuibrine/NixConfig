@@ -262,3 +262,10 @@ url = "github:utensils/mcp-nixos"
 [inputs.mcp-nixos.follows]
 nixpkgs = "nixpkgs"
 flake-parts = "flake-parts"
+
+# Backup temporário do Kiri enquanto o repositório oficial (SeniorMatt/kiri) não volta.
+[inputs.kiri]
+url = "github:wrldspawn/BACKUP_kiri"
+
+[inputs.kiri.follows]
+nixpkgs = "nixpkgs"

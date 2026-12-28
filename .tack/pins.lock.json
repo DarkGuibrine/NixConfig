@@ -17,6 +17,7 @@
     "git-hooks": "github:cachix/git-hooks.nix",
     "home-manager": "github:nix-community/home-manager/master",
     "import-tree": "github:denful/import-tree",
+    "kiri": "github:wrldspawn/BACKUP_kiri",
     "latencydevil": "github:psygreg/latencydevil",
     "luciole": "github:noctalia-dev/luciole/cachix",
     "mcp-nixos": "github:utensils/mcp-nixos",
@@ -207,6 +208,15 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
+    "public": true
+  },
+  "kiri": {
+    "type": "github",
+    "owner": "wrldspawn",
+    "repo": "BACKUP_kiri",
+    "rev": "84714fef197d1b98bbe27c9a8641f8add9df484c",
+    "narHash": "sha256-ItURnFEyED4ojgqGTYTCO63twlVQObUqtImo9oSKhi0=",
+    "lastModified": 1797919258,
     "public": true
   },
   "latencydevil": {
