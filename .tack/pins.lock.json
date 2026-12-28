@@ -195,9 +195,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "e05b268846553278ff4a10ab21686c80ccd9547a",
-    "narHash": "sha256-ch9pyThdDWHOs9VjXe6V+c+N6cGraKo5vWpSzxM32To=",
-    "lastModified": 1798366254,
+    "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
+    "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
+    "lastModified": 1798411770,
     "public": true
   },
   "import-tree": {
@@ -240,9 +240,9 @@
     "type": "git",
     "url": "https://codeberg.org/BANanaD3V/niri-nix",
     "ref": "HEAD",
-    "rev": "5a6bc617fd9c36b1486d394ae749e939331e607e",
-    "narHash": "sha256-QYEMPrXnf0k4OXQ1hYnJXtGs4tNmgmziTZfw1UUWDQ0=",
-    "lastModified": 1798329812
+    "rev": "41a29838c88faa2963b6a9d5d78f97feb0ef247a",
+    "narHash": "sha256-jwev15gp46FYjUh5Br4akkEdukoKUhx5G9E5nLhM0Wg=",
+    "lastModified": 1798416683
   },
   "nix-index-database": {
     "type": "github",
@@ -257,9 +257,9 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "013493036f26433548c23557484750fe4fff724b",
-    "narHash": "sha256-WTwqrHckO8qf3by0Q2nxMRgvCQeU/wm7MZj2himjH54=",
-    "lastModified": 1798381967,
+    "rev": "607cd7e680709939d6f7eb6dd8430ea5ed30f545",
+    "narHash": "sha256-48z8xJK9gaWR7SAqUBBwPk927GfRdbaxx8wM7JIPGh8=",
+    "lastModified": 1798417448,
     "public": true
   },
   "noctalia": {
@@ -297,12 +297,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "official-plugins",
-    "rev": "0f2a361af7d3e9fc3f7c23215ac7df2cfbcf9196",
-    "narHash": "sha256-YusIGAgoCIaLmRJ54q4bW4uJXnNrUALJ0D95wdgw9Hw=",
-    "lastModified": 1798023243,
+    "rev": "d970c00ad135fa53a81576964180883dc93db920",
+    "narHash": "sha256-GyZkDuklJnHnSgdqtuKFBdY5MaYyI9sPnY5NoExIKdU=",
+    "lastModified": 1798418884,
     "archive": {
-      "hash": "sha256-56+VBouMHkCaD+6mkma6oE2BoNoN6ygLvePPk8Z6NW8=",
-      "outHash": "sha256-tFRqvFiBFd8H759r8jhHzO4vCK0RZRop4a4PGFlY1v0="
+      "hash": "sha256-zcC0A0Hz8dsmi6sQkePB1Jmfo8WC0PRR2S33DXAa3Dw=",
+      "outHash": "sha256-k+g72WKiz0wNJ2YqgJgDxOyaYNHZiOTuKV4aL6+EAcQ="
     },
     "public": true
   },
@@ -407,9 +407,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "umbriel",
-    "rev": "19e814cae20129755d3d038484bfda4739b05dfd",
-    "narHash": "sha256-FMK/OIAdJf9kRR6lbqtvlUrzb5tSnkIugaZvkO3+yu4=",
-    "lastModified": 1798368307,
+    "rev": "658c3dde622848d3c6e0fe5f059bb731941031bc",
+    "narHash": "sha256-9DFK6RxO7muyG/6LtCWwOEXcfkdoBhnDildI+GOrVK8=",
+    "lastModified": 1798417468,
     "public": true
   },
   "vercel_agent_skills": {
