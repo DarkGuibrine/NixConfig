@@ -13,13 +13,6 @@
     ];
 
     services.displayManager.noctalia-greeter.settings.session.default = "umbriel";
-
-    nix.settings = {
-      substituters = [ "https://umbriel.cachix.org?priority=40" ];
-      trusted-public-keys = [
-        "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
-      ];
-    };
   };
   flake.modules.homeManager.desktop-umbriel =
     { osConfig, config, ... }:
@@ -77,8 +70,10 @@
             prefer_no_csd = true;
             border_width = 2;
             outer_border_width = 0;
-            corner_radius = 5;
-            drag_opacity = 0.75;
+            corner_radius = 10;
+            corner_shape = "smooth";
+            drag_opacity = 0.82;
+            opaque_fullscreen = true;
 
             blur = {
               enabled = true;
@@ -86,16 +81,16 @@
               passes = 3;
               radius = 5;
               noise = 0.02;
-              brightness = 0.9;
-              contrast = 0.9;
-              saturation = 1.1;
+              brightness = 0.92;
+              contrast = 0.95;
+              saturation = 1.12;
             };
 
             shadow = {
               enabled = true;
-              softness = 10;
-              offset_x = 2;
-              offset_y = 2;
+              softness = 14;
+              offset_x = 0;
+              offset_y = 4;
             };
           };
 
@@ -109,13 +104,13 @@
 
           animation = {
             enabled = true;
-            duration_ms = 250;
+            duration_ms = 220;
             curve = "easeout";
 
             windows_in = {
               duration_ms = 200;
               style = "popin";
-              scale = 0.9;
+              scale = 0.93;
             };
             windows_out = {
               duration_ms = 150;
@@ -124,24 +119,24 @@
             windows_move.curve = "snappy";
             workspaces = {
               enabled = true;
-              duration_ms = 250;
+              duration_ms = 220;
               curve = "easeout";
             };
             overview = {
               enabled = true;
-              duration_ms = 300;
+              duration_ms = 260;
               curve = "easeout";
             };
             scratchpad = {
               enabled = true;
-              dim = 0.5;
+              dim = 0.45;
               blur = true;
             };
             border = {
               enabled = true;
-              duration_ms = 200;
+              duration_ms = 180;
             };
-            dim_unfocused.enabled = true;
+            dim_unfocused.enabled = false;
             # Desligado: o Noctalia já anima as próprias superfícies.
             layers.enabled = false;
           };
@@ -177,7 +172,7 @@
             inherit (osConfig.host.monitor) mode;
             scale = 1.0;
             focus_at_startup = true;
-            vrr = "fullscreen";
+            vrr = "fullscreen_any";
             tearing = true;
             hdr = "auto";
             color_profile = "edid";

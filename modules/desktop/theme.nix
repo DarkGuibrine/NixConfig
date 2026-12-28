@@ -49,8 +49,8 @@
         opacity = {
           applications = 0.95;
           desktop = 1.0;
-          popups = 0.95;
-          terminal = 0.85;
+          popups = 0.94;
+          terminal = 0.88;
         };
 
         icons = {

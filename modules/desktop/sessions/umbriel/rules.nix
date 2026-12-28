@@ -4,12 +4,31 @@ _: {
     programs.umbriel.settings = {
       window_rule = [
         {
+          match.app_id = "^(kitty|dev\\.noctalia\\.luciole)$";
+          blur = true;
+          blur_popups = true;
+        }
+        {
           match.app_id = "^scratchpad-terminal$";
           default_scratchpad = "terminal";
+          default_floating_size = {
+            width = 0.72;
+            height = 0.72;
+          };
+          blur = true;
+          blur_optimized = false;
+          blur_popups = true;
         }
         {
           match.app_id = "^scratchpad-music$";
           default_scratchpad = "music";
+          default_floating_size = {
+            width = 0.72;
+            height = 0.72;
+          };
+          blur = true;
+          blur_optimized = false;
+          blur_popups = true;
         }
 
         {
@@ -17,12 +36,16 @@ _: {
           tearing = true;
           vrr = "always";
           confine_pointer = true;
+          blur = false;
+          border_effect = "off";
         }
         {
           match.content_type = "game";
           vrr = "always";
           default_fullscreen = true;
           confine_pointer = true;
+          blur = false;
+          border_effect = "off";
         }
         {
           match.xdg_tag = "^proton-game$";
@@ -33,17 +56,18 @@ _: {
           background_render = true;
         }
         {
-          match.app_id = "^(Emulator|zenity|xdg-desktop-portal|org\\.pulseaudio\\.pavucontrol)$";
+          match.app_id = "^(Emulator|zenity|xdg-desktop-portal|org\\.pulseaudio\\.pavucontrol|nm-connection-editor|\\.blueman-manager-wrapped|org\\.gnome\\.seahorse\\.Application)$";
           default_floating = true;
         }
         {
-          match.title = "^(Open File|Select|Choose a wallpaper|Open Folder|Save As|Library|Choose Where to Download|File Operation Progress|Rename|Copy Files|Move Files|Search Files)";
+          match.title = "^(Open File|Select|Choose a wallpaper|Open Folder|Save As|Library|Choose Where to Download|File Operation Progress|Rename|Copy Files|Move Files|Search Files|Abrir Arquivo|Abrir Pasta|Salvar Como|Selecionar|Renomear|Copiar Arquivos|Mover Arquivos)";
           default_floating = true;
         }
         {
           match.title = "^(Picture-in-Picture|Picture in picture)$";
           default_floating = true;
           default_maximize = false;
+          default_pinned = true;
           default_position = {
             x = 20;
             y = 20;

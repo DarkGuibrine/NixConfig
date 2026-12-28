@@ -10,6 +10,7 @@ _: {
       programs.noctalia.settings = {
         shell = {
           avatar_path = "${config.home.homeDirectory}/Downloads/Fotos/Fotos perfil/kashira.png";
+          font_family = config.stylix.fonts.sansSerif.name;
           umbriel_overview_type_to_launch_enabled = isUmbriel;
           umbriel_overview_close_on_launch_enabled = isUmbriel;
           umbriel_audio_provider_enabled = isUmbriel;
@@ -18,10 +19,10 @@ _: {
           telemetry_enabled = false;
           offline_mode = false;
           panel = {
-            transparency_mode = "solid";
+            transparency_mode = "glass";
             floating_layer = "top";
             floating_offset = 8;
-            shadow = false;
+            shadow = true;
             borders = true;
             border_color = "outline_variant";
             border_width = 1.0;
@@ -44,9 +45,11 @@ _: {
             categories = true;
             app_grid = false;
             default_view = "all";
-            sort_by_usage = false;
-            show_app_actions = false;
-            width = 600;
+            track_usage = true;
+            sort_by_usage = true;
+            show_app_actions = true;
+            show_app_origin_indicator = true;
+            width = 640;
             providers = {
               calculator.global = true;
               emoji.prefix = "emo";

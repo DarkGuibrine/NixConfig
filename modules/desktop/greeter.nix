@@ -45,10 +45,11 @@
             };
             # Sem atividade por 2 min o greeter apaga as saídas.
             idle.timeout = 120;
-            # Sem `wallpaper`/`theme_mode`: `greeter.toml` vence o `sync.toml`.
+            # Sem `wallpaper`/`theme_mode`/`corner_radius_scale`: `greeter.toml` vence o `sync.toml`.
             appearance = {
               scheme = "Synced";
               font_family = config.stylix.fonts.sansSerif.name;
+              password_style = "random";
             };
           };
         };

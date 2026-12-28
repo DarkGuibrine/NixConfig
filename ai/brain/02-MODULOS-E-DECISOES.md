@@ -210,12 +210,12 @@ Formato: **decisão · porquê · evidência · como respeitar**. Nunca reverte 
 ---
 
 
-## ADR-029 · Noctalia v5 dividido por superfície
+## ADR-029 · Noctalia v5 dividido por superfície e paleta Format 2 pura
 
-* **Decisão:** `modules/desktop/noctalia/` separa `default.nix` (pacote, systemd, `extraPackages`, plugins, chave de storage), `shell.nix` (`[shell]`), `bar.nix` (`[bar.*]`, `[dock]`, `[widget.*]`), `services.nix` (notificação, idle, calendário, brilho, clima, hooks), `lockscreen.nix` e `palette.nix` (`[theme]`, `[wallpaper]`, `[backdrop]`).
-* **Porquê:** `home.<feature>` é `deferredModule` e mescla por `imports`; vários arquivos escrevem a mesma feature sem conflito, e o arquivo deixa de passar de 300 linhas com 12 seções.
-* **Evidência:** `modules/flake/registry.nix` (`lazyAttrsOf deferredModule`) e `ai/AGENTS.md` §1.3 (dividir acima de ~250 linhas).
-* **Como respeitar:** cada chave de `programs.noctalia.settings` tem um dono único; chave nova entra no arquivo da superfície correspondente.
+* **Decisão:** `modules/desktop/noctalia/` separa `default.nix` (pacote, systemd, `extraPackages`, plugins, chave de storage, reset único de overrides da GUI), `shell.nix` (`[shell]`), `bar.nix` (`[bar.*]`, `[dock]`, `[widget.*]`), `services.nix` (notificação, idle, calendário, brilho, clima, hooks), `lockscreen.nix` e `palette.nix` (`[theme]`, `[wallpaper]`, `[backdrop]`). Os caches `noctalia.cachix.org` e `umbriel.cachix.org` ficam centralizados em `modules/system/caches.nix`. `stylix.targets.noctalia.enable` fica `false`; `programs.noctalia.customPalettes.stylix` é gerada diretamente em Format 2 (`version = 2`, chaves `snake_case`) com `dark` (do `config.lib.stylix.colors.withHashtag`) e `light` (de `tokyo-night-moon-light.yaml`).
+* **Porquê:** `flake.modules.homeManager.<feature>` é `deferredModule` e mescla por `imports`; o alvo do Stylix injeta chaves legadas Format 1 (`mPrimary`) apenas para `.dark`, quebrando a consistência com o schema Format 2 do Noctalia v5.
+* **Evidência:** `modules/desktop/noctalia/*.nix`, `modules/system/caches.nix`, `ai/AGENTS.md` §1.3 (dividir acima de ~250 linhas).
+* **Como respeitar:** cada chave de `programs.noctalia.settings` tem um dono único; chave nova entra no arquivo da superfície correspondente; não reative `stylix.targets.noctalia.enable` enquanto o upstream do Stylix gerar Format 1.
 
 ## ADR-030 · Plugins do Noctalia pinados pelo flake
 

@@ -38,6 +38,16 @@ let
       keys = [ "punktfunk-cache-1:yhOJmHxzg6tzXpxSFzlYn6Pc6r0jHprsWqt8MZC654o=" ];
       priority = 40;
     };
+    "noctalia.cachix.org" = {
+      urls = [ "https://noctalia.cachix.org" ];
+      keys = [ "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" ];
+      priority = 40;
+    };
+    "umbriel.cachix.org" = {
+      urls = [ "https://umbriel.cachix.org" ];
+      keys = [ "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw=" ];
+      priority = 40;
+    };
   };
 
   settingsFor =
@@ -64,6 +74,8 @@ let
     "aagl"
     "zen-browser.cachix.org"
     "nix.unom.io"
+    "noctalia.cachix.org"
+    "umbriel.cachix.org"
   ];
 in
 {
