@@ -43,10 +43,8 @@
           ++ lib.optional isUmbriel "umbriel"
           ++ [
             "phone_connect"
-            "opencode-go-usage"
             "recorder"
             "tray"
-            "clock"
           ];
           dead_zone.actions = {
             right = "panel-toggle control-center";
@@ -95,7 +93,6 @@
           phone_connect.type = "icefish/phone-connect:bar";
           recorder.type = "noctalia/screen_recorder:recorder";
           "w-engine-widget".type = "tadomika_ari/w-engine:w-engine-widget";
-          opencode-go-usage.type = "zumik3-del/opencode-go-usage:bar";
           tray.drawer = true;
           notifications.hide_when_no_unread = true;
           # Barra de 36 px: só o glifo, valor no hover.
