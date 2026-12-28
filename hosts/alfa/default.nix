@@ -3,7 +3,7 @@
   hosts.Alfa = {
     system = "x86_64-linux";
     homeUser = "gui";
-    desktop = "kde";
+    desktop = "umbriel";
     monitor = {
       name = "DP-1";
       width = 1920;
@@ -26,10 +26,12 @@
       "hardware-intel-arc"
       "audio-lowlatency"
       "desktop"
-      "desktop-autologin"
+      "desktop-greeter"
       "desktop-caches"
       "desktop-theme"
-      "desktop-kde"
+      "desktop-luciole"
+      "desktop-noctalia"
+      "desktop-umbriel"
       "dev"
       "gaming"
       "docker"
@@ -44,9 +46,12 @@
       "base"
       "desktop"
       "desktop-theme"
-      "desktop-kde"
+      "desktop-luciole"
+      "desktop-noctalia"
+      "desktop-umbriel"
       "dev"
       "gaming"
+      "alfa"
     ];
   };
 
@@ -120,5 +125,30 @@
     };
 
     system.stateVersion = "25.11";
+  };
+
+  flake.modules.homeManager.alfa = {
+    programs.umbriel.settings.input.device = [
+      {
+        name = "Attack Shark X11";
+        accel_profile = "flat";
+        sensitivity = 0.0;
+        natural_scroll = false;
+      }
+      {
+        name = "Akko F75";
+        layout = "us";
+        variant = "altgr-intl";
+        repeat_rate = 35;
+        repeat_delay = 450;
+      }
+      {
+        name = "AT Translated Set 2 keyboard";
+        layout = "us";
+        variant = "altgr-intl";
+        repeat_rate = 30;
+        repeat_delay = 500;
+      }
+    ];
   };
 }

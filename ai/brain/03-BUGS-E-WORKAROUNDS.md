@@ -217,7 +217,7 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Causa/contexto:** o Kiri substitui o Karousel com tiling scrollable; o fork backup `wrldspawn/BACKUP_kiri` traz o módulo NixOS e o `nix/package.nix` para construir os efeitos contra o KWin do sistema.
 * **Correção:** input `kiri` em `.tack/pins.toml` aponta para `github:wrldspawn/BACKUP_kiri` (com `nixpkgs` em `follows`); `modules/desktop/sessions/kde/` habilita `programs.kiri`, remove o Karousel, gera `[Script-kiri]` (layout/aparência do Umbriel + Stylix, atalhos `key1_`/`key2_` com Mod=Alt), atalhos de comando via `.desktop` e aplica no activation (`kiri-mode import` + `kiri-mode kiri` quando há sessão KWin). Para voltar ao oficial, trocar a URL para `github:SeniorMatt/kiri`, rodar `nix run .#tack -- update kiri` e reativar; `kiri-mode plasma` desliga o Kiri sem removê-lo.
 * **Evidência:** `.tack/pins.toml`, `.tack/pins.lock.json`, `modules/desktop/sessions/kde/{default,kiri,keybinds}.nix`, `~/.config/kwinrc` (`[Plugins] kiriEnabled`, `[Script-kiri]`), `kiri-mode status --json`.
-* **Detalhes:** o `kiri-mode import` decodifica escapes do KConfig, então `windowRules` precisa de `\` duplicado no `settings.conf` gerado (senão o JSON chega com `\.` inválido ao Kiri); `backgroundColor` fica vazio para não pintar sobre o papel de parede do Stylix.
+* **Detalhes:** o `kiri-mode import` decodifica escapes do KConfig, então `windowRules` precisa de `\` duplicado no `settings.conf` gerado (senão o JSON chega com `\.` inválido ao Kiri); `backgroundColor` fica vazio para não pintar sobre o papel de parede do Stylix. O Alfa voltou para o Umbriel; o perfil `desktop-kde`/Kiri permanece no repo como alternativa inativa.
 
 ## Rede / DNS / Containers (omega)
 
