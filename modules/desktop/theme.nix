@@ -44,7 +44,7 @@
 
         image = ./assets/wallpaper.jpg;
         imageScalingMode = "fill";
-        base16Scheme = ./assets/catppuccin-mocha.yaml;
+        base16Scheme = ./assets/tokyo-night-moon.yaml;
 
         opacity = {
           applications = 0.95;
