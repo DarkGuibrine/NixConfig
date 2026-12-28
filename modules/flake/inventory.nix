@@ -39,7 +39,7 @@ in
 
     beszelKey = lib.mkOption {
       type = lib.types.str;
-      default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7FDvlnPwCSK4htZSBT2DN7pCZl791EpXvpOTUF3T6H";
+      default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOirILCEqhjEarlWAht2e0Tf5RT0iW1UIiQteYcoxRcn";
       description = "Chave pública SSH do Beszel Hub (omega) para autenticação nos agentes Beszel.";
     };
 

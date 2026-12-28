@@ -290,6 +290,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** `accelerationDevices = [ "/dev/dri/renderD128" ]` e usuário `immich` nos grupos `video` e `render`.
 * **Evidência:** `hosts/alfa/services/immich.nix`.
 
+### Beszel: agentes recusam o hub (`Invalid SSH key`) e `LISTEN` ignorado
+
+* **Sintoma:** `alfa` e `omega` cadastrados no hub sem métricas; `journalctl -u beszel-agent` repete `WARN Invalid SSH key addr=100.104.151.223:...` a cada 60s.
+* **Causa:** `inventory.beszelKey` não era a chave pública do hub atual (derivável de `/var/lib/private/beszel-hub/beszel_data/id_ed25519` com `ssh-keygen -y`); além disso, `modules/services/monitoring.nix` passava `listen` minúsculo, ignorado pelo agente (lê `LISTEN` via `os.LookupEnv`, case-sensitive), que fazia bind em `*:45876` em vez do endereço configurado.
+* **Correção:** `beszelKey` atualizado para a chave do hub; `LISTEN` em maiúsculas em `monitoring.nix`; no hub, sistema `omega` aponta para `127.0.0.1:45876` (`alfa` permanece `100.104.157.198:45876`).
+* **Evidência:** `modules/flake/inventory.nix`, `modules/services/monitoring.nix`, `journalctl -u beszel-agent` (Alfa/omega), `ss -ltn | grep 45876`.
+
 ---
 
 ## Segredos / Sops

@@ -43,7 +43,7 @@ in
             enable = true;
             smartmon.enable = true;
             environment = {
-              inherit (config.monitoring.beszel) listen;
+              LISTEN = config.monitoring.beszel.listen;
               KEY = inventory.beszelKey;
             }
             // lib.optionalAttrs config.monitoring.beszel.skipGpu { SKIP_GPU = true; }
