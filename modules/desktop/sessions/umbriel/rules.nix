@@ -20,11 +20,12 @@ _: {
           blur_popups = true;
         }
         {
-          match.app_id = "^scratchpad-music$";
+          match.app_id = "^(scratchpad-music|com\\.github\\.th-ch\\.youtube-music)$";
           default_scratchpad = "music";
+          default_focused = true;
           default_floating_size = {
-            width = 0.72;
-            height = 0.72;
+            width = 0.78;
+            height = 0.80;
           };
           blur = true;
           blur_optimized = false;
@@ -32,7 +33,8 @@ _: {
         }
 
         {
-          match.app_id = "^(steam_app_[0-9]+|gamescope)$";
+          match.app_id = "^(steam_app_[0-9]+|steam_proton|gamescope|retroarch)$";
+          default_fullscreen = true;
           tearing = true;
           vrr = "always";
           confine_pointer = true;
@@ -75,12 +77,15 @@ _: {
           };
         }
         {
-          match.app_id = "^(steam.*|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|retroarch)$";
+          match.app_id = "^(steam|com\\.heroicgameslauncher\\.hgl|lutris|com\\.usebottles\\.bottles|retroarch)$";
           default_workspace = 2;
         }
         {
-          match.app_id = "^(steam_proton|steam_app.*|retroarch)$";
-          default_fullscreen = true;
+          match = {
+            app_id = "^steam$";
+            title = "^(Friends List|Lista de amigos|Steam Settings|Configurações|Players|Jogadores|Screenshot Uploader|Atualizador|Steam - News).*";
+          };
+          default_floating = true;
         }
         {
           match.title = "^notificationtoasts_.+_desktop";

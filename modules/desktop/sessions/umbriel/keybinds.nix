@@ -20,13 +20,18 @@ _: {
       };
 
       "Mod+D" = "spawn noctalia msg panel-toggle launcher";
+      "Mod+B" = "spawn noctalia msg bar-toggle";
+      "Mod+A" = "spawn noctalia msg panel-toggle control-center audio";
       "Mod+S" = "spawn noctalia msg panel-toggle control-center";
+      "Mod+Ctrl+S" = "spawn noctalia msg panel-toggle launcher \"/svc\"";
+      "Mod+Ctrl+C" = "spawn noctalia msg color-pick";
       "Mod+Comma" = "spawn noctalia msg settings-toggle";
       "Mod+Tab" = "spawn noctalia msg window-switcher hold";
       "Mod+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse";
       "Mod+V" = "spawn noctalia msg panel-toggle clipboard";
-      "Mod+F8" = "spawn noctalia msg plugin amirfarzamnia/autoclicker:service all toggle \"-i 500\"";
+      "Mod+F8" = "spawn noctalia msg dock-toggle";
       "Mod+Shift+W" = "spawn noctalia msg panel-toggle wallpaper";
+      "Mod+Ctrl+W" = "spawn noctalia msg wallpaper-random";
       "Mod+Shift+I" = "spawn noctalia msg panel-toggle launcher \"/emo\"";
       # Calculadora é provider do launcher, não um painel: o prefixo é `calc`.
       "Mod+Shift+C" = "spawn noctalia msg panel-toggle launcher \"/calc\"";
@@ -102,6 +107,10 @@ _: {
         action = "spawn noctalia msg annotate";
         submap = "reset";
       };
+      "submap[screenshot],c" = {
+        action = "spawn noctalia msg color-pick";
+        submap = "reset";
+      };
       "submap[screenshot],Escape" = "submap reset";
       "Print" = "spawn noctalia msg screenshot-region";
       "Shift+Print" = "spawn noctalia msg screenshot-fullscreen";
@@ -111,6 +120,8 @@ _: {
       "Mod+Ctrl+Shift+R" = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-save";
 
       "Mod+N" = "spawn noctalia msg notification-dnd-toggle";
+      "Mod+Ctrl+N" = "spawn noctalia msg notification-clear-active";
+      "Mod+Period" = "spawn noctalia msg notification-invoke-latest";
       "Mod+Shift+T" = "spawn noctalia msg theme-mode-toggle";
 
       "Mod+Shift+N" = "spawn noctalia msg nightlight-toggle";
@@ -122,7 +133,12 @@ _: {
         action = "window-close";
         repeat = false;
       };
+      "Mod+Ctrl+Q" = {
+        action = "window-kill";
+        repeat = false;
+      };
       "Mod+Escape" = "session-quit";
+      "Mod+Ctrl+Escape" = "spawn noctalia msg panel-toggle session";
       "Mod+Shift+Escape" = {
         action = "shortcuts-inhibit-toggle";
         allow_when_inhibited = true;
@@ -131,6 +147,10 @@ _: {
       "Mod+Shift+L" = "spawn noctalia msg session lock";
       "Mod+F11" = {
         action = "window-toggle-fullscreen";
+        repeat = false;
+      };
+      "Mod+Shift+F" = {
+        action = "window-toggle-windowed-fullscreen";
         repeat = false;
       };
       "Mod+F" = {
@@ -174,6 +194,7 @@ _: {
       };
       "Mod+Ctrl+Tab" = "scratchpad-focus-next terminal";
       "Mod+C" = "window-center";
+      "Mod+Shift+Z" = "column-center";
       "Mod+R" = "workspace-set-layout toggle";
       "Mod+Ctrl+1" = "workspace-set-layout scrolling";
       "Mod+Ctrl+2" = "workspace-set-layout dwindle";
@@ -201,14 +222,23 @@ _: {
       "SUPER+Up" = "window-focus-up";
       "SUPER+Down" = "window-focus-down";
       "Mod+Home" = "window-focus-next";
+      "Mod+Ctrl+Home" = "column-focus-first";
+      "Mod+Ctrl+End" = "column-focus-last";
       "Mod+Grave" = "window-focus-last";
       "Mod+BackSpace" = "window-consume-or-expel-left";
+      "Mod+Shift+BackSpace" = "window-consume-or-expel-right";
       "Mod+WheelUp" = "window-focus-left";
       "Mod+WheelDown" = "window-focus-right";
       "Mod+Shift+WheelUp" = "column-move-left";
       "Mod+Shift+WheelDown" = "column-move-right";
+      "Mod+Ctrl+WheelUp" = "zoom-in";
+      "Mod+Ctrl+WheelDown" = "zoom-out";
       "Mod+MouseMiddle" = {
         action = "overview-toggle";
+        repeat = false;
+      };
+      "Mod+Ctrl+MouseMiddle" = {
+        action = "zoom-reset";
         repeat = false;
       };
 
@@ -247,6 +277,10 @@ _: {
 
       "Mod+O" = {
         action = "overview-toggle";
+        repeat = false;
+      };
+      "Mod+I" = {
+        action = "overview-toggle spread";
         repeat = false;
       };
       "Mod+Shift+Slash" = "cheatsheet-toggle";

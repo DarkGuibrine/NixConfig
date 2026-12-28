@@ -1,6 +1,6 @@
 # Features base de desktop (NixOS + Home Manager): flatpak nativo, locale, rede,
 # shell Wayland, kitty, mídia e Zen Browser.
-{ inputs, lib, ... }:
+{ inputs, ... }:
 {
   flake.modules.nixos.desktop =
     { pkgs, ... }:
@@ -54,7 +54,7 @@
     };
 
   flake.modules.homeManager.desktop =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       imports = [ inputs.zen-browser.homeModules.default ];
 
@@ -65,6 +65,14 @@
           # wayland,x11 prefere Wayland nativo, mas faz fallback automático em jogos SDL legados
           SDL_VIDEODRIVER = "wayland,x11";
         };
+
+        # Garante que `themes/noctalia.conf` exista antes da primeira execução do Noctalia.
+        activation.ensureKittyNoctaliaTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run mkdir -p "$HOME/.config/kitty/themes"
+          if [ ! -e "$HOME/.config/kitty/themes/noctalia.conf" ]; then
+            run touch "$HOME/.config/kitty/themes/noctalia.conf"
+          fi
+        '';
 
         packages = with pkgs; [
           jellyfin-desktop

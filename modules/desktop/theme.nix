@@ -55,7 +55,7 @@
 
         icons = {
           enable = true;
-          package = pkgs.papirus-icon-theme;
+          package = pkgs.papirus-icon-theme.override { color = "indigo"; };
           dark = "Papirus-Dark";
           light = "Papirus-Light";
         };
@@ -113,50 +113,69 @@
         platformTheme = lib.mkIf (!isCosmic) (lib.mkDefault "kde");
       };
     };
-  flake.modules.homeManager.desktop-theme = _: {
-    stylix = {
-      # Com autoEnable = false, desativamos todos os alvos por padrão.
-      # Isso elimina blacklist manual, evita alvos quebrados/depreciados
-      # e dá controle explícito sobre o que é estilizado.
-      autoEnable = false;
+  flake.modules.homeManager.desktop-theme =
+    { config, ... }:
+    let
+      lightScheme = config.stylix.base16.mkSchemeAttrs ./assets/tokyo-night-moon-light.yaml;
+    in
+    {
+      stylix = {
+        # Com autoEnable = false, desativamos todos os alvos por padrão.
+        # Isso elimina blacklist manual, evita alvos quebrados/depreciados
+        # e dá controle explícito sobre o que é estilizado.
+        autoEnable = false;
 
-      targets = {
-        font-packages.enable = true;
-        fontconfig.enable = true;
-        x11.enable = true;
-        gtk = {
-          enable = true;
-          flatpakSupport.enable = true;
+        targets = {
+          font-packages.enable = true;
+          fontconfig.enable = true;
+          x11.enable = true;
+          gtk = {
+            enable = true;
+            flatpakSupport.enable = true;
+          };
+          gtksourceview.enable = true;
+          kde = {
+            # Todos os compositores usam apps Qt; só o Plasma aplica o look-and-feel.
+            enable = true;
+            useWallpaper = lib.mkDefault false;
+          };
+
+          kitty.enable = true;
+          fish.enable = true;
+          starship.enable = true;
+          fzf.enable = true;
+          vivid.enable = true;
+
+          btop.enable = true;
+          bat.enable = true;
+          lazygit.enable = true;
+          opencode.enable = true;
+          yazi.enable = true;
+          zellij.enable = true;
+          cava = {
+            enable = true;
+            rainbow.enable = true;
+          };
+
+          # GUI Apps & Mídia (`mangohud` permanece desligado pois o layout custom é gerenciado em `modules/gaming/mangohud.nix`)
+          zen-browser.enable = true;
+          zed.enable = true;
+          mpv.enable = true;
         };
-        gtksourceview.enable = true;
-        kde = {
-          # Todos os compositores usam apps Qt; só o Plasma aplica o look-and-feel.
-          enable = true;
-          useWallpaper = lib.mkDefault false;
+      };
+
+      programs.zed-editor = lib.mkIf config.programs.zed-editor.enable {
+        themes.stylix-light = lightScheme {
+          templateRepo = inputs.stylix.inputs.tinted-zed;
+          target = "base16";
         };
-
-        kitty.enable = true;
-        fish.enable = true;
-        starship.enable = true;
-        fzf.enable = true;
-        vivid.enable = true;
-
-        btop.enable = true;
-        bat.enable = true;
-        lazygit.enable = true;
-        opencode.enable = true;
-        yazi.enable = true;
-        zellij.enable = true;
-        cava = {
-          enable = true;
-          rainbow.enable = true;
+        # Substitui a string estática do `stylix.targets.zed` pelo modo `system`
+        # para alternar automaticamente entre Dark e Light via portal XDG (`Mod+Shift+T`).
+        userSettings.theme = lib.mkForce {
+          mode = "system";
+          dark = "Base16 ${config.lib.stylix.colors.scheme-name}";
+          light = "Base16 ${lightScheme.scheme-name}";
         };
-
-        # GUI Apps & Mídia (`mangohud` permanece desligado pois o layout custom é gerenciado em `modules/gaming/mangohud.nix`)
-        zen-browser.enable = true;
-        zed.enable = true;
-        mpv.enable = true;
       };
     };
-  };
 }

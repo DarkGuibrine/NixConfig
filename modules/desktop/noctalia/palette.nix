@@ -79,13 +79,16 @@
             templates = {
               enable_builtin_templates = true;
               enable_community_templates = true;
-              # Só apps sem módulo no Stylix; o resto fica no Stylix.
-              builtin_ids = [ "luciole" ] ++ lib.optional isUmbriel "umbriel";
+              # Apps sem módulo no Stylix (e kitty, para alternância dinâmica de tema; o Stylix mantém fonte/opacidade).
+              builtin_ids = [
+                "kitty"
+                "luciole"
+              ]
+              ++ lib.optional isUmbriel "umbriel";
               community_ids = [
                 "antigravity"
                 "fastfetch"
                 "heroiclauncher"
-                "papirus-icons"
                 "pear-desktop"
                 "prismlauncher"
                 "steam"
@@ -98,7 +101,7 @@
             enabled = true;
             default.path = toString config.stylix.image;
             directory = "${config.home.homeDirectory}/Downloads/Fotos/Wallpaper";
-            fill_mode = "fit";
+            fill_mode = "crop";
             fill_color = "surface";
             transition = [
               "fade"

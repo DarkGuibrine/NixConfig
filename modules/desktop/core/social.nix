@@ -2,7 +2,7 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.desktop =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
       # O patch do Nixcord falha com --fuzz=0 no Sunbird 0.8.8; o hunk de
       # `ui-desktop/src/lib.rs` só mudou de contexto.
@@ -12,6 +12,23 @@
           "--fuzz=1"
         ];
       };
+      c = config.lib.stylix.colors.withHashtag;
+      stylixSunbirdTheme = pkgs.writeText "stylix.theme.css" ''
+        /**
+         * @name Stylix
+         * @description Paleta Base16 gerada pelo Stylix
+         * @mode ${config.stylix.polarity}
+         */
+        :root {
+          --bg-secondary: ${c.base00};
+          --bg-primary: ${c.base01};
+          --bg-elevated: ${c.base02};
+          --accent-color: ${c.base0D};
+          --text-normal: ${c.base05};
+          --text-muted: ${c.base04};
+          --ui-border-color: ${c.base03};
+        }
+      '';
     in
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
@@ -30,12 +47,15 @@
         discord.phoenix = {
           enable = true;
           clientMod = "sunbird";
-          sunbird.package = sunbird;
+          sunbird = {
+            package = sunbird;
+            themes.stylix = stylixSunbirdTheme;
+          };
         };
         config.plugins.sunbird = {
           desktop-themes = {
             enable = true;
-            theme = "Catppuccin Mocha";
+            theme = "file:stylix.theme.css";
           };
           call-timer.enable = true;
           silent-typing.enable = true;

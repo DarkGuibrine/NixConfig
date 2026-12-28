@@ -49,7 +49,7 @@
             }
             {
               name = "music";
-              spawn_when_empty = "kitty --class scratchpad-music";
+              spawn_when_empty = "pear-desktop";
             }
           ];
 
