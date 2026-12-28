@@ -9,7 +9,6 @@ _: {
       };
 
       programs.kdeconnect.enable = true;
-      security.pam.services.kwallet.enable = true;
 
       environment = {
         systemPackages = with pkgs; [
@@ -45,12 +44,6 @@ _: {
           elisa
         ];
       };
-
-      xdg.portal = {
-        enable = true;
-        extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
-        config.common.default = "*";
-      };
     };
   flake.modules.homeManager.desktop-kde =
     { pkgs, ... }:
@@ -60,14 +53,10 @@ _: {
     in
     {
       home = {
-        sessionVariables = {
-          ELECTRON_OZONE_PLATFORM_HINT = "auto";
-          SDL_VIDEODRIVER = "wayland,x11";
-        };
-
         packages = [
           karousel
           geometryChange
+          pkgs.plasma-panel-colorizer
         ];
 
         file = {
