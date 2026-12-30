@@ -7,6 +7,7 @@
     "anthropic_skills": "github:anthropics/skills",
     "antigravity-nix": "github:jacopone/antigravity-nix",
     "base16": "github:SenchoPens/base16.nix?rev=75ed5e5e3fce37df22e49125181fa37899c3ccd6",
+    "bedrock-on-linux": "github:Wyze3306/BedrockOnLinux",
     "caveman_skills": "github:JuliusBrussee/caveman",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
     "darkgui-site": "git+https://git.darkgui.com.br/DarkGui/darkgui-site.git?ref=main",
@@ -116,6 +117,15 @@
     "rev": "75ed5e5e3fce37df22e49125181fa37899c3ccd6",
     "narHash": "sha256-qcMhnL7aGAuFuutH4rq9fvAhCpJWVHLcHVZLtPctPlo=",
     "lastModified": 1755819240,
+    "public": true
+  },
+  "bedrock-on-linux": {
+    "type": "github",
+    "owner": "Wyze3306",
+    "repo": "BedrockOnLinux",
+    "rev": "8e1e0fd8246e9bc52c3f9aa21bef58fd3095ba0a",
+    "narHash": "sha256-jnRachDKv7A3CvJWEwFKhnLErBh1N8xuhdD1Y/3EJUY=",
+    "lastModified": 1798559936,
     "public": true
   },
   "caveman_skills": {

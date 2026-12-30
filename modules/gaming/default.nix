@@ -1,4 +1,7 @@
 { inputs, lib, ... }:
+let
+  bedrockOnLinux = inputs.bedrock-on-linux.packages.x86_64-linux.bedrock-on-linux;
+in
 {
   flake.modules.nixos.gaming =
     { config, pkgs, ... }:
@@ -111,16 +114,19 @@
       );
     in
     {
-      home.packages = with pkgs; [
-        faugus-launcher
-        heroic
-        hydralauncher
-        optiscaler-client
-        prismlauncher
-        protonplus
-        ryubing
-        vinegar
-      ];
+      home.packages =
+        with pkgs;
+        [
+          faugus-launcher
+          heroic
+          hydralauncher
+          optiscaler-client
+          prismlauncher
+          protonplus
+          ryubing
+          vinegar
+        ]
+        ++ [ bedrockOnLinux ];
 
       programs.mangohud = {
         enable = true;

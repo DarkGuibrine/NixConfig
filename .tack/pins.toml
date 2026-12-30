@@ -69,6 +69,12 @@ url = "github:jacopone/antigravity-nix"
 [inputs.antigravity-nix.follows]
 nixpkgs = "nixpkgs"
 
+[inputs.bedrock-on-linux]
+url = "github:Wyze3306/BedrockOnLinux"
+
+[inputs.bedrock-on-linux.follows]
+nixpkgs = "nixpkgs"
+
 # Rev anterior à mudança que passou a exigir `nixpkgs` em base16.nix; o tack ainda
 # não repassa inputs injetados por follows aninhados quando ausentes de raw.inputs.
 [inputs.base16]
