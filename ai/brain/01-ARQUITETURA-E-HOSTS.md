@@ -60,7 +60,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Fotos | Immich **desativado temporariamente** em `hosts/alfa/services/immich.nix` |
 | Streaming | **Punktfunk** (`modules/gaming/punktfunk.nix`): host user `gui` nos grupos `punktfunk`/`input`; `desktopSession = true`, `gamescopeHdr = false` (Umbriel é SDR; gamescope stock 8-bit); `openFirewall = true` (LAN + `wt0`): QUIC/mDNS `UDP 9777/5353`, mgmt API `TCP 47990`, console `TCP 47992/47993`; console só responde LAN/VPN e pareamento é obrigatório; plugin runner em sandbox `bwrap`/`passt`; codifica em HEVC/VA-API 10-bit (AV1 Vulkan indisponível no probe). |
 | Métricas | Beszel agent em `100.104.157.198:45876` (GPU `intel_sysfs`, SMART); `observability` (exporters `node :9100`, `systemd :9558`, `wireguard :9586`, `zfs :9134` + proxy `ncro-netbird :8081` na `wt0` + Alloy → VictoriaLogs) |
-| Cache Nix | `ncro` em `127.0.0.1:8081` (substituter `priority=1` com 8 provedores + failover HTTPS direto; `mesh` desligado) |
+| Cache Nix | `ncro` em `127.0.0.1:8081` (substituter único via socket systemd, 11 provedores + `fallback_cache`; `mesh` desligado) |
 | Build Nix | `nix-daemon` com `TMPDIR=/var/tmp` (o `/tmp` é tmpfs 50 %) |
 | Usuário | `gui`: `wheel`, `docker`, `libvirtd`, `video`, `render`, `audio`, `gamemode`, `agents`, `i2c`, `networkmanager`, `input`, `punktfunk`; `linger = true` |
 
@@ -100,7 +100,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): `ncro` (`127.0.0.1:8081`, 2 upstreams base + scrape local no VictoriaMetrics), Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`; ponte `172.30.0.1:8085` via `crowdsec-netbird` socket-proxyd só para `podman*`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, OxiCloud metrics `127.0.0.1:9186`, NetBird server metrics `172.30.0.2:9090` e proxy `172.30.0.5:8080` (scrapes no VictoriaMetrics), exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy (self-metrics `:12345` na `wt0`), runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): `ncro` (`127.0.0.1:8081`, substituter único via socket systemd, 4 upstreams base + scrape local no VictoriaMetrics), Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`; ponte `172.30.0.1:8085` via `crowdsec-netbird` socket-proxyd só para `podman*`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, OxiCloud metrics `127.0.0.1:9186`, NetBird server metrics `172.30.0.2:9090` e proxy `172.30.0.5:8080` (scrapes no VictoriaMetrics), exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy (self-metrics `:12345` na `wt0`), runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 

@@ -10,7 +10,7 @@ let
   # inputs (chaotic, aagl) expõem mais de um substituter. `priority` (menor = preferido).
   cacheProviders = {
     "cache.nixos.org" = {
-      urls = [ "https://cache.nixos.org/" ];
+      urls = [ "https://cache.nixos.org" ];
       keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
       priority = 10;
     };
@@ -50,13 +50,29 @@ let
       keys = [ "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw=" ];
       priority = 40;
     };
+    "niri-nix.cachix.org" = {
+      urls = [ "https://niri-nix.cachix.org" ];
+      keys = [ "niri-nix.cachix.org-1:SvFtqpDcf7Sm1SMJdby1/+Y+6f3Yt3/3PMcSTKPJNJ0=" ];
+      priority = 40;
+    };
+    # Caches de ferramentas/pacotes vindos de inputs fora da nixpkgs
+    # (nixConfig não é exposto nos outputs desses flakes).
+    "sops-nix" = {
+      urls = [ "https://cache.thalheim.io" ];
+      keys = [ "cache.thalheim.io-1:R7msbosLEZKrxk/lKxf9BTjOOH7Ax3H0Qj0/6wiHOgc=" ];
+      priority = 40;
+    };
+    "tack" = {
+      urls = [ "https://cache.manic.systems" ];
+      keys = [ "cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s=" ];
+      priority = 40;
+    };
+    "optiscaler-client" = {
+      urls = [ "https://optiscaler-client.cachix.org" ];
+      keys = [ "optiscaler-client.cachix.org-1:d/jtkVUDi0eCwR2Ax53YoIy2IuFxwUXq1ShoYh/EW5k=" ];
+      priority = 40;
+    };
   };
-
-  providerUrls =
-    name:
-    map (
-      url: "${url}?priority=${toString cacheProviders.${name}.priority}"
-    ) cacheProviders.${name}.urls;
 
   providerUpstreams =
     name:
@@ -108,6 +124,8 @@ let
   coreProviders = [
     "cache.nixos.org"
     "nix-community.cachix.org"
+    "sops-nix"
+    "tack"
   ];
 
   desktopProviders = [
@@ -117,6 +135,7 @@ let
     "nix.unom.io"
     "noctalia.cachix.org"
     "umbriel.cachix.org"
+    "optiscaler-client"
   ];
 in
 {
@@ -134,24 +153,29 @@ in
         options.caches.providers = lib.mkOption {
           type = lib.types.listOf (lib.types.enum (builtins.attrNames cacheProviders));
           default = [ ];
-          description = "Provedores de cache binário ativos neste host (alimentam o ncro e o fallback direto do Lix).";
+          description = "Provedores de cache binário ativos neste host (alimentam os upstreams do ncro e as chaves confiáveis do Lix).";
         };
 
         config = {
           caches.providers = coreProviders;
 
           nix.settings = {
-            substituters = [
-              "http://127.0.0.1:${toString ncroPort}?priority=1"
-            ]
-            ++ lib.concatMap providerUrls activeProviders;
-            trusted-public-keys = lib.concatMap (name: cacheProviders.${name}.keys) activeProviders;
+            # mkForce mantém o ncro como único substituter; sem isso o NixOS,
+            # o módulo chaotic e o niri acrescentam caches HTTPS diretos que
+            # desviam do roteamento/cache do proxy.
+            substituters = lib.mkForce [
+              "http://127.0.0.1:${toString ncroPort}"
+            ];
+            trusted-public-keys = lib.mkForce (
+              lib.unique (lib.concatMap (name: cacheProviders.${name}.keys) activeProviders)
+            );
           };
 
           services.ncro = {
             enable = true;
             package = ncroPackageFor pkgs;
             port = ncroPort;
+            socketActivation = true;
             addUpstreamPublicKeys = false;
             settings = {
               server = {
