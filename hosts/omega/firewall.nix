@@ -20,6 +20,7 @@ in
 
           allowedUDPPorts = [
             3478 # NetBird STUN/TURN (NAT traversal P2P publicado pelo container netbird-server)
+            51830 # WireGuard do netbird-proxy (conexão P2P do proxy reverso)
           ];
 
           interfaces.wt0 = {
@@ -58,6 +59,8 @@ in
               ct state established,related accept
               # STUN/TURN público do netbird-server (DNAT do Netavark para 172.30.0.2:3478)
               ip daddr 172.30.0.2 udp dport 3478 accept
+              # WireGuard P2P publicado pelo netbird-proxy
+              ip daddr 172.30.0.5 udp dport 51830 accept
               iifname != { "lo", "wt0", "podman*", "netbird*" } ip daddr 172.30.0.0/24 drop
               iifname != { "lo", "wt0", "podman*", "netbird*" } ip6 daddr fd00:172:30::/64 drop
             }

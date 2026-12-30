@@ -8,6 +8,10 @@
       interface = "wt0";
       hardened = true;
       dir.state = lib.mkDefault "/var/lib/netbird";
+      environment = {
+        NB_ENABLE_PQ_MLKEM = "true";
+        NB_PQ_MLKEM_STRICT = "false";
+      };
     };
 
     # systemd-resolved evita corrida entre NetworkManager e openresolv no /etc/resolv.conf

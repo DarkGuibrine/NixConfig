@@ -307,6 +307,24 @@ in
                   }
                 ];
               }
+              {
+                job_name = "netbird-server";
+                static_configs = [
+                  {
+                    targets = [ "172.30.0.2:9090" ];
+                    labels.host = "omega";
+                  }
+                ];
+              }
+              {
+                job_name = "netbird-proxy";
+                static_configs = [
+                  {
+                    targets = [ "172.30.0.5:8080" ];
+                    labels.host = "omega";
+                  }
+                ];
+              }
             ];
           };
         };

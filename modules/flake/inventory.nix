@@ -31,6 +31,12 @@ in
       description = "Mapeamento de hosts para seus respectivos IPs na malha NetBird.";
     };
 
+    omegaPublicIp = lib.mkOption {
+      type = lib.types.str;
+      default = "163.176.158.134";
+      description = "IP público IPv4 da VPS omega.";
+    };
+
     sshKeys = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = keys;

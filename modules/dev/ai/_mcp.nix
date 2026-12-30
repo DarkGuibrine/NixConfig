@@ -20,6 +20,7 @@ let
       ];
     };
     context7.url = shared.context7Url;
+    netbird.url = shared.netbirdMcpUrl;
     playwright = {
       command = lib.getExe pkgs.playwright-mcp;
       args = [ "--headless" ];

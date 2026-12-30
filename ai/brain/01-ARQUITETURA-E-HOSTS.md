@@ -13,12 +13,12 @@ flowchart LR
 
   Alfa -->|"Immich :2283 · Beszel agent :45876\nllama.cpp :11434 · Punktfunk :9777"| Omega
   Omega -->|"HTTPS públicas (Traefik 80/443)\nDNS 53 · Atty :8889 · Syncthing :8384"| Alfa
-  Net["Internet"] -->|"22, 80, 443, 222/tcp · 3478/udp"| Omega
+  Net["Internet"] -->|"22, 80, 443, 222/tcp · 3478, 51830/udp"| Omega
   Alfa -.->|"nh os switch (local)"| Alfa
   Omega -.->|"deploy-rs (remoteBuild aarch64)"| Omega
 ```
 
-`omega` hospeda o **coordenador NetBird** (`netbird-server`, `.2`), o **dashboard** (`.3`) e o **reverse proxy** (`.5`). Se a malha cair, o acesso de emergência é o SSH público na `22/tcp` (ver [[02-MODULOS-E-DECISOES]] ADR-007).
+`omega` hospeda o **coordenador NetBird** (`netbird-server`, `.2`, config YAML gerada pelo Nix e segredos por env via sops), o **dashboard** (`.3`) e o **reverse proxy** (`.5`, P2P em UDP 51830, CrowdSec/rate-limit e métricas em `:8080`). O MCP roda em `https://netbird.darkgui.com.br/api/mcp` com OAuth do IdP embutido e está registrado no SSOT de MCPs da IA (`modules/dev/ai/_mcp.nix`). Se a malha cair, o acesso de emergência é o SSH público na `22/tcp` (ver [[02-MODULOS-E-DECISOES]] ADR-007). Traefik continua sendo o ingress do catálogo (`*.darkgui.com.br`); o proxy NetBird é complementar (ADR-048).
 
 ## Fluxo de composição de módulos
 
@@ -37,7 +37,7 @@ Consequências práticas:
 
 ## `inventory` (fonte única de rede/chaves)
 
-`modules/flake/inventory.nix`: `domain = "darkgui.com.br"`, `netbirdCidr = "100.64.0.0/10"`, `netbirdIps.{omega,alfa}`, `sshKeys` (nomes: `darkgui`, `phone`, `admin`, `gui_alfa`, `omega_root`), `authorizedKeys.{all,workstation,server}`, `beszelKey`, `ageKeys` (5 chaves públicas).
+`modules/flake/inventory.nix`: `domain = "darkgui.com.br"`, `omegaPublicIp`, `netbirdCidr = "100.64.0.0/10"`, `netbirdIps.{omega,alfa}`, `sshKeys` (nomes: `darkgui`, `phone`, `admin`, `gui_alfa`, `omega_root`), `authorizedKeys.{all,workstation,server}`, `beszelKey`, `ageKeys` (5 chaves públicas).
 Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os consumidores como `reads_option`).
 
 ## Alfa — workstation
@@ -70,10 +70,10 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | :--- | :--- |
 | Plataforma | `aarch64-linux`, `hostName = "omega"`, **sem Home Manager** (`homeUser = null`) |
 | Boot/FS | `systemd-boot` (10 gerações), Disko em `/dev/sda` com OpenZFS (`zroot`: `root`, `nix`, `var`, `postgresql@16K`; `compression=zstd`, `atime=off`, ARC 1–4 GiB, `autoScrub` + TRIM); `tmp.useTmpfs`; ZRAM 50 % `zstd` |
-| Rede | `nameservers = [ "9.9.9.9#dns.quad9.net" "1.1.1.1#cloudflare-dns.com" ]` + `services.resolved.dnsDelegates.darkgui` (`~darkgui.com.br` → `172.30.0.53`), `netbird.clients.default` (`hardened = true`, `/var/lib/netbird-client`), `netbird.useRoutingFeatures = "server"` |
+| Rede | `nameservers = [ "9.9.9.9#dns.quad9.net" "1.1.1.1#cloudflare-dns.com" ]` + `services.resolved.dnsDelegates.darkgui` (`~darkgui.com.br` → `172.30.0.53`), `netbird.clients.default` (`hardened = true`, `/var/lib/netbird-client`, ML-KEM permissive em `modules/system/network.nix`), `netbird.useRoutingFeatures = "server"` |
 | Containers | Podman + `quadlet-nix` (sem `dockerSocket.enable`); rede `netbird` dual-stack (`172.30.0.0/24` + `fd00:172:30::/64`, `disableDns = true`); imagens de registry em `:latest` com `pull = "missing"` + `autoUpdate = "registry"` (04:00) e `dropCapabilities = [ "ALL" ]` + caps mínimas; `darkgui-site` agora é serviço systemd nativo endurecido |
 | IPs fixos | `netbird-server` `.2`, `netbird-dashboard` `.3`, `netbird-proxy` `.5`, `dns-server` (Technitium) `.53` / `fd00:172:30::53` |
-| Firewall | público TCP `22,80,443,222`; UDP `3478,51820`; `wt0` TCP `53,2586,8384,8889,9428,22000`, UDP `53,5353,21027,22000`; `forward-filter` bloqueia acesso externo a `172.30.0.0/24`/`fd00:172:30::/64` (exceto `172.30.0.2:3478/udp`); `allowPing = false` |
+| Firewall | público TCP `22,80,443,222`; UDP `3478,51820,51830`; `wt0` TCP `53,2586,8384,8889,9428,22000`, UDP `53,5353,21027,22000`; `forward-filter` bloqueia acesso externo a `172.30.0.0/24`/`fd00:172:30::/64` (exceto `172.30.0.2:3478/udp`); TCP 8085 aceito só de `podman*` (CrowdSec LAPI na bridge); `allowPing = true` |
 | DNS | Technitium (quadlet preso em `${omegaNetbirdIp}:53`, ADR-020/ADR-028/ADR-042, `systemd-resolved` sem stub em `:53`): recursão só para `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` e IPv6 local; `ipv6Mode=Enabled`; forwarders DoH Quad9 Unfiltered; blocklists HaGeZi; DoH em `/dns-query` só via `wt0` |
 | Usuário | `nixos` (`wheel`, `podman`, `netbird`, login `bash`); `mutableUsers = true` (senha local do `sudo-rs`) |
 
@@ -89,7 +89,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 | Miniflux | `rss.*` | `127.0.0.1:8092` (PostgreSQL) | pública |
 | Karakeep | `links.*` | `127.0.0.1:3002` (`DISABLE_SIGNUPS=true`, IA no llama.cpp do Alfa) | pública |
 | OxiCloud | `cloud.*` (aliases DAV `webdav.*` e `dav.*`; UI web redireciona para `cloud.*`) | `127.0.0.1:8086` (`/var/lib/oxicloud`, PostgreSQL `oxicloud`, metrics `:9186`) | pública (WebDAV `/webdav/`, Nextcloud DAV `/remote.php/dav/`, CalDAV/CardDAV por app password; webhook `ntfy`) |
-| NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough) | pública |
+| NetBird | `netbird.*` | `.2:80` / dashboard `.3:80` / proxy `.5:8443` (TCP passthrough, SNI exclui `netbird.*`) / MCP `netbird.*/api/mcp` | pública |
 | Technitium | `dns.*` | `.53:80` (DoH) / `.53:5380` (UI) | `wt0-only` |
 | SearXNG | `searxng.*` | `127.0.0.1:8888` | `wt0-only` |
 | Beszel | `metrics.*` | `127.0.0.1:8090` | `wt0-only` |
@@ -100,7 +100,7 @@ Nunca duplicar IPs/domínio em módulos: use `inventory.*` (o grafo mostra os co
 
 Rotas, healthchecks e cards de `traefik.nix`, `gatus.nix` e `glance.nix` são gerados a partir de `hosts/omega/services/_catalog.nix`. Immich (`photos.*`) foi removido temporariamente do catálogo enquanto estiver desativado no `Alfa`.
 
-Internos (sem Traefik): `ncro` (`127.0.0.1:8081`, 2 upstreams base + scrape local no VictoriaMetrics), Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, OxiCloud metrics `127.0.0.1:9186`, exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy (self-metrics `:12345` na `wt0`), runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
+Internos (sem Traefik): `ncro` (`127.0.0.1:8081`, 2 upstreams base + scrape local no VictoriaMetrics), Atuin `:8889`, Syncthing `:8384` (GUI no IP `wt0`), CrowdSec LAPI `127.0.0.1:8085` (metrics `:6060`; ponte `172.30.0.1:8085` via `crowdsec-netbird` socket-proxyd só para `podman*`), VictoriaMetrics `127.0.0.1:8428`, VictoriaLogs `:9428` (`wt0`), Traefik metrics `127.0.0.1:8082`, ntfy metrics `127.0.0.1:9095`, OxiCloud metrics `127.0.0.1:9186`, NetBird server metrics `172.30.0.2:9090` e proxy `172.30.0.5:8080` (scrapes no VictoriaMetrics), exporters (`node :9100`, `postgres :9187`, `mysqld :9104`, `zfs :9134`, `systemd :9558`, `wireguard :9586`), Alloy (self-metrics `:12345` na `wt0`), runner Forgejo, `vault-mirror` (quadlet), `backup-failure-notify@` (template systemd → ntfy).
 
 ### DNS e isolamento
 
@@ -113,7 +113,7 @@ Internos (sem Traefik): `ncro` (`127.0.0.1:8081`, 2 upstreams base + scrape loca
 - Arquivos: `secrets/alfa.yaml`, `secrets/omega.yaml`, `secrets/backrest.yaml`; `defaultSopsFile` por host (`hosts/alfa/sops.nix`, `hosts/omega/sops.nix`; o hash do Backrest é referenciado por `sopsFile` próprio).
 - Descriptografia no boot: exclusivamente `/etc/ssh/ssh_host_ed25519_key` (`0600 root:root`).
 - `.sops.yaml` define regras para `secrets/alfa.yaml`, `secrets/omega.yaml`, `secrets/backrest.yaml` (omega + admins) e a regra padrão `secrets/[^/]+\.yaml$` (admins).
-- Chaves lógicas declaradas: `admin_password_hash`, `github/tack_token`, `noctalia/storage_key` (chave do armazenamento cifrado do shell), `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/proxy_token`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`.
+- Chaves lógicas declaradas: `admin_password_hash`, `github/tack_token`, `noctalia/storage_key` (chave do armazenamento cifrado do shell), `forgejo/{internal_token,jwt_secret,lfs_jwt_secret,runner_token}`, `technitium/admin_password`, `vault_mirror/backup_passphrase`; placeholders: `netbird/{proxy_token,auth_secret,store_encryption_key,crowdsec_bouncer_key,mcp_oauth_key}`, `searxng/secret`, `vaultwarden/{admin_token,dropbox_*}`, `vault_mirror/*`. O `netbird/store_encryption_key` é imutável: trocar invalida o SQLite do Management.
 - **Nunca** ler/descriptografar `secrets/*.yaml` nem colar valores em notas, commits ou logs.
 
 ## Backups e alertas
@@ -126,7 +126,7 @@ Internos (sem Traefik): `ncro` (`127.0.0.1:8081`, 2 upstreams base + scrape loca
 | Segredos de host | `hosts/omega/services/backup-secrets.nix` | 03:30 diário: `/etc/ssh/ssh_host_*` + `/var/lib/rclone/rclone.conf` em `.tar.gz.age` no Proton e Dropbox (30d); `host-secrets-backup` |
 | Backrest (Web UI) | `hosts/omega/services/backrest.nix` | `127.0.0.1:9898` (`https://backups.darkgui.com.br` `wt0-only`), repo `proton-backups` via config externa declarativa (`LoadCredential` do sops; UI somente-leitura para config), login `admin` com bcrypt em `secrets/backrest.yaml`; restores em `/var/lib/backrest/restores` |
 | Cloud backup `.tar.gz.age` | `modules/services/cloud-backup.nix` (`services.cloudBackup.jobs.<unit>`) | Proton Drive + Dropbox, upload antes do prune remoto, erros de prune fatais, sentinela `proton:backups/_status/<job>.txt`, grupo `rclone-backup` |
-| NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox |
+| NetBird + DNS state | `hosts/omega/services/netbird.nix` | timer 04:15 → Proton Drive + Dropbox (inclui `/var/lib/netbird`, onde vive o estado do cliente e o volume de dados do servidor; a config do servidor agora é gerada no Nix) |
 | Vaultwarden mirror | `hosts/omega/services/vaultwarden.nix` | quadlet `vault-mirror`, `/var/lib/vault-mirror/backups` |
 | Watchdog de backups | `modules/services/alerts.nix` + `modules/services/observability.nix` + `hosts/alfa/services/watchdog.nix` | métricas textfile `backup_last_success_timestamp_seconds` alertadas no Grafana; `omega-watchdog.timer` no Alfa checa `/readyz` a cada 15 min e notifica ntfy/desktop |
 | Snapshots ZFS | `hosts/alfa/hardware/storage.nix` | **Desligados** (`services.sanoid` removido); `zfs snapshot` manual quando necessário |

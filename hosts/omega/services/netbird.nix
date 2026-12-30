@@ -11,16 +11,61 @@ in
       ...
     }:
     let
+      inherit (inventory) domain;
       netbirdNet = config.virtualisation.quadlet.networks.netbird.ref;
+      netbirdDomain = "netbird.${domain}";
+      netbirdServerConfig = (pkgs.formats.yaml { }).generate "netbird-server-config.yaml" {
+        server = {
+          listenAddress = ":80";
+          exposedAddress = "https://${netbirdDomain}:443";
+          stunPorts = [ 3478 ];
+          metricsPort = 9090;
+          healthcheckAddress = ":9000";
+          logLevel = "info";
+          logFile = "console";
+          dataDir = "/var/lib/netbird";
+          disableAnonymousMetrics = true;
+          disableGeoliteUpdate = false;
+          auth = {
+            issuer = "https://${netbirdDomain}/oauth2";
+            signKeyRefreshEnabled = true;
+            dashboardRedirectURIs = [
+              "https://${netbirdDomain}/nb-auth"
+              "https://${netbirdDomain}/nb-silent-auth"
+            ];
+            cliRedirectURIs = [ "http://localhost:53000/" ];
+          };
+          reverseProxy = {
+            trustedHTTPProxies = [ "172.30.0.0/24" ];
+            accessLogRetentionDays = 7;
+          };
+          store.engine = "sqlite";
+        };
+      };
     in
     lib.mkMerge [
       {
         sops = {
-          secrets."netbird/proxy_token" = { };
+          secrets = {
+            "netbird/proxy_token" = { };
+            "netbird/auth_secret" = { };
+            "netbird/store_encryption_key" = { };
+            "netbird/crowdsec_bouncer_key" = { };
+            "netbird/mcp_oauth_key" = { };
+          };
 
-          templates."netbird-proxy.env".content = ''
-            NB_PROXY_TOKEN=${config.sops.placeholder."netbird/proxy_token"}
-          '';
+          templates = {
+            "netbird-proxy.env".content = ''
+              NB_PROXY_TOKEN=${config.sops.placeholder."netbird/proxy_token"}
+              NB_PROXY_CROWDSEC_API_URL=http://172.30.0.1:8085
+              NB_PROXY_CROWDSEC_API_KEY=${config.sops.placeholder."netbird/crowdsec_bouncer_key"}
+            '';
+            "netbird-server.env".content = ''
+              NB_AUTH_SECRET=${config.sops.placeholder."netbird/auth_secret"}
+              NB_STORE_ENCRYPTION_KEY=${config.sops.placeholder."netbird/store_encryption_key"}
+              NB_MCP_OAUTH_KEY=${config.sops.placeholder."netbird/mcp_oauth_key"}
+            '';
+          };
         };
 
         systemd.timers.netbird-dns-dropbox-backup = {
@@ -57,13 +102,17 @@ in
               ip = "172.30.0.2";
               dns = [ "172.30.0.53" ];
               publishPorts = [ "3478:3478/udp" ];
+              environments.NB_MCP_ENABLED = "true";
+              environmentFiles = [
+                config.sops.templates."netbird-server.env".path
+              ];
               exec = [
                 "--config"
                 "/etc/netbird/config.yaml"
               ];
               volumes = [
                 "/var/lib/netbird/data:/var/lib/netbird"
-                "/var/lib/netbird/config.yaml:/etc/netbird/config.yaml:ro"
+                "${netbirdServerConfig}:/etc/netbird/config.yaml:ro"
               ];
             };
           };
@@ -136,11 +185,15 @@ in
               networks = [ netbirdNet ];
               ip = "172.30.0.5";
               dns = [ "172.30.0.53" ];
+              publishPorts = [ "51830:51830/udp" ];
               environments = {
-                NB_PROXY_DEBUG_LOGS = "false";
+                NB_PROXY_LOG_LEVEL = "info";
+                NB_PROXY_HEALTH_ADDRESS = ":8080";
+                NB_PROXY_RATELIMIT_MODE = "observe";
+                NB_PROXY_REQUIRE_SUBDOMAIN = "true";
                 NB_PROXY_MANAGEMENT_ADDRESS = "http://172.30.0.2:80";
                 NB_PROXY_ALLOW_INSECURE = "true";
-                NB_PROXY_DOMAIN = inventory.domain;
+                NB_PROXY_DOMAIN = domain;
                 NB_PROXY_ADDRESS = ":8443";
                 NB_PROXY_CERTIFICATE_DIRECTORY = "/certs";
                 NB_PROXY_ACME_CERTIFICATES = "true";
@@ -148,6 +201,8 @@ in
                 NB_PROXY_FORWARDED_PROTO = "https";
                 NB_PROXY_PROXY_PROTOCOL = "true";
                 NB_PROXY_PRIVATE = "true";
+                NB_PROXY_WG_PORT = "51830";
+                NB_PROXY_EXTERNAL_IP_MAP = "${inventory.omegaPublicIp}/172.30.0.5";
                 NB_PROXY_TRUSTED_PROXIES = "172.30.0.0/24";
               };
               environmentFiles = [
@@ -178,6 +233,7 @@ in
 
             ${pkgs.gnutar}/bin/tar -czf "$ARCHIVE_PATH" \
               --ignore-failed-read \
+              --exclude=/var/lib/netbird/config.yaml \
               /var/lib/netbird \
               /var/lib/technitium/dns \
               /var/backup/atuin

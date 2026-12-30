@@ -29,6 +29,8 @@ Marcação: **P0** = risco/segurança · **P1** = dívida relevante · **P2** = 
 * **Partes fora do Nix:** binário do `ai-memory` em `~/.local/bin` não é reprodutível; empacotar em `pkgs/` quando estabilizar.
 * **Chaotic-Nyx:** o repo foi arquivado em dez/2025 e voltou depois; `nixpkgs` segue `chaotic/nixpkgs`. Decisão atual: manter. Alternativa para o kernel, se precisar: `xddxdd/nix-cachyos-kernel`.
 * **Documentação × código:** ao mudar portas/serviços, atualizar `hosts/omega/services/_catalog.nix`, [[01-ARQUITETURA-E-HOSTS]] e o catálogo do `README.md` na mesma mudança.
+* **NetBird peer auth (v1.0.0+):** `server.peerAuth` ainda não existe na 0.86.1; quando a v1.0.0 estiver disponível em servidor e todos os clientes, adicionar `server.peerAuth.signingKeyFile` em `/var/lib/netbird/peer_auth_signing.pem`, `hostnames = [ "netbird.darkgui.com.br" ]`, `checkTime = true` e só depois `required = true` removendo `server.authSecret`/`NB_AUTH_SECRET`. A chave fica no volume de dados e entra no backup.
+* **NetBird pós-MVP (opcional):** persistir sessões OAuth do MCP em Redis (`NB_CACHE_REDIS_ADDRESS`) se os restarts diários do auto-update incomodarem; avaliar CrowdSec AppSec/plugin no Traefik e restringir dashboard/API por `wt0-only` (pode bloquear admin sem NetBird); manter PostgreSQL de fora enquanto houver uma única instância (SQLite é o recomendado para single-node).
 
 ## P2 — Melhorias planejadas
 

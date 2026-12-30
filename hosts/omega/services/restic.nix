@@ -146,6 +146,7 @@
           "/var/backup/vaultwarden/sends"
           "/var/lib/vaultwarden/icon_cache"
           "/var/backup/netbird-dns/archives"
+          "/var/lib/netbird/config.yaml"
           "/var/lib/oxicloud/tmp"
           "/var/lib/oxicloud/storage/.uploads"
           # Cache DNS persistente: regenera sozinho e infla o snapshot sem valor de restore.

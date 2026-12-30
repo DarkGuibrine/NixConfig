@@ -100,7 +100,7 @@ in
               serversTransports.pp-v2.proxyProtocol.version = 2;
               routers.proxy-passthrough = {
                 entryPoints = [ "websecure" ];
-                rule = "HostSNI(`*`)";
+                rule = "HostSNI(`*`) && !HostSNI(`netbird.${domain}`)";
                 tls.passthrough = true;
                 service = "proxy-tls";
                 priority = 1;
@@ -171,7 +171,7 @@ in
                 };
                 netbird-backend = {
                   entryPoints = [ "websecure" ];
-                  rule = "Host(`netbird.${domain}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`) || PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
+                  rule = "Host(`netbird.${domain}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`) || PathPrefix(`/api`) || PathPrefix(`/oauth2`) || PathPrefix(`/.well-known/oauth-protected-resource/api/mcp`) || PathPrefix(`/.well-known/oauth-authorization-server/api/mcp/auth`) || PathPrefix(`/.well-known/openid-configuration/api/mcp/auth`))";
                   service = "netbird-server";
                   tls.certResolver = "letsencrypt";
                   priority = 100;
