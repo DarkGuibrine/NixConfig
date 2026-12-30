@@ -32,7 +32,7 @@ in
             ];
           };
 
-          allowPing = false;
+          allowPing = true;
         };
 
         # Isola o container Technitium DNS (172.30.0.53) contra pacotes vindos da internet pública
