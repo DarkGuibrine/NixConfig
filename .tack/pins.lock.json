@@ -21,6 +21,7 @@
     "latencydevil": "github:psygreg/latencydevil",
     "luciole": "github:noctalia-dev/luciole/cachix",
     "mcp-nixos": "github:utensils/mcp-nixos",
+    "ncro": "github:manic-systems/ncro",
     "niri": "git+https://codeberg.org/BANanaD3V/niri-nix",
     "nix-index-database": "github:nix-community/nix-index-database",
     "nixcord": "github:4evy/nixcord",
@@ -244,6 +245,15 @@
     "rev": "e100dba6e3114d1bc7a304c6eaa676c19d94ba84",
     "narHash": "sha256-d7jyohcj0hvMImn9MSUqrJhCR5WQqxcEyjWcLnApLFM=",
     "lastModified": 1798219779,
+    "public": true
+  },
+  "ncro": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "ncro",
+    "rev": "45aa2149b43dee4f14e149999e6553194c0e20c1",
+    "narHash": "sha256-seIR4yVCQcCjETPQPBMjF0gS7pNZtLJbB8IgsEXSSMk=",
+    "lastModified": 1798161819,
     "public": true
   },
   "niri": {

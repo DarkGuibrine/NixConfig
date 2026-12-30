@@ -294,6 +294,19 @@ in
                   }
                 ];
               }
+              {
+                job_name = "ncro";
+                static_configs = [
+                  {
+                    targets = [ "127.0.0.1:8081" ];
+                    labels.host = "omega";
+                  }
+                  {
+                    targets = [ "${alfaIp}:8081" ];
+                    labels.host = "Alfa";
+                  }
+                ];
+              }
             ];
           };
         };

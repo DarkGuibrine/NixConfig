@@ -4,6 +4,8 @@
   ...
 }:
 let
+  ncroPort = 8081;
+
   # Catálogo único de caches binários. `urls`/`keys` são listas porque alguns
   # inputs (chaotic, aagl) expõem mais de um substituter. `priority` (menor = preferido).
   cacheProviders = {
@@ -50,19 +52,58 @@ let
     };
   };
 
-  settingsFor =
-    providers:
+  providerUrls =
+    name:
+    map (
+      url: "${url}?priority=${toString cacheProviders.${name}.priority}"
+    ) cacheProviders.${name}.urls;
+
+  providerUpstreams =
+    name:
     let
-      providerUrls =
-        name:
-        map (
-          url: "${url}?priority=${toString cacheProviders.${name}.priority}"
-        ) cacheProviders.${name}.urls;
+      p = cacheProviders.${name};
+      urlCount = builtins.length p.urls;
+      keyCount = builtins.length p.keys;
     in
-    {
-      substituters = lib.concatMap providerUrls providers;
-      trusted-public-keys = lib.concatMap (name: cacheProviders.${name}.keys) providers;
-    };
+    lib.imap0 (
+      i: rawUrl:
+      {
+        url = lib.removeSuffix "/" rawUrl;
+        inherit (p) priority;
+      }
+      // lib.optionalAttrs (keyCount == urlCount) {
+        public_key = builtins.elemAt p.keys i;
+      }
+      // lib.optionalAttrs (keyCount != urlCount && keyCount == 1) {
+        public_key = builtins.head p.keys;
+      }
+    ) p.urls;
+
+  # O nix/package.nix upstream lê `cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock"`,
+  # onde `src` vem de `lib.fileset.toSource` — no Lix isso falha durante avaliação pura
+  # (`nix flake check --no-build`). Apontar apenas `lockFile` para o Cargo.lock do input
+  # preserva o `src` filtrado e evita IFD.
+  ncroPackageFor =
+    pkgs:
+    let
+      rustPlatform = pkgs.rustPlatform // {
+        buildRustPackage =
+          fnOrAttrs:
+          pkgs.rustPlatform.buildRustPackage (
+            finalAttrs:
+            let
+              attrs = if builtins.isFunction fnOrAttrs then fnOrAttrs finalAttrs else fnOrAttrs;
+            in
+            attrs
+            // {
+              cargoLock = (attrs.cargoLock or { }) // {
+                lockFile = "${inputs.ncro.outPath}/Cargo.lock";
+              };
+            }
+          );
+      };
+    in
+    pkgs.callPackage "${inputs.ncro}/nix/package.nix" { inherit rustPlatform; };
 
   coreProviders = [
     "cache.nixos.org"
@@ -80,7 +121,71 @@ let
 in
 {
   flake.modules.nixos = {
-    caches.nix.settings = settingsFor coreProviders;
-    desktop-caches.nix.settings = settingsFor desktopProviders;
+    caches =
+      { config, pkgs, ... }:
+      let
+        activeProviders = lib.sort (a: b: cacheProviders.${a}.priority < cacheProviders.${b}.priority) (
+          lib.unique config.caches.providers
+        );
+      in
+      {
+        imports = [ inputs.ncro.nixosModules.default ];
+
+        options.caches.providers = lib.mkOption {
+          type = lib.types.listOf (lib.types.enum (builtins.attrNames cacheProviders));
+          default = [ ];
+          description = "Provedores de cache binário ativos neste host (alimentam o ncro e o fallback direto do Lix).";
+        };
+
+        config = {
+          caches.providers = coreProviders;
+
+          nix.settings = {
+            substituters = [
+              "http://127.0.0.1:${toString ncroPort}?priority=1"
+            ]
+            ++ lib.concatMap providerUrls activeProviders;
+            trusted-public-keys = lib.concatMap (name: cacheProviders.${name}.keys) activeProviders;
+          };
+
+          services.ncro = {
+            enable = true;
+            package = ncroPackageFor pkgs;
+            port = ncroPort;
+            addUpstreamPublicKeys = false;
+            settings = {
+              server = {
+                listen = "127.0.0.1:${toString ncroPort}";
+                cache_priority = 1;
+                want_mass_query = true;
+                read_timeout = "30s";
+                write_timeout = "300s";
+              };
+              logging.timestamps = false;
+              cache = {
+                db_path = "/var/lib/ncro/routes.db";
+                max_entries = 100000;
+                ttl = "6h";
+                negative_ttl = "5m";
+                latency_alpha = 0.25;
+                mass_query = {
+                  max_concurrent_races = 96;
+                  per_upstream_max_inflight = 12;
+                  in_memory_negative_ttl = "10s";
+                  upstream_cooldown = "10s";
+                };
+              };
+              fallback_cache = {
+                enabled = true;
+                url = lib.removeSuffix "/" (builtins.head cacheProviders."cache.nixos.org".urls);
+                public_key = builtins.head cacheProviders."cache.nixos.org".keys;
+              };
+              upstreams = lib.concatMap providerUpstreams activeProviders;
+            };
+          };
+        };
+      };
+
+    desktop-caches.caches.providers = desktopProviders;
   };
 }

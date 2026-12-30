@@ -26,7 +26,7 @@ Configuração 100% declarativa que unifica uma workstation de uso diário, dese
 > O **`Alfa`** habilita `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]`, permitindo avaliar e construir derivações ARM64 do **`omega`** diretamente na workstation.
 
 ### Stack Técnica Principal
-- **Núcleo Nix:** **Lix** (`lixPackageSets.git`, branch main), `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor` e `nvd`.
+- **Núcleo Nix:** **Lix** (`lixPackageSets.git`, branch main), `flake-parts`, `import-tree`, `tack` (`pins.toml`/`pins.lock.json`), **`ncro`** (proxy de caches em `127.0.0.1:8081` com failover HTTPS direto e métricas no VictoriaMetrics), `nh`, `angrr` (poda automática de `.direnv/` e `result*`), `nix-eval-jobs`, `nix-fast-build`, `dix`, `nix-output-monitor` e `nvd`.
 - **Kernel & Hardware (`Alfa`):** `linuxPackages_cachyos`, Ryzen 5 5500 (`amd_pstate=active`, `scx_lavd` BPF scheduler, `ntsync`), GPU **Intel Arc B570** (`xe` com Early KMS no `initrd`, `xe.enable_dsb=0`, `chaotic.mesa-git`, LACT, VA-API `iHD`) e `zfs_cachyos` (ARC 1–12 GiB, autoScrub + TRIM, **sem snapshots automáticos**); hardware detectado pelo `nixos-facter` (`hosts/alfa/hardware/facter.json`); backup semanal cifrado (`age`) de `/var/lib/sbctl` em `/var/backups/sbctl-keys.tar.gz.age`.
 - **Desktop Wayland (`Alfa`):** Seletor único ativo em **Umbriel** (com perfis alternativos para **Niri** e **KDE Plasma 6**), **Noctalia Shell** + `noctalia-greeter`, **Luciole** (file manager e portal `FileChooser` Wayland nativo da família Noctalia + GVfs), **Stylix** (*Tokyo Night Moon/Light*) e **PipeWire** de baixa latência (`min-quantum = 64`, `rtprio = 95`).
   - Noctalia v5: `[plugins]` com fontes `official` e `community` **pinadas pelo flake** (`type = "fetch"`), tema Stylix↔Noctalia nos dois modos (paleta custom `.dark`/`.light`), `greeter_sync` automático e ordenação por `wayland.systemd.target` (`umbriel-session.target` / `niri-session.target`).
@@ -133,6 +133,7 @@ flowchart LR
 | Escopo | Serviço | Endereço | Finalidade |
 | :--- | :--- | :--- | :--- |
 | 🔒 `wt0` (`omega`) | **Atuin / Syncthing** | `100.104.151.223:8889` / `:8384` | Sync criptografado de histórico do shell e arquivos P2P |
+| 🔒 `wt0` / 💻 Local (`Alfa` & `omega`) | **ncro** | `127.0.0.1:8081` (`Alfa` `wt0`: `100.104.157.198:8081`) | Proxy de caches binários Nix com failover HTTPS direto e scrape `/metrics` no VictoriaMetrics |
 | 🔒 `wt0` / 🏠 LAN (`Alfa`) | **llama.cpp Proxy / Punktfunk** | `100.104.157.198:11434` / console `:47992` (nativo `UDP 9777`) | API LLM para o `omega` e game streaming (host Punktfunk; pareamento obrigatório) |
 | 💻 Local (`Alfa`) | **llama.cpp Vulkan & Open-WebUI** | `127.0.0.1:8080` / `127.0.0.1:3080` | Inferência local multi-modelo GGUF sob demanda + interface de chat (Docker `127.0.0.1:3080:8080`, sem `--network=host`, atualizado às 04:00) |
 

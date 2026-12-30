@@ -269,3 +269,9 @@ url = "github:wrldspawn/BACKUP_kiri"
 
 [inputs.kiri.follows]
 nixpkgs = "nixpkgs"
+
+[inputs.ncro]
+url = "github:manic-systems/ncro"
+
+[inputs.ncro.follows]
+nixpkgs = "nixpkgs"

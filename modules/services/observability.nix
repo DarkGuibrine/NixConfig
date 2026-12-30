@@ -9,6 +9,12 @@ _: {
     }:
     let
       cfg = config.observability;
+      isLoopback = lib.elem cfg.exporterListenAddress [
+        "127.0.0.1"
+        "::1"
+      ];
+      ncroNetbirdProxy = cfg.exporters.ncro && (config.services.ncro.enable or false) && !isLoopback;
+      ncroPort = config.services.ncro.port;
     in
     {
       options.observability = {
@@ -54,6 +60,11 @@ _: {
             type = lib.types.bool;
             default = false;
             description = "Habilita o exporter local do MySQL/MariaDB.";
+          };
+          ncro = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "Expõe o socket HTTP/métricas do ncro na malha quando exporterListenAddress não é loopback.";
           };
         };
 
@@ -155,22 +166,52 @@ _: {
           }
         '';
 
-        systemd.services.alloy.serviceConfig = {
-          SupplementaryGroups = [ "systemd-journal" ] ++ lib.optional (cfg.alloy.extraLogs != "") "adm";
-          ReadOnlyPaths = lib.mkIf (cfg.alloy.extraLogs != "") [ "/var/log/traefik" ];
+        systemd = {
+          sockets.ncro-netbird = lib.mkIf ncroNetbirdProxy {
+            description = "Socket proxy HTTP/métricas do ncro na malha NetBird (wt0)";
+            wantedBy = [ "sockets.target" ];
+            listenStreams = [ "${cfg.exporterListenAddress}:${toString ncroPort}" ];
+            socketConfig.FreeBind = true;
+          };
+
+          services = {
+            ncro-netbird = lib.mkIf ncroNetbirdProxy {
+              description = "Proxy HTTP/métricas do ncro na malha NetBird (wt0) para loopback";
+              requires = [
+                "ncro-netbird.socket"
+                "ncro.service"
+              ];
+              after = [
+                "ncro-netbird.socket"
+                "ncro.service"
+              ];
+              serviceConfig = {
+                ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:${toString ncroPort}";
+                DynamicUser = true;
+                PrivateTmp = true;
+                NoNewPrivileges = true;
+                ProtectSystem = "strict";
+                ProtectHome = true;
+              };
+            };
+
+            alloy.serviceConfig = {
+              SupplementaryGroups = [ "systemd-journal" ] ++ lib.optional (cfg.alloy.extraLogs != "") "adm";
+              ReadOnlyPaths = lib.mkIf (cfg.alloy.extraLogs != "") [ "/var/log/traefik" ];
+            };
+          };
         };
 
-        networking.firewall.interfaces.wt0.allowedTCPPorts =
-          lib.mkIf (cfg.exporterListenAddress != "127.0.0.1")
-            (
-              [ 12345 ]
-              ++ lib.optional cfg.exporters.node 9100
-              ++ lib.optional cfg.exporters.systemd 9558
-              ++ lib.optional cfg.exporters.wireguard 9586
-              ++ lib.optional cfg.exporters.zfs 9134
-              ++ lib.optional cfg.exporters.postgres 9187
-              ++ lib.optional cfg.exporters.mysqld 9104
-            );
+        networking.firewall.interfaces.wt0.allowedTCPPorts = lib.mkIf (!isLoopback) (
+          [ 12345 ]
+          ++ lib.optional cfg.exporters.node 9100
+          ++ lib.optional cfg.exporters.systemd 9558
+          ++ lib.optional cfg.exporters.wireguard 9586
+          ++ lib.optional cfg.exporters.zfs 9134
+          ++ lib.optional cfg.exporters.postgres 9187
+          ++ lib.optional cfg.exporters.mysqld 9104
+          ++ lib.optional ncroNetbirdProxy ncroPort
+        );
       };
     };
 }
