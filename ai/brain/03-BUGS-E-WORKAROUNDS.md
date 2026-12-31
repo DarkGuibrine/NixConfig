@@ -239,11 +239,12 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** LAPI em `127.0.0.1:8085`; whitelist `127.0.0.0/8`, `172.30.0.0/24`, `netbirdCidr` (Fail2ban `ignoreIP` idem).
 * **Evidência:** `hosts/omega/services/crowdsec.nix`, `modules/system/security.nix`.
 
-### Logs do Technitium mostram IP errado (Exit Node)
+### Logs do Technitium mostram IP errado (Exit Node / peer todo em `172.30.0.1`)
 
-* **Causa:** fwmark do Exit Node do NetBird no roteamento.
-* **Correção:** chain `prerouting-mangle` limpa `meta mark` para tráfego `wt0` → `172.30.0.53`.
-* **Evidência:** `hosts/omega/firewall.nix`.
+* **Sintoma:** Top Clients do Technitium só mostra `172.30.0.1` (host/ponte Podman) e `172.30.0.2`, sem os IPs `100.104.x.x` dos peers NetBird.
+* **Causa:** `netbird-mangle-prerouting` (prioridade `mangle`, `-150`) marca pacotes de peers com `0x1bd2x`, que tem o bit `0x2000`; o POSTROUTING do Netavark faz `masquerade` quando `meta mark & 0x2000 == 0x2000`, SNATando para `172.30.0.1`. A chain `prerouting-mangle` de `omega-dns-isolation` rodava em `mangle - 10` (`-160`), antes do NetBird, então o mark era reaplicado depois da limpeza.
+* **Correção:** `prerouting-mangle` em `priority mangle + 10` (`-140`): limpa `meta mark` depois do NetBird e antes do DNAT do Netavark (`dstnat`, `-100`).
+* **Evidência:** `hosts/omega/firewall.nix`; `nft list ruleset` no `omega` (marks `0x1bd20/21/22` e `meta mark & 0x2000 == 0x2000 masquerade`).
 
 ### DNS vazando para a internet pública
 

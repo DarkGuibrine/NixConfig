@@ -104,7 +104,7 @@ Internos (sem Traefik): `ncro` (`127.0.0.1:8081`, substituter único via socket 
 
 ### DNS e isolamento
 
-- `nftables.tables.omega-dns-isolation` (`hosts/omega/firewall.nix`) dropa DNS vindo de interfaces fora de `lo`, `wt0`, `podman*`, `netbird*` (IPv4 `.53` e IPv6 `fd00:172:30::53`, preservando `established,related`) e limpa o fwmark do Exit Node para preservar o IP real do peer no Technitium.
+- `nftables.tables.omega-dns-isolation` (`hosts/omega/firewall.nix`) dropa DNS vindo de interfaces fora de `lo`, `wt0`, `podman*`, `netbird*` (IPv4 `.53` e IPv6 `fd00:172:30::53`, preservando `established,related`) e limpa o fwmark do NetBird em `priority mangle + 10` (depois do `netbird-mangle-prerouting`, antes do DNAT do Netavark) para preservar o IP real `100.104.x.x` do peer no Technitium.
 - Containers NetBird têm `After/Requires = dns-server.service` — ordem de boot importa (ver [[03-BUGS-E-WORKAROUNDS]]).
 - `dns-server` é um quadlet Podman (`hosts/omega/services/technitium.nix`) com `pull = "missing"`; a tentativa de serviço nativo foi revertida (ADR-028).
 

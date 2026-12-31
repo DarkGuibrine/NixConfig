@@ -38,13 +38,14 @@ in
 
         # Isola o container Technitium DNS (172.30.0.53) contra pacotes vindos da internet pública
         # antes do DNAT/forward do Netavark (Podman), permitindo apenas wt0, loopback e bridges internas.
-        # Também limpa o fwmark do Exit Node do NetBird antes do roteamento para preservar o IP real
-        # (100.104.x.x) de cada peer nos logs do Technitium.
+        # Também limpa o fwmark do NetBird depois do `netbird-mangle-prerouting` (prioridade
+        # mangle) e antes do DNAT do Netavark: o mark 0x1bd2x contém o bit 0x2000 que o
+        # POSTROUTING do Netavark usa para masquerade, senão todo peer vira 172.30.0.1.
         nftables.tables.omega-dns-isolation = {
           family = "inet";
           content = ''
             chain prerouting-mangle {
-              type filter hook prerouting priority mangle - 10; policy accept;
+              type filter hook prerouting priority mangle + 10; policy accept;
               iifname "wt0" ip daddr { ${omegaNetbirdIp}, 172.30.0.53 } meta mark set 0
             }
 
