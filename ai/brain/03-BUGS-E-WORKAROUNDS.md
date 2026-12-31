@@ -44,6 +44,13 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 * **Correção:** pin `base16` na rev anterior `75ed5e5e3fce37df22e49125181fa37899c3ccd6` (`frozen = true`) e `[inputs.stylix.follows] base16 = "base16"` em `.tack/pins.toml`; `lib`/`nixosModule`/`homeManagerModule` são equivalentes (a diferença é só o `formatter`). Remover quando o tack passar a repassar inputs do lock.
 * **Evidência:** `.tack/pins.toml`, `.tack/pins.lock.json`, log do job 221 (`/api/v1/repos/DarkGui/NixConfig/actions/jobs/221/logs`), `nix flake check --no-build --all-systems` OK com `stylix cb2396d` + `base16 75ed5e5`.
 
+### `Automated Flake Update` falha com pacote/opção removidos no nixpkgs
+
+* **Sintoma:** `Update tack pins, Dry-Build & Verify All Hosts` falha em `nix flake check` com `antigravity-acp has been deprecated by the Google Antigravity team in favour of antigravity-cli`; ao revalidar com os mesmos pins após remover o pacote, aparece `The option definition services.forgejo.dump ... no longer has any effect` (run 235 do Forgejo).
+* **Causa:** os pins `chaotic` (nixpkgs) e `antigravity-nix` avançaram em 2026-12-31: o nixpkgs transformou `antigravity-acp` em alias com `throw` e removeu `services.forgejo.dump` (implementação considerada ineficiente/flawed).
+* **Correção:** remover `antigravity-acp` de `modules/dev/ai/packages.nix` (sem consumidor; o `google-antigravity-cli` do `antigravity-nix` continua fornecendo `agy`); recriar em `hosts/omega/services/forgejo.nix` o serviço/timer `forgejo-dump` com `forgejo dump --type zip` (usuário `forgejo`, `WorkingDirectory`/tmpfiles em `/var/backup/forgejo` com expurgo `30d`, `OnCalendar = "04:31"`, `OnSuccess`/`OnFailure` preservados); atualizar `.tack/pins.lock.json` no mesmo lote.
+* **Evidência:** `.tack/pins.lock.json`, `modules/dev/ai/packages.nix`, `hosts/omega/services/forgejo.nix`, log do job 0 do run 235, `nix flake check --no-build --all-systems` OK e dry-builds de Alfa/omega OK.
+
 ### `nix fmt` reclama de `_hardware-configuration.nix`
 
 * **Sintoma:** `nixfmt` reescreve hardware config e polui o diff.

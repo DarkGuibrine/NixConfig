@@ -98,13 +98,12 @@ in
             metrics.ENABLED = true;
           };
           lfs.enable = true;
-          dump = {
-            enable = true;
-            interval = "04:31";
-            backupDir = "/var/backup/forgejo";
-            age = "30d";
-          };
         };
+
+        systemd.tmpfiles.rules = [
+          "d '/var/backup/forgejo' 0750 forgejo forgejo 30d -"
+          "z '/var/backup/forgejo' 0750 forgejo forgejo - -"
+        ];
 
         services.forgejo-runner = {
           instances.omega = {
@@ -182,17 +181,40 @@ in
 
             # Ao concluir o dump local do Forgejo (04:31), envia para o Proton Drive
             forgejo-dump = {
+              description = "Forgejo dump";
               after = [
+                "forgejo.service"
                 "systemd-tmpfiles-setup.service"
                 "systemd-tmpfiles-resetup.service"
               ];
+              path = [ pkgs.forgejo ];
+              environment = {
+                USER = "forgejo";
+                HOME = "/var/lib/forgejo";
+                FORGEJO_WORK_DIR = "/var/lib/forgejo";
+                FORGEJO_CUSTOM = "/var/lib/forgejo/custom";
+              };
+              serviceConfig = {
+                Type = "oneshot";
+                User = "forgejo";
+                ExecStart = "${lib.getExe config.services.forgejo.package} dump --type zip";
+                WorkingDirectory = "/var/backup/forgejo";
+              };
               unitConfig = {
                 OnSuccess = "forgejo-cloud-backup.service";
                 OnFailure = "backup-failure-notify@%n.service";
               };
             };
           };
-          timers.forgejo-dump.timerConfig.Persistent = true;
+          timers.forgejo-dump = {
+            description = "Forgejo dump timer";
+            partOf = [ "forgejo-dump.service" ];
+            wantedBy = [ "timers.target" ];
+            timerConfig = {
+              OnCalendar = "04:31";
+              Persistent = true;
+            };
+          };
         };
       }
       {

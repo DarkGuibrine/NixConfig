@@ -9,7 +9,6 @@
     in
     {
       home.packages = with pkgs; [
-        antigravity-acp
         antigravityPkgs.default # Google Antigravity 2.0 Base App
         antigravityPkgs.google-antigravity-cli # Google Antigravity CLI (agy)
         antigravityPkgs.google-antigravity-ide # Google Antigravity IDE
