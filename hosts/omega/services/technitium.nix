@@ -17,10 +17,22 @@ in
       recursionAcl = "127.0.0.0/8,172.30.0.0/24,${inventory.netbirdCidr},::1/128,fc00::/7,fe80::/10";
 
       blockListUrls = [
-        "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/pro.plus-onlydomains.txt" # HaGeZi Multi PRO++
-        "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/tif-onlydomains.txt" # HaGeZi Threat Intelligence Feeds
-        "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/doh-onlydomains.txt" # HaGeZi Encrypted DNS
-        "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/gambling-onlydomains.txt" # HaGeZi Gambling
+        "https://hagezi-mirror.dnsbunker.org/wildcard/pro.plus-onlydomains.txt" # HaGeZi Multi PRO++
+        "https://hagezi-mirror.dnsbunker.org/wildcard/tif-onlydomains.txt" # HaGeZi Threat Intelligence Feeds
+        "https://hagezi-mirror.dnsbunker.org/wildcard/doh-onlydomains.txt" # HaGeZi Encrypted DNS
+        "https://hagezi-mirror.dnsbunker.org/wildcard/gambling-onlydomains.txt" # HaGeZi Gambling
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.tiktok-onlydomains.txt" # HaGeZi TikTok Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.tiktok.extended-onlydomains.txt" # HaGeZi TikTok Extended Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.amazon-onlydomains.txt" # HaGeZi Amazon Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.apple-onlydomains.txt" # HaGeZi Apple Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.huawei-onlydomains.txt" # HaGeZi Huawei Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.winoffice-onlydomains.txt" # HaGeZi Microsoft Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.samsung-onlydomains.txt" # HaGeZi Samsung Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.lgwebos-onlydomains.txt" # HaGeZi LG webOS Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.roku-onlydomains.txt" # HaGeZi Roku Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.vivo-onlydomains.txt" # HaGeZi Vivo Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.oppo-realme-onlydomains.txt" # HaGeZi OPPO & Realme Tracker
+        "https://hagezi-mirror.dnsbunker.org/wildcard/native.xiaomi-onlydomains.txt" # HaGeZi Xiaomi Tracker
       ];
 
       forwarders = [
