@@ -35,13 +35,6 @@ in
         "https://hagezi-mirror.dnsbunker.org/wildcard/native.xiaomi-onlydomains.txt" # HaGeZi Xiaomi Tracker
       ];
 
-      forwarders = [
-        "https://dns10.quad9.net/dns-query (9.9.9.10)"
-        "https://dns10.quad9.net/dns-query (149.112.112.10)"
-        "https://dns10.quad9.net/dns-query ([2620:fe::10])"
-        "https://dns10.quad9.net/dns-query ([2620:fe::fe:10])"
-      ];
-
       # Exceções (Allowed Zone) para evitar falsos positivos comuns do HaGeZi Multi PRO++
       allowedZones = [
         "app.link"
@@ -130,6 +123,8 @@ in
           echo "$resp"
         }
 
+        PREV_DNSSEC=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API_URL/settings/get" | jq -r '.response.dnssecValidation // false')
+
         api_post "settings/set" \
           --data-urlencode "dnsServerDomain=dns.${inventory.domain}" \
           --data-urlencode "ipv6Mode=Enabled" \
@@ -150,7 +145,7 @@ in
           --data-urlencode "randomizeName=false" \
           --data-urlencode "qnameMinimization=true" \
           --data-urlencode "locallyServedDnsZones=true" \
-          --data-urlencode "dnssecValidation=false" \
+          --data-urlencode "dnssecValidation=true" \
           --data-urlencode "eDnsClientSubnet=false" \
           --data-urlencode "saveCache=true" \
           --data-urlencode "cacheMaximumEntries=250000" \
@@ -166,18 +161,13 @@ in
           --data-urlencode "enableCachePrefetch=true" \
           --data-urlencode "cachePrefetchEligibility=10" \
           --data-urlencode "cachePrefetchTrigger=10" \
-          --data-urlencode "forwarders=${lib.concatStringsSep "," forwarders}" \
-          --data-urlencode "forwarderProtocol=Https" \
-          --data-urlencode "concurrentForwarding=true" \
-          --data-urlencode "forwarderRetries=2" \
-          --data-urlencode "forwarderTimeout=1500" \
-          --data-urlencode "forwarderConcurrency=2" \
+          --data-urlencode "forwarders=false" \
           --data-urlencode "resolverRetries=2" \
           --data-urlencode "resolverTimeout=1500" \
-          --data-urlencode "resolverConcurrency=3" \
+          --data-urlencode "resolverConcurrency=2" \
           --data-urlencode "resolverMaxStackCount=16" \
           --data-urlencode "maxConcurrentResolutionsPerCore=100" \
-          --data-urlencode "clientTimeout=3000" \
+          --data-urlencode "clientTimeout=4000" \
           --data-urlencode "udpSendBufferSizeKB=4096" \
           --data-urlencode "udpReceiveBufferSizeKB=4096" \
           --data-urlencode "dnsAppsEnableAutomaticUpdate=false" \
@@ -185,8 +175,12 @@ in
           --data-urlencode "allowTxtBlockingReport=true" \
           --data-urlencode "blockingType=NxDomain" \
           --data-urlencode "blockingAnswerTtl=30" \
-          --data-urlencode "blockListUpdateIntervalHours=24" \
+          --data-urlencode "blockListUpdateIntervalHours=8" \
           --data-urlencode "blockListUrls=${lib.concatStringsSep "," blockListUrls}" >/dev/null
+
+        if [ "$PREV_DNSSEC" != "true" ]; then
+          api_post "cache/flush" >/dev/null || true
+        fi
 
         api_post "allowed/import" \
           --data-urlencode "allowedZones=${lib.concatStringsSep "," allowedZones}" >/dev/null
@@ -260,9 +254,13 @@ in
           --data-urlencode "comments=Split-Horizon NetBird (NixOS)" >/dev/null
 
         ROOT_ZONE_TYPE=$(echo "$ZONES_RESP" | jq -r '.response.zones[]? | select(.name == "" or .name == ".") | .type // empty')
-        if [ "$ROOT_ZONE_TYPE" = "Secondary" ]; then
-          api_post "zones/delete" \
-            --data-urlencode "zone=." >/dev/null || true
+        if [ -z "$ROOT_ZONE_TYPE" ]; then
+          api_post "zones/create" \
+            --data-urlencode "zone=." \
+            --data-urlencode "type=Secondary" \
+            --data-urlencode "primaryNameServerAddresses=192.0.47.132,192.0.32.132,199.9.14.201,192.33.4.12,199.7.91.13,192.5.5.241,192.112.36.4,193.0.14.129" \
+            --data-urlencode "zoneTransferProtocol=Tcp" \
+            --data-urlencode "validateZone=true" >/dev/null || echo "Aviso: falha ao criar Secondary ROOT Zone (RFC 8806); mantendo root hints." >&2
         fi
       '';
     in

@@ -60,14 +60,10 @@
           };
         };
         enableIPv6 = true;
-        # DNS público confiável para o host não ficar sem resolução se o container
-        # Technitium cair; o domínio interno é delegado via `resolved.dnsDelegates`.
-        # Limitação: processos que leem /etc/resolv.conf direto (sem glibc NSS) ignoram
-        # `dnsDelegates`; subdomínios `wt0Only` também entram em `networking.hosts`.
-        nameservers = [
-          "9.9.9.9#dns.quad9.net"
-          "1.1.1.1#cloudflare-dns.com"
-        ];
+        # Recursão 100% pelo Technitium local, sem resolver externo de terceiros.
+        # Processos que leem /etc/resolv.conf direto (sem glibc NSS) também o usam;
+        # subdomínios `wt0Only` entram em `networking.hosts` para boot sem DNS.
+        nameservers = [ "172.30.0.53" ];
         hosts.${config.inventory.netbirdIps.omega} = map (s: "${s.subdomain}.${config.inventory.domain}") (
           lib.filter (s: s.wt0Only or false) (
             import ./services/_catalog.nix { inherit (config.inventory) domain netbirdIps; }
@@ -180,6 +176,15 @@
       };
 
       services = {
+        # NTP por IP para não depender do próprio DNS se o relógio/DNSSEC quebrar.
+        timesyncd = {
+          servers = [
+            "162.159.200.1"
+            "162.159.200.123"
+          ];
+          fallbackServers = [ ];
+        };
+
         # Separa o estado do cliente NetBird (`hardened = true`) de `/var/lib/netbird`,
         # onde vivem `config.yaml`, `data/` e `proxy-certs/` dos quadlets server/proxy.
         netbird = {

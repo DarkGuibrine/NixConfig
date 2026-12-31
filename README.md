@@ -119,7 +119,7 @@ flowchart LR
 | **Karakeep** | `https://links.darkgui.com.br` | Público (`DISABLE_SIGNUPS=true`) | `127.0.0.1:3002` | Bookmarks/read-later com auto-tag via `llama.cpp` do `Alfa` |
 | **NetBird** | `https://netbird.darkgui.com.br` (`/api/mcp` MCP OAuth) | Público | Quadlet `172.30.0.2/3/5` | Coordenação, relay, proxy TLS (P2P UDP 51830), painel da VPN Mesh e MCP para agentes |
 | **OxiCloud** | `https://cloud.darkgui.com.br` (aliases DAV `webdav.*` e `dav.*`) | Público (owner criado; WebDAV/DAV por app password) | `omega:8086` (metrics `:9186`) | Nuvem pessoal (arquivos, WebDAV, Nextcloud DAV `/remote.php/dav/`, CalDAV/CardDAV, links e lixeira); substitui o WebDAV |
-| **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` / `fd00:172:30::53` | Adblock (HaGeZi PRO++ + nativas, via mirror oficial), Quad9 DoH (`dns10.quad9.net`), DoH (`/dns-query`) e Split-Horizon |
+| **Technitium DNS** | `https://dns.darkgui.com.br` | 🔒 `wt0-only` | Quadlet `172.30.0.53` / `fd00:172:30::53` | Adblock (HaGeZi PRO++ + nativas, via mirror oficial), recursão nativa com DNSSEC (Secondary ROOT Zone), DoH (`/dns-query`) e Split-Horizon |
 | **SearXNG** | `https://searxng.darkgui.com.br` | 🔒 `wt0-only` | `omega:8888` | Metabuscador privado (+ RAG web search do Open-WebUI) |
 | **Beszel** | `https://metrics.darkgui.com.br` | 🔒 `wt0-only` | `omega:8090` | Métricas históricas de CPU, GPU, S.M.A.R.T., ZFS e containers |
 | **Grafana** | `https://grafana.darkgui.com.br` | 🔒 `wt0-only` | `omega:3003` | 12 dashboards (curados + modelos Node Exporter Full, Traefik Oficial, VictoriaMetrics/VictoriaLogs, Gatus e ntfy), MetricsQL, logs (VictoriaLogs) e alertas via `ntfy` |

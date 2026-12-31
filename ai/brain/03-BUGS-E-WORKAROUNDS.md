@@ -230,8 +230,8 @@ Voltar ao [[00-INDEX]]. Arquitetura → [[01-ARQUITETURA-E-HOSTS]]. Decisões �
 ### DNS do omega quebrado após reinício
 
 * **Causa:** `nameservers = [ "172.30.0.53" ]` aponta para container; ordem de boot e `pull` importam.
-* **Correção:** `dns-server.service` primeiro; containers NetBird com `After/Requires = dns-server.service`; `pull = "missing"`; fallback `services.resolved` (Quad9/Cloudflare).
-* **Evidência:** `hosts/omega/default.nix`, `hosts/omega/services/netbird.nix`, `podman.nix`.
+* **Correção:** `dns-server.service` primeiro; containers NetBird com `After/Requires = dns-server.service`; `pull = "missing"`; `net.ipv4.ip_nonlocal_bind = 1`; NTP por IP (`162.159.200.1`/`.123`) para não depender de DNS no boot. O fallback externo (Quad9/Cloudflare) foi removido de propósito em 2026-12-31 para recursão 100% no Technitium — se o container cair, o host fica sem resolução externa até ele subir.
+* **Evidência:** `hosts/omega/default.nix`, `hosts/omega/services/netbird.nix`, `podman.nix`, `hosts/omega/services/technitium.nix`.
 
 ### CrowdSec derrubando Vaultwarden / auto-ban na malha
 
